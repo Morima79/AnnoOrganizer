@@ -10,7 +10,7 @@ The saves include settled islands with stored population and residence counts.
 
 - `saves/Demo-01/demo-01.sww` – Anno 1404
 - `saves/Demo-02/demo-02.sww` – Venedig
-- `saves/Demo-03/demo-03.sww` – History Edition
+- `saves/Demo-03/demo-03.sww` – History Edition, sandbox seed 75658 with Hassan ben Sahid, Leif Jorgensen, Hildegard von Lewenstein and Willem van der Mark
 
 ## Stamps
 

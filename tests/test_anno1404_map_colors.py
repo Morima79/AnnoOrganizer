@@ -23,6 +23,21 @@ with patch.object(sys, 'path', [str(ROOT / 'anno1404/tools'), *sys.path]), patch
 
 
 class MapColourTests(unittest.TestCase):
+    def test_bundled_sandbox_contains_hassan_and_three_settled_rivals(self):
+        files = maps.read_archive(ROOT/'anno1404/demo/saves/Demo-03/demo-03.sww')
+        game = maps.metadata_tree(files['game2.xml'])
+        self.assertEqual(game.findtext('.//GameType'), '0')
+        self.assertEqual(game.findtext('.//Seed'), '75658')
+        players = game.findall('.//PlayerInfos/i') or game.findall('.//FactionInfos/i')
+        configured = {int(p.findtext('PlayerId')) for p in players if (p.findtext('PlayerId') or '').isdigit()}
+        raw = maps.unpack(files['save.sww'])
+        width, height, _, _ = maps.read_land(raw)
+        annotations = maps.map_annotations(raw, configured, width, height)
+        self.assertIn(('pirate', 'Hassan ben Sahid'), [(p['role'], p['name']) for p in annotations['markers']])
+        self.assertEqual({p['name'] for p in annotations['areas'] if p['owner'] != annotations['own_id']},
+                         {'Leif Jorgensen', 'Hildegard von Lewenstein', 'Willem van der Mark'})
+        self.assertTrue(any(p['owner'] == annotations['own_id'] for p in annotations['areas']))
+
     def test_saved_roles_names_colours_and_started_kontors_determine_markers(self):
         entries = []
         def text(parents, name, value):

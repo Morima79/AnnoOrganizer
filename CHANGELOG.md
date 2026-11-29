@@ -7,6 +7,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Replace the Anno 1404 History Edition scenario demo with sandbox seed 75658, including Hassan ben Sahid and three settled AI rivals; refresh the gallery, screenshots and offline downloads.
 - Add Anno 1404 ownership flags with independent human/rival switches, saved colours and names. Mark traders and corsairs from saved participants and kontors; provide matching landscape maps and downloads without requiring a game installation.
 - Add independently switchable Anno 1800 human and rival island flags in saved player colours, with actual rival names in the legend and matching PNG downloads.
 - Add an independent Anno 117 rival-island switch with saved player colours and actual game names in the legend. Reduce the gap between the map controls and header divider. Replace Demo-01 with seed 6936, including settled Dorian and Licia Ma islands. Enlarge player flags and add light/dark outlines to make their colours easier to distinguish.
@@ -18,6 +19,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Das History-Edition-Szenariobeispiel der Anno-1404-Demo durch Endlosspiel-Seed 75658 mit Hassan ben Sahid und drei besiedelten KI-Gegnern ersetzen; Galerie, Vorschauen und Offline-Downloads aktualisieren.
 - Anno-1404-Besitzfahnen mit unabhängigen Schaltern für eigene/fremde Inseln, gespeicherten Farben und Namen ergänzen. Händler und Korsaren über gespeicherte Teilnehmer und Kontore markieren; passende Karten im Querformat und Downloads ohne Spielinstallation bereitstellen.
 - Eigene und fremde Anno-1800-Inseln unabhängig mit Fahnen in gespeicherten Spielerfarben markieren, mit tatsächlichen KI-Namen in der Legende und passenden PNG-Downloads.
 - Andere Anno-117-Spieler unabhängig einblenden, mit gespeicherten Spielerfarben und tatsächlichen Spielnamen in der Legende. Abstand zwischen Kartenschaltern und Kopf-Trennlinie verkleinern. Demo-01 durch Seed 6936 mit besiedelten Inseln von Dorian und Licia Ma ersetzen. Spielerfahnen mit grösserer Farbfläche und heller/dunkler Kontur besser erkennbar machen.
