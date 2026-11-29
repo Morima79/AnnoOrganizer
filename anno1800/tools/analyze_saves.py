@@ -519,7 +519,7 @@ def time_values(saves, seed_times, zone):
     }
 
 
-MAP_RENDER_VERSION = '10'
+MAP_RENDER_VERSION = '12'
 
 
 def service_markers(region, metadata):

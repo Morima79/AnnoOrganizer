@@ -12,6 +12,29 @@ spec.loader.exec_module(markers)
 
 
 class MapMarkerTests(unittest.TestCase):
+    def test_enbesa_quest_profiles_have_a_separate_role_and_nate_remains_a_trader(self):
+        data = b'''<Assets>
+        <Asset><Values><Standard><GUID>119051</GUID></Standard><ThirdParty/><Trader/>
+          <Text><LocaText><English><Text>Ketema</Text></English></LocaText></Text></Values></Asset>
+        <Asset><BaseAssetGUID>119051</BaseAssetGUID><Values><Standard><GUID>120282</GUID></Standard>
+          <Trader><GoodsTrader>0</GoodsTrader></Trader></Values></Asset>
+        <Asset><BaseAssetGUID>120282</BaseAssetGUID><Values><Standard><GUID>120283</GUID></Standard>
+          <Trader><ShipTrader>1</ShipTrader></Trader></Values></Asset>
+        <Asset><BaseAssetGUID>120282</BaseAssetGUID><Values><Standard><GUID>120284</GUID></Standard></Values></Asset>
+        <Asset><Values><Standard><GUID>77</GUID></Standard><ThirdParty/><Trader/><ItemCrafter/>
+          <Text><LocaText><English><Text>Old Nate</Text></English></LocaText></Text></Values></Asset>
+        <Asset><BaseAssetGUID>77</BaseAssetGUID><Values><Standard><GUID>117422</GUID></Standard>
+          <Trader><GoodsTrader>0</GoodsTrader></Trader></Values></Asset>
+        </Assets>'''
+        result = markers.special_island_data(data)
+        self.assertEqual(set(result['npcs']), {'119051', '77', '117422', '120282', '120283', '120284'})
+        for guid in ('120282', '120283', '120284'):
+            self.assertEqual(result['npcs'][guid]['role'], 'quest')
+        self.assertEqual(markers.MARKERS['quest'][2], 'Quest')
+        self.assertNotEqual(markers.MARKERS['quest'][1], markers.MARKERS['trader'][1])
+        self.assertEqual(result['npcs']['119051']['role'], 'trader')
+        self.assertEqual(result['npcs']['117422'], dict(name='Old Nate', role='trader'))
+
     def test_1800_sparse_palette_dataset_and_guid_texts_resolve_inherited_traders(self):
         data = b'''<Assets>
         <Asset><Values><Standard><GUID>77</GUID></Standard><ThirdParty/><Trader/><Text/>
@@ -120,11 +143,13 @@ class MapMarkerTests(unittest.TestCase):
         self.assertEqual(result['moderate.a7m'], {'role': 'pirate', 'name': 'Anne Harlow'})
 
     def test_markers_have_distinct_colours_and_do_not_touch_unrelated_terrain(self):
-        image = Image.new('RGB', (160, 80), '#214655')
+        image = Image.new('RGB', (230, 80), '#214655')
         draw = ImageDraw.Draw(image)
         markers.draw_markers(draw, [({'role': 'pirate', 'name': 'Pirate'}, 30, 30),
-                                    ({'role': 'trader', 'name': 'Trader'}, 100, 30)], ImageFont.load_default())
+                                    ({'role': 'trader', 'name': 'Trader'}, 100, 30),
+                                    ({'role': 'quest', 'name': 'Quest'}, 170, 30)], ImageFont.load_default())
         self.assertNotEqual(image.getpixel((30, 24)), image.getpixel((100, 24)))
+        self.assertNotEqual(image.getpixel((170, 24)), image.getpixel((100, 24)))
         self.assertEqual(image.getpixel((159, 79)), (33, 70, 85))
 
 

@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ET
 
 MARKERS = {'pirate': ('P', '#a63232', 'Piraten'),
            'trader': ('H', '#896015', 'Freie Händler'),
+           'quest': ('Q', '#7258a8', 'Quest'),
            'project': ('B', '#246e98', 'Bauprojekt')}
 
 
@@ -49,6 +50,9 @@ def special_island_data(data, text_data=None, dataset_data=None):
                                   player=values.find('ConstructionAI') is not None,
                                   third_party=values.find('ThirdParty') is not None or values.find('Trader') is not None,
                                   trader=values.find('Trader') is not None,
+                                  goods_trader=(values.findtext('Trader/GoodsTrader') != '0'
+                                                if values.findtext('Trader/GoodsTrader') is not None else None),
+                                  item_crafter=values.find('ItemCrafter') is not None,
                                   pirate=values.find('Pirate') is not None,
                                   crafter=values.find('ItemCrafterBuilding') is not None,
                                   color_guid=values.findtext('Participant/DefaultColor') or values.findtext('Profile/DefaultColor'))
@@ -83,6 +87,9 @@ def special_island_data(data, text_data=None, dataset_data=None):
                       name=participants.get(guid) or parent.get('name'),
                       third_party=source['third_party'] or parent.get('third_party', False),
                       trader=source['trader'] or parent.get('trader', False),
+                      goods_trader=(source['goods_trader'] if source['goods_trader'] is not None
+                                    else parent.get('goods_trader', True)),
+                      item_crafter=source['item_crafter'] or parent.get('item_crafter', False),
                       pirate=source['pirate'] or parent.get('pirate', False),
                       crafter=source['crafter'] or parent.get('crafter', False),
                       color_guid=source['color_guid'] or parent.get('color_guid'))
@@ -96,7 +103,9 @@ def special_island_data(data, text_data=None, dataset_data=None):
         if profile['player'] and not profile['third_party'] and guid in participants:
             players[guid] = dict(name=participants[guid], color_guid=profile['color_guid'])
         if not profile['player'] and profile['third_party'] and guid in participants:
-            role = 'pirate' if profile['pirate'] else 'trader' if profile['trader'] else None
+            trades = profile['trader'] and (profile['goods_trader'] or profile['item_crafter'])
+            role = ('pirate' if profile['pirate'] else 'trader' if trades
+                    else 'quest' if profile['trader'] else None)
             if role:
                 npcs[guid] = dict(name=participants[guid], role=role)
         if profile['crafter'] and guid.isdigit():

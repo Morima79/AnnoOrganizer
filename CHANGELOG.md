@@ -7,6 +7,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Keep Enbesa's three quest islands marked with violet numbers and the legend type Quest; retain gold trader markers for Ketema and Nate's crafting services.
 - Recover Anno 1800 wealth from player-specific economy storage when older saves lack profile totals; preserve negative balances and refresh statistic caches automatically.
 - Resolve Anno 1800 saved player colours through the game's sparse palette IDs, restoring ownership flags such as colour ID 17 in the Arctic, Enbesa and Cape Trelawney. Mark regional traders from their saved harbours or crafting buildings, including Ketema on a player-owned island, and use the installed character names.
 - Show phase-specific save, map, statistics and stamp counters with determinate progress bars in the desktop interface. Render only displayed Anno 1404 map variants while preserving all historical metadata and repairing missing images; index owned buildings once in all three games.
@@ -22,6 +23,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Die drei Enbesa-Questinseln mit violetten Nummern und dem Legendentyp Quest markieren; goldene Händlermarkierungen für Ketema und Nates Werkstattangebote erhalten.
 - Anno-1800-Vermögen aus dem Wirtschaftslager des jeweiligen Spielers lesen, wenn älteren Saves die Profilsumme fehlt; negative Beträge erhalten und Kennzahlencaches automatisch erneuern.
 - Gespeicherte Anno-1800-Spielerfarben über die nicht fortlaufenden IDs der Spielpalette auflösen; damit erscheinen beispielsweise bei Farb-ID 17 die Besitzfahnen in Arktis, Enbesa und Kap Trelawney wieder. Regionale Händler über gespeicherte Häfen oder Werkstattgebäude markieren, einschliesslich Ketema auf einer spielereigenen Insel, und die Figurennamen aus den Spieldaten verwenden.
 - Phasenbezogene Save-, Karten-, Kennzahlen- und Stempelzähler mit bestimmtem Fortschrittsbalken in der Desktop-Oberfläche anzeigen. Nur angezeigte Anno-1404-Kartenvarianten rendern, historische Metadaten erhalten und fehlende Bilder erneuern; eigene Gebäude in allen drei Spielen einmalig indizieren.
