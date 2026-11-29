@@ -138,6 +138,11 @@ def render_gallery(page, game, kind):
     scripts += '\n<script id="gallery-stamp-viewer">' + (folder / 'stamp_viewer.js').read_text(encoding='utf-8') + '</script>'
     scripts += '\n<script id="gallery-scroll-top">' + (folder / 'gallery_scroll_top.js').read_text(encoding='utf-8') + '</script>'
     resources = _i18n.load_resources(folder / 'locales')
+    geometry_key = 'map.geometry' + game.removeprefix('anno')
+    header = re.sub(
+        r'(<span\b[^>]*\bdata-i18n=["\']' + re.escape(geometry_key) + r'["\'][^>]*>).*?(</span>)',
+        lambda match: match[1] + escape(resources['de'][geometry_key]) + match[2],
+        header, flags=re.DOTALL)
     navigation = re.sub(
         r'(<span\b[^>]*\bdata-i18n=["\']nav\.demos["\'][^>]*>).*?(</span>)',
         lambda match: match[1] + escape(resources['de']['nav.demos']) + match[2],

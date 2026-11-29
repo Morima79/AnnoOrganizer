@@ -5,6 +5,16 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+## [v0.1.26] - 2026-11-29
+
+### English
+
+- Correct outdated map limitations in German and English: document switchable own/rival island flags and numbered special-site markers, while retaining the limits on building detail and barter availability. Synchronise gallery hints, game documentation, public demos and offline guides. Refresh the visible German fallback when reusing gallery snapshots and renew all ten German/English README gallery screenshots.
+
+### Deutsch
+
+- Veraltete Kartenhinweise auf Deutsch und Englisch korrigieren: schaltbare Besitzfahnen und nummerierte Spezialortmarkierungen beschreiben und die Grenzen bei Gebäudedetails und Tauschhandelsangeboten erhalten. Galeriehinweise, Spielanleitungen, öffentliche Demos und Offline-Anleitungen synchronisieren. Beim Wiederverwenden von Galerie-Snapshots auch den sichtbaren deutschen Fallback erneuern und alle zehn deutschen/englischen README-Galerieaufnahmen aktualisieren.
+
 ## [v0.1.25] - 2026-11-29
 
 ### English

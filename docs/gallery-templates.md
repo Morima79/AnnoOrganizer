@@ -28,6 +28,8 @@ Colours are inspired by each game's interface. Transparent logos blend into thos
 
 Map galleries use this theme throughout the page. Stamp galleries use it for the header banner, keeping the search and blueprint area light. The logo has no separate background panel. Both stamp headers and footers show the update timestamp (`Stand:` / `Updated:`); footers contain no other status messages.
 
+Refreshing a map snapshot also updates its visible German geometry hint from the shared locale, so the fallback shown before JavaScript runs stays consistent with both embedded languages.
+
 ## DE / EN languages
 
 All five galleries share a language switch in their header. All galleries also provide it inside the modal image viewer. Switching preserves search, filter values, sorting, selected profiles, expanded details and the open image with its zoom state. The HTML language, page title, placeholders and accessible image/button descriptions also change.
@@ -111,4 +113,4 @@ Map and stamp exports stage intermediate files outside OneDrive. The user tempor
 
 ## Illustrated user guide
 
-The demo home page links to `site/guide/index.html`. The desktop **User guide** button opens `docs/user-guide.html` offline in the selected language; packaged builds include this page and its images. Both HTML versions are generated from `docs/desktop.md` and `docs/desktop.de.md` using `templates/user_guide.html`, `templates/user_guide.js` and the shared language resources. Edit the Markdown sources, then run `scripts/sync_gallery_templates.py --refresh-site`; `--check` also verifies both generated pages and the eight copied guide screenshots. `scripts/validate_site.py` checks all seven public pages. Keep command-line and advanced configuration instructions in the separate `desktop-reference` guides.
+The demo home page links to `site/guide/index.html`. The desktop **User guide** button opens `docs/user-guide.html` offline in the selected language; packaged builds include this page and its images. Both HTML versions are generated from `docs/desktop.md` and `docs/desktop.de.md` using `templates/user_guide.html`, `templates/user_guide.js` and the shared language resources. Edit the Markdown sources, then run `scripts/sync_gallery_templates.py --refresh-site`; `--check` also verifies both generated pages and the eight copied guide screenshots. `scripts/validate_site.py` checks all eight public pages. Keep command-line and advanced configuration instructions in the separate `desktop-reference` guides.

@@ -44,6 +44,8 @@ Die Farben orientieren sich an der jeweiligen Spieloberfläche. Die transparente
 
 Bei Kartengalerien gilt dieses Thema für die gesamte Seite. Bei Stempelgalerien gilt es für den Header-Banner; der Bereich mit Suche und Bauplänen bleibt hell. Das Logo selbst bekommt keine separate Hintergrundfläche. Beide Stempelgalerien zeigen den Aktualisierungszeitpunkt (`Stand:` / `Updated:`) im Kopfbereich und in der Fusszeile. Die Fusszeilen enthalten keine weiteren Statusmeldungen.
 
+Beim Aktualisieren eines Karten-Snapshots wird auch der sichtbare deutsche Geländehinweis aus der gemeinsamen Sprachressource erneuert, damit der Fallback vor der JavaScript-Ausführung zu beiden eingebetteten Sprachen passt.
+
 ## Sprachen DE / EN
 
 Alle fünf Galerien besitzen einen gemeinsamen Sprachschalter im Kopfbereich. In Stempelgalerien gibt es denselben Schalter zusätzlich in der modalen Grossansicht. Beim Umschalten bleiben Suche, Filterwerte, Sortierung, Profilwahl, aufgeklappte Details und die Bildansicht samt Zoom erhalten. `html.lang`, Seitentitel, Platzhalter und zugängliche Bild-/Schaltflächenbeschreibungen wechseln ebenfalls.
@@ -111,4 +113,4 @@ Karten- und Stempelexporte erzeugen Zwischenstände ausserhalb von OneDrive. Sta
 
 ## Bebilderte Benutzeranleitung
 
-Die Demo-Startseite verlinkt `site/guide/index.html`. Der Desktop-Button **Anleitung** öffnet `docs/user-guide.html` offline in der gewählten Sprache; das Windows-Paket enthält diese Seite und ihre Bilder. Beide HTML-Fassungen entstehen aus `docs/desktop.md` und `docs/desktop.de.md` mit `templates/user_guide.html`, `templates/user_guide.js` und den gemeinsamen Sprachressourcen. Die Markdown-Quellen bearbeiten und danach `scripts/sync_gallery_templates.py --refresh-site` ausführen; `--check` prüft auch beide erzeugten Seiten und die acht kopierten Anleitungsbilder. `scripts/validate_site.py` prüft alle sieben öffentlichen Seiten. Befehlszeilen- und erweiterte Konfigurationshinweise bleiben in den separaten `desktop-reference`-Anleitungen.
+Die Demo-Startseite verlinkt `site/guide/index.html`. Der Desktop-Button **Anleitung** öffnet `docs/user-guide.html` offline in der gewählten Sprache; das Windows-Paket enthält diese Seite und ihre Bilder. Beide HTML-Fassungen entstehen aus `docs/desktop.md` und `docs/desktop.de.md` mit `templates/user_guide.html`, `templates/user_guide.js` und den gemeinsamen Sprachressourcen. Die Markdown-Quellen bearbeiten und danach `scripts/sync_gallery_templates.py --refresh-site` ausführen; `--check` prüft auch beide erzeugten Seiten und die acht kopierten Anleitungsbilder. `scripts/validate_site.py` prüft alle acht öffentlichen Seiten. Befehlszeilen- und erweiterte Konfigurationshinweise bleiben in den separaten `desktop-reference`-Anleitungen.

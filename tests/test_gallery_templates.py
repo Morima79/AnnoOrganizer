@@ -1,6 +1,8 @@
 """Protect independent gallery bundles and preserve domain data when sharing frames."""
 import importlib.util
 from pathlib import Path
+from html import escape
+import json
 import re
 import shutil
 import subprocess
@@ -21,6 +23,22 @@ def load_renderer(path, name):
 
 
 class GalleryTemplateTests(unittest.TestCase):
+    def test_refresh_updates_saved_geometry_hint_without_changing_identities(self):
+        resources = json.loads((ROOT / 'templates/locales/de.json').read_text(encoding='utf-8'))
+        for game in ('anno117', 'anno1800', 'anno1404'):
+            with self.subTest(game=game):
+                module = load_renderer(ROOT / game / 'tools/anno_gallery.py', 'geometry_' + game)
+                key = 'map.geometry' + game.removeprefix('anno')
+                source = ('<header><h1>Maps</h1><p><span data-i18n="' + key
+                          + '">Outdated terrain-only hint</span></p></header>'
+                          + '<article data-profile="My profile">My profile</article>')
+                page = module.render_gallery(source, game, 'map')
+                header = module.marker(page, 'header')
+                self.assertIn(escape(resources[key]), header)
+                self.assertNotIn('Outdated terrain-only hint', header)
+                self.assertIn('<article data-profile="My profile">My profile</article>', page)
+                self.assertEqual(page, module.render_gallery(page, game, 'map'))
+
     @unittest.skipUnless(shutil.which('node'), 'Node.js is needed for stamp viewer runtime tests')
     def test_stamp_viewer_history_runtime(self):
         subprocess.run(['node', '--test', str(ROOT / 'tests/stamp_viewer_runtime.cjs'),
