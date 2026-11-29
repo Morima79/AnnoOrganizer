@@ -104,6 +104,23 @@ def save(game='anno117', version=2):
 
 
 class SaveEditorTests(unittest.TestCase):
+    def test_successful_edits_keep_ten_verified_automatic_backups(self):
+        with tempfile.TemporaryDirectory(dir=editor.temporary_root()) as directory:
+            root = account(Path(directory))
+            folder = root / 'Old'
+            folder.mkdir()
+            source = folder / 'One.a8s'
+            source.write_bytes(save())
+            backups = Path(directory) / 'backups'
+            for number in range(11):
+                latest = editor.transfer([source], folder, backups,
+                                         player=f'Player {number}', edit_in_place=True)
+            self.assertEqual(len(list(backups.glob('Anno117-*.zip'))), 10)
+            self.assertTrue(latest.exists())
+            for path in backups.glob('*.zip'):
+                with zipfile.ZipFile(path) as archive:
+                    self.assertIsNone(archive.testzip())
+
     def test_creation_time_uses_windows_legacy_ctime_only_when_birthtime_is_missing(self):
         from types import SimpleNamespace
         self.assertEqual(editor.creation_time_ns(SimpleNamespace(st_birthtime_ns=123, st_ctime_ns=456)), 123)

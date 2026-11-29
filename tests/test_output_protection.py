@@ -13,14 +13,24 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'anno117/tools'))
-from anno_output_lock import reserve_paths
+from anno_output_lock import reserve_paths, output_paths
 from anno_output_transaction import (stamp_transaction, files_in, StagedTree,
-                                     staging_directory, temporary_directory, publish_files)
+                                     staging_directory, temporary_directory, publish_files,
+                                     obsolete_map_images, stamp_metadata)
 from anno_settings import Settings
 
 
 @unittest.skipUnless(os.name == 'nt', 'Windows output reservations')
 class OutputLockTests(unittest.TestCase):
+    def test_terrain_cache_is_reserved_for_map_jobs_across_output_directories(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            settings = Settings.from_data('anno117', root / 'settings.json',
+                                          dict(version=1, game='anno117', output='./output'))
+            with patch('anno_output_lock.user_cache_directory', return_value=root / 'cache'):
+                self.assertIn(root / 'cache/terrain-cache', output_paths(settings, ['analyze']))
+                self.assertNotIn(root / 'cache/terrain-cache', output_paths(settings, ['stamps']))
+
     def test_other_process_cannot_reserve_equal_or_nested_targets(self):
         program = '''
 import sys
@@ -73,7 +83,7 @@ class StampTransactionTests(unittest.TestCase):
         self.cache.chmod(stat.S_IREAD)
         try:
             with stamp_transaction(self.settings, lambda: None) as staged:
-                self.assertFalse((staged.report_output / 'stamp-gallery').stat().st_file_attributes & 1)
+                self.assertFalse(staged.stamp_cache.stat().st_file_attributes & 1)
                 self.generate(staged)
             self.assertEqual((self.stamps / 'references/user.json').read_text(), 'keep reference')
             self.assertTrue(references.stat().st_file_attributes & 1)
@@ -101,28 +111,94 @@ class StampTransactionTests(unittest.TestCase):
         self.settings = Settings.from_data('anno117', self.root / 'settings.json', dict(
             version=1, game='anno117', output='./output'))
         self.stamps = self.settings.stamp_output
-        self.cache = self.settings.report_output / 'stamp-gallery'
+        self.cache_patch = patch('anno_settings.user_cache_directory', return_value=self.root / 'appdata')
+        self.cache_patch.start()
+        self.addCleanup(self.cache_patch.stop)
+        self.cache = self.settings.stamp_cache
+        self.legacy = self.settings.report_output / 'stamp-gallery'
         for target in (self.stamps, self.cache):
             target.mkdir(parents=True)
         (self.stamps / 'stamp-gallery.html').write_text('old gallery', encoding='utf-8')
         (self.stamps / 'references').mkdir()
         (self.stamps / 'references/user.json').write_text('keep reference', encoding='utf-8')
         (self.cache / 'inventory.json').write_text('old inventory', encoding='utf-8')
-        self.before = files_in(self.settings.output)
+        self.before = self.snapshot()
+
+    def snapshot(self):
+        return files_in(self.settings.output), files_in(self.cache)
 
     def generate(self, staged):
         (staged.stamp_output / 'library').mkdir(exist_ok=True)
         (staged.stamp_output / 'library/new.png').write_bytes(b'new resource')
         (staged.stamp_output / 'stamp-gallery.html').write_text('new gallery', encoding='utf-8')
-        (staged.report_output / 'stamp-gallery/inventory.json').write_text('new inventory', encoding='utf-8')
+        (staged.stamp_cache / 'inventory.json').write_text('new inventory', encoding='utf-8')
 
     def test_generation_failure_keeps_all_existing_outputs(self):
         with self.assertRaisesRegex(ValueError, 'cancelled'):
             with stamp_transaction(self.settings, lambda: None) as staged:
                 self.generate(staged)
                 raise ValueError('cancelled')
-        self.assertEqual(files_in(self.settings.output), self.before)
+        self.assertEqual(self.snapshot(), self.before)
         self.assertFalse(list(self.settings.output.rglob('.annoorganizer-stage-*')))
+
+    def legacy_inventory(self):
+        self.legacy.mkdir(parents=True, exist_ok=True)
+        (self.cache / 'inventory.json').replace(self.legacy / 'inventory.json')
+
+    def test_stamp_inventory_migrates_to_appdata_after_success(self):
+        self.legacy_inventory()
+        with stamp_transaction(self.settings, lambda: None) as staged:
+            inventory = stamp_metadata(staged, 'inventory.json')
+            self.assertEqual(inventory, staged.stamp_cache / 'inventory.json')
+            self.assertEqual(inventory.read_text(), 'old inventory')
+        self.assertEqual((self.cache / 'inventory.json').read_text(), 'old inventory')
+        self.assertFalse(self.legacy.exists())
+        self.assertFalse((self.stamps / 'inventory.json').exists())
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows read-only legacy cache')
+    def test_readonly_legacy_cache_is_removed_after_migration(self):
+        self.legacy_inventory()
+        (self.legacy / 'resident-index.json').write_text('resident index')
+        self.legacy.chmod(stat.S_IREAD)
+        try:
+            with stamp_transaction(self.settings, lambda: None):
+                pass
+            self.assertFalse(self.legacy.exists())
+            self.assertEqual((self.cache / 'resident-index.json').read_text(), 'resident index')
+        finally:
+            if self.legacy.exists():
+                self.legacy.chmod(stat.S_IWRITE)
+
+    def test_stamp_inventory_migration_rolls_back_with_failed_generation(self):
+        self.legacy_inventory()
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, 'cancelled'):
+            with stamp_transaction(self.settings, lambda: None) as staged:
+                stamp_metadata(staged, 'inventory.json').write_text('partial inventory')
+                raise ValueError('cancelled')
+        self.assertEqual(self.snapshot(), before)
+
+    def test_current_stamp_inventory_takes_precedence_and_preserves_unknown_legacy_files(self):
+        (self.cache / 'inventory.json').write_text('current inventory')
+        self.legacy.mkdir(parents=True)
+        (self.legacy / 'inventory.json').write_text('older inventory')
+        (self.legacy / 'user.txt').write_text('keep')
+        with stamp_transaction(self.settings, lambda: None) as staged:
+            self.assertEqual(stamp_metadata(staged, 'inventory.json').read_text(), 'current inventory')
+        self.assertEqual((self.cache / 'inventory.json').read_text(), 'current inventory')
+        self.assertFalse((self.legacy / 'inventory.json').exists())
+        self.assertEqual((self.legacy / 'user.txt').read_text(), 'keep')
+
+    def test_footprints_migrate_to_appdata_and_survive_later_refreshes(self):
+        self.legacy.mkdir(parents=True)
+        (self.legacy / 'footprints.json').write_text('cached footprints')
+        for _ in range(2):
+            with stamp_transaction(self.settings, lambda: None) as staged:
+                self.assertEqual(stamp_metadata(staged, 'footprints.json').read_text(),
+                                 'cached footprints')
+            self.assertEqual((self.cache / 'footprints.json').read_text(), 'cached footprints')
+            self.assertFalse(self.legacy.exists())
+            self.assertFalse((self.stamps / 'footprints.json').exists())
 
     def test_success_publishes_and_preserves_user_references(self):
         with stamp_transaction(self.settings, lambda: None) as staged:
@@ -141,7 +217,7 @@ class StampTransactionTests(unittest.TestCase):
             with self.assertRaisesRegex(PermissionError, 'locked gallery'):
                 with stamp_transaction(self.settings, lambda: None) as staged:
                     self.generate(staged)
-        self.assertEqual(files_in(self.settings.output), self.before)
+        self.assertEqual(self.snapshot(), self.before)
 
     def test_external_edit_aborts_before_publication(self):
         with self.assertRaisesRegex(ValueError, 'extern geändert'):
@@ -203,7 +279,7 @@ class StampTransactionTests(unittest.TestCase):
             with self.assertRaisesRegex(OSError, 'copy interrupted'):
                 with stamp_transaction(self.settings, lambda: None) as staged:
                     self.generate(staged)
-        self.assertEqual(files_in(self.settings.output), self.before)
+        self.assertEqual(self.snapshot(), self.before)
         self.assertFalse(list(self.working.iterdir()))
 
     def test_map_partial_copy_restores_old_output(self):
@@ -224,6 +300,58 @@ class StampTransactionTests(unittest.TestCase):
                     publish_files([(source, target)], stage / 'previous')
             self.assertEqual(target.read_text(), 'old gallery')
         self.assertFalse(stage.exists())
+
+    def test_map_cleanup_preserves_all_linked_variants_and_unrelated_files(self):
+        images = self.stamps / 'map-images'
+        images.mkdir()
+        for name in ('base.png', 'own.png', 'other flag.png', 'all.png', 'obsolete.png', 'notes.txt'):
+            (images / name).write_text(name)
+        (images / 'nested').mkdir()
+        (images / 'nested/user.png').write_text('keep')
+        html = ('<a href="map-images/base.png" data-owned-src="map-images/own.png" '
+                'data-others-src="map-images/other%20flag.png" '
+                'data-players-src="./map-images/all.png?version=1" '
+                'data-settings=\'[invalid\'><img src="map-images/base.png"></a>')
+        removals = obsolete_map_images(html, self.stamps)
+        self.assertEqual(removals, [images / 'obsolete.png'])
+        with temporary_directory('.anno-map-') as name:
+            stage = Path(name)
+            source = stage / 'map-gallery.html'
+            source.write_text(html)
+            publish_files([(source, self.stamps / 'map-gallery.html')], stage / 'previous', removals)
+        self.assertFalse((images / 'obsolete.png').exists())
+        self.assertTrue((images / 'notes.txt').exists())
+        self.assertTrue((images / 'nested/user.png').exists())
+        self.assertFalse((self.stamps / 'backups').exists())
+
+    def test_map_cleanup_failure_restores_deleted_images_and_reports(self):
+        first, second = self.stamps / 'first.png', self.stamps / 'second.png'
+        first.write_text('first')
+        second.write_text('second')
+        target = self.stamps / 'stamp-gallery.html'
+        unlink = Path.unlink
+
+        def fail_second(path, *args, **kwargs):
+            if path == second:
+                raise PermissionError('image locked')
+            return unlink(path, *args, **kwargs)
+
+        with temporary_directory('.anno-map-') as name:
+            stage = Path(name)
+            source = stage / 'map-gallery.html'
+            source.write_text('new report')
+            with patch.object(Path, 'unlink', fail_second):
+                with self.assertRaisesRegex(PermissionError, 'image locked'):
+                    publish_files([(source, target)], stage / 'previous', [first, second])
+        self.assertEqual(first.read_text(), 'first')
+        self.assertEqual(second.read_text(), 'second')
+        self.assertEqual(target.read_text(), 'old gallery')
+
+    def test_empty_map_gallery_removes_all_old_pngs(self):
+        images = self.stamps / 'map-images'
+        images.mkdir()
+        (images / 'old.png').write_text('old')
+        self.assertEqual(obsolete_map_images('<p>No maps</p>', self.stamps), [images / 'old.png'])
 
     def test_map_failed_restore_keeps_backup_even_if_manifest_write_fails(self):
         target = self.stamps / 'stamp-gallery.html'

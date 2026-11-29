@@ -13,6 +13,7 @@ import zipfile
 import zlib
 
 from anno_file_formats import fields, inflate, members
+from anno_settings import prune_backups
 
 GAME_FORMATS = {
     'anno117': dict(extension='.a8s', marker='accountdata.a8s', label='Anno 117',
@@ -568,7 +569,7 @@ def transfer(sources, destination, backup_root, *, move=False, rename_folder=Fal
              player=None, edit_in_place=False, game='anno117'):
     """Validate and stage every save before backup, exclusive publication and removal.
 
-    Backups are intentional durable outputs, never deleted automatically. Existing
+    The newest ten automatic backups per game are retained. Existing
     destinations are never overwritten; source originals are removed only for moves.
     """
     ensure_game_closed(game)
@@ -625,6 +626,9 @@ def transfer(sources, destination, backup_root, *, move=False, rename_folder=Fal
             if archive.testzip() is not None or any(digest(archive.read(p.name)) != r['sha256']
                                                   for p, r in zip(sources, records, strict=True)):
                 raise ValueError('Sicherungsprüfung fehlgeschlagen.')
+        prefix = game_format(game)['label'].replace(' ', '')
+        prune_backups(backup_root, re.escape(prefix) + r'-\d{8}-\d{6}-[0-9a-f]{8}\.zip',
+                      protected=(backup,))
         ensure_game_closed(game)
         if rename_folder:
             _rename_profile(parent, destination, sources, staging, records, backup)

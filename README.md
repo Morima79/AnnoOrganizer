@@ -68,7 +68,7 @@ Select **Bundled demo** explicitly, then press **Generate**. A startup notice id
 | Anno 1800 | 3 different seeds | 5 layouts across all four regions |
 | Anno 1404 | 3 saves: original, Venice, History Edition | Not implemented |
 
-The sample files total approximately **7.4 MB**. They are copies selected from the project owner's files. A demo run reads only the bundled examples and writes to `<configured output>/demo/`; it does not scan your personal game folders. See [117 examples](anno117/demo/README.md), [1800 examples](anno1800/demo/README.md), [1404 examples](anno1404/demo/README.md).
+The sample files total approximately **7.4 MB**. They are copies selected from the project owner's files. A demo run reads only the bundled examples and writes to a separate demo area in local AppData; it does not scan your personal game folders. See [117 examples](anno117/demo/README.md), [1800 examples](anno1800/demo/README.md), [1404 examples](anno1404/demo/README.md).
 
 ## Desktop interface
 
@@ -137,7 +137,7 @@ packaging/                Windows package instructions
 docs/                     Detailed documentation (English/German)
 ```
 
-Generated galleries use `stamps/stamp-gallery.html` and `reports/map-gallery.html` beneath the configured output directory. Logs are stored in `logs/`. Stamp names and folders from the game library retain their original names. Existing output using older German filenames is preserved; new output uses the English paths.
+Generated galleries use `stamps/stamp-gallery.html` and `reports/map-gallery.html` beneath the configured output directory. With no explicit log path, logs are stored in local AppData. Stamp names and folders from the game library retain their original names. Existing output using older German filenames is preserved; new output uses the English paths.
 
 ## Development
 

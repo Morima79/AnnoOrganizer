@@ -11,10 +11,10 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 import sys
-from anno_settings import settings_for, protect_output
+from anno_settings import settings_for, protect_output, output_cache_directory
 from anno_execution import checkpoint, report_progress
 from anno_output_lock import reserve_paths
-from anno_output_transaction import temporary_directory, publish_files
+from anno_output_transaction import temporary_directory, cached_report_file, publish_report_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
 from anno_map_markers import special_island_data, draw_markers, draw_owned_flag, landscape_sheet
@@ -927,9 +927,8 @@ def publish(stage, output, workbook):
     pairs = [(image, images / image.name) for image in (stage / 'map-images').glob('*.png')
              if not (images / image.name).is_file() or image.read_bytes() != (images / image.name).read_bytes()]
     pairs.append((stage / 'report.xlsx', workbook))
-    pairs.extend((stage / name, output / name) for name in
-                 ('map-gallery.html', 'anno-scan.json', 'anno-maps.jsonl', 'anno1800-statistics.json'))
-    publish_files(pairs, stage / 'previous')
+    pairs.append((stage / 'map-gallery.html', output / 'map-gallery.html'))
+    publish_report_files('anno1800', stage, output, pairs)
 
 
 def configure(settings):
@@ -962,7 +961,7 @@ def main(argv=None, *, settings=None):
     parser.add_argument('--account', type=Path, default=ACCOUNT, help='Ordner des Spielkontos')
     parser.add_argument('--archive', type=Path, default=ARCHIVE, help='Ordner der Save-Kopien')
     parser.add_argument('--game-data', type=Path, default=GAME, help='maindata der Anno-Installation')
-    parser.add_argument('--output', type=Path, default=CONFIG.report_output, help='Ordner für Galerie, Bilder und Zwischendaten')
+    parser.add_argument('--output', type=Path, default=CONFIG.report_output, help='Ordner für Galerie, Bilder und Excel')
     parser.add_argument('--excel', type=Path, help='Excel-Ziel innerhalb des Ausgabeordners')
     parser.add_argument('--rescan', action='store_true', help='Zwischendaten ignorieren')
     parser.add_argument('--render-only', action='store_true', help='Beide Berichte aus vorhandenen Zwischendaten schreiben')
@@ -970,9 +969,11 @@ def main(argv=None, *, settings=None):
     if opts.render_only and opts.rescan:
         parser.error('--render-only und --rescan sind Alternativen.')
     ACCOUNT, ARCHIVE, GAME = (path.resolve() for path in (opts.account, opts.archive, opts.game_data))
-    with reserve_paths([CONFIG.output, opts.output, CONFIG.log_output]):
+    report_cache = output_cache_directory('anno1800', 'reports', opts.output)
+    with reserve_paths([CONFIG.output, opts.output, CONFIG.log_output, report_cache]):
         CONFIG.validate('analyze')
         protect_output(opts.output, CONFIG.all_sources()+[opts.account,opts.archive,opts.game_data])
+        protect_output(report_cache, CONFIG.all_sources()+[opts.account,opts.archive,opts.game_data])
         output = opts.output.resolve()
         target = excel_target(output, opts.excel)
         if not target.is_relative_to(output) or target.suffix.lower() != '.xlsx':
@@ -988,9 +989,10 @@ def main(argv=None, *, settings=None):
         excel_locks = (target.parent/('~$'+target.name), target.parent/('~$'+target.name[2:]))
         if any(lock.exists() for lock in excel_locks):
             raise ValueError('Bitte die Arbeitsmappe in Excel schliessen.')
-        scan_path = output/'anno-scan.json'
-        maps_path = output/'anno-maps.jsonl'
-        with (output/'.anno-analysis.lock').open('a+b') as lock:
+        scan_path = cached_report_file('anno1800', output, 'anno-scan.json')
+        maps_path = cached_report_file('anno1800', output, 'anno-maps.jsonl')
+        report_cache.mkdir(parents=True, exist_ok=True)
+        with (report_cache/'analysis.lock').open('a+b') as lock:
             lock.seek(0)
             try:
                 msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
@@ -1023,7 +1025,7 @@ def main(argv=None, *, settings=None):
                           source=f"{row['source']}: {row['path']}", profile=profile_name(row['source'], row['path']),
                           seed=dict(settings)[('GameSeed',)], stamp=row['stamp'], play_ms=row['play_ms'], live=row['source']=='Spielkonto')
                      for settings, saves in groups for row in saves],
-                    FileDBStatistics('anno1800', GAME, index_game), output/'anno1800-statistics.json', zone, opts.rescan,
+                    FileDBStatistics('anno1800', GAME, index_game), cached_report_file('anno1800', output, 'anno1800-statistics.json'), zone, opts.rescan,
                     cache_only=opts.render_only)
                 (stage/'anno1800-statistics.json').write_text(json.dumps(statistics_cache,ensure_ascii=False),encoding='utf-8')
                 excel_rows = render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profiles, statistics)

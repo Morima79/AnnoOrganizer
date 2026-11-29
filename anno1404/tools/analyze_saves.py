@@ -10,10 +10,10 @@ import json
 import os
 from pathlib import Path
 import sys
-from anno_settings import settings_for, protect_output
+from anno_settings import settings_for, protect_output, output_cache_directory
 from anno_execution import checkpoint, report_progress
 from anno_output_lock import reserve_paths
-from anno_output_transaction import temporary_directory, publish_files
+from anno_output_transaction import temporary_directory, cached_report_file, publish_report_files
 import anno_game_settings as game_labels
 from anno_gallery import render_gallery
 from anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet
@@ -489,7 +489,7 @@ def read_save(path, stage, output, *, redraw=False, render=True):
 
 def collect(sources, stage, output, refresh):
     try:
-        cache = json.loads((output/CACHE).read_text(encoding='utf-8'))
+        cache = json.loads(cached_report_file('anno1404', output, CACHE).read_text(encoding='utf-8'))
     except (OSError, ValueError):
         cache = {}
     # Version 5 already has complete metadata; version 6 can omit historical PNGs.
@@ -522,8 +522,10 @@ def collect(sources, stage, output, refresh):
             print(f'{index}/{len(paths)} Dateien geprüft.', flush=True)
         report_progress('scan', index, len(paths))
     if failures:
-        (output/'anno1404-errors.txt').write_text('\n'.join(failures)+'\n', encoding='utf-8')
-        raise ValueError(f'{len(failures)} Spielstände konnten nicht gelesen werden. Siehe anno1404-errors.txt.')
+        diagnostics = output_cache_directory('anno1404', 'reports', output) / 'anno1404-errors.txt'
+        diagnostics.parent.mkdir(parents=True, exist_ok=True)
+        diagnostics.write_text('\n'.join(failures)+'\n', encoding='utf-8')
+        raise ValueError(f'{len(failures)} Spielstände konnten nicht gelesen werden. Siehe {diagnostics}.')
     if not by_content:
         raise ValueError('Keine .sww-Dateien in den Anno-1404-Spielstandordnern gefunden.')
     latest = {}
@@ -665,8 +667,8 @@ def publish(stage, output):
     images.mkdir(exist_ok=True)
     pairs = [(source, images / source.name) for source in (stage / 'map-images').glob('*.png')]
     pairs.extend((stage / name, output / name) for name in
-                 (XLSX, HTML, CACHE, 'anno1404-statistics.json'))
-    publish_files(pairs, stage / 'previous')
+                 (XLSX, HTML))
+    publish_report_files('anno1404', stage, output, pairs)
 
 
 def configure(settings):
@@ -694,13 +696,16 @@ def main(argv=None, *, settings=None):
     parser.add_argument('--output', type=Path, default=CONFIG.report_output)
     parser.add_argument('--rescan', action='store_true')
     args = parser.parse_args(argv)
-    with reserve_paths([CONFIG.output, args.output, CONFIG.log_output]):
+    report_cache = output_cache_directory('anno1404', 'reports', args.output)
+    with reserve_paths([CONFIG.output, args.output, CONFIG.log_output, report_cache]):
         CONFIG.validate('analyze')
         protect_output(args.output, CONFIG.all_sources()+(args.save_folder or []))
+        protect_output(report_cache, CONFIG.all_sources()+(args.save_folder or []))
         output = args.output.resolve()
         output.mkdir(parents=True, exist_ok=True)
         sources = sorted(set(source_folders()) | {p.resolve() for p in (args.save_folder or [])})
-        with (output/'.anno-1404.lock').open('a+b') as lock:
+        report_cache.mkdir(parents=True, exist_ok=True)
+        with (report_cache/'analysis.lock').open('a+b') as lock:
             try:
                 msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError as error:
@@ -713,7 +718,7 @@ def main(argv=None, *, settings=None):
                     [dict(campaign=campaign_key(save), path=Path(save['path']), source=save['name'],
                           profile=', '.join(save['profiles']), seed=save['seed'], stamp=save['timestamp'], play_ms=save['duration'])
                      for save in saves], Statistics1404(read_archive, unpack, binary_fields, metadata_tree),
-                    output/'anno1404-statistics.json', ZoneInfo(CONFIG.zone), args.rescan)
+                    cached_report_file('anno1404', output, 'anno1404-statistics.json'), ZoneInfo(CONFIG.zone), args.rescan)
                 (stage/'anno1404-statistics.json').write_text(json.dumps(statistics_cache,ensure_ascii=False),encoding='utf-8')
                 payload = report(saves, count, sources, statistics)
                 report_progress('reports')
@@ -724,6 +729,7 @@ def main(argv=None, *, settings=None):
                         raise ValueError('Excel-Datei ist unvollständig.')
                 publish(stage, output)
             (output/'anno1404-errors.txt').unlink(missing_ok=True)
+            (report_cache/'anno1404-errors.txt').unlink(missing_ok=True)
         print(payload['note'])
         print('Editionen: ' + ', '.join(f'{k} ({v})' for k, v in sorted(payload['editions'].items())))
         print(f'Excel, HTML und Kartenbilder: {output}')

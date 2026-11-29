@@ -57,7 +57,7 @@ Der neue Name gilt für alle angezeigten Saves und daraus künftig erzeugte Spie
 
 Warten, bis die Erfolgsmeldung erscheint. Danach sind Auswahl und Namensfelder für die nächste Aktion geleert. Das Spiel starten, einen bearbeiteten Save laden und das manuelle Speicherfenster öffnen. Prüfen, ob Profil und Prätor-/Spielername stimmen und der neue Save im gewünschten Profil landet. Der Namensvorschlag beim manuellen Speichern richtet sich nach dem Speicherprofil; den einzelnen neuen Save kannst du im Spiel anders benennen.
 
-Vor jeder Bearbeitung entsteht im angezeigten Sicherungsordner eine geprüfte ZIP-Sicherung der ausgewählten Originale mit einem SHA-256-Manifest. Standardmässig liegt sie im Windows-Benutzerordner unter **AppData/Local/AnnoOrganizer/save-backups**. Die Sicherung bleibt auch nach erfolgreicher Bearbeitung erhalten.
+Vor jeder Bearbeitung entsteht im angezeigten Sicherungsordner eine geprüfte ZIP-Sicherung der ausgewählten Originale mit einem SHA-256-Manifest. Standardmässig liegt sie im Windows-Benutzerordner unter **AppData/Local/AnnoOrganizer/save-backups**. Pro Spiel und Sicherungsordner bleiben die zehn neuesten automatischen Sicherungen erhalten; nach Prüfung einer neuen Sicherung werden ältere überzählige Sicherungen gelöscht.
 
 Für eine Wiederherstellung Spiel schliessen und Cloud-Synchronisierung beachten. Die passende ZIP anhand von Datum und Manifest auswählen, zunächst in einen separaten Ordner entpacken und die Original-Saves den im Manifest angegebenen Quellpfaden zuordnen. Nach einer Profilumbenennung den ursprünglichen Profilordner bei Bedarf direkt unter dem Konto wieder anlegen. Erst dann die Originale zurückkopieren; vorhandene Dateien vor einem bewussten Ersetzen separat sichern.
 

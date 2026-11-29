@@ -11,7 +11,7 @@ def demo_settings(settings, project):
         raise ValueError('Die mitgelieferten Demodateien fehlen: ' + str(demo))
     configured = copy.copy(settings)
     data = dict(settings.data)
-    data['output'] = str(settings.output / 'demo')
+    data['output'] = str(settings.demo_output)
     for key in ('report_output', 'stamp_output', 'log_output'):
         data.pop(key, None)
     if settings.game == 'anno1404':

@@ -6,6 +6,10 @@ The desktop interface configures and runs the existing Anno 117, 1800 and 1404 t
 
 While a job is running, the application uses a wait cursor and restores the normal cursor after completion, cancellation or failure. During generation the status shows the current phase and its completed/total count, for example **Processing saves · 123 of 353**. The progress bar refers to that phase rather than the whole batch. Reading map data, creating map variants, reading statistics and processing stamps have separate counters; preparation and writing reports remain indeterminate when no useful total exists. Anno 1404 reads all save metadata but renders only the newest save per displayed map variant. Historical saves still contribute to filtering, campaign history and statistics. Compatible metadata from cache version 5 is reused; version 6 also permits historical entries without PNGs, and missing displayed images are regenerated.
 
+Gallery outputs contain only HTML, Excel and required images. Internal metadata, caches and locks are stored in local AppData, separately for each game and output target. Automatic settings backups are stored under `%LOCALAPPDATA%/AnnoOrganizer/backups/settings/<configuration>/`; only the ten newest backups per configuration are kept, with older backups deleted after a successful save.
+
+The required **Root output folder** supplies the default `reports` and `stamps` destinations. Internal working data and demos use local AppData. Leaving **Logs** blank uses the per-game/per-output log directory in AppData; an explicit log path is preserved.
+
 ## Portable Windows package
 
 Download the Windows x64 ZIP from the [releases](https://github.com/Morima79/AnnoOrganizer/releases/latest), extract the entire archive and open **AnnoOrganizer.exe**. Keep `_internal/` beside it. Python and runtime packages are included; the target machine needs neither Python, pip nor an installer. The package targets Windows 10/11 x64. It is unsigned, so Windows may show a SmartScreen reputation warning. Check the source and SHA-256 checksum; signing is a separate step. No security barriers are bypassed and no automatic updates are installed.
@@ -30,7 +34,7 @@ Opening a game for the first time automatically creates its `settings.json`. Win
 
 Choose the desired game on the left, review detected paths and press **Generate**. **Maps and Excel** is selected without a saved choice. Missing installations or input folders must be supplied in the fields; the error identifies the affected path. Existing settings and selected external files remain unchanged.
 
-**Bundled demo** remains a separate action that reads bundled examples only. Starting it shows a notice with the demo output folder and explains that personal galleries will not be updated. Status explicitly says **Generating demo** during the run. Normal exports and **Update all galleries** do not show this notice. Anno 117 and 1800 require their game resources for demos too. The Anno 1404 demo requires no game installation. Demo outputs stay under `<output>/demo/`.
+**Bundled demo** remains a separate action that reads bundled examples only. Starting it shows a notice with the demo output folder and explains that personal galleries will not be updated. Status explicitly says **Generating demo** during the run. Normal exports and **Update all galleries** do not show this notice. Anno 117 and 1800 require their game resources for demos too. The Anno 1404 demo requires no game installation. Demo outputs stay in local AppData, separately for each game and root output folder.
 
 The absolute output destination is displayed before starting. The window stays responsive while processing; inputs, game/language selection, tabs and other action buttons are disabled. **Cancel** and read-only access to existing galleries remain available. Galleries open in the default browser. No private data is uploaded.
 
@@ -64,7 +68,7 @@ The **Inputs** and **Outputs and time zone** tabs contain game-specific fields. 
 
 **Time zone** controls report timestamps and normally needs no changes. `Europe/Zurich` suits Switzerland, including daylight saving time. Other IANA time zones remain configurable for other regions or existing configurations. Anno 1404 map galleries use local Windows time for file timestamps; statistics use the configured time zone.
 
-**Generate uses displayed values without saving the personal configuration.** Each job receives a temporary configuration copy with the same resolved path destinations. That copy is removed after the process exits. Demo runs stay under `<output>/demo/` and ignore separate personal report, stamp and log destinations.
+**Generate uses displayed values without saving the personal configuration.** Each job receives a temporary configuration copy with the same resolved path destinations. That copy is removed after the process exits. Demo runs stay under the separate demo area in local AppData and ignore separate personal report, stamp and log destinations.
 
 New GUI files are created under `%LOCALAPPDATA%/AnnoOrganizer/<game>/settings.json`, with new outputs in `AnnoOrganizer/Anno <number>/` under the detected Documents folder. GUI preferences are stored in `gui.json` alongside game directories. Upgrades never overwrite existing settings or personal paths. Console launchers retain their existing defaults. To explicitly choose another GUI data directory:
 

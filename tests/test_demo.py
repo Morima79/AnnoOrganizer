@@ -37,7 +37,8 @@ class DemoTests(unittest.TestCase):
             self.assertEqual(filename.read_bytes(), before)
             self.assertEqual(demo.path('account'), ROOT / 'anno117/demo/saves')
             self.assertEqual(demo.path('stamps'), ROOT / 'anno117/demo/stamps')
-            self.assertEqual(demo.output, (root / 'my-output/demo').resolve())
+            self.assertEqual(demo.output, settings.demo_output)
+            self.assertFalse(demo.output.is_relative_to(settings.output))
             self.assertEqual(demo.data['custom_option'], data['custom_option'])
             self.assertFalse(demo.output.exists())
 

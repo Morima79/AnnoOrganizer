@@ -143,7 +143,7 @@ class DesktopApp:
             return
         for key, variable in self.fields.items():
             value = variable.get().strip()
-            if value or key in self.document.data:
+            if value or key in self.document.data or key == 'output':
                 self.document.data[key] = value
         if self.game == 'anno1404':
             self.document.data['save_folders'] = [field.get().strip() for field in self.folder_fields
@@ -364,7 +364,7 @@ class DesktopApp:
         if self.document is not None:
             try:
                 view = self.draft_view()
-                path = (view.output / 'demo' if self.action.get() == 'demo' else
+                path = (view.demo_output if self.action.get() == 'demo' else
                         view.report_output if self.action.get() == 'analyze' else view.stamp_output)
             except Exception:
                 pass
@@ -772,7 +772,7 @@ class DesktopApp:
             if self.action.get() == 'demo':
                 self.apply_busy()
                 self.status_label.configure(text=self.status_text())
-                self.notify_demo(view.output / 'demo')
+                self.notify_demo(view.demo_output)
             self.client.start(self.game, self.action.get(), document.path)
             self.apply_busy()
             self.status_label.configure(text=self.status_text())
@@ -869,10 +869,10 @@ class DesktopApp:
         try:
             view = self.draft_view()
             candidates = [(self.t('map_gallery'), view.report_output / 'map-gallery.html'),
-                          (self.t('demo_map_gallery'), view.output / 'demo/reports/map-gallery.html')]
+                          (self.t('demo_map_gallery'), view.demo_output / 'reports/map-gallery.html')]
             if self.game != 'anno1404':
                 candidates += [(self.t('stamp_gallery'), view.stamp_output / 'stamp-gallery.html'),
-                               (self.t('demo_stamp_gallery'), view.output / 'demo/stamps/stamp-gallery.html')]
+                               (self.t('demo_stamp_gallery'), view.demo_output / 'stamps/stamp-gallery.html')]
             result, seen = [], set()
             for label, path in candidates:
                 if path.is_file() and path not in seen:
@@ -910,7 +910,7 @@ class DesktopApp:
             view = self.draft_view()
             filename = self.game + '-map-seeds.xlsx'
             candidates = [(self.t('report'), view.report_output / filename),
-                          (self.t('demo_report'), view.output / 'demo/reports' / filename)]
+                          (self.t('demo_report'), view.demo_output / 'reports' / filename)]
             reports, seen = [], set()
             for label, path in candidates:
                 if path.is_file() and path not in seen:
@@ -965,7 +965,7 @@ class DesktopApp:
             elif self.last_result and self.last_result.get('galleries'):
                 path = Path(self.last_result['galleries'][0]).parent
             else:
-                path = (view.output / 'demo' if self.action.get() == 'demo' else
+                path = (view.demo_output if self.action.get() == 'demo' else
                         view.report_output if self.action.get() == 'analyze' else view.stamp_output)
             if not path.is_dir():
                 messagebox.showinfo(self.t('open_output'), self.t('missing_output'), parent=self.root)

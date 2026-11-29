@@ -358,6 +358,15 @@ class DesktopUITests(unittest.TestCase):
         self.assertEqual(saved['result']['status'], 'failed')
         self.assertIsNone(self.app.snapshot)
 
+    def test_blank_root_is_rejected_and_blank_logs_use_appdata(self):
+        self.app.fields['log_output'].set('')
+        view = self.app.draft_view()
+        self.assertFalse(view.log_output.is_relative_to(view.output))
+        self.app.fields['output'].set('')
+        self.app.collect()
+        with self.assertRaisesRegex(ValueError, 'nicht leere'):
+            self.app.document.view()
+
     def test_reports_resolve_separate_and_demo_destinations_and_open_with_windows(self):
         self.assertTrue(self.app.report_button.instate(['disabled']))
         self.assertEqual(self.app.report_choice.winfo_manager(), '')
@@ -366,7 +375,7 @@ class DesktopUITests(unittest.TestCase):
             self.app.fields['report_output'].set(str(self.folder / game / 'Separate Reports'))
             view = self.app.draft_view()
             paths = [view.report_output / (game + '-map-seeds.xlsx'),
-                     view.output / 'demo/reports' / (game + '-map-seeds.xlsx')]
+                     view.demo_output / 'reports' / (game + '-map-seeds.xlsx')]
             for number, path in enumerate(paths):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b'workbook fixture')
@@ -485,7 +494,7 @@ class DesktopUITests(unittest.TestCase):
         self.app.fields['stamp_output'].set(str(self.folder / 'Separate Stamps'))
         view = self.app.draft_view()
         pages = [view.report_output / 'map-gallery.html', view.stamp_output / 'stamp-gallery.html',
-                 view.output / 'demo/reports/map-gallery.html', view.output / 'demo/stamps/stamp-gallery.html']
+                 view.demo_output / 'reports/map-gallery.html', view.demo_output / 'stamps/stamp-gallery.html']
         for page in pages:
             page.parent.mkdir(parents=True, exist_ok=True)
             page.write_text('<html>existing gallery</html>', encoding='utf-8')
@@ -590,7 +599,7 @@ class DesktopUITests(unittest.TestCase):
         self.app.action.set('demo')
         self.app.generate()
         self.notice.assert_called_once()
-        self.assertIn(str(self.app.document.view().output / 'demo'), self.notice.call_args.args[1])
+        self.assertIn(str(self.app.document.view().demo_output), self.notice.call_args.args[1])
         self.assertIn('Demo', self.app.status_text())
         self.assertTrue(self.app.generate_button.instate(['disabled']))
         self.assertEqual(self.app.document.path.read_bytes(), self.original_configs['anno1404'])

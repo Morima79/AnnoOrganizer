@@ -57,7 +57,7 @@ The new name applies to every listed save and future saves created from them. Fi
 
 Wait for the success message. The selection and name fields are then cleared for the next action. Start the game, load an edited save and open the manual save window. Check the profile and praetor/player name and confirm that a new save appears in the intended profile. The manual save-name suggestion follows the save profile; you can give the individual new save a different name in the game.
 
-Before every edit, a verified ZIP backup of the selected originals, including a SHA-256 manifest, is created in the displayed backup folder. By default, this is **AppData/Local/AnnoOrganizer/save-backups** inside your Windows user folder. Backups remain available after successful editing.
+Before every edit, a verified ZIP backup of the selected originals, including a SHA-256 manifest, is created in the displayed backup folder. By default, this is **AppData/Local/AnnoOrganizer/save-backups** inside your Windows user folder. The ten newest automatic backups per game and backup folder are retained; older backups are deleted after a new backup has been verified.
 
 To restore a backup, close the game and account for cloud synchronisation. Choose the appropriate ZIP by its date and manifest, extract it into a separate folder first, and match the original saves to the source paths recorded in the manifest. Following a profile rename, recreate the original profile folder directly inside the account if needed. Then copy the originals back; separately preserve existing files before deliberately replacing them.
 

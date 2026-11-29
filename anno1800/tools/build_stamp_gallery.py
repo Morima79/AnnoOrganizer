@@ -4,7 +4,7 @@ import sys
 from anno_settings import settings_for, protect_output
 from anno_execution import checkpoint, report_progress
 from anno_output_lock import output_paths, reserve_paths
-from anno_output_transaction import stamp_transaction
+from anno_output_transaction import stamp_transaction, stamp_metadata
 from anno_gallery import render_gallery
 CONFIG = None
 
@@ -201,7 +201,7 @@ def packids(a):
     return packs
 
 def build_shapes(entries,assets,index,changed):
-    cachefile=CACHE/'footprints.json';shapes=json.loads(cachefile.read_text(encoding='utf-8')) if cachefile.exists() and not changed else {}
+    cachefile=stamp_metadata(CONFIG, 'footprints.json');shapes=json.loads(cachefile.read_text(encoding='utf-8')) if cachefile.exists() and not changed else {}
     wanted=set()
     resident=index_resident(GAME,CACHE)
     for e in entries:
@@ -232,16 +232,15 @@ def build_shapes(entries,assets,index,changed):
             b['points']=[(b['pos'][0]+x*c-y*s,b['pos'][1]+x*s+y*c) for x,y in pts]
     return dict(unresolved)
 
-def archive_old(old,current):
+def remove_obsolete(old,current):
     live={r[k] for r in current for k in ['png','thumb']}
-    archive=(CONFIG.stamp_output)/'backups'/'gallery'/datetime.datetime.now().strftime('%Y-%m-%d %H-%M-%S-%f')
     for row in old:
         for key in ['png','thumb']:
             relative=row[key]
             if relative in live:continue
-            source=((CONFIG.stamp_output)/relative).resolve();destination=(archive/source.relative_to(OUT.resolve())).resolve()
-            assert source.is_relative_to(OUT.resolve()) and destination.is_relative_to(archive.resolve())
-            if source.is_file():destination.parent.mkdir(parents=True,exist_ok=True);source.rename(destination)
+            source=((CONFIG.stamp_output)/relative).resolve()
+            assert source.is_relative_to(OUT.resolve())
+            if source.is_file():source.unlink()
 
 def configure(settings):
     """Bind one explicit configuration within this game worker process."""
@@ -255,7 +254,7 @@ def configure(settings):
     GAME = settings.path('game_data')
     LIB = settings.path('stamps')
     OUT = settings.stamp_output / 'library'
-    CACHE = settings.report_output / 'stamp-gallery'
+    CACHE = settings.stamp_cache
 
 
 def run(settings, *, rescan=False):
@@ -314,7 +313,7 @@ def _generate(*, settings=None):
         if a.findtext('Template')!='UplayProduct':continue
         identity=a.findtext('Values/Standard/ID','')+' '+a.findtext('Values/Standard/Name','')
         for kind,n in re.findall(r'(c?dlc)0*(\d+)',identity,re.I):packnames.setdefault(kind.lower()+str(int(n)).zfill(2),labels[g])
-    inventoryfile=CACHE/'inventory.json';old=json.loads(inventoryfile.read_text(encoding='utf-8')) if inventoryfile.exists() else [];by_path={e['png']:e for e in old}
+    inventoryfile=stamp_metadata(CONFIG, 'inventory.json');old=json.loads(inventoryfile.read_text(encoding='utf-8')) if inventoryfile.exists() else [];by_path={e['png']:e for e in old}
     renderhash=sha(Path(__file__))+sha(Path(__file__).with_name('anno_stamp_blueprint.py'));manifest=[];thumbs=OUT/'_thumbnails';thumbs.mkdir(exist_ok=True);used=set();rendered=0
     report_progress('stamps', 0, len(entries))
     for i,e in enumerate(entries):
@@ -351,7 +350,7 @@ def _generate(*, settings=None):
     report_progress('reports')
     assert {p:sha(p) for p in LIB.rglob('*') if p.is_file()}==snapshot,'Stempelbibliothek wurde waehrend des Lesens geaendert.'
     checkpoint()
-    archive_old(old,manifest);write_gallery(manifest)
+    remove_obsolete(old,manifest);write_gallery(manifest)
     inventoryfile.write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
     (CACHE/'source-checksums.json').write_text(json.dumps({str(p.relative_to(LIB)):v for p,v in snapshot.items()},ensure_ascii=False,indent=2),encoding='utf-8')
     for p in used:

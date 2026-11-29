@@ -1,5 +1,6 @@
 """Stage gallery outputs outside OneDrive and retain failed-publication recovery."""
 from contextlib import contextmanager
+from html.parser import HTMLParser
 import errno
 import hashlib
 import json
@@ -8,6 +9,20 @@ from pathlib import Path
 import shutil
 import stat
 import tempfile
+from urllib.parse import unquote, urlsplit
+from anno_settings import output_cache_directory
+
+
+REPORT_CACHE_FILES = {
+    'anno117': ('anno117-scan.json', 'anno117-maps.json', 'anno117-statistics.json'),
+    'anno1800': ('anno-scan.json', 'anno-maps.jsonl', 'anno1800-statistics.json'),
+    'anno1404': ('.anno-1404-cache.json', 'anno1404-statistics.json'),
+}
+REPORT_LOCK_FILES = {'anno117': '.anno117-analysis.lock',
+                     'anno1800': '.anno-analysis.lock', 'anno1404': '.anno-1404.lock'}
+STAMP_CACHE_FILES = ('inventory.json', 'footprints.json', 'game-signature.json',
+                     'rda-index.json', 'resident-index.json', 'object-definitions.json', 'source-checksums.json',
+                     'analysis.json', 'assets.xml', 'texts_german.xml', 'templates.xml')
 
 
 class RecoveryError(OSError):
@@ -94,7 +109,36 @@ def restore_files(journal):
     return failures
 
 
-def publish_files(pairs, backup_root):
+def obsolete_map_images(html, output):
+    """Find unused generated PNGs, including ownership variants referenced by data attributes."""
+    images = Path(output) / 'map-images'
+    if not images.exists():
+        return []
+    if images.is_symlink() or getattr(images.lstat(), 'st_file_attributes', 0) & 0x400:
+        raise ValueError('Kartenbildordner darf keine Verknüpfung sein: ' + str(images))
+    live = set()
+
+    class References(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            for key, value in attrs:
+                if value is None or not (key in ('href', 'src') or key.startswith('data-')):
+                    continue
+                if not value.startswith(('map-images/', './map-images/')):
+                    continue
+                url = urlsplit(value)
+                if not url.scheme and not url.netloc:
+                    path = Path(unquote(url.path))
+                    if path.parent == Path('map-images'):
+                        live.add(os.path.normcase(path.name))
+
+    References().feed(html)
+    return [path for path in images.iterdir()
+            if path.suffix.lower() == '.png' and os.path.normcase(path.name) not in live
+            and path.is_file() and not path.is_symlink()
+            and not getattr(path.lstat(), 'st_file_attributes', 0) & 0x400]
+
+
+def publish_files(pairs, backup_root, removals=()):
     """Publish map files with recovery data kept outside the final output tree."""
     backup_root.mkdir(parents=True)
     journal = []
@@ -105,6 +149,12 @@ def publish_files(pairs, backup_root):
                 shutil.copy2(target, backup)
             journal.append((target, backup))
             replace_file(source, target)
+        # Remove obsolete images only after the new reports have been published.
+        for target in removals:
+            backup = backup_root / str(len(journal))
+            shutil.copy2(target, backup)
+            journal.append((target, backup))
+            target.unlink()
     except BaseException as original:
         failures = restore_files(journal)
         if failures:
@@ -116,6 +166,29 @@ def publish_files(pairs, backup_root):
             raise RecoveryError('Wiederherstellung unvollständig. Sicherungsdaten bleiben erhalten: '
                                 + str(backup_root.parent)) from original
         raise
+
+
+def cached_report_file(game, output, name):
+    """Read existing output-local metadata until successful publication migrates it."""
+    if name not in REPORT_CACHE_FILES[game]:
+        raise ValueError('Unknown report cache file: ' + str(name))
+    target = output_cache_directory(game, 'reports', output) / name
+    return target if target.is_file() else Path(output) / name
+
+
+def publish_report_files(game, stage, output, pairs):
+    """Publish deliverables and internal state together, then remove legacy state."""
+    cache = output_cache_directory(game, 'reports', output)
+    cache.mkdir(parents=True, exist_ok=True)
+    html = (stage / 'map-gallery.html').read_text(encoding='utf-8')
+    unused = set(obsolete_map_images(html, stage))
+    pairs = [(source, target) for source, target in pairs if source not in unused]
+    pairs.extend((stage / name, cache / name) for name in REPORT_CACHE_FILES[game])
+    removals = obsolete_map_images(html, output)
+    removals.extend(Path(output) / name for name in
+                    (*REPORT_CACHE_FILES[game], REPORT_LOCK_FILES[game])
+                    if (Path(output) / name).is_file())
+    publish_files(pairs, stage / 'previous', removals)
 
 
 def fingerprint(path):
@@ -142,6 +215,28 @@ def files_in(root):
             else:
                 raise ValueError('Unbekannter Dateityp in der Ausgabe: ' + str(path))
     return files
+
+
+def stamp_metadata(settings, name):
+    """Locate stamp-specific metadata in the isolated internal cache."""
+    if name not in ('inventory.json', 'footprints.json'):
+        raise ValueError('Unknown stamp metadata file: ' + str(name))
+    return settings.stamp_cache / name
+
+
+def remove_empty_directory(path):
+    """Remove an empty legacy folder, including a Windows read-only folder."""
+    path = Path(path)
+    if (not path.is_dir() or path.is_symlink()
+            or getattr(path, 'is_junction', lambda: False)() or any(path.iterdir())):
+        return
+    mode = path.stat().st_mode
+    try:
+        path.chmod(mode | stat.S_IWRITE)
+        path.rmdir()
+    except OSError:
+        if path.exists():
+            path.chmod(mode)
 
 
 class StagedTree:
@@ -239,19 +334,35 @@ def stamp_transaction(settings, checkpoint):
     """Preserve references/caches and publish only after complete generation."""
     checkpoint()
     stamp_target = settings.stamp_output.resolve()
-    cache_target = (settings.report_output / 'stamp-gallery').resolve()
+    cache_target = settings.stamp_cache.resolve()
     if stamp_target.is_relative_to(cache_target) or cache_target.is_relative_to(stamp_target):
         raise ValueError('Stempelausgabe und Ressourcen-Cache dürfen sich nicht überschneiden.')
+    legacy_target = settings.report_output / 'stamp-gallery'
+    if legacy_target.exists() and (legacy_target.resolve().is_relative_to(stamp_target)
+                                  or stamp_target.is_relative_to(legacy_target.resolve())):
+        raise ValueError('Stempelausgabe und bisheriger Ressourcen-Cache dürfen sich nicht überschneiden.')
     trees = []
     try:
         stamps = StagedTree(settings.stamp_output, 'stamps')
         trees.append(stamps)
-        cache = StagedTree(settings.report_output / 'stamp-gallery', 'reports/stamp-gallery')
+        cache = StagedTree(cache_target, 'stamp-cache')
         trees.append(cache)
-        data = dict(settings.data, stamp_output=str(stamps.stage), report_output=str(cache.stage.parent))
+        if legacy_target.exists():
+            legacy = StagedTree(legacy_target, 'legacy-cache')
+            trees.append(legacy)
+            for name in STAMP_CACHE_FILES:
+                source, target = legacy.stage / name, cache.stage / name
+                if source.is_file():
+                    if not target.exists():
+                        shutil.copy2(source, target)
+                    source.unlink()
+        data = dict(settings.data, stamp_output=str(stamps.stage))
         staged = type(settings).from_data(settings.game, settings.filename, data)
+        staged._stamp_cache = cache.stage
         yield staged
         publish(trees, checkpoint)
+        # Only remove the legacy folder if it contains no remaining user files.
+        remove_empty_directory(legacy_target)
     finally:
         for tree in reversed(trees):
             tree.cleanup()

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import time
 from uuid import uuid4
+from anno_settings import user_cache_directory, output_cache_directory
 
 _held = ContextVar('anno_reserved_outputs', default=())
 
@@ -27,11 +28,15 @@ def overlaps(first, second):
 
 
 def output_paths(settings, tasks):
-    paths = [settings.output, settings.log_output]
+    paths = [settings.output, settings.work_output, settings.log_output]
     if 'analyze' in tasks:
         paths.append(settings.report_output)
+        paths.append(output_cache_directory(settings.game, 'reports', settings.report_output))
+        if settings.game == 'anno117':
+            paths.append(user_cache_directory(settings.game) / 'terrain-cache')
     if 'stamps' in tasks:
-        paths.extend((settings.stamp_output, settings.report_output / 'stamp-gallery'))
+        paths.extend((settings.stamp_output, settings.stamp_cache,
+                      settings.report_output / 'stamp-gallery'))
     return paths
 
 

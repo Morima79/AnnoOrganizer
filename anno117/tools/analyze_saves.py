@@ -11,10 +11,10 @@ import json
 import os
 from pathlib import Path
 import sys
-from anno_settings import settings_for, protect_output
+from anno_settings import settings_for, protect_output, user_cache_directory, output_cache_directory
 from anno_execution import checkpoint, report_progress
 from anno_output_lock import reserve_paths
-from anno_output_transaction import temporary_directory, publish_files
+from anno_output_transaction import temporary_directory, publish_files, cached_report_file, publish_report_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
 from anno_map_markers import island_role_117, special_island_data, draw_markers, draw_owned_flag, landscape_sheet
@@ -771,9 +771,8 @@ def publish(stage, output):
     images.mkdir(exist_ok=True)
     pairs = [(source, images / source.name) for source in (stage / 'map-images').glob('*.png')]
     pairs.extend((stage / name, output / name) for name in
-                 ('anno117-map-seeds.xlsx', 'map-gallery.html', 'anno117-scan.json',
-                  'anno117-maps.json', 'anno117-statistics.json'))
-    publish_files(pairs, stage / 'previous')
+                 ('anno117-map-seeds.xlsx', 'map-gallery.html'))
+    publish_report_files('anno117', stage, output, pairs)
 
 
 def configure(settings):
@@ -805,17 +804,22 @@ def main(argv=None, *, settings=None):
     args=parser.parse_args(argv)
     from zoneinfo import ZoneInfo
     from anno_excel_export import write_workbook
-    with reserve_paths([CONFIG.output, args.output, CONFIG.log_output]):
+    terrain_cache = user_cache_directory('anno117') / 'terrain-cache'
+    report_cache = output_cache_directory('anno117', 'reports', args.output)
+    with reserve_paths([CONFIG.output, args.output, CONFIG.log_output, terrain_cache, report_cache]):
         CONFIG.validate('analyze')
         protect_output(args.output, CONFIG.all_sources()+[args.account,args.game_data])
+        protect_output(report_cache, CONFIG.all_sources()+[args.account,args.game_data])
+        protect_output(terrain_cache, CONFIG.all_sources()+[args.account,args.game_data])
         output=args.output.resolve()
         output.mkdir(parents=True,exist_ok=True)
         account=args.account.resolve()
-        with (output/'.anno117-analysis.lock').open('a+b') as lock:
+        report_cache.mkdir(parents=True, exist_ok=True)
+        with (report_cache/'analysis.lock').open('a+b') as lock:
             lock.seek(0)
             msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-            saves=scan(account,output/'anno117-scan.json',args.rescan)
-            cache=output/'anno117-maps.json'
+            saves=scan(account,cached_report_file('anno117', output, 'anno117-scan.json'),args.rescan)
+            cache=cached_report_file('anno117', output, 'anno117-maps.json')
             maps=json.loads(cache.read_text(encoding='utf8')) if cache.is_file() and not args.rescan else {}
             with temporary_directory(prefix='.anno117-') as temp:
                 stage=Path(temp)
@@ -826,9 +830,9 @@ def main(argv=None, *, settings=None):
                     [dict(campaign=f"{row['seed']}:{row['campaign_id']}", path=account/name,
                           source=name, profile=profile_name('Spielkonto', name), seed=row['seed'], stamp=row['stamp'], play_ms=row['play'])
                      for name, row in saves.items()], FileDBStatistics('anno117', args.game_data),
-                    output/'anno117-statistics.json', zone, args.rescan)
+                    cached_report_file('anno117', output, 'anno117-statistics.json'), zone, args.rescan)
                 report_progress('assets')
-                map_writer = Maps(args.game_data,cards,output/'terrain-cache')
+                map_writer = Maps(args.game_data,cards,terrain_cache)
                 rows,new_maps=prepare(saves,account,map_writer,zone,maps,statistics)
                 (stage/'anno117-statistics.json').write_text(json.dumps(statistics_cache,ensure_ascii=False),encoding='utf-8')
                 updated_at = datetime.now(zone)

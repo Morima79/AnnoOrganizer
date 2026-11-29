@@ -42,9 +42,9 @@ stamps/stamp-gallery.html    Stempelgalerie bei 117 und 1800
 stamps/library/              Bauplan-PNGs mit den Stempelnamen
 reports/map-gallery.html    Karten-/Spielstandgalerie
 reports/map-images/         Rekonstruierte Karten
-reports/stamp-gallery/      Stempelmetadaten und Ressourcen-Caches
-logs/                       Protokolle des letzten Aufrufs
 ```
+
+Die Galerieausgaben enthalten ausschliesslich HTML, Excel und die benötigten Bilder. Interne Scan-, Karten- und Statistikbestände, Sperrdateien sowie `inventory.json` und `footprints.json` liegen unter `%LOCALAPPDATA%/AnnoOrganizer/cache/<spiel>/`, getrennt nach Galerieart und Ausgabeziel. Die tatsächlichen Windows-AppData-Pfade werden über Windows ermittelt. Der Anno-117-Terrain-Cache liegt unter `%LOCALAPPDATA%/AnnoOrganizer/cache/anno117/terrain-cache/`. Bestehende interne Dateien in der Ausgabe werden bei erfolgreicher Aktualisierung übernommen. Automatische Einstellungsbackups liegen unter `%LOCALAPPDATA%/AnnoOrganizer/backups/settings/<konfiguration>/`; pro Konfiguration bleiben höchstens zehn Sicherungen erhalten. Nach erfolgreichem Speichern werden die ältesten überzähligen Sicherungen gelöscht. Für isolierte Tests kann `ANNOORGANIZER_CACHE_DIR` einen absoluten Cache-Ordner ausserhalb von OneDrive vorgeben.
 
 `--check` prüft die Konfiguration ohne neue Ausgaben. `--no-open` unterdrückt den Browserstart. Eine Datei `settings.<name>.local.json` kann über `--config PFAD` verwendet werden und ist ebenfalls von Git ausgeschlossen.
 
@@ -53,7 +53,7 @@ Ausgabeordner dürfen sich nicht mit Eingaben oder Codeordnern überschneiden. V
 
 ## Demo ohne Pfadkonfiguration
 
-`Launch.cmd` richtet fehlende Python-Pakete und Einstellungen automatisch ein. Die Beispielkonfiguration zeigt bereits auf `./demo/saves` und `./demo/stamps`; bei Anno 1404 steht `save_folders` auf `./demo/saves`. In der Auswahl zuerst **Demo** wählen. Die Demo verwendet diese mitgelieferten Eingaben unabhängig von vorhandenen persönlichen Quellpfaden und schreibt nach `<output>/demo/`. Persönliche Einstellungen werden dafür nicht umgeschrieben.
+`Launch.cmd` richtet fehlende Python-Pakete und Einstellungen automatisch ein. Die Beispielkonfiguration zeigt bereits auf `./demo/saves` und `./demo/stamps`; bei Anno 1404 steht `save_folders` auf `./demo/saves`. In der Auswahl zuerst **Demo** wählen. Die Demo verwendet diese mitgelieferten Eingaben unabhängig von vorhandenen persönlichen Quellpfaden und schreibt in den nach Spiel und Root-Ausgabeordner getrennten Demo-Bereich unter `%LOCALAPPDATA%/AnnoOrganizer/cache/<spiel>/demo/`. Persönliche Einstellungen werden dafür nicht umgeschrieben.
 
 `game_data` darf leer bleiben, wenn Steam oder Ubisoft Connect die Installation auffindbar registriert haben. Ansonsten wird beim Start nur nach dem Spielpfad gefragt; akzeptiert werden der Spielordner und sein `maindata`-Unterordner. Die explizite Eingabe wird für spätere Starts gespeichert. Für 1404 ist kein Spielpfad erforderlich. `--check` fragt nichts ab und legt weder Einstellungen noch Ausgaben an.
 
@@ -74,4 +74,4 @@ Optional lassen sich die Ausgaben getrennt festlegen:
 "log_output": "./logs"
 ```
 
-`output` enthält dann nur die Spielkennung, Aktualisierungssperre und etwaige Demo-Ausgaben. Ohne die optionalen Schlüssel gelten weiterhin `reports`, `stamps` und `logs` unter `output`. Demoläufe ignorieren die getrennten Pfade und bleiben vollständig unter `<output>/demo/`. Eingabepfade und vorhandene Anpassungen bleiben erhalten.
+`output` ist der Root-Ausgabeordner und in der GUI ein Pflichtfeld. Ohne separate Ziele entstehen `reports` und `stamps` darunter. Arbeitsdaten und Demo-Ausgaben liegen in AppData. Ein fehlender, leerer oder nur aus Leerzeichen bestehender `log_output` verwendet den nach Spiel und Ausgabeziel getrennten Logbereich unter `%LOCALAPPDATA%/AnnoOrganizer/cache/<spiel>/logs/`. Ein expliziter Logpfad bleibt erhalten. Demoläufe ignorieren persönliche Bericht-, Stempel- und Logziele. Eingabepfade und vorhandene Anpassungen bleiben erhalten.

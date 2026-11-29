@@ -4,7 +4,7 @@ import sys
 from anno_settings import settings_for, protect_output
 from anno_execution import checkpoint, report_progress
 from anno_output_lock import output_paths, reserve_paths
-from anno_output_transaction import stamp_transaction
+from anno_output_transaction import stamp_transaction, stamp_metadata
 from anno_gallery import render_gallery
 CONFIG = None
 
@@ -27,19 +27,15 @@ RENDER_VERSION=2
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def archive_obsolete(previous,current):
-    """Move only formerly generated files; never touch the game library."""
+def remove_obsolete(previous,current):
+    """Delete only formerly generated files; never touch the game library."""
     live={e[key] for e in current for key in ('png','thumb')}
     old={e[key] for e in previous for key in ('png','thumb')}
-    archive=(CONFIG.stamp_output)/'backups'/'gallery'/datetime.datetime.now().strftime('%Y-%m-%d %H-%M-%S-%f')
     count=0
     for relative in old-live:
         source=((CONFIG.stamp_output)/relative).resolve()
         if not source.is_relative_to(OUT.resolve()) or not source.is_file():continue
-        destination=(archive/source.relative_to(OUT.resolve())).resolve()
-        assert destination.is_relative_to(((CONFIG.stamp_output)/'backups'/'gallery').resolve())
-        destination.parent.mkdir(parents=True,exist_ok=True)
-        source.rename(destination);count+=1
+        source.unlink();count+=1
     return count
 
 def records(raw):
@@ -115,7 +111,7 @@ def configure(settings):
     GAME = settings.path('game_data')
     LIB = settings.path('stamps')
     OUT = settings.stamp_output / 'library'
-    CACHE = settings.report_output / 'stamp-gallery'
+    CACHE = settings.stamp_cache
 
 
 def run(settings, *, rescan=False):
@@ -139,7 +135,7 @@ def _generate(*, settings=None):
     CONFIG.validate('stamps')
     report_progress('assets')
     CACHE.mkdir(parents=True,exist_ok=True);OUT.mkdir(parents=True,exist_ok=True)
-    inventoryfile=CACHE/'inventory.json'
+    inventoryfile=stamp_metadata(CONFIG, 'inventory.json')
     previous=json.loads(inventoryfile.read_text(encoding='utf-8')) if inventoryfile.exists() else []
     previous_by_path={e['png']:e for e in previous}
     # Store the generator version as part of every render fingerprint.
@@ -177,7 +173,7 @@ def _generate(*, settings=None):
         if filenames:wanted[filenames[0][:-4]+'.ifo']=g
         else:unknown.append(g)
     # Blockers are cached as compact JSON so subsequent gallery refreshes are fast.
-    cachefile=CACHE/'footprints.json'
+    cachefile=stamp_metadata(CONFIG, 'footprints.json')
     old=json.loads(cachefile.read_text(encoding='utf-8')) if cachefile.exists() else {}
     signature=[(p.name,p.stat().st_size,p.stat().st_mtime_ns) for p in sorted(GAME.glob('*.rda'))]
     if old.get('signature')==[list(v) for v in signature]:shapes={int(k):v for k,v in old.get('shapes',{}).items() if int(k) in needed}
@@ -249,12 +245,12 @@ def _generate(*, settings=None):
     assert all(p.read_bytes()==b for p,b in snapshot.items()),'Bibliothek wurde waehrend der Erstellung geaendert.'
     assert {p for p in LIB.rglob('*') if p.is_file()}==set(snapshot)
     checkpoint()
-    archived=archive_obsolete(previous,manifest)
+    removed=remove_obsolete(previous,manifest)
     write_gallery(manifest)
     inventoryfile.write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
     for p in paths:
         with Image.open(p) as im:im.verify()
-    print(json.dumps({'stamps':len(entries),'rendered':rendered,'reused':reused,'archived_files':archived,'regions':dict(collections.Counter(e['region'] for e in entries)),'reserve_tiles':reserve_count,'gallery':str((CONFIG.stamp_output)/'stamp-gallery.html'),'library_unchanged':True},ensure_ascii=True),flush=True)
+    print(json.dumps({'stamps':len(entries),'rendered':rendered,'reused':reused,'removed_files':removed,'regions':dict(collections.Counter(e['region'] for e in entries)),'reserve_tiles':reserve_count,'gallery':str((CONFIG.stamp_output)/'stamp-gallery.html'),'library_unchanged':True},ensure_ascii=True),flush=True)
     # The compact blocker cache and manifest are sufficient for inspection.
     assetsfile.unlink();textsfile.unlink();templatesfile.unlink()
 

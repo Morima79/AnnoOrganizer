@@ -2,8 +2,10 @@
 from pathlib import Path
 import copy
 import ctypes
+import hashlib
 import json
 import os
+import re
 import sys
 from zoneinfo import ZoneInfo
 from anno_installation import find_game_data, resolve_game_data
@@ -18,6 +20,59 @@ def documents_folder():
         if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buffer) == 0:
             return Path(buffer.value)
     return Path.home() / 'Documents'
+
+
+def user_cache_directory(game):
+    """Resolve per-game caches in the actual user's local application data."""
+    if game not in GAMES:
+        raise ValueError('Unbekanntes Spiel: ' + str(game))
+    override = os.environ.get('ANNOORGANIZER_CACHE_DIR', '').strip()
+    if override:
+        base = Path(override).expanduser()
+        roots = [Path(os.environ[key]).resolve() for key in
+                 ('OneDrive', 'OneDriveConsumer', 'OneDriveCommercial') if os.environ.get(key)]
+        if not base.is_absolute() or any(base.resolve().is_relative_to(root) for root in roots) or any(
+                part.lower().startswith('onedrive') for part in base.parts):
+            raise ValueError('Cache-Ordner muss absolut und ausserhalb von OneDrive liegen.')
+        return base.resolve() / game
+    if os.name == 'nt':
+        buffer = ctypes.create_unicode_buffer(32768)
+        if ctypes.windll.shell32.SHGetFolderPathW(None, 28, None, 0, buffer) != 0:
+            raise OSError('LocalAppData konnte nicht ermittelt werden.')
+        base = Path(buffer.value)
+    else:
+        base = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache')
+    return base / 'AnnoOrganizer' / 'cache' / game
+
+
+def output_cache_directory(game, kind, output):
+    """Keep internal state separate for every game, gallery kind and output target."""
+    if kind not in ('reports', 'stamps', 'logs', 'demo', 'work'):
+        raise ValueError('Unknown gallery cache kind: ' + str(kind))
+    identity = os.path.normcase(str(Path(output).resolve()))
+    key = hashlib.sha256(identity.encode('utf-8')).hexdigest()[:24]
+    root = user_cache_directory(game)
+    if kind == 'work':
+        root = root.parent
+    return root / kind / key
+
+
+def prune_backups(directory, pattern, *, keep=10, protected=()):
+    """Retain the newest automatic backups in one explicitly named series."""
+    directory = Path(directory)
+    protected = {Path(path).resolve() for path in protected}
+    files = [path for path in directory.iterdir()
+             if re.fullmatch(pattern, path.name) and path.is_file()
+             and not path.is_symlink() and not getattr(path, 'is_junction', lambda: False)()]
+    files.sort(key=lambda path: (path.stat().st_mtime_ns, path.name), reverse=True)
+    retained = {path for path in files if path.resolve() in protected}
+    for path in files:
+        if path in retained:
+            continue
+        if len(retained) < keep:
+            retained.add(path)
+        else:
+            path.unlink()
 
 
 def initialize_settings(destination, example):
@@ -79,7 +134,20 @@ class Settings:
 
     @property
     def log_output(self):
-        return self.path('log_output') or self.output / 'logs'
+        return self.path('log_output') or output_cache_directory(self.game, 'logs', self.output)
+
+    @property
+    def demo_output(self):
+        return output_cache_directory(self.game, 'demo', self.output)
+
+    @property
+    def work_output(self):
+        return output_cache_directory(self.game, 'work', self.output)
+
+    @property
+    def stamp_cache(self):
+        return getattr(self, '_stamp_cache', None) or output_cache_directory(
+            self.game, 'stamps', self.stamp_output)
 
     def expand(self, value):
         if not isinstance(value, str) or not value.strip():
@@ -90,6 +158,8 @@ class Settings:
 
     def path(self, key):
         value = self.values.get(key)
+        if isinstance(value, str) and not value.strip():
+            return None
         if key == 'game_data':
             return resolve_game_data(self.expand(value), self.game) if value else find_game_data(self.game)
         return self.expand(value) if value else None
@@ -117,12 +187,17 @@ class Settings:
             marker = 'config.rda' if self.game == 'anno117' else 'data0.rda'
             if game is None or not (game / marker).is_file():
                 raise ValueError(f'{self.game}: game_data muss auf maindata mit {marker} zeigen.')
-        marker = self.output / '.annoorganizer-game.json'
-        if marker.exists():
-            data = json.loads(marker.read_text(encoding='utf-8'))
-            if data.get('game') != self.game:
-                raise ValueError('Dieser Ausgabeordner wird bereits von einer anderen Anno-Version verwendet.')
-        for destination in (self.output, self.report_output, self.stamp_output, self.log_output):
+        for marker in (self.work_output / '.annoorganizer-game.json', self.output / '.annoorganizer-game.json'):
+            if marker.exists():
+                data = json.loads(marker.read_text(encoding='utf-8'))
+                if data.get('game') != self.game:
+                    raise ValueError('Dieser Ausgabeordner wird bereits von einer anderen Anno-Version verwendet.')
+        destinations = [self.output, self.report_output, self.stamp_output, self.log_output,
+                        output_cache_directory(self.game, 'reports', self.report_output), self.stamp_cache,
+                        self.work_output]
+        if self.game == 'anno117':
+            destinations.append(user_cache_directory(self.game) / 'terrain-cache')
+        for destination in destinations:
             protect_output(destination, self.all_sources())
         return self
 

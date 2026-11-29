@@ -12,7 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'anno117/tools'))
 import anno_execution as execution
-from anno_settings import Settings
+from anno_settings import Settings, output_cache_directory
 
 
 class ExecutionTests(unittest.TestCase):
@@ -44,9 +44,10 @@ class ExecutionTests(unittest.TestCase):
                     plan = execution.prepare_execution(settings, ROOT / game, 'demo')
                 self.assertEqual(plan.tasks, ('analyze',) if game == 'anno1404'
                                  else ('analyze', 'stamps'))
-                self.assertEqual(plan.settings.output, settings.output / 'demo')
-                self.assertEqual(plan.settings.report_output, settings.output / 'demo/reports')
-                self.assertEqual(plan.settings.log_output, settings.output / 'demo/logs')
+                self.assertEqual(plan.settings.output, settings.demo_output)
+                self.assertEqual(plan.settings.report_output, settings.demo_output / 'reports')
+                self.assertEqual(plan.settings.log_output,
+                                 output_cache_directory(game, 'logs', settings.demo_output))
                 self.assertEqual(plan.settings.data['custom_key'], data['custom_key'])
                 self.assertEqual(settings.data, data)
                 self.assertEqual(settings.filename.read_bytes(), before)
@@ -61,6 +62,23 @@ class ExecutionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             execution.prepare_execution(settings, ROOT / 'anno117', 'stamps', True)
         self.assertFalse((self.root / 'output').exists())
+
+    def test_success_keeps_root_locks_and_game_marker_in_appdata(self):
+        settings = self.settings('anno1404')
+        plan = execution.prepare_execution(settings, ROOT / 'anno1404', 'demo')
+        plan.settings.output.mkdir(parents=True)
+        for name, content in (('.annoorganizer-game.json', '{"game":"anno1404"}'),
+                              ('.annoorganizer.lock', '0')):
+            (plan.settings.output / name).write_text(content)
+        gallery = plan.settings.report_output / 'map-gallery.html'
+        gallery.parent.mkdir()
+        gallery.write_text('gallery')
+        with patch.object(execution, '_run_task', return_value=gallery):
+            execution.execute_plan(plan)
+        self.assertEqual(list(plan.settings.output.iterdir()), [gallery.parent])
+        self.assertEqual(json.loads((plan.settings.work_output / '.annoorganizer-game.json').read_text()),
+                         {'game': 'anno1404'})
+        self.assertTrue((plan.settings.work_output / '.annoorganizer.lock').exists())
 
     @unittest.skipUnless(os.name == 'nt', 'Windows execution backend')
     def test_demo_partial_failure_reports_completed_galleries_and_keeps_config(self):
@@ -219,8 +237,8 @@ with patch('anno_settings.settings_for', side_effect=AssertionError('Configurati
                                 cwd=self.root, stdin=subprocess.DEVNULL, capture_output=True,
                                 text=True, encoding='utf-8', timeout=120)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertTrue((settings.output / 'demo/reports/map-gallery.html').is_file())
-        self.assertTrue((settings.output / 'demo/logs/analyze.log').is_file())
+        self.assertTrue((settings.demo_output / 'reports/map-gallery.html').is_file())
+        self.assertTrue((execution.prepare_execution(settings, project, 'demo').settings.log_output / 'analyze.log').is_file())
         self.assertFalse((self.root / 'private-reports').exists())
         self.assertEqual(settings.filename.read_bytes(), before)
 

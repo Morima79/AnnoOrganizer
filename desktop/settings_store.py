@@ -2,11 +2,13 @@
 from contextlib import contextmanager
 import copy
 import ctypes
+import hashlib
 from datetime import datetime, timezone
 from functools import lru_cache
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -30,6 +32,13 @@ def local_app_data():
     if ctypes.windll.shell32.SHGetFolderPathW(None, 28, None, 0, buffer) != 0:
         raise OSError('LocalAppData konnte nicht ermittelt werden.')
     return Path(buffer.value) / 'AnnoOrganizer'
+
+
+def settings_backup_directory(path):
+    """Keep automatic backups local and distinct for every configuration file."""
+    identity = os.path.normcase(str(Path(path).resolve()))
+    key = hashlib.sha256(identity.encode('utf-8')).hexdigest()[:24]
+    return local_app_data() / 'backups' / 'settings' / key
 
 
 @lru_cache(maxsize=3)
@@ -127,12 +136,16 @@ def atomic_save(path, data, expected):
                 os.fsync(output.fileno())
             check()
             if expected is not None:
-                backups = path.parent / 'backups'
-                backups.mkdir(exist_ok=True)
+                backups = settings_backup_directory(path)
+                backups.mkdir(parents=True, exist_ok=True)
                 stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')
-                (backups / (path.name + '.' + stamp + '-' + uuid4().hex + '.bak')).write_bytes(expected)
+                backup = backups / (path.name + '.' + stamp + '-' + uuid4().hex + '.bak')
+                backup.write_bytes(expected)
             check()
             os.replace(temporary, path)
+            if expected is not None:
+                game_api('anno117').prune_backups(backups,
+                    re.escape(path.name) + r'\.\d{8}T\d{6}-[0-9a-f]{32}\.bak', protected=(backup,))
         finally:
             temporary.unlink(missing_ok=True)
     return payload

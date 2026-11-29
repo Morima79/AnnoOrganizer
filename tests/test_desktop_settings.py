@@ -11,7 +11,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from desktop.settings_store import ConfigDocument, SettingsConflict, SettingsStore, game_api, gui_session
+from desktop.settings_store import (ConfigDocument, SettingsConflict, SettingsStore, game_api,
+                                    gui_session, settings_backup_directory)
 
 
 class DesktopSettingsTests(unittest.TestCase):
@@ -32,6 +33,10 @@ class DesktopSettingsTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.folder = Path(self.temp.name).resolve()
+        self.appdata_patch = patch('desktop.settings_store.local_app_data',
+                                   return_value=self.folder / 'localappdata/AnnoOrganizer')
+        self.appdata_patch.start()
+        self.addCleanup(self.appdata_patch.stop)
 
     def document(self, game='anno117'):
         path = self.folder / 'source/settings.json'
@@ -137,12 +142,27 @@ class DesktopSettingsTests(unittest.TestCase):
             self.assertEqual(view.path('account'), self.folder / 'Redirected Documents/Änno Spielstände')
 
     @unittest.skipUnless(os.name == 'nt', 'Windows edit lock')
+    def test_settings_backups_keep_ten_per_configuration(self):
+        doc = self.document()
+        for number in range(12):
+            doc.data['counter'] = number
+            doc.save()
+        backups = sorted(settings_backup_directory(doc.path).glob('*.bak'),
+                         key=lambda path: path.stat().st_mtime_ns)
+        self.assertEqual(len(backups), 10)
+        self.assertEqual([json.loads(path.read_bytes())['counter'] for path in backups],
+                         list(range(1, 11)))
+        other = self.folder / 'other/settings.json'
+        self.assertNotEqual(settings_backup_directory(doc.path), settings_backup_directory(other))
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows edit lock')
     def test_save_backs_up_and_detects_external_changes(self):
         doc = self.document()
         before = doc.path.read_bytes()
         doc.data['timezone'] = 'Europe/Berlin'
         doc.save()
-        self.assertEqual([p.read_bytes() for p in (doc.path.parent / 'backups').glob('*.bak')], [before])
+        self.assertEqual([p.read_bytes() for p in settings_backup_directory(doc.path).glob('*.bak')], [before])
+        self.assertFalse((doc.path.parent / 'backups').exists())
         external = b'{"external":true}'
         doc.path.write_bytes(external)
         with self.assertRaises(SettingsConflict):

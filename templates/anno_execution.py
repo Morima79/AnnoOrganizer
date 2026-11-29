@@ -188,10 +188,10 @@ def execute_plan(plan, on_event=None, on_output=None, *, cancel_requested=None, 
         # Revalidate in case inputs or output markers changed after preparation.
         for task in plan.tasks:
             settings.validate(task)
-        with reserve_paths(output_paths(settings, plan.tasks)), updating(settings.output):
+        with reserve_paths(output_paths(settings, plan.tasks)), updating(settings.work_output):
             for task in plan.tasks:
                 settings.validate(task)
-            (settings.output / '.annoorganizer-game.json').write_text(
+            (settings.work_output / '.annoorganizer-game.json').write_text(
                 json.dumps({'game': settings.game}), encoding='utf-8')
             for task in plan.tasks:
                 checkpoint()
@@ -199,6 +199,10 @@ def execute_plan(plan, on_event=None, on_output=None, *, cancel_requested=None, 
                 emit('stage', action=task, log=str(logs[-1]))
                 galleries.append(_run_task(plan, task, on_output))
                 checkpoint()
+            for name in ('.annoorganizer-game.json', '.annoorganizer.lock'):
+                legacy = settings.output / name
+                if legacy.is_file():
+                    legacy.unlink()
     except (Exception, KeyboardInterrupt, SystemExit) as exc:
         emit('finished', status='cancelled' if isinstance(exc, (KeyboardInterrupt, ExecutionCancelled)) else 'failed',
              galleries=[str(p) for p in galleries], logs=[str(p) for p in logs],
