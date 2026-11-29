@@ -17,7 +17,7 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
-from anno_map_markers import island_role_117, special_islands, draw_markers, draw_legend
+from anno_map_markers import island_role_117, special_islands, draw_markers, landscape_sheet
 from anno_map_variants import campaign_variants, latest_known_values
 from anno_save_summary import collect_statistics, variant_totals
 from anno_save_statistics import FileDBStatistics
@@ -156,7 +156,7 @@ def maps_for(file):
             yield region
 
 
-MAP_RENDER_VERSION = '9'
+MAP_RENDER_VERSION = '11'
 TERRAIN_TONES = {
     'roman': (155, 165, 0.8),
     'celtic': (145, 155, 0.8),
@@ -336,7 +336,7 @@ class Maps:
         view_x, view_y = map_view_size(region)
         scale = 820/max(view_x,view_y)
         width,height = round(view_x*scale),round(view_y*scale)
-        image = Image.new('RGBA',(width+48,height+184),'#14232a')
+        image = Image.new('RGBA',(width+48,height+104),'#14232a')
         draw = ImageDraw.Draw(image)
         draw.rectangle((24,56,width+23,height+55), fill='#214655')
         missing = 0
@@ -397,16 +397,15 @@ class Maps:
         fonts = Path(os.environ.get('WINDIR',r'C:\Windows'))/'Fonts'
         draw_markers(draw, [(role, x+24, y+56) for role, x, y in markers],
                      ImageFont.truetype(str(fonts/'segoeuib.ttf'),15))
-        draw_legend(draw, markers, (24,height+94), ImageFont.truetype(str(fonts/'segoeui.ttf'),14))
         draw.text((24,12),label,font=ImageFont.truetype(str(fonts/'segoeuib.ttf'),28),fill='#f5eddb')
         dimensions = f'{view_x} × {view_y}'
         if (view_x, view_y) != (size_x, size_y):
             dimensions = f'Ausschnitt: {dimensions}'
         draw.text((24,height+70),f'{detail} · {dimensions}',
                   font=ImageFont.truetype(str(fonts/'segoeui.ttf'),15),fill='#d5e1e2')
-        square = Image.new('RGB', (1024, 1024), '#14232a')
-        square.paste(image.convert('RGB'), ((1024-image.width)//2, (1024-image.height)//2))
-        square.save(path)
+        sheet = landscape_sheet(image, (24,56,24+width,56+height), markers,
+                                ImageFont.truetype(str(fonts/'segoeui.ttf'),23), '#14232a', '#214655')
+        sheet.save(path)
         return {'path':'map-images/'+name,'label':label}
 
 

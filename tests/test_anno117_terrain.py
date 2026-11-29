@@ -40,7 +40,7 @@ def mapper(root):
 
 
 class TerrainGraphicsTests(unittest.TestCase):
-    def test_special_island_marker_follows_albion_centering_in_square_png(self):
+    def test_special_island_marker_follows_albion_centering_on_landscape_sheet(self):
         from PIL import ImageFont
         font = ImageFont.load_default()
         region = dict(guid=6627, size=[1000, 1000], shift=[0, 0], islands=[dict(
@@ -54,8 +54,8 @@ class TerrainGraphicsTests(unittest.TestCase):
                     patch('PIL.ImageFont.truetype', return_value=font):
                 result = instance.render(region)
             with Image.open(instance.directory / Path(result['path']).name) as image:
-                self.assertEqual(image.size, (1024, 1024))
-                self.assertEqual(image.getpixel((504, 476)), (166, 50, 50))
+                self.assertEqual(image.size, (1201, 924))
+                self.assertEqual(image.getpixel((426, 466)), (166, 50, 50))
 
     def test_opaque_and_translucent_black_shadows_are_softened_without_changing_terrain(self):
         image = Image.new('RGBA', (5, 1))
@@ -117,7 +117,7 @@ class TerrainGraphicsTests(unittest.TestCase):
                     patch('PIL.ImageFont.truetype', return_value=default_font):
                 result = instance.render(region)
             with Image.open(instance.directory / Path(result['path']).name) as image:
-                self.assertEqual(image.size, (1024, 1024))
+                self.assertEqual(image.size, (1201, 924))
                 for point, color in (((150, 110), (255, 0, 0)), ((800, 100), (0, 128, 0)),
                                      ((150, 800), (0, 0, 255)), ((800, 800), (255, 255, 0))):
                     self.assertEqual(image.getpixel(point), color)

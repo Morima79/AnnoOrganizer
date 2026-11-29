@@ -58,13 +58,43 @@ def draw_markers(draw, markers, font):
         draw.text((x, y), str(number), font=font, fill='white', anchor='mm')
 
 
-def draw_legend(draw, markers, position, font):
-    """List every numbered island, keeping the same order as the map markers."""
+def draw_legend(draw, markers, position, font, width):
+    """List names vertically in the right margin without truncating them."""
     x, y = position
+    draw.text((x, y), 'Legende', font=font, fill='white')
+    y += 44
     for index, (identity, _, _) in enumerate(markers):
         _, color, label = MARKERS[identity['role']]
-        text = f"{index+1}  {identity['name']} · {label}"
-        left, top = x+(index%2)*410, y+(index//2)*23
-        draw.rounded_rectangle((left, top, left+draw.textlength(text, font=font)+12, top+20),
-                               radius=3, fill=color)
-        draw.text((left+6, top+2), text, font=font, fill='white')
+        draw.ellipse((x, y, x+32, y+32), fill=color, outline='white', width=2)
+        draw.text((x+16, y+16), str(index+1), font=font, fill='white', anchor='mm')
+        line = ''
+        for word in identity['name'].split():
+            candidate = (line + ' ' + word).strip()
+            if line and draw.textlength(candidate, font=font) > width-44:
+                draw.text((x+44, y), line, font=font, fill='white')
+                y += 29
+                line = word
+            else:
+                line = candidate
+        draw.text((x+44, y), line, font=font, fill='white')
+        draw.text((x+44, y+29), label, font=font, fill='#c5d1d4')
+        y += 84
+
+
+def landscape_sheet(image, world_box, markers, font, background, water):
+    """Keep the original three margins and add a compact right legend."""
+    from PIL import Image, ImageDraw
+    left, top, right, bottom = world_box
+    side = max(right-left, bottom-top)
+    height = top+side+image.height-bottom
+    sheet = Image.new('RGB', (round(height*1.3), height), background)
+    draw = ImageDraw.Draw(sheet)
+    draw.rectangle((left, top, left+side-1, top+side-1), fill=water)
+    sheet.paste(image.crop(world_box).convert('RGB'),
+                (left+(side-(right-left))//2, top+(side-(bottom-top))//2))
+    sheet.paste(image.crop((0, 0, image.width, top)).convert('RGB'), (0, 0))
+    sheet.paste(image.crop((0, bottom, image.width, image.height)).convert('RGB'), (0, top+side))
+    legend_x = left+side+left
+    if markers:
+        draw_legend(draw, markers, (legend_x, top), font, sheet.width-legend_x-left)
+    return sheet

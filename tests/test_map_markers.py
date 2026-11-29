@@ -12,6 +12,22 @@ spec.loader.exec_module(markers)
 
 
 class MapMarkerTests(unittest.TestCase):
+    def test_landscape_sheet_preserves_three_margins_and_centres_a_rectangular_view(self):
+        source = Image.new('RGB', (28, 24), 'green')
+        draw = ImageDraw.Draw(source)
+        draw.rectangle((0, 0, 27, 5), fill='blue')
+        draw.rectangle((4, 6, 23, 15), fill='red')
+        result = markers.landscape_sheet(source, (4, 6, 24, 16), [],
+                                         ImageFont.load_default(), 'black', 'yellow')
+        self.assertEqual(result.size, (44, 34))
+        self.assertEqual(result.getpixel((4, 6)), (255, 255, 0))
+        self.assertEqual(result.getpixel((4, 11)), (255, 0, 0))
+        self.assertEqual(result.getpixel((23, 20)), (255, 0, 0))
+        self.assertEqual(result.getpixel((4, 25)), (255, 255, 0))
+        self.assertEqual(result.getpixel((4, 26)), (0, 128, 0))
+        self.assertEqual(result.getpixel((4, 0)), (0, 0, 255))
+        self.assertEqual(result.getpixel((43, 0)), (0, 0, 0))
+
     def test_117_requires_an_explicit_special_island_path(self):
         for province in ('roman', 'celtic'):
             for role in ('pirate', 'trader'):

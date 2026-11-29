@@ -40,7 +40,7 @@ body.gallery-stamp { margin: 0; padding: 0; max-width: none; min-height: 100vh; 
 .gallery-brand-row .gallery-logo .game-logo { position: absolute; display: block; width: var(--logo-image-width); max-width: none; height: auto; max-height: none; left: var(--logo-left); top: var(--logo-top); margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 
 .gallery { padding-bottom: 76px; }
-.gallery-scroll-top { position: fixed; bottom: 16px; right: max(16px, env(safe-area-inset-right)); z-index: 20; padding: 12px 20px; border: 1px solid var(--gallery-border); border-radius: 8px; background: var(--gallery-surface); color: var(--gallery-link); box-shadow: 0 3px 16px #0003; font: 600 14px system-ui, sans-serif; text-decoration: none; }
+.gallery-scroll-top { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 20; padding: 12px 20px; border: 1px solid var(--gallery-border); border-radius: 8px; background: var(--gallery-surface); color: var(--gallery-link); box-shadow: 0 3px 16px #0003; font: 600 14px system-ui, sans-serif; text-decoration: none; }
 .gallery-scroll-top[hidden] { display: none; }
 .gallery-scroll-top:focus-visible { outline: 3px solid var(--gallery-link); outline-offset: 3px; }
 .gallery-updated { font-size: 14px; }

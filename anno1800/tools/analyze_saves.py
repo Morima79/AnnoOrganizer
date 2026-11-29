@@ -17,7 +17,7 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
-from anno_map_markers import special_islands, draw_markers, draw_legend
+from anno_map_markers import special_islands, draw_markers, landscape_sheet
 from anno_map_variants import campaign_variants, latest_known_values
 from anno_save_summary import collect_statistics, variant_totals
 from anno_save_statistics import FileDBStatistics
@@ -428,7 +428,7 @@ def time_values(saves, seed_times, zone):
     }
 
 
-MAP_RENDER_VERSION = '6'
+MAP_RENDER_VERSION = '8'
 
 
 def reduce_island_shadow(image):
@@ -541,7 +541,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         view_size = (view_right-view_left, view_top-view_bottom)
         scale=830/max(view_size)
         w,h=(round(x*scale) for x in view_size)
-        canvas=Image.new('RGBA',(w+60,h+184),'#0b202c')
+        canvas=Image.new('RGBA',(w+60,h+116),'#0b202c')
         draw=ImageDraw.Draw(canvas)
         draw.rectangle((30,62,w+29,h+61),fill='#123a4c',outline='#426579')
         for j in range(1,8):
@@ -573,7 +573,6 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                                 h-(bottom+world_height/2-view_bottom)*scale))
         canvas.alpha_composite(layer, (30, 62))
         draw_markers(draw, [(role,x+30,y+62) for role,x,y in markers], font('segoeuib',15))
-        draw_legend(draw, markers, (30,h+97), font('segoeui',14))
         region=REGIONS.get(s['guid'],f"Szenario / Region {s['guid']}")
         draw.text((30,15),region,font=font('segoeuib',28),fill='#ecf5f8')
         dimensions = f'{view_size[0]:g} × {view_size[1]:g}'
@@ -585,9 +584,9 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                   font=font('segoeui',15),fill='#aac5d3')
         digest = hashlib.sha256(repr((MAP_RENDER_VERSION, geometry)).encode()).hexdigest()[:8]
         fn=f"Seed-{seed}_{i:03d}_{s['guid']}_{digest}.png"
-        square = Image.new('RGB', (1024, 1024), '#0b202c')
-        square.paste(canvas.convert('RGB'), ((1024-canvas.width)//2, (1024-canvas.height)//2))
-        square.save(base/fn)
+        sheet = landscape_sheet(canvas, (30,62,30+w,62+h), markers,
+                                font('segoeui',23), '#0b202c', '#123a4c')
+        sheet.save(base/fn)
         pictures[geometry]=(fn,region,len(ils),missing)
         return pictures[geometry]
     def get(setup,k):
