@@ -7,6 +7,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Recover Anno 1800 wealth from player-specific economy storage when older saves lack profile totals; preserve negative balances and refresh statistic caches automatically.
 - Resolve Anno 1800 saved player colours through the game's sparse palette IDs, restoring ownership flags such as colour ID 17 in the Arctic, Enbesa and Cape Trelawney. Mark regional traders from their saved harbours or crafting buildings, including Ketema on a player-owned island, and use the installed character names.
 - Show phase-specific save, map, statistics and stamp counters with determinate progress bars in the desktop interface. Render only displayed Anno 1404 map variants while preserving all historical metadata and repairing missing images; index owned buildings once in all three games.
 - Replace the Anno 1404 History Edition scenario demo with sandbox seed 75658, including Hassan ben Sahid and three settled AI rivals; refresh the gallery, screenshots and offline downloads.
@@ -21,6 +22,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Anno-1800-Vermögen aus dem Wirtschaftslager des jeweiligen Spielers lesen, wenn älteren Saves die Profilsumme fehlt; negative Beträge erhalten und Kennzahlencaches automatisch erneuern.
 - Gespeicherte Anno-1800-Spielerfarben über die nicht fortlaufenden IDs der Spielpalette auflösen; damit erscheinen beispielsweise bei Farb-ID 17 die Besitzfahnen in Arktis, Enbesa und Kap Trelawney wieder. Regionale Händler über gespeicherte Häfen oder Werkstattgebäude markieren, einschliesslich Ketema auf einer spielereigenen Insel, und die Figurennamen aus den Spieldaten verwenden.
 - Phasenbezogene Save-, Karten-, Kennzahlen- und Stempelzähler mit bestimmtem Fortschrittsbalken in der Desktop-Oberfläche anzeigen. Nur angezeigte Anno-1404-Kartenvarianten rendern, historische Metadaten erhalten und fehlende Bilder erneuern; eigene Gebäude in allen drei Spielen einmalig indizieren.
 - Das History-Edition-Szenariobeispiel der Anno-1404-Demo durch Endlosspiel-Seed 75658 mit Hassan ben Sahid und drei besiedelten KI-Gegnern ersetzen; Galerie, Vorschauen und Offline-Downloads aktualisieren.

@@ -6,7 +6,7 @@ from pathlib import Path
 import struct
 from xml.etree import ElementTree as ET
 
-STATISTICS_VERSION = 2
+STATISTICS_VERSION = 3
 LEVELS_1404 = {'Outlaw', 'Beggar_on_street', 'Beggar_in_hospice', 'Ruin_of_ambassador',
                'Ruin_of_peasant', 'Nomad', 'Ambassador', 'Peasant', 'Citizen', 'Patrician', 'Nobleman'}
 LEVELS = {
@@ -189,7 +189,23 @@ class FileDBStatistics:
         money_owner = None
         expedition_owner = 0
         finance = {}
+        economy_owner = economy_product = None
+        stored_money = []
+        economy = ('MetaGameManager', 'EconomyManager', 'Pair')
+        storage = economy + ('MetaEconomy', 'Storage', '[]')
         for path, raw in self.formats.fields(data):
+            if self.game == 'anno1800':
+                if path == economy + ('ParticipantID', 'value', 'id'):
+                    economy_owner = integer(raw)
+                    economy_product = None
+                elif path == storage:
+                    economy_product = None
+                elif path == storage + ('ProductGUID',):
+                    economy_product = integer(raw)
+                elif (path == storage + ('CurrentAmount',) and economy_owner == owner
+                      and economy_product == 1010017 and len(raw) == 4):
+                    # ProductMoney is a signed Int32 in older EconomyManager saves.
+                    stored_money.append(struct.unpack('<i', raw)[0])
             if path[-2:] == ('SessionDesc', 'SessionGUID'):
                 session = integer(raw)
             if self.game == 'anno117' and path[:3] == ('MetaGameManager', 'MetaMoneyManager', 'MoneyDataPerParticipant'):
@@ -243,6 +259,8 @@ class FileDBStatistics:
                         current['residence'] = True
                     elif tail == ('AttributeProvider', 'LastRegisteredWorkforceAmount'):
                         current['workforce'] = floating(value)
+        if result['money'] is None and len(stored_money) == 1:
+            result['money'] = stored_money[0]
         if len(finance) == 3:
             income, expenses, balance = (finance[k] for k in ('TotalMoneyIncomePerMinute', 'TotalMoneyOutgoingsPerMinute', 'TotalAmountOfMoneyPerMinuteNew'))
             if income >= 0 and expenses >= 0 and math.isclose(income - expenses, balance, abs_tol=0.05):

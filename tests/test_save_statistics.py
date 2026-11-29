@@ -77,6 +77,39 @@ def reader_fixture(game='anno117', extra_outer=()):
 
 
 class StatisticsTests(unittest.TestCase):
+    def test_1800_legacy_economy_recovers_money_when_header_totals_are_missing(self):
+        base = ('MetaGameManager', 'EconomyManager', 'Pair')
+        storage = base + ('MetaEconomy', 'Storage', '[]')
+        def entries(owner, product, amount):
+            return [(base + ('ParticipantID', 'value', 'id'), u(owner, 2)),
+                    (storage, u(product)), (storage + ('ProductGUID',), u(product)),
+                    (storage + ('CurrentAmount',), struct.pack('<i', amount))]
+        for amount, header_money in ((42782, None), (0, None), (-4368, None), (42782, 123)):
+            with self.subTest(amount=amount, header_money=header_money):
+                reader = reader_fixture(game='anno1800', extra_outer=[
+                    *entries(22, 1010017, 999), *entries(0, 1010190, 170),
+                    *entries(0, 1010017, amount), *entries(8, 1010017, 0)])
+                fields = reader.formats.fields
+                header = [(('CorporationProfile', 'ParticipantID', 'id'), u(0, 2))]
+                if header_money is not None:
+                    header.append((('CorporationProfile', 'TotalMoney'), struct.pack('<4i', header_money, -1, -1, -1)))
+                reader.formats.members = lambda *args: [('header.a7s', b'header'), ('data.a7s', b'outer')]
+                reader.formats.fields = lambda data: iter(header) if data == b'header' else fields(data)
+                result = reader(Path('reference.a7s'))
+                self.assertEqual(result['money'], amount if header_money is None else header_money)
+
+    def test_1800_legacy_money_requires_an_unambiguous_matching_player_product(self):
+        base = ('MetaGameManager', 'EconomyManager', 'Pair')
+        storage = base + ('MetaEconomy', 'Storage', '[]')
+        for owner, product, copies in ((22, 1010017, 1), (0, 1010190, 1), (0, 1010017, 2)):
+            reader = reader_fixture(game='anno1800', extra_outer=[
+                (base + ('ParticipantID', 'value', 'id'), u(owner, 2)),
+                *([(storage, u(product)), (storage + ('ProductGUID',), u(product)),
+                   (storage + ('CurrentAmount',), u(42782))] * copies)])
+            result = stats.empty_statistics()
+            reader.read_world(b'outer', 0, result)
+            self.assertIsNone(result['money'])
+
     def test_unused_peer_slots_and_missing_headers_are_not_zero(self):
         self.assertIsNone(stats.single_header_value(None, 5))
         self.assertIsNone(stats.single_header_value(struct.pack('<5i', 10, 20, -1, -1, -1), 5))
