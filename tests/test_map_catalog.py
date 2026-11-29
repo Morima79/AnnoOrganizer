@@ -70,12 +70,14 @@ class MapCatalogTests(unittest.TestCase):
                 dates = [float(attrs['data-latest']) for attrs in parsed.cards]
                 self.assertEqual(dates, sorted(dates, reverse=True))
 
-    def test_every_map_card_has_an_unconditional_native_link_to_the_top(self):
+    def test_map_galleries_share_one_return_link_outside_collapsed_groups(self):
         for game in ('anno117', 'anno1800', 'anno1404'):
             page = (ROOT/'site'/game/'maps/index.html').read_text(encoding='utf-8')
             parsed = Catalog(page)
             self.assertIn('id="gallery-top"', page)
-            self.assertEqual(parsed.top_links, [0] * len(parsed.cards))
+            self.assertEqual(parsed.top_links, [0])
+            self.assertEqual(page.count('class="gallery-scroll-top"'), 1)
+            self.assertNotIn('class="card-navigation"', page)
 
     def test_game_exporters_share_the_card_and_page_renderer(self):
         for game in ('anno117', 'anno1800'):

@@ -1,0 +1,61 @@
+"""Only mark explicitly identified special islands, independent of their numbers."""
+import importlib.util
+from pathlib import Path
+import unittest
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('map_markers', ROOT / 'templates/anno_map_markers.py')
+markers = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(markers)
+
+
+class MapMarkerTests(unittest.TestCase):
+    def test_117_requires_an_explicit_special_island_path(self):
+        for province in ('roman', 'celtic'):
+            for role in ('pirate', 'trader'):
+                path = f'data/base/provinces/{province}/islands/3rdparty/{province}_island_3rdparty_{role}_01.a7m'
+                self.assertEqual(markers.island_role_117(path.upper().replace('/', '\\')), role)
+        for path in ('islands/pool/roman_island_large_04.a7m',
+                     'islands/campaign/roman_island_campaign_player_01.a7m',
+                     'islands/3rdparty/unknown.a7m', 'islands/pool/fake_3rdparty_pirate_01.a7m'):
+            self.assertIsNone(markers.island_role_117(path))
+
+    def test_1800_reads_roles_from_metadata_and_excludes_unknown_types(self):
+        records = [('a.a7m', 'PirateIsland', 'Pirate'),
+                   ('b.a7m', 'ThirdParty', 'Trader'),
+                   ('c.a7m', 'Starter', 'Human0'),
+                   ('d.a7m', 'ThirdParty', '')]
+        data = '<Assets>' + ''.join(
+            '<Asset><Values><RandomIsland><FilePath>' + path + '</FilePath><IslandType>'
+            + kind + '</IslandType><ThirdPartyParticipant>' + party
+            + '</ThirdPartyParticipant></RandomIsland></Values></Asset>'
+            for path, kind, party in records) + '</Assets>'
+        self.assertEqual(markers.special_islands(data.encode()), {
+            'a.a7m': {'role': 'pirate', 'name': 'Name unbekannt'},
+            'b.a7m': {'role': 'trader', 'name': 'Name unbekannt'}})
+
+    def test_names_join_to_game_texts_for_both_profile_reference_formats(self):
+        data = b'''<Assets>
+        <Asset><Values><Standard><GUID>123</GUID></Standard><Text><OasisId>-42</OasisId></Text></Values></Asset>
+        <Asset><Values><Standard><GUID>456</GUID></Standard><Text><LocaText><English><Text>Anne Harlow</Text></English></LocaText></Text><Profile><ParticipantID>ThirdPartyPirate</ParticipantID></Profile></Values></Asset>
+        <Asset><Values><RandomIsland><FilePath>roman.a7m</FilePath><IslandType>ThirdParty</IslandType><ThirdPartyProfile>123</ThirdPartyProfile></RandomIsland></Values></Asset>
+        <Asset><Values><RandomIsland><FilePath>moderate.a7m</FilePath><IslandType>PirateIsland</IslandType><ThirdPartyParticipant>ThirdPartyPirate</ThirdPartyParticipant></RandomIsland></Values></Asset>
+        </Assets>'''
+        texts = b'<Root><Texts><Text><LineId>-42</LineId><Text>Diana</Text></Text></Texts></Root>'
+        result = markers.special_islands(data, texts)
+        self.assertEqual(result['roman.a7m'], {'role': 'trader', 'name': 'Diana'})
+        self.assertEqual(result['moderate.a7m'], {'role': 'pirate', 'name': 'Anne Harlow'})
+
+    def test_markers_have_distinct_colours_and_do_not_touch_unrelated_terrain(self):
+        image = Image.new('RGB', (160, 80), '#214655')
+        draw = ImageDraw.Draw(image)
+        markers.draw_markers(draw, [({'role': 'pirate', 'name': 'Pirate'}, 30, 30),
+                                    ({'role': 'trader', 'name': 'Trader'}, 100, 30)], ImageFont.load_default())
+        self.assertNotEqual(image.getpixel((30, 24)), image.getpixel((100, 24)))
+        self.assertEqual(image.getpixel((159, 79)), (33, 70, 85))
+
+
+if __name__ == '__main__':
+    unittest.main()

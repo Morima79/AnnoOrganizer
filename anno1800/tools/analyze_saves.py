@@ -17,6 +17,7 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
+from anno_map_markers import special_islands, draw_markers, draw_legend
 from anno_map_variants import campaign_variants, latest_known_values
 from anno_save_summary import collect_statistics, variant_totals
 from anno_save_statistics import FileDBStatistics
@@ -427,7 +428,7 @@ def time_values(saves, seed_times, zone):
     }
 
 
-MAP_RENDER_VERSION = '3'
+MAP_RENDER_VERSION = '6'
 
 
 def reduce_island_shadow(image):
@@ -485,6 +486,9 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
     base=stage/'map-images'
     base.mkdir(exist_ok=True)
     idx=index_game()
+    role_source = idx.get('data/config/export/main/asset/assets.xml')
+    role_texts = idx.get('data/config/gui/texts_german.xml')
+    roles = special_islands(read_asset(role_source), read_asset(role_texts) if role_texts else None) if role_source else {}
     by_image=defaultdict(list)
     for n in idx:
         if n.endswith('/gamemapimage.png'):
@@ -537,7 +541,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         view_size = (view_right-view_left, view_top-view_bottom)
         scale=830/max(view_size)
         w,h=(round(x*scale) for x in view_size)
-        canvas=Image.new('RGBA',(w+60,h+116),'#0b202c')
+        canvas=Image.new('RGBA',(w+60,h+184),'#0b202c')
         draw=ImageDraw.Draw(canvas)
         draw.rectangle((30,62,w+29,h+61),fill='#123a4c',outline='#426579')
         for j in range(1,8):
@@ -545,6 +549,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
             draw.line((x,63,x,h+60),fill='#204759')
             draw.line((31,y,w+28,y),fill='#204759')
         missing=[]
+        markers=[]
         layer = Image.new('RGBA', (w, h))
         layer_draw = ImageDraw.Draw(layer)
         for e, graphic in graphics:
@@ -562,7 +567,13 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
             width,height=(max(1,round(a*scale)) for a in (world_width,world_height))
             im=im.resize((width,height),Image.Resampling.LANCZOS)
             layer.alpha_composite(im,(round((left-view_left)*scale),round(h-(bottom+world_height-view_bottom)*scale)))
+            role=roles.get(e['file'].lower().replace('\\','/'))
+            if role:
+                markers.append((role, (left+world_width/2-view_left)*scale,
+                                h-(bottom+world_height/2-view_bottom)*scale))
         canvas.alpha_composite(layer, (30, 62))
+        draw_markers(draw, [(role,x+30,y+62) for role,x,y in markers], font('segoeuib',15))
+        draw_legend(draw, markers, (30,h+97), font('segoeui',14))
         region=REGIONS.get(s['guid'],f"Szenario / Region {s['guid']}")
         draw.text((30,15),region,font=font('segoeuib',28),fill='#ecf5f8')
         dimensions = f'{view_size[0]:g} × {view_size[1]:g}'
@@ -574,7 +585,9 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                   font=font('segoeui',15),fill='#aac5d3')
         digest = hashlib.sha256(repr((MAP_RENDER_VERSION, geometry)).encode()).hexdigest()[:8]
         fn=f"Seed-{seed}_{i:03d}_{s['guid']}_{digest}.png"
-        canvas.convert('RGB').save(base/fn)
+        square = Image.new('RGB', (1024, 1024), '#0b202c')
+        square.paste(canvas.convert('RGB'), ((1024-canvas.width)//2, (1024-canvas.height)//2))
+        square.save(base/fn)
         pictures[geometry]=(fn,region,len(ils),missing)
         return pictures[geometry]
     def get(setup,k):

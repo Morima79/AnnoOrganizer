@@ -36,7 +36,7 @@ def render_card(seed, variant, mode, profiles, profile_text, sort, statistics,
             + '<details class="map-source"><summary>' + label('history.mapSource') + '</summary>'
             + save_details + '</details><div class="maps">' + maps + '</div><details><summary>'
             + label('stats.settings') + '</summary>' + settings + '</details>'
-            + '<p class="card-navigation"><a href="#gallery-top">' + label('nav.top') + '</a></p></article>')
+            + '</article>')
 
 
 def render_catalog_page(game, cards, seeds, save_count, updated_at, total_playtime, ranking, extra=''):

@@ -30,8 +30,10 @@ class MapColourTests(unittest.TestCase):
             target = Path(directory) / 'map.png'
             maps.draw_map(target, len(values), 1, memoryview(values.tobytes()))
             with Image.open(target) as image:
-                self.assertEqual(image.size, (len(values), 1))
-                self.assertEqual([image.getpixel((x, 0)) for x in range(len(values))], [maps.WATER_COLOR] * 5 + [
+                self.assertEqual(image.size, (1000, 1000))
+                left, top = (1000-len(values))//2, (1000-1)//2
+                self.assertEqual(image.getpixel((0, 0)), maps.WATER_COLOR)
+                self.assertEqual([image.getpixel((left+x, top)) for x in range(len(values))], [maps.WATER_COLOR] * 5 + [
                     (203, 183, 129), (203, 183, 129), (116, 151, 85),
                     (85, 119, 66), (115, 113, 82), (161, 148, 113)])
 

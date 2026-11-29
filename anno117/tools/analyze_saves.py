@@ -17,6 +17,7 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
+from anno_map_markers import island_role_117, special_islands, draw_markers, draw_legend
 from anno_map_variants import campaign_variants, latest_known_values
 from anno_save_summary import collect_statistics, variant_totals
 from anno_save_statistics import FileDBStatistics
@@ -155,7 +156,7 @@ def maps_for(file):
             yield region
 
 
-MAP_RENDER_VERSION = '6'
+MAP_RENDER_VERSION = '9'
 TERRAIN_TONES = {
     'roman': (155, 165, 0.8),
     'celtic': (145, 155, 0.8),
@@ -193,6 +194,36 @@ def harmonize_terrain(image, province='roman'):
     return Image.merge('RGBA', (*rgb.split(), alpha))
 
 
+def reduce_island_shadow(image):
+    """Soften near-black DDS shadows, including opaque campaign shadows."""
+    from PIL import ImageChops
+    red, green, blue, alpha = image.split()
+    maximum = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    strength = maximum.point(lambda value: round(191 * max(0, 1 - value / 16)))
+    result = image.copy()
+    result.putalpha(ImageChops.subtract(alpha, ImageChops.multiply(alpha, strength)))
+    return result
+
+
+def center_terrain(layer):
+    """Balance outer water margins without changing distances or island sizes."""
+    from PIL import Image, ImageChops
+    terrain = layer.convert('L').point(lambda value: 255 if value > 16 else 0)
+    bounds = ImageChops.multiply(layer.getchannel('A'), terrain).getbbox()
+    if bounds is None:
+        return layer
+    left, top, right, bottom = bounds
+    dx = (layer.width - left - right) // 2
+    dy = (layer.height - top - bottom) // 2
+    # Keep even faint coastal pixels inside the rendered world.
+    full = layer.getchannel('A').getbbox()
+    dx = max(-full[0], min(dx, layer.width - full[2]))
+    dy = max(-full[1], min(dy, layer.height - full[3]))
+    result = Image.new('RGBA', layer.size)
+    result.alpha_composite(layer, (dx, dy))
+    return result
+
+
 def map_view_size(region):
     """Frame Aegyptus at the outer edges of its four 960-tile quadrants."""
     width, height = region['size']
@@ -228,15 +259,20 @@ class Maps:
         self.directory = directory
         self.cache_directory = cache_directory
         self.assets = {}
+        metadata = {}
         for archive in sorted(game.glob('*.rda')):
-            if 'provinces' not in archive.name and not archive.name.startswith('zz_patch'):
-                continue
+            terrain_archive = 'provinces' in archive.name or archive.name.startswith('zz_patch')
             for name, record in rda_index(archive):
-                if name.endswith(('gamemapimage.png','gamemapimage_0.dds',
+                if name in ('data/base/config/export/assets.xml', 'data/base/config/gui/texts_german.xml'):
+                    metadata[name] = record
+                if terrain_archive and name.endswith(('gamemapimage.png','gamemapimage_0.dds',
                                   '.a7minfo','combinedprovince_mapimage.png')) and record[-1]:
                     self.assets[name] = record
         if not self.assets:
             raise ValueError(f'Keine Kartengrafiken unter {game} gefunden.')
+        source = metadata.get('data/base/config/export/assets.xml')
+        texts = metadata.get('data/base/config/gui/texts_german.xml')
+        self.roles = special_islands(read_asset(source), read_asset(texts) if texts else None) if source else {}
 
     @lru_cache(maxsize=160)
     def tile(self, island):
@@ -263,6 +299,8 @@ class Maps:
         province = island.split('/provinces/', 1)[-1].split('/', 1)[0]
         if province in TERRAIN_TONES:
             image = harmonize_terrain(image, province)
+        if province in ('roman', 'celtic'):
+            image = reduce_island_shadow(image)
         if cached is not None:
             self.cache_directory.mkdir(parents=True, exist_ok=True)
             with temporary_directory(prefix='.anno117-terrain-') as temp:
@@ -298,12 +336,13 @@ class Maps:
         view_x, view_y = map_view_size(region)
         scale = 820/max(view_x,view_y)
         width,height = round(view_x*scale),round(view_y*scale)
-        image = Image.new('RGBA',(width+48,height+104),'#14232a')
+        image = Image.new('RGBA',(width+48,height+184),'#14232a')
         draw = ImageDraw.Draw(image)
         draw.rectangle((24,56,width+23,height+55), fill='#214655')
         missing = 0
         layer = Image.new('RGBA',(width,height))
         layer_draw = ImageDraw.Draw(layer)
+        markers = []
         if guid==149679:
             # Aegyptus has four terrain quadrants under the saved settlement areas.
             for x in range(2):
@@ -336,22 +375,38 @@ class Maps:
             tile = tile.resize((max(1,round((right-left)*scale)),max(1,round((top-bottom)*scale))),
                                Image.Resampling.LANCZOS)
             position = (round((x+shift_x+left)*scale), height-round((y+shift_y+top)*scale))
+            role = island_role_117(file)
+            identity = getattr(self, 'roles', {}).get(file)
+            if identity or role:
+                identity = identity or {'role': role, 'name': 'Name unbekannt'}
+                markers.append((identity, position[0]+tile.width/2, position[1]+tile.height/2))
             if guid == 149679:
                 composite_terrain(layer, tile, position)
             else:
                 layer.alpha_composite(tile, position)
+        if guid == 6627 and not missing:
+            before = layer.getbbox()
+            layer = center_terrain(layer)
+            after = layer.getbbox()
+            if before and after:
+                markers = [(role, x+after[0]-before[0], y+after[1]-before[1]) for role, x, y in markers]
         image.alpha_composite(layer,(24,56))
         detail = f'{len(region["islands"])} Kartenelemente'
         if missing:
             detail += f' · {missing} ohne Grafik'
         fonts = Path(os.environ.get('WINDIR',r'C:\Windows'))/'Fonts'
+        draw_markers(draw, [(role, x+24, y+56) for role, x, y in markers],
+                     ImageFont.truetype(str(fonts/'segoeuib.ttf'),15))
+        draw_legend(draw, markers, (24,height+94), ImageFont.truetype(str(fonts/'segoeui.ttf'),14))
         draw.text((24,12),label,font=ImageFont.truetype(str(fonts/'segoeuib.ttf'),28),fill='#f5eddb')
         dimensions = f'{view_x} × {view_y}'
         if (view_x, view_y) != (size_x, size_y):
             dimensions = f'Ausschnitt: {dimensions}'
         draw.text((24,height+70),f'{detail} · {dimensions}',
                   font=ImageFont.truetype(str(fonts/'segoeui.ttf'),15),fill='#d5e1e2')
-        image.convert('RGB').save(path)
+        square = Image.new('RGB', (1024, 1024), '#14232a')
+        square.paste(image.convert('RGB'), ((1024-image.width)//2, (1024-image.height)//2))
+        square.save(path)
         return {'path':'map-images/'+name,'label':label}
 
 

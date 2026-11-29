@@ -40,6 +40,43 @@ def mapper(root):
 
 
 class TerrainGraphicsTests(unittest.TestCase):
+    def test_special_island_marker_follows_albion_centering_in_square_png(self):
+        from PIL import ImageFont
+        font = ImageFont.load_default()
+        region = dict(guid=6627, size=[1000, 1000], shift=[0, 0], islands=[dict(
+            file='data/base/provinces/celtic/islands/3rdparty/celtic_island_3rdparty_pirate_01.a7m',
+            position=[50, 50], rotation=0)])
+        with tempfile.TemporaryDirectory() as directory:
+            instance = mapper(Path(directory))
+            instance.directory.mkdir()
+            with patch.object(instance, 'tile', return_value=Image.new('RGBA', (10, 10), 'green')), \
+                    patch.object(instance, 'bounds', return_value=((100, 100), (0, 0, 100, 100))), \
+                    patch('PIL.ImageFont.truetype', return_value=font):
+                result = instance.render(region)
+            with Image.open(instance.directory / Path(result['path']).name) as image:
+                self.assertEqual(image.size, (1024, 1024))
+                self.assertEqual(image.getpixel((504, 476)), (166, 50, 50))
+
+    def test_opaque_and_translucent_black_shadows_are_softened_without_changing_terrain(self):
+        image = Image.new('RGBA', (5, 1))
+        image.putdata([(0, 0, 0, 255), (1, 1, 1, 255), (0, 0, 0, 128),
+                       (40, 45, 50, 255), (180, 150, 60, 255)])
+        result = maps.reduce_island_shadow(image)
+        self.assertEqual(result.getpixel((0, 0)), (0, 0, 0, 64))
+        self.assertLess(result.getpixel((1, 0))[3], 80)
+        self.assertLess(result.getpixel((2, 0))[3], 40)
+        for x in (3, 4):
+            self.assertEqual(result.getpixel((x, 0)), image.getpixel((x, 0)))
+
+    def test_albion_centering_balances_water_and_preserves_all_pixels(self):
+        layer = Image.new('RGBA', (100, 100))
+        tile = Image.new('RGBA', (30, 20), (90, 140, 80, 255))
+        layer.paste(tile, (25, 70))
+        result = maps.center_terrain(layer)
+        self.assertEqual(result.getbbox(), (35, 40, 65, 60))
+        self.assertEqual(result.crop(result.getbbox()).tobytes(), tile.tobytes())
+        self.assertEqual(maps.center_terrain(Image.new('RGBA', (100, 100))).getbbox(), None)
+
     def test_region_palettes_keep_dark_terrain_below_the_previous_brightness(self):
         from PIL import ImageStat
         image = Image.new('RGBA', (5, 1))
@@ -80,9 +117,9 @@ class TerrainGraphicsTests(unittest.TestCase):
                     patch('PIL.ImageFont.truetype', return_value=default_font):
                 result = instance.render(region)
             with Image.open(instance.directory / Path(result['path']).name) as image:
-                self.assertEqual(image.size, (868, 924))
-                for point, color in (((100, 100), (255, 0, 0)), ((800, 100), (0, 128, 0)),
-                                     ((100, 800), (0, 0, 255)), ((800, 800), (255, 255, 0))):
+                self.assertEqual(image.size, (1024, 1024))
+                for point, color in (((150, 110), (255, 0, 0)), ((800, 100), (0, 128, 0)),
+                                     ((150, 800), (0, 0, 255)), ((800, 800), (255, 255, 0))):
                     self.assertEqual(image.getpixel(point), color)
         self.assertEqual(region['size'], [2560, 2560])
         self.assertEqual(maps.map_view_size(dict(guid=3245, size=[2688, 2688])), (2688, 2688))

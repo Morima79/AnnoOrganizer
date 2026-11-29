@@ -7,7 +7,15 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Mark explicitly identified pirate and free-trader islands in Anno 117 and 1800 maps with numbered badges and a legend containing the actual in-game character names.
+- Export square map PNGs and keep region previews equally sized within each card. Centre Albion's outer water margins and soften opaque near-black Anno 117 island shadows, including the two affected campaign islands at seed 3087.
+- Show stamp update timestamps in the header as well as the footer. Replace per-card return links with one shared return-to-top control that appears after scrolling in all five galleries.
+
 ### Deutsch
+
+- Eindeutig erkannte Piraten- und freie Händlerinseln in Anno-117- und Anno-1800-Karten mit nummerierten Markierungen und einer Legende mit den tatsächlichen Figurennamen aus dem Spiel kennzeichnen.
+- Quadratische Karten-PNGs ausgeben und Regionsvorschauen innerhalb jeder Box gleich gross anzeigen. Albions äussere Wasserränder ausgleichen und deckende, nahezu schwarze Anno-117-Inselschatten abschwächen, einschliesslich der zwei betroffenen Kampagneninseln bei Seed 3087.
+- Aktualisierungsdatum der Stempelgalerien zusätzlich oben anzeigen. Einzelne Rücksprunglinks durch einen gemeinsamen «Nach oben»-Button ersetzen, der in allen fünf Galerien nach dem Scrollen erscheint.
 
 ## [v0.1.23] - 2026-11-28
 

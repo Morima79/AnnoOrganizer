@@ -24,7 +24,8 @@ class GalleryTemplateTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which('node'), 'Node.js is needed for stamp viewer runtime tests')
     def test_stamp_viewer_history_runtime(self):
         subprocess.run(['node', '--test', str(ROOT / 'tests/stamp_viewer_runtime.cjs'),
-                        str(ROOT / 'tests/map_viewer_runtime.cjs')],
+                        str(ROOT / 'tests/map_viewer_runtime.cjs'),
+                        str(ROOT / 'tests/gallery_scroll_top_runtime.cjs')],
                        cwd=ROOT, check=True, capture_output=True, text=True, encoding='utf-8')
 
     def test_bundled_templates_match_the_canonical_sources(self):
@@ -60,6 +61,9 @@ class GalleryTemplateTests(unittest.TestCase):
         self.assertIn('.preview{cursor:zoom-in}', page)
         self.assertIn('<footer class="gallery-footer">', page)
         self.assertIn('Stand: 21.11.2026 22:00', page)
+        self.assertIn('Stand: 21.11.2026 22:00', module.marker(page, 'header'))
+        self.assertEqual(page.count('class="gallery-scroll-top"'), 1)
+        self.assertNotIn('class="card-navigation"', page)
         self.assertNotIn('Old instructions', page)
         self.assertIn('--gallery-background:#173345', page)
         self.assertEqual(page, module.render_gallery(page, 'anno1800', 'stamp'))

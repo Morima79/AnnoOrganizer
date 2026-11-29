@@ -89,7 +89,7 @@ def render_gallery(page, game, kind):
         if not re.search(r'id=["\']gallery-theme["\']', match[1]):
             styles.append(match[2])
     scripts = '\n'.join(match[0] for match in re.finditer(r'<script\b([^>]*)>.*?</script>', page, flags=re.DOTALL | re.IGNORECASE)
-                        if not re.search(r'id=["\']gallery-(?:language-resources|i18n|stamp-viewer|map-viewer)["\']', match[1]))
+                        if not re.search(r'id=["\']gallery-(?:language-resources|i18n|stamp-viewer|map-viewer|scroll-top)["\']', match[1]))
     if '<!-- gallery-content:start -->' in page:
         header, content, navigation, footer = (marker(page, name) for name in ('header', 'content', 'navigation', 'footer'))
     else:
@@ -116,6 +116,7 @@ def render_gallery(page, game, kind):
     header = re.sub(r'<img\b[^>]*class=["\'][^"\']*\bgame-logo\b[^"\']*["\'][^>]*>', '', header,
                     flags=re.IGNORECASE).strip()
     if kind == 'stamp':
+        header = re.sub(r'<p class="gallery-updated">.*?</p>', '', header, flags=re.DOTALL).strip()
         header = re.sub(r'<div\b[^>]*class=[\"\'](?:summary|stamp-totals)[\"\'][^>]*>.*?</div>', '', header, flags=re.DOTALL).strip()
         date = re.search(r'(?:Stand|Aktualisiert):\s*([^<·]+)', footer)
         if date is None:
@@ -124,6 +125,9 @@ def render_gallery(page, game, kind):
             footer = 'Stand: ' + date[1].strip()
     # Shared snapshots store footer text rather than a second nested footer element.
     footer = re.sub(r'^<footer[^>]*>(.*?)</footer>$', r'\1', footer.strip(), flags=re.DOTALL)
+    content = re.sub(r'<p class="card-navigation">.*?</p>', '', content, flags=re.DOTALL)
+    if kind == 'stamp':
+        header += '\n<p class="gallery-updated">' + footer + '</p>'
     image = HERE.parent / 'docs/images/game-logo.png'
     logo = logo_markup(image, theme['label'])
     theme_css = ':root{' + ';'.join('--gallery-' + name + ':' + value for name, value in theme.items() if name != 'label') + '}'
@@ -131,6 +135,7 @@ def render_gallery(page, game, kind):
     if kind == 'map':
         scripts += '\n<script id="gallery-map-viewer">' + (folder / 'map_viewer.js').read_text(encoding='utf-8') + '</script>'
     scripts += '\n<script id="gallery-stamp-viewer">' + (folder / 'stamp_viewer.js').read_text(encoding='utf-8') + '</script>'
+    scripts += '\n<script id="gallery-scroll-top">' + (folder / 'gallery_scroll_top.js').read_text(encoding='utf-8') + '</script>'
     resources = _i18n.load_resources(folder / 'locales')
     navigation = re.sub(
         r'(<span\b[^>]*\bdata-i18n=["\']nav\.demos["\'][^>]*>).*?(</span>)',
@@ -145,7 +150,7 @@ def render_gallery(page, game, kind):
         content = content.replace('<div class="modalbar">', '<div class="modalbar">' + language_switch)
     template = (folder / (kind + '_gallery.html')).read_text(encoding='utf-8')
     replacements = {'TITLE': title, 'COMPONENT_CSS': '\n'.join(styles),
-                    'THEME_CSS': theme_css, 'SHARED_CSS': (folder / (kind + '_gallery.css')).read_text(encoding='utf-8') + '\n' + (folder / 'gallery_i18n.css').read_text(encoding='utf-8'),
+                    'THEME_CSS': theme_css, 'SHARED_CSS': (folder / (kind + '_gallery.css')).read_text(encoding='utf-8') + '\n' + (folder / 'gallery_i18n.css').read_text(encoding='utf-8') + '\n' + (folder / 'gallery_scroll_top.css').read_text(encoding='utf-8'),
                     'GAME': game, 'LOGO': logo, 'HEADER': header, 'CONTENT': content,
                     'NAVIGATION': navigation, 'FOOTER': '<footer class="gallery-footer">' + footer + '</footer>' if footer else '',
                     'LANGUAGE_SWITCH': language_switch,

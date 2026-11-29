@@ -37,7 +37,7 @@ HERE = Path(__file__).resolve().parent
 HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 WATER_COLOR = (54, 109, 124)
 NEEDED = {'game2.xml', 'stats.xml', 'save.sww'}
 SETTINGS = {
@@ -242,7 +242,9 @@ def draw_map(target, width, height, value):
                       85, 119, 66, 115, 113, 82, 161, 148, 113])
     image = image.convert('RGB')
     image.thumbnail((1000, 1000), Image.Resampling.LANCZOS)
-    image.save(target, optimize=True)
+    square = Image.new('RGB', (1000, 1000), WATER_COLOR)
+    square.paste(image, ((1000-image.width)//2, (1000-image.height)//2))
+    square.save(target, optimize=True)
 
 
 def digest(value):
@@ -429,7 +431,7 @@ def write_html(stage, payload):
           <details><summary>{summary_label('stats.settings')}</summary>
           <p><span data-i18n="map.ai">KI:</span> {esc(v[7])}</p>
           <p>{esc(v[17])} Felder · {f'{v[18]} Inseln' if v[18] is not None else ''}</p><dl>{details}</dl></details>
-          <p class="card-navigation"><a href="#gallery-top">{summary_label('nav.top')}</a></p></div>
+          </div>
           </article>''')
     template = (HERE/'map_gallery_template.html').read_text(encoding='utf-8')
     data = {'UPDATED': esc(payload['updated']), 'TOTAL': esc(payload['total']), 'NOTE': esc(payload['note']),
