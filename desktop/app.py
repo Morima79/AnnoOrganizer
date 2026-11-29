@@ -430,6 +430,7 @@ class DesktopApp:
 
     def apply_busy(self):
         busy = self.client.running or self.snapshot is not None
+        self.root.configure(cursor='watch' if busy else '')
         for widget in self.controls:
             widget.configure(state='disabled' if busy else 'normal')
         selected = self.notebook.select()

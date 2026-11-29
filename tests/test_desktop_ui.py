@@ -518,6 +518,7 @@ class DesktopUITests(unittest.TestCase):
         selected = self.app.notebook.select()
         with patch.object(self.app.client, 'start', side_effect=start):
             self.app.generate()
+        self.assertEqual(self.root.cget('cursor'), 'watch')
         self.assertTrue(all(control.instate(['disabled']) for control in self.app.controls))
         self.assertEqual(self.app.notebook.select(), selected)
         self.assertTrue(all(self.app.notebook.tab(tab, 'state') == 'disabled'
@@ -533,6 +534,7 @@ class DesktopUITests(unittest.TestCase):
         self.app.cleanup_snapshot()
         self.app.apply_busy()
         self.assertEqual(self.app.notebook.select(), selected)
+        self.assertEqual(self.root.cget('cursor'), '')
         self.assertTrue(all(control.instate(['!disabled']) for control in self.app.controls))
 
     def test_close_requests_cancellation_waits_and_keeps_unsaved_changes_reviewable(self):
