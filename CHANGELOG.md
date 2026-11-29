@@ -5,7 +5,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
-## [v0.1.24] - 2026-11-29
+## [v0.1.25] - 2026-11-29
 
 ### English
 
