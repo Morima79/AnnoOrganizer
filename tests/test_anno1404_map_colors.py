@@ -2,6 +2,7 @@
 from array import array
 import importlib.util
 import json
+import os
 from pathlib import Path
 import sys
 import struct
@@ -23,6 +24,42 @@ with patch.object(sys, 'path', [str(ROOT / 'anno1404/tools'), *sys.path]), patch
 
 
 class MapColourTests(unittest.TestCase):
+    def test_only_latest_variant_images_are_rendered_and_missing_images_are_repaired(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inputs, stage, output = root/'inputs', root/'stage', root/'output'
+            for folder in (inputs, stage/'map-images', output/'map-images'):
+                folder.mkdir(parents=True)
+            for index, name in enumerate(('a', 'b', 'c'), 1):
+                source = inputs/(name+'.sww'); source.write_bytes(name.encode())
+                os.utime(source, (100*index, 100*index))
+            renders = []
+            def read(path, staged, published, *, redraw=False, render=True):
+                data = dict(content=path.stem, variant='one' if path.stem in ('a', 'b') else 'two',
+                            map=None, map_variants={})
+                if render:
+                    renders.append(path.stem)
+                    data['map'] = 'map-images/'+path.stem+'.png'
+                    (staged/data['map']).write_bytes(b'image')
+                return data
+            with patch.object(maps, 'read_save', side_effect=read):
+                saves, count = maps.collect([inputs], stage, output, False)
+                self.assertEqual(count, 3)
+                self.assertEqual(len(saves), 3)
+                self.assertEqual(renders, ['b', 'c'])
+                for image in (stage/'map-images').glob('*.png'):
+                    (output/'map-images'/image.name).write_bytes(image.read_bytes())
+                cache = json.loads((stage/maps.CACHE).read_text(encoding='utf-8'))
+                cache['version'] = 5
+                cache['files'][str((inputs/'a.sww').resolve())]['data']['map'] = 'map-images/a.png'
+                (output/maps.CACHE).write_text(json.dumps(cache), encoding='utf-8')
+                renders.clear()
+                maps.collect([inputs], stage, output, False)
+                self.assertEqual(renders, [])
+                (output/'map-images/b.png').unlink()
+                maps.collect([inputs], stage, output, False)
+                self.assertEqual(renders, ['b'])
+
     def test_bundled_sandbox_contains_hassan_and_three_settled_rivals(self):
         files = maps.read_archive(ROOT/'anno1404/demo/saves/Demo-03/demo-03.sww')
         game = maps.metadata_tree(files['game2.xml'])
@@ -110,7 +147,7 @@ class MapColourTests(unittest.TestCase):
             (output / data['map']).write_bytes(b'previously rendered map')
             stat = source.stat()
             item = dict(fingerprint=[stat.st_mtime_ns, stat.st_size], data=data)
-            for version, refresh in ((maps.CACHE_VERSION - 1, False), (maps.CACHE_VERSION, True)):
+            for version, refresh in ((4, False), (maps.CACHE_VERSION, True)):
                 with self.subTest(version=version, refresh=refresh):
                     (output / maps.CACHE).write_text(json.dumps(dict(
                         version=version, files={str(source.resolve()): item})), encoding='utf-8')

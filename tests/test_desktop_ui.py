@@ -91,6 +91,32 @@ class WorkerClientTests(unittest.TestCase):
 
 @unittest.skipUnless(os.name == 'nt', 'Windows Tk desktop')
 class DesktopUITests(unittest.TestCase):
+    def test_worker_progress_counts_translate_and_reset_at_stage_boundaries(self):
+        self.app.status = 'running'
+        self.app.client.running = True
+        self.app.client.events.put(dict(type='progress', payload=dict(phase='scan', current=123, total=353)))
+        self.app.poll()
+        self.assertIn('Spielstände verarbeiten · 123 von 353', self.app.status_label.cget('text'))
+        self.assertEqual(str(self.app.progress.cget('mode')), 'determinate')
+        self.assertEqual(float(self.app.progress.cget('value')), 123)
+        self.assertEqual(float(self.app.progress.cget('maximum')), 353)
+        self.app.language = 'en'
+        self.app.texts = resources('en')
+        self.app.client.events.put(dict(type='progress', payload=dict(phase='scan', current=123, total=353)))
+        self.app.poll()
+        self.assertIn('Processing saves · 123 of 353', self.app.status_label.cget('text'))
+        self.app.client.events.put(dict(type='progress', payload=dict(phase='scan', current=999, total=353)))
+        self.app.poll()
+        self.assertEqual(self.app.job_progress['current'], 123)
+        self.app.client.events.put(dict(type='stage', payload=dict(action='analyze')))
+        self.app.poll()
+        self.assertIsNone(self.app.job_progress)
+        self.assertEqual(str(self.app.progress.cget('mode')), 'indeterminate')
+        self.app.client.running = False
+        self.app.status = 'success'
+        self.app.apply_busy()
+        self.assertEqual(float(self.app.progress.cget('value')), 0)
+
     def setUp(self):
         from desktop.app import DesktopApp
         from desktop.self_test import seed_demo_settings

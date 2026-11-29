@@ -84,5 +84,13 @@
   "guide_open_failed": "Die Anleitung konnte nicht im Browser geöffnet werden. Öffne diese Adresse: {url}",
   "open_report": "Excel-Bericht öffnen",
   "report": "Excel-Bericht",
-  "demo_report": "Excel-Bericht (Demo)"
+  "demo_report": "Excel-Bericht (Demo)",
+  "progress_count": "{current} von {total}",
+  "progress_scan": "Spielstände verarbeiten",
+  "progress_geometry": "Kartendaten lesen",
+  "progress_maps": "Kartenvarianten erstellen",
+  "progress_statistics": "Kennzahlen auswerten",
+  "progress_reports": "Berichte und Galerien schreiben",
+  "progress_stamps": "Stempel verarbeiten",
+  "progress_assets": "Spieldaten und Grundflächen laden"
 }

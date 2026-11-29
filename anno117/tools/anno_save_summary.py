@@ -163,6 +163,7 @@ def latest_campaigns(candidates):
 def collect_statistics(candidates, reader, cache_path, zone, refresh=False, cache_only=False):
     """Read only latest saves; a failed latest save never falls back to an older one."""
     from anno_save_statistics import empty_statistics, STATISTICS_VERSION
+    from anno_execution import report_progress
     try:
         old = json.loads(Path(cache_path).read_text(encoding='utf-8')) if not refresh else {}
     except (OSError, ValueError):
@@ -173,7 +174,9 @@ def collect_statistics(candidates, reader, cache_path, zone, refresh=False, cach
     for candidate in candidates:
         histories.setdefault(candidate['campaign'], []).append(candidate)
     current, entries = {}, {}
-    for campaign, item in latest_campaigns(candidates).items():
+    latest = latest_campaigns(candidates)
+    report_progress('statistics', 0, len(latest))
+    for index, (campaign, item) in enumerate(latest.items(), 1):
         path = Path(item['path'])
         key = str(path)
         try:
@@ -199,6 +202,7 @@ def collect_statistics(candidates, reader, cache_path, zone, refresh=False, cach
                              'seed': item.get('seed'), 'campaign': str(campaign),
                              'date': datetime.fromtimestamp(item['stamp'], zone).strftime('%d.%m.%Y %H:%M:%S'),
                              'values': values, 'history': campaign_history(histories[campaign], item, zone)}
+        report_progress('statistics', index, len(latest))
     return entries, {'version': STATISTICS_VERSION, 'assets': signature, 'files': current}
 
 

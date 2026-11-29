@@ -4,6 +4,8 @@
 
 The desktop interface configures and runs the existing Anno 117, 1800 and 1404 tools. It can run as a portable Windows x64 package or from source with Python 3.11 or later including Tkinter. Existing console launchers and separately copied game folders remain functional.
 
+During generation the status shows the current phase and its completed/total count, for example **Processing saves · 123 of 353**. The progress bar refers to that phase rather than the whole batch. Reading map data, creating map variants, reading statistics and processing stamps have separate counters; preparation and writing reports remain indeterminate when no useful total exists. Anno 1404 reads all save metadata but renders only the newest save per displayed map variant. Historical saves still contribute to filtering, campaign history and statistics. Compatible metadata from cache version 5 is reused; version 6 also permits historical entries without PNGs, and missing displayed images are regenerated.
+
 ## Portable Windows package
 
 Download the Windows x64 ZIP from the [releases](https://github.com/Morima79/AnnoOrganizer/releases/latest), extract the entire archive and open **AnnoOrganizer.exe**. Keep `_internal/` beside it. Python and runtime packages are included; the target machine needs neither Python, pip nor an installer. The package targets Windows 10/11 x64. It is unsigned, so Windows may show a SmartScreen reputation warning. Check the source and SHA-256 checksum; signing is a separate step. No security barriers are bypassed and no automatic updates are installed.

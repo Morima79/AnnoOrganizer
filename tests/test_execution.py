@@ -106,6 +106,9 @@ class ExecutionTests(unittest.TestCase):
         def generate(config, *, rescan):
             self.assertIs(config, plan.settings)
             self.assertTrue(rescan)
+            execution.report_progress('scan', 0, 3)
+            execution.report_progress('scan', 1, 3)
+            execution.report_progress('reports')
             print('Processing complete')
             print('Final fragment', end='')
             gallery.parent.mkdir(parents=True)
@@ -118,6 +121,12 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(events[-1]['payload']['status'], 'success')
         self.assertEqual(output, ['Processing complete\n', 'Final fragment'])
         self.assertFalse((plan.settings.output / 'demo-settings.json').exists())
+        self.assertEqual([e['payload'] for e in events if e['type'] == 'progress'], [
+            dict(phase='scan', current=0, total=3), dict(phase='scan', current=1, total=3),
+            dict(phase='reports', current=0, total=0)])
+        previous = len(events)
+        execution.report_progress('scan', 3, 3)
+        self.assertEqual(len(events), previous)
         self.assertEqual(result.logs[0].read_text(encoding='utf-8'),
                          'Processing complete\nFinal fragment')
 

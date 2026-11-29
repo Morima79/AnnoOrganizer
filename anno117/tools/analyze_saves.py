@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 import sys
 from anno_settings import settings_for, protect_output
-from anno_execution import checkpoint
+from anno_execution import checkpoint, report_progress
 from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
@@ -110,9 +110,11 @@ def scan(accounts, cache, refresh):
 
     with ThreadPoolExecutor(max_workers=6) as workers:
         result = {}
-        for key, row in workers.map(read, files):
+        report_progress('scan', 0, len(files))
+        for index, (key, row) in enumerate(workers.map(read, files), 1):
             checkpoint()
             result[key] = row
+            report_progress('scan', index, len(files))
         return result
 
 
@@ -195,10 +197,14 @@ def settled_areas(data):
             if tail and tail[0] in ('Building', 'Warehouse', 'Residence7'):
                 current['building'] = True
     result = []
+    buildings = defaultdict(list)
+    for obj in objects:
+        if (obj['building'] and 'position' in obj
+                and obj['owner'] in (None, owners.get(obj['area']))):
+            buildings[obj['area']].append(obj['position'])
     for area in sorted(area for area, owner in owners.items() if owner):
         owner = owners[area]
-        points = [obj['position'] for obj in objects if obj['area'] == area and obj['owner'] in (None, owner)
-                  and obj['building'] and 'position' in obj]
+        points = buildings[area]
         if points:
             centre = [sum(p[axis] for p in points)/len(points) for axis in (0, 1)]
             anchor = min(points, key=lambda p: sum((p[axis]-centre[axis])**2 for axis in (0, 1)))
@@ -657,6 +663,7 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
     new_maps = {}
     def chronological(save):
         return save[1]['stamp'], save[0]
+    report_progress('maps', 0, len(groups))
     for index, (seed, rows) in enumerate(groups, 1):
         checkpoint()
         rows.sort(key=chronological)
@@ -703,6 +710,7 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
                             profiles=profiles,source=source,
                             profile_names=sorted({profile_name('Spielkonto', name) for name,_ in rows}),
                             statistics=campaign_statistics, totals=totals))
+        report_progress('maps', index, len(groups))
     return results,new_maps
 
 
@@ -819,7 +827,9 @@ def main(argv=None, *, settings=None):
                           source=name, profile=profile_name('Spielkonto', name), seed=row['seed'], stamp=row['stamp'], play_ms=row['play'])
                      for name, row in saves.items()], FileDBStatistics('anno117', args.game_data),
                     output/'anno117-statistics.json', zone, args.rescan)
-                rows,new_maps=prepare(saves,account,Maps(args.game_data,cards,output/'terrain-cache'),zone,maps,statistics)
+                report_progress('assets')
+                map_writer = Maps(args.game_data,cards,output/'terrain-cache')
+                rows,new_maps=prepare(saves,account,map_writer,zone,maps,statistics)
                 (stage/'anno117-statistics.json').write_text(json.dumps(statistics_cache,ensure_ascii=False),encoding='utf-8')
                 updated_at = datetime.now(zone)
                 profiles = profile_playtime(
@@ -827,6 +837,7 @@ def main(argv=None, *, settings=None):
                     for path, row in saves.items()
                 )
                 total_playtime = clock(sum(ms for _, _, ms in profiles) // 1000)
+                report_progress('reports')
                 write_html(rows,len(saves),stage,updated_at,total_playtime,profiles)
                 report='anno117-map-seeds.xlsx'
                 write_workbook(rows,SETTINGS,['Partien insgesamt', 'Gespeicherte Gesamtspielzeit'],CONFIG.zone,stage,output/report,output,updated_at, None, total_playtime, profiles)

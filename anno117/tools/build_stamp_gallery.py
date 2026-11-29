@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 from anno_settings import settings_for, protect_output
-from anno_execution import checkpoint
+from anno_execution import checkpoint, report_progress
 from anno_output_lock import output_paths, reserve_paths
 from anno_output_transaction import stamp_transaction
 from anno_gallery import render_gallery
@@ -137,6 +137,7 @@ def main(*, settings=None):
 def _generate(*, settings=None):
     configure(settings if settings is not None else settings_for('anno117'))
     CONFIG.validate('stamps')
+    report_progress('assets')
     CACHE.mkdir(parents=True,exist_ok=True);OUT.mkdir(parents=True,exist_ok=True)
     inventoryfile=CACHE/'inventory.json'
     previous=json.loads(inventoryfile.read_text(encoding='utf-8')) if inventoryfile.exists() else []
@@ -222,6 +223,7 @@ def _generate(*, settings=None):
             reserve_count=len(e['data']['reserve'])
     manifest=[];paths=set();thumbdir=OUT/'_thumbnails';thumbdir.mkdir(exist_ok=True)
     rendered=0;reused=0
+    report_progress('stamps', 0, len(entries))
     for i,entry in enumerate(entries):
         checkpoint()
         sub=OUT/entry['region']
@@ -242,6 +244,8 @@ def _generate(*, settings=None):
             with Image.open(path) as im:
                 im.thumbnail((640,500));im.convert('RGB').save(thumbnail,quality=86)
         manifest.append({k:entry[k] for k in ['name','region','folder','source','requirements']}|metadata|{'png':relative,'thumb':thumbnail.relative_to((CONFIG.stamp_output)).as_posix(),'fingerprint':fingerprint,'png_hash':digest(path),'thumb_hash':digest(thumbnail)})
+        report_progress('stamps', i+1, len(entries))
+    report_progress('reports')
     assert all(p.read_bytes()==b for p,b in snapshot.items()),'Bibliothek wurde waehrend der Erstellung geaendert.'
     assert {p for p in LIB.rglob('*') if p.is_file()}==set(snapshot)
     checkpoint()

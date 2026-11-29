@@ -44,6 +44,7 @@ class DesktopApp:
         self.controls = []
         self.status = 'ready'
         self.stage_action = None
+        self.job_progress = None
         self.details = ''
         self.last_result = None
         self.active_logs = []
@@ -411,12 +412,18 @@ class DesktopApp:
     def status_text(self):
         if self.batch is not None and self.status == 'running':
             job = self.batch['jobs'][self.batch['index']]
-            return self.t('batch_running', current=self.batch['index'] + 1, total=len(self.batch['jobs']),
+            text = self.t('batch_running', current=self.batch['index'] + 1, total=len(self.batch['jobs']),
                           game=job.game.replace('anno', 'Anno '),
                           action=self.t('analyze' if job.action == 'analyze' else 'stamp_action'))
-        text = self.t('demo_running' if self.status == 'running' and self.action.get() == 'demo' else self.status)
-        if self.status == 'running' and self.stage_action:
-            text += ' ' + self.t('stamp_action' if self.stage_action == 'stamps' else 'analyze')
+        else:
+            text = self.t('demo_running' if self.status == 'running' and self.action.get() == 'demo' else self.status)
+            if self.status == 'running' and self.stage_action:
+                text += ' ' + self.t('stamp_action' if self.stage_action == 'stamps' else 'analyze')
+        if self.status == 'running' and self.job_progress:
+            progress = self.job_progress
+            text += '\n' + self.t('progress_' + progress['phase'])
+            if progress['total']:
+                text += ' · ' + self.t('progress_count', current=progress['current'], total=progress['total'])
         if self.last_result and self.last_result.get('partial_output'):
             text += ' ' + self.t('partial')
         return text
@@ -434,8 +441,16 @@ class DesktopApp:
             self.generate_button.state(['disabled'])
         self.cancel_button.configure(state='normal' if busy and self.status != 'cancelling' else 'disabled')
         self.refresh_galleries()
-        if busy:
-            self.progress.configure(mode='indeterminate')
+        self.update_progress_bar()
+
+    def update_progress_bar(self):
+        busy = self.client.running or self.snapshot is not None
+        progress = self.job_progress if self.status == 'running' else None
+        if busy and progress and progress['total']:
+            self.progress.stop()
+            self.progress.configure(mode='determinate', maximum=progress['total'], value=progress['current'])
+        elif busy:
+            self.progress.configure(mode='indeterminate', maximum=100)
             self.progress.start(15)
         else:
             self.progress.stop()
@@ -659,6 +674,7 @@ class DesktopApp:
             self.batch = dict(jobs=jobs, configs=configs, index=0, results=[], skipped=list(plan.skipped))
             self.batch_cancelled = False
             self.last_result, self.details, self.stage_action = None, '', None
+            self.job_progress = None
             self.active_logs = []
             self.status = 'running'
             self.start_batch_job()
@@ -677,6 +693,7 @@ class DesktopApp:
     def start_batch_job(self):
         job = self.batch['jobs'][self.batch['index']]
         self.stage_action = None
+        self.job_progress = None
         self.active_logs = []
         self.client.start(job.game, job.action, self.batch['configs'][job.game])
 
@@ -748,6 +765,7 @@ class DesktopApp:
             document = self.document.copy_to(Path(self.snapshot.name) / 'settings.json')
             document.save()
             self.last_result, self.details, self.stage_action = None, '', None
+            self.job_progress = None
             self.active_logs = []
             self.status = 'running'
             if self.action.get() == 'demo':
@@ -804,10 +822,20 @@ class DesktopApp:
                 event = self.client.events.get_nowait()
                 if event['type'] == 'stage':
                     self.stage_action = event['payload'].get('action')
+                    self.job_progress = None
+                    self.update_progress_bar()
                     logfile = event['payload'].get('log')
                     if isinstance(logfile, str):
                         self.active_logs.append(logfile)
+                elif event['type'] == 'progress':
+                    progress = event['payload']
+                    if (progress.get('phase') in ('scan', 'geometry', 'maps', 'statistics', 'reports', 'stamps', 'assets')
+                            and type(progress.get('current')) is int and type(progress.get('total')) is int
+                            and 0 <= progress['current'] <= progress['total']):
+                        self.job_progress = progress
+                        self.update_progress_bar()
                 elif event['type'] == 'completed':
+                    self.job_progress = None
                     if not self.complete_job(event['payload']):
                         continue
                     self.details = '\n'.join(str(self.last_result.get(key, '')) for key in ('message', 'diagnostics'))

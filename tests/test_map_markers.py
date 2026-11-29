@@ -12,6 +12,22 @@ spec.loader.exec_module(markers)
 
 
 class MapMarkerTests(unittest.TestCase):
+    def test_1800_sparse_palette_dataset_and_guid_texts_resolve_inherited_traders(self):
+        data = b'''<Assets>
+        <Asset><Values><Standard><GUID>77</GUID></Standard><ThirdParty/><Trader/><Text/>
+          <ParticipantColors><Color14><ParticipantColor>-689152</ParticipantColor></Color14></ParticipantColors>
+        </Values></Asset>
+        <Asset><BaseAssetGUID>77</BaseAssetGUID><Values><Standard><GUID>117422</GUID></Standard><Text/></Values></Asset>
+        <Asset><Values><Standard><GUID>100684</GUID></Standard><ItemCrafterBuilding/></Values></Asset>
+        </Assets>'''
+        texts = b'<TextExport><Texts><Text><GUID>77</GUID><Text>Alter Nate</Text></Text><Text><GUID>999</GUID><Text>Unrelated description</Text></Text></Texts></TextExport>'
+        datasets = b'<DataSets><DataSet><Name>ParticipantColors</Name><Items><Item><Name>Color14</Name><Id>17</Id></Item></Items></DataSet></DataSets>'
+        result = markers.special_island_data(data, texts, datasets)
+        self.assertEqual(result['color_ids'], {'17': 'Color14'})
+        self.assertEqual(result['colors']['Color14'], '#f57c00')
+        self.assertEqual(result['npcs']['117422'], dict(name='Alter Nate', role='trader'))
+        self.assertEqual(result['crafting_buildings'], [100684])
+
     def test_1800_palette_and_profile_colour_names_join_without_a_hardcoded_palette(self):
         data = b'''<Assets><Asset><Values><Standard><GUID>2002447</GUID></Standard>
           <Colors><Color1><ParticipantColor>-13807416</ParticipantColor></Color1></Colors>

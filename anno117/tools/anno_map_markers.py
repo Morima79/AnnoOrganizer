@@ -20,12 +20,15 @@ def island_role_117(filename):
     return None
 
 
-def special_island_data(data, text_data=None):
+def special_island_data(data, text_data=None, dataset_data=None):
     """Join RandomIsland roles to participant names in the installed assets."""
-    texts = {}
+    texts, guid_texts = {}, {}
     if text_data:
         tree = ET.fromstring(text_data)
-        texts = {item.findtext('LineId'): item.findtext('Text') for item in tree.findall('./Texts/Text')}
+        texts = {item.findtext('LineId'): item.findtext('Text') for item in tree.findall('./Texts/Text')
+                 if item.findtext('LineId') is not None}
+        guid_texts = {item.findtext('GUID'): item.findtext('Text') for item in tree.findall('./Texts/Text')
+                      if item.findtext('GUID') is not None}
     islands, participants, colors, profiles = {}, {}, {}, {}
     for _, asset in ET.iterparse(BytesIO(data), events=('end',)):
         if asset.tag != 'Asset' or asset.find('Values') is None:
@@ -45,6 +48,9 @@ def special_island_data(data, text_data=None):
             profiles[guid] = dict(base=asset.findtext('BaseAssetGUID'),
                                   player=values.find('ConstructionAI') is not None,
                                   third_party=values.find('ThirdParty') is not None or values.find('Trader') is not None,
+                                  trader=values.find('Trader') is not None,
+                                  pirate=values.find('Pirate') is not None,
+                                  crafter=values.find('ItemCrafterBuilding') is not None,
                                   color_guid=values.findtext('Participant/DefaultColor') or values.findtext('Profile/DefaultColor'))
         for entry in values.iter():
             if entry.tag.startswith('Color') and entry.tag[5:].isdigit() and entry.findtext('ParticipantColor'):
@@ -58,7 +64,8 @@ def special_island_data(data, text_data=None):
                 colors[values.findtext('Standard/GUID')] = f'#{int(color) & 0xffffff:06x}'
             except ValueError:
                 pass
-        name = (texts.get(values.findtext('Text/OasisId') or values.findtext('Text/LineID'))
+        text_id = values.findtext('Text/OasisId') or values.findtext('Text/LineID')
+        name = (guid_texts.get(guid) or (texts.get(text_id) if text_id is not None else None)
                 or values.findtext('Text/LocaText/English/Text'))
         if name:
             for identity in (values.findtext('Standard/GUID'), values.findtext('Profile/ParticipantID')):
@@ -73,18 +80,37 @@ def special_island_data(data, text_data=None):
         source = profiles[guid]
         parent = profile_data(source['base'], visiting) if source['base'] in profiles and source['base'] not in visiting else {}
         result = dict(player=source['player'] or parent.get('player', False),
+                      name=participants.get(guid) or parent.get('name'),
                       third_party=source['third_party'] or parent.get('third_party', False),
+                      trader=source['trader'] or parent.get('trader', False),
+                      pirate=source['pirate'] or parent.get('pirate', False),
+                      crafter=source['crafter'] or parent.get('crafter', False),
                       color_guid=source['color_guid'] or parent.get('color_guid'))
         resolved[guid] = result
         return result
-    players = {}
+    players, npcs, crafting_buildings = {}, {}, []
     for guid in profiles:
         profile = profile_data(guid)
+        if profile['name']:
+            participants.setdefault(guid, profile['name'])
         if profile['player'] and not profile['third_party'] and guid in participants:
             players[guid] = dict(name=participants[guid], color_guid=profile['color_guid'])
+        if not profile['player'] and profile['third_party'] and guid in participants:
+            role = 'pirate' if profile['pirate'] else 'trader' if profile['trader'] else None
+            if role:
+                npcs[guid] = dict(name=participants[guid], role=role)
+        if profile['crafter'] and guid.isdigit():
+            crafting_buildings.append(int(guid))
+    color_ids = {}
+    if dataset_data:
+        for dataset in ET.fromstring(dataset_data).iter('DataSet'):
+            if dataset.findtext('Name') == 'ParticipantColors':
+                color_ids.update({item.findtext('Id'): item.findtext('Name') for item in dataset.findall('Items/Item')
+                                  if item.findtext('Id') is not None and item.findtext('Name')})
     return {'islands': {path: {'role': role, 'name': participants.get(identity, 'Name unbekannt')}
                         for path, (role, identity) in islands.items()},
-            'names': participants, 'colors': colors, 'players': players}
+            'names': participants, 'colors': colors, 'color_ids': color_ids, 'players': players,
+            'npcs': npcs, 'crafting_buildings': crafting_buildings}
 
 
 def draw_owned_flag(draw, position, color):

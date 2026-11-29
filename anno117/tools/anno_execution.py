@@ -17,6 +17,17 @@ from anno_output_lock import output_paths, reserve_paths
 
 SCRIPTS = {'analyze': 'analyze_saves.py', 'stamps': 'build_stamp_gallery.py'}
 _cancellation = ContextVar('anno_cancellation', default=None)
+_progress = ContextVar('anno_progress', default=None)
+
+
+def report_progress(phase, current=0, total=0):
+    """Report phase-local completed work without writing protocol data into logs."""
+    checkpoint()
+    if type(current) is not int or type(total) is not int or not 0 <= current <= total:
+        raise ValueError('Invalid progress counters')
+    callback = _progress.get()
+    if callback is not None:
+        callback(phase=phase, current=current, total=total)
 
 
 class ExecutionCancelled(Exception):
@@ -170,6 +181,7 @@ def execute_plan(plan, on_event=None, on_output=None, *, cancel_requested=None, 
 
     emit('started', game=settings.game, tasks=list(plan.tasks))
     token = _cancellation.set(cancel_requested)
+    progress_token = _progress.set(lambda **payload: emit('progress', **payload))
     try:
         checkpoint()
         dependencies()
@@ -193,6 +205,7 @@ def execute_plan(plan, on_event=None, on_output=None, *, cancel_requested=None, 
              partial_output=bool(logs), message=str(exc))
         raise
     finally:
+        _progress.reset(progress_token)
         _cancellation.reset(token)
     emit('finished', status='success', galleries=[str(p) for p in galleries],
          logs=[str(p) for p in logs], partial_output=False)

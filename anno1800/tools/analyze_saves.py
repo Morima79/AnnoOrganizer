@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 import sys
 from anno_settings import settings_for, protect_output
-from anno_execution import checkpoint
+from anno_execution import checkpoint, report_progress
 from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
@@ -217,11 +217,13 @@ def scan(cache_path, refresh=False):
             return {'source':source, 'path':relative, 'error':str(e) or type(e).__name__}
 
     print(f'Spielstände prüfen: {len(candidates):,}', flush=True)
+    report_progress('scan', 0, len(candidates))
     with ThreadPoolExecutor(max_workers=6) as pool:
         rows = []
-        for row in pool.map(one, sorted(candidates)):
+        for index, row in enumerate(pool.map(one, sorted(candidates)), 1):
             checkpoint()
             rows.append(row)
+            report_progress('scan', index, len(candidates))
     failures = [row for row in rows if 'error' in row]
     if failures:
         for row in failures[:10]:
@@ -268,9 +270,20 @@ def index_game():
     entries={}
     for path in sorted(GAME.glob('data*.rda'),key=lambda p:int(p.stem[4:])):
         for n,record in rda_index(path):
-            if any(x in n for x in ('moderate_l_12','assets.xml','mapgenerator')) or n.endswith(('.a7minfo','.a7tinfo','/texts_german.xml')) or ('/islands/' in n and n.endswith('.png')):
+            if any(x in n for x in ('moderate_l_12','assets.xml','mapgenerator')) or n.endswith(('.a7minfo','.a7tinfo','/texts_german.xml','/datasets.xml')) or ('/islands/' in n and n.endswith('.png')):
                 entries[n]=record
     return entries
+
+
+@lru_cache(maxsize=1)
+def map_marker_data():
+    """Reuse installed profile roles, palette IDs and service-building metadata."""
+    idx = index_game()
+    asset = idx.get('data/config/export/main/asset/assets.xml')
+    texts = idx.get('data/config/gui/texts_german.xml')
+    datasets = idx.get('data/config/export/main/asset/datasets.xml')
+    return special_island_data(read_asset(asset), read_asset(texts) if texts else None,
+                              read_asset(datasets) if datasets else None) if asset else {}
 
 
 
@@ -313,12 +326,12 @@ def saved_participants(header, data):
         if current is not None and path[:5] == base+('MetaProfile',):
             current['is_profile'] = True
     return dict(own_id=own_id, participants={str(p['id']): dict(profile=p['profile'],
-                color='Color'+str(next(iter(p['colors']))+1) if len(p['colors']) == 1 else None)
+                color_id=next(iter(p['colors'])) if len(p['colors']) == 1 else None)
                 for p in participants.values() if p['id'] is not None and p.get('is_profile')})
 
 
-def settled_areas(data):
-    """Anchor each currently owned area at an owned stationary building."""
+def session_sites(data, crafting_buildings=()):
+    """Read owned building anchors and saved trader harbours or workshops."""
     from math import isfinite
     owners, objects = {}, []
     area, current = None, None
@@ -328,7 +341,7 @@ def settled_areas(data):
         elif path == ('GameSessionManager', 'AreaInfo', '[]', 'Owner', 'id'):
             owners[area] = val(value)
         if len(path) == 8 and path[3:] == ('AreaObjectManager', 'GameObject', 'objects', '[]', 'guid'):
-            current = dict(area=int(path[2].split('_')[-1]), owner=0, building=False)
+            current = dict(guid=val(value), area=int(path[2].split('_')[-1]), owner=0, building=False, warehouse=False)
             objects.append(current)
         elif current is not None and path[3:7] == ('AreaObjectManager', 'GameObject', 'objects', '[]'):
             tail = path[7:]
@@ -340,18 +353,31 @@ def settled_areas(data):
                     current['position'] = [x, y]
             if tail and tail[0] in ('Warehouse', 'Residence7', 'Factory7', 'BuildingModule'):
                 current['building'] = True
+            if tail and tail[0] == 'Warehouse':
+                current['warehouse'] = True
     result = []
+    buildings = defaultdict(list)
+    for obj in objects:
+        if obj['building'] and 'position' in obj and owners.get(obj['area']) == obj['owner']:
+            buildings[obj['area']].append(obj['position'])
     for area, owner in sorted(owners.items()):
-        points = [obj['position'] for obj in objects if obj['area'] == area and obj['owner'] == owner
-                  and obj['building'] and 'position' in obj]
+        points = buildings[area]
         if points:
             center = [sum(p[axis] for p in points)/len(points) for axis in (0, 1)]
             anchor = min(points, key=lambda p: sum((p[axis]-center[axis])**2 for axis in (0, 1)))
             result.append(dict(area=area, owner=owner, position=anchor))
-    return result
+    services = [dict(owner=obj['owner'], guid=obj['guid'], position=obj['position'],
+                     kind='harbor' if obj['warehouse'] else 'crafter')
+                for obj in objects if 'position' in obj and (obj['warehouse'] or obj['guid'] in crafting_buildings)]
+    return result, services
 
 
-def maps_for(path):
+def settled_areas(data):
+    """Anchor each currently owned area at an owned stationary building."""
+    return session_sites(data)[0]
+
+
+def maps_for(path, crafting_buildings=()):
     parts = dict(members(path, {'data.a7s', 'header.a7s'}))
     data = parts['data.a7s']
     ownership = saved_participants(parts.get('header.a7s', b''), data)
@@ -382,14 +408,19 @@ def maps_for(path):
                         item['file']=v.tobytes().decode('utf-16le','replace').rstrip('\0')
                     if k[-1] in ('ProfileGUID','Asset','ThirdPartyGUID'): item[k[-1]]=val(v)
             if details['islands']:
-                details['ownership'] = dict(ownership, areas=settled_areas(bytes(b)))
+                areas, services = session_sites(bytes(b), crafting_buildings)
+                details['ownership'] = dict(ownership, areas=areas)
+                details['service_objects'] = services
                 yield details
 
 def collect_maps(groups, previous):
     # A variant number can change when a new seed is added. Reuse geometry only for the same save.
     cached = {(r['source'], r['path'], tuple(r['signature'])): r['maps']
-              for r in previous if r.get('maps') and 'signature' in r and r.get('format') == 1}
+              for r in previous if r.get('maps') and 'signature' in r and r.get('format') == 2}
     result = []
+    report_progress('assets')
+    crafting_buildings = set(map_marker_data().get('crafting_buildings', []))
+    report_progress('geometry', 0, len(groups))
     for i, (_, rows) in enumerate(groups, 1):
         checkpoint()
         profiles = defaultdict(list)
@@ -405,16 +436,17 @@ def collect_maps(groups, previous):
             maps = []
             try:
                 identity = (row['source'], row['path'], tuple(row['signature']))
-                maps = cached[identity] if identity in cached else list(maps_for(save_path(row)))
+                maps = cached[identity] if identity in cached else list(maps_for(save_path(row), crafting_buildings))
                 if maps:
                     break
                 error = 'Keine generierte Karte gespeichert'
             except Exception as exc:
                 error = str(exc) or type(exc).__name__
         result.append({'id':i, 'source':row['source'], 'path':row['path'],
-                       'signature':row['signature'], 'maps':maps, 'format':1, 'error':error if not maps else ''})
+                       'signature':row['signature'], 'maps':maps, 'format':2, 'error':error if not maps else ''})
         if i % 20 == 0 or i == len(groups):
             print(f'Karten geprüft: {i}/{len(groups)}', flush=True)
+        report_progress('geometry', i, len(groups))
     return result
 
 
@@ -487,7 +519,30 @@ def time_values(saves, seed_times, zone):
     }
 
 
-MAP_RENDER_VERSION = '9'
+MAP_RENDER_VERSION = '10'
+
+
+def service_markers(region, metadata):
+    """Resolve actual NPC service sites without claiming their host island."""
+    selected = {}
+    for obj in region.get('service_objects', []):
+        participant = region.get('ownership', {}).get('participants', {}).get(str(obj['owner']), {})
+        profile = participant.get('profile')
+        identity = metadata.get('npcs', {}).get(profile)
+        if identity is None:
+            continue
+        order = (obj['kind'] != 'harbor', obj['guid'], tuple(obj['position']))
+        if profile not in selected or order < selected[profile][0]:
+            selected[profile] = order, identity, obj['position']
+    return [(item[1], item[2]) for _, item in sorted(selected.items())]
+
+
+def participant_color(participant, metadata):
+    """Join sparse saved palette IDs through the installed ParticipantColors dataset."""
+    player = metadata.get('players', {}).get(participant.get('profile'), {})
+    color_name = (metadata.get('color_ids', {}).get(str(participant['color_id']))
+                  if participant.get('color_id') is not None else player.get('color_guid'))
+    return metadata.get('colors', {}).get(color_name)
 
 
 def reduce_island_shadow(image):
@@ -544,10 +599,9 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
     maps={r['id']:r for r in maps}
     base=stage/'map-images'
     base.mkdir(exist_ok=True)
+    report_progress('assets')
     idx=index_game()
-    role_source = idx.get('data/config/export/main/asset/assets.xml')
-    role_texts = idx.get('data/config/gui/texts_german.xml')
-    marker_data = special_island_data(read_asset(role_source), read_asset(role_texts) if role_texts else None) if role_source else {}
+    marker_data = map_marker_data()
     roles = marker_data.get('islands', {})
     by_image=defaultdict(list)
     for n in idx:
@@ -588,7 +642,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         ils=[e for e in s['islands'] if e.get('file') and 'pos' in e]
         if not ils: return None
         geometry=(s['guid'],tuple(s['size']),tuple(sorted((e['file'],tuple(e['pos']),e.get('rotation',0)) for e in ils)),
-                  json.dumps(s.get('ownership', {}), sort_keys=True))
+                  json.dumps(s.get('ownership', {}), sort_keys=True), json.dumps(s.get('service_objects', []), sort_keys=True))
         if geometry in pictures: return pictures[geometry]
         graphics = [(element, tile(element['file'])) for element in ils]
         terrain_bounds = []
@@ -633,6 +687,15 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                 markers.append((role, (left+world_width/2-view_left)*scale,
                                 h-(bottom+world_height/2-view_bottom)*scale))
         canvas.alpha_composite(layer, (30, 62))
+        seen = {(identity['role'], identity['name']) for identity, _, _ in markers}
+        for identity, position in service_markers(s, marker_data):
+            key = identity['role'], identity['name']
+            if key in seen:
+                continue
+            x, y = position
+            if view_left <= x <= view_right and view_bottom <= y <= view_top:
+                markers.append((identity, (x-view_left)*scale, h-(y-view_bottom)*scale))
+                seen.add(key)
         draw_markers(draw, [(role,x+30,y+62) for role,x,y in markers], font('segoeuib',15))
         region=REGIONS.get(s['guid'],f"Szenario / Region {s['guid']}")
         draw.text((30,15),region,font=font('segoeuib',28),fill='#ecf5f8')
@@ -653,7 +716,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         for area in ownership.get('areas', []):
             participant = ownership.get('participants', {}).get(str(area['owner']), {})
             player = marker_data.get('players', {}).get(participant.get('profile'), {})
-            color = marker_data.get('colors', {}).get(participant.get('color') or player.get('color_guid'))
+            color = participant_color(participant, marker_data)
             if not color:
                 continue
             if area['owner'] == ownership.get('own_id'):
@@ -725,7 +788,8 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
     excel_rows = []
     ordered_groups = sorted(enumerate(groups, 1),
                             key=lambda entry: max(row['stamp'] for row in entry[1][1]), reverse=True)
-    for i, (k, rs) in ordered_groups:
+    report_progress('maps', 0, len(ordered_groups))
+    for completed, (i, (k, rs)) in enumerate(ordered_groups, 1):
         seed=one(k,'GameSeed')
         prof=Counter((r['source'],folder(r)) for r in rs)
         card=maps.get(i,{})
@@ -767,6 +831,8 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                            'settings':[len(rs), '\n'.join(profiles), *values, source, totals['campaigns'],
                                        totals['play_ms']/86400000 if totals['play_ms'] is not None else None],
                            'delta':0, 'statistics':campaign_statistics, 'totals':totals})
+        report_progress('maps', completed, len(ordered_groups))
+    report_progress('reports')
     extra = ('<section><h2>Gespeicherte Spielvorlagen</h2>'
              '<p>Diese Dateien sind keine Spielstände und zählen nicht zur Seed-Aufstellung. '
              'Die Kennzeichnung vergleicht nur die Seed-Zahl.</p>' + preset_details() + '</section>'
@@ -879,6 +945,7 @@ def configure(settings):
     GAME = settings.path('game_data')
     ZONE_NAME = settings.zone
     index_game.cache_clear()
+    map_marker_data.cache_clear()
 
 
 def run(settings, *, rescan=False):

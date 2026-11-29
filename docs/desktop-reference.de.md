@@ -4,6 +4,8 @@
 
 Die Desktop-Oberfläche konfiguriert und startet die vorhandenen Werkzeuge für Anno 117, 1800 und 1404. Sie lässt sich als portables Windows-x64-Paket oder aus dem Quellcode mit Python 3.11 oder neuer einschliesslich Tkinter starten. Die bestehenden Konsolenstarter und einzeln kopierten Spielordner funktionieren weiterhin.
 
+Während der Generierung zeigt der Status die aktuelle Phase mit erledigter und gesamter Anzahl, etwa **Spielstände verarbeiten · 123 von 353**. Der Balken bezieht sich auf diese Phase, nicht auf den gesamten Sammellauf. Kartendaten, Kartenvarianten, Kennzahlen und Stempel besitzen getrennte Zähler; Vorbereitung und Berichtsausgabe bleiben ohne sinnvolle Gesamtzahl unbestimmt. Anno 1404 liest die Metadaten aller Saves, rendert aber nur den neuesten Stand je angezeigter Kartenvariante. Historische Saves zählen weiterhin für Filter, Partieverlauf und Kennzahlen. Passende Metadaten aus Cache-Version 5 bleiben nutzbar; Version 6 erlaubt zusätzlich historische Einträge ohne PNG. Fehlende angezeigte Kartenbilder werden erneut erzeugt.
+
 ## Portables Windows-Paket
 
 Das Windows-x64-ZIP von den [Releases](https://github.com/Morima79/AnnoOrganizer/releases/latest) herunterladen, vollständig entpacken und **AnnoOrganizer.exe** öffnen. `_internal/` bleibt neben der EXE. Python und Laufzeitpakete sind enthalten; auf dem Zielrechner werden weder Python noch pip oder ein Installer benötigt. Das Paket ist für Windows 10/11 x64 vorgesehen. Es ist nicht signiert; Windows kann eine SmartScreen-Reputationswarnung anzeigen. Herkunft und SHA-256-Prüfsumme prüfen; Signierung ist ein separater Schritt. Es werden keine Sicherheitsmechanismen umgangen oder automatischen Updates installiert.

@@ -84,5 +84,13 @@
   "guide_open_failed": "The guide could not be opened in your browser. Open this address: {url}",
   "open_report": "Open Excel report",
   "report": "Excel report",
-  "demo_report": "Excel report (demo)"
+  "demo_report": "Excel report (demo)",
+  "progress_count": "{current} of {total}",
+  "progress_scan": "Processing saves",
+  "progress_geometry": "Reading map data",
+  "progress_maps": "Creating map variants",
+  "progress_statistics": "Reading statistics",
+  "progress_reports": "Writing reports and galleries",
+  "progress_stamps": "Processing stamps",
+  "progress_assets": "Loading game data and footprints"
 }

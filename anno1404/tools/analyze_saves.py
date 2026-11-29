@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import sys
 from anno_settings import settings_for, protect_output
-from anno_execution import checkpoint
+from anno_execution import checkpoint, report_progress
 from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
@@ -38,7 +38,8 @@ HERE = Path(__file__).resolve().parent
 HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
-CACHE_VERSION = 5
+CACHE_VERSION = 6
+MAP_RENDER_VERSION = 5
 WATER_COLOR = (54, 109, 124)
 NEEDED = {'game2.xml', 'stats.xml', 'save.sww'}
 SETTINGS = {
@@ -333,6 +334,10 @@ def map_annotations(data, configured_players, width, height):
     if by_id.get(own_id, {}).get('m_Type') != 1:
         own_id = None
     areas, markers = [], []
+    buildings = defaultdict(list)
+    for obj in objects:
+        if obj['building'] and 'position' in obj:
+            buildings[obj.get('island'), obj['owner']].append(obj['position'])
     for island, owner in sorted(ports):
         player = by_id.get(owner, {})
         kind, nation = player.get('m_Type'), player.get('m_NationID')
@@ -340,8 +345,7 @@ def map_annotations(data, configured_players, width, height):
         is_player = owner == own_id or (owner in configured_players and kind in (1, 2))
         if not (role or is_player):
             continue
-        points = [o['position'] for o in objects if o.get('island') == island and o['owner'] == owner
-                  and o['building'] and 'position' in o]
+        points = buildings[island, owner]
         if not points:
             continue
         center = [sum(p[axis] for p in points)/len(points) for axis in (0, 1)]
@@ -358,7 +362,7 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
-def read_save(path, stage, output, *, redraw=False):
+def read_save(path, stage, output, *, redraw=False, render=True):
     files = read_archive(path)
     game = metadata_tree(files['game2.xml'])
     stats = metadata_tree(files['stats.xml'])
@@ -386,14 +390,16 @@ def read_save(path, stage, output, *, redraw=False):
     raw = unpack(files['save.sww'])
     width, height, islands, elevations = read_land(raw)
     configured_players = {int(p.findtext('PlayerId')) for p in players if (p.findtext('PlayerId') or '').isdigit()}
-    annotations = map_annotations(raw, configured_players, width, height)
     map_key = digest([width, height, islands])
     # Identical settings and island placements can span several editions and several campaigns.
     variant = digest([mode, seed, difference, scenario if mode != 0 else '', map_key, {k: v for k, v in settings.items() if k != 'RandomMap'}, sorted(computer_names)])
-    image = f'map-images/{digest([map_key, CACHE_VERSION, annotations])[:24]}.png'
-    variants = {key: 'map-images/'+name for key,name in ownership_variants(Path(image).name, annotations).items()}
-    if redraw or any(not (stage/name).is_file() and not (output/name).is_file() for name in [image, *variants.values()]):
-        draw_map(stage/image, width, height, elevations, annotations)
+    image, variants = None, {}
+    if render:
+        annotations = map_annotations(raw, configured_players, width, height)
+        image = f'map-images/{digest([map_key, MAP_RENDER_VERSION, annotations])[:24]}.png'
+        variants = {key: 'map-images/'+name for key,name in ownership_variants(Path(image).name, annotations).items()}
+        if redraw or any(not (stage/name).is_file() and not (output/name).is_file() for name in [image, *variants.values()]):
+            draw_map(stage/image, width, height, elevations, annotations)
     return {
         'content': hashlib.sha256(files['save.sww']).hexdigest(),
         'variant': variant, 'map': image, 'map_variants': variants, 'seed': seed, 'mode': mode,
@@ -412,22 +418,23 @@ def collect(sources, stage, output, refresh):
         cache = json.loads((output/CACHE).read_text(encoding='utf-8'))
     except (OSError, ValueError):
         cache = {}
-    redraw = refresh or cache.get('version') != CACHE_VERSION
+    # Version 5 already has complete metadata; version 6 can omit historical PNGs.
+    redraw = refresh or cache.get('version') not in (5, CACHE_VERSION)
     old = {} if redraw else cache.get('files', {})
     current = {}
     by_content = {}
     failures = []
     paths = sorted({p.resolve() for folder in sources if folder.is_dir()
                     for p in folder.rglob('*.sww') if p.is_file()})
+    report_progress('scan', 0, len(paths))
     for index, path in enumerate(paths, 1):
         checkpoint()
         try:
             stat = path.stat()
             fingerprint = [stat.st_mtime_ns, stat.st_size]
             item = old.get(str(path))
-            if (not item or item['fingerprint'] != fingerprint or not (output/item['data']['map']).is_file()
-                    or any(not (output/name).is_file() for name in item['data'].get('map_variants', {}).values())):
-                item = {'fingerprint': fingerprint, 'data': read_save(path, stage, output, redraw=redraw)}
+            if not item or item['fingerprint'] != fingerprint:
+                item = {'fingerprint': fingerprint, 'data': read_save(path, stage, output, render=False)}
             current[str(path)] = item
             save = dict(item['data'], path=str(path), name=path.name, timestamp=stat.st_mtime)
             existing = by_content.get(save['content'])
@@ -438,11 +445,28 @@ def collect(sources, stage, output, refresh):
             failures.append(f'{path} | {type(error).__name__}: {error}')
         if index % 50 == 0:
             print(f'{index}/{len(paths)} Dateien geprüft.', flush=True)
+        report_progress('scan', index, len(paths))
     if failures:
         (output/'anno1404-errors.txt').write_text('\n'.join(failures)+'\n', encoding='utf-8')
         raise ValueError(f'{len(failures)} Spielstände konnten nicht gelesen werden. Siehe anno1404-errors.txt.')
     if not by_content:
         raise ValueError('Keine .sww-Dateien in den Anno-1404-Spielstandordnern gefunden.')
+    latest = {}
+    for save in by_content.values():
+        previous = latest.get(save['variant'])
+        if previous is None or (save['timestamp'], save['path']) > (previous['timestamp'], previous['path']):
+            latest[save['variant']] = save
+    report_progress('maps', 0, len(latest))
+    for index, save in enumerate(latest.values(), 1):
+        checkpoint()
+        names = [save['map'], *save.get('map_variants', {}).values()]
+        if redraw or any(not name or not (output/name).is_file() for name in names):
+            data = read_save(Path(save['path']), stage, output, redraw=redraw)
+            if data['content'] != save['content'] or data['variant'] != save['variant']:
+                raise ValueError('Spielstand wurde während der Kartenerstellung geändert')
+            save.update(data)
+            current[save['path']]['data'] = data
+        report_progress('maps', index, len(latest))
     (stage/CACHE).write_text(json.dumps({'version': CACHE_VERSION, 'files': current}, ensure_ascii=False), encoding='utf-8')
     return list(by_content.values()), len(paths)
 
@@ -616,6 +640,7 @@ def main(argv=None, *, settings=None):
                     output/'anno1404-statistics.json', ZoneInfo(CONFIG.zone), args.rescan)
                 (stage/'anno1404-statistics.json').write_text(json.dumps(statistics_cache,ensure_ascii=False),encoding='utf-8')
                 payload = report(saves, count, sources, statistics)
+                report_progress('reports')
                 write_html(stage, payload)
                 write_excel(stage, payload)
                 with ZipFile(stage/XLSX) as archive:

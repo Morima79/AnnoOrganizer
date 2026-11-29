@@ -31,15 +31,47 @@ class IslandImageBoundsTests(unittest.TestCase):
                 (base+('ParticipantID', 'id'), struct.pack('<H', 28))]
         with patch.object(self.exporter, 'fields', side_effect=lambda raw: iter(header if raw == b'header' else data)):
             self.assertEqual(self.exporter.saved_participants(b'header', b'data'), dict(own_id=0, participants={
-                '0': dict(profile='41', color='Color4'), '28': dict(profile='11', color='Color1')}))
+                '0': dict(profile='41', color_id=3), '28': dict(profile='11', color_id=0)}))
 
     def test_demo_ownership_contains_human_and_settled_rivals(self):
         regions = list(self.exporter.maps_for(ROOT/'anno1800/demo/saves/Demo-01/demo-01.a7s'))
         ownership = regions[0]['ownership']
         self.assertEqual(ownership['own_id'], 0)
-        self.assertEqual(ownership['participants']['0']['color'], 'Color4')
+        self.assertEqual(ownership['participants']['0']['color_id'], 3)
         self.assertEqual({a['owner'] for a in ownership['areas']} & {0, 28, 30, 32}, {0, 28, 30, 32})
         self.assertTrue(all(len(a['position']) == 2 for a in ownership['areas']))
+
+    def test_sparse_colour_ids_are_not_interpreted_as_palette_positions(self):
+        metadata = dict(color_ids={'3': 'Color4', '17': 'Color14'},
+                        colors={'Color4': '#006400', 'Color14': '#f57c00'})
+        self.assertEqual(self.exporter.participant_color(dict(color_id=17), metadata), '#f57c00')
+        self.assertEqual(self.exporter.participant_color(dict(color_id=3), metadata), '#006400')
+        self.assertIsNone(self.exporter.participant_color(dict(color_id=99), metadata))
+
+    def test_shared_player_island_keeps_trader_harbour_and_workshop_as_separate_sites(self):
+        base = ('GameSessionManager', 'AreaInfo', '[]')
+        entries = [(base, struct.pack('<I', 17)), (base+('Owner', 'id'), struct.pack('<H', 0))]
+        obj = ('GameSessionManager', 'AreaManagers', 'AreaManager_17', 'AreaObjectManager', 'GameObject', 'objects', '[]')
+        for guid, owner, component, position in [(100, 0, 'Residence7', (100, 0, 200)),
+                (119409, 97, 'Warehouse', (300, 0, 400)), (100684, 93, None, (500, 0, 600))]:
+            entries.extend([(obj+('guid',), struct.pack('<I', guid)),
+                            (obj+('ParticipantID', 'id'), struct.pack('<H', owner)),
+                            (obj+('Position',), struct.pack('<3f', *position))])
+            if component:
+                entries.append((obj+(component, 'State'), b'\x01'))
+        with patch.object(self.exporter, 'fields', return_value=iter(entries)):
+            areas, services = self.exporter.session_sites(b'data', {100684})
+        self.assertEqual(areas, [dict(area=17, owner=0, position=[100, 200])])
+        self.assertEqual([(s['owner'], s['kind']) for s in services], [(97, 'harbor'), (93, 'crafter')])
+
+    def test_trader_harbour_takes_precedence_over_its_workshop(self):
+        identity = dict(role='trader', name='Alter Nate')
+        metadata = dict(npcs={'77': identity})
+        region = dict(ownership=dict(participants={'20': dict(profile='77')}), service_objects=[
+            dict(owner=20, guid=100684, kind='crafter', position=[500, 600]),
+            dict(owner=20, guid=101117, kind='harbor', position=[300, 400]),
+            dict(owner=0, guid=101117, kind='harbor', position=[100, 200])])
+        self.assertEqual(self.exporter.service_markers(region, metadata), [(identity, [300, 400])])
 
     def test_continents_reach_the_upper_right_corner_in_the_reported_save(self):
         # Crown Falls and Manola use 768-tile terrain and 64-tile image margins.

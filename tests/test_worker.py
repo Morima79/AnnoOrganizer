@@ -58,7 +58,11 @@ class WorkerTests(unittest.TestCase):
                                     text=True, encoding='utf-8', timeout=30)
             self.assertEqual(result.returncode, 0, result.stderr)
             events = [json.loads(line) for line in result.stdout.splitlines()]
-            self.assertEqual([event['type'] for event in events], ['started', 'stage', 'finished'])
+            self.assertEqual([e['type'] for e in events if e['type'] != 'progress'], ['started', 'stage', 'finished'])
+            progress = [e['payload'] for e in events if e['type'] == 'progress']
+            self.assertIn(dict(phase='scan', current=3, total=3), progress)
+            self.assertIn(dict(phase='maps', current=3, total=3), progress)
+            self.assertTrue(all(0 <= p['current'] <= p['total'] for p in progress))
             self.assertEqual(len({e['run_id'] for e in events}), 1)
             self.assertTrue(all(e['protocol_version'] == 1 for e in events))
             finished = events[-1]['payload']

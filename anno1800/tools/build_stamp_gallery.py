@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 from anno_settings import settings_for, protect_output
-from anno_execution import checkpoint
+from anno_execution import checkpoint, report_progress
 from anno_output_lock import output_paths, reserve_paths
 from anno_output_transaction import stamp_transaction
 from anno_gallery import render_gallery
@@ -277,6 +277,7 @@ def main(*, settings=None):
 def _generate(*, settings=None):
     configure(settings if settings is not None else settings_for('anno1800'))
     CONFIG.validate('stamps')
+    report_progress('assets')
     CACHE.mkdir(parents=True,exist_ok=True);OUT.mkdir(parents=True,exist_ok=True)
     snapshot={p:sha(p) for p in LIB.rglob('*') if p.is_file()};entries=[]
     for path,digest in sorted(snapshot.items()):
@@ -315,6 +316,7 @@ def _generate(*, settings=None):
         for kind,n in re.findall(r'(c?dlc)0*(\d+)',identity,re.I):packnames.setdefault(kind.lower()+str(int(n)).zfill(2),labels[g])
     inventoryfile=CACHE/'inventory.json';old=json.loads(inventoryfile.read_text(encoding='utf-8')) if inventoryfile.exists() else [];by_path={e['png']:e for e in old}
     renderhash=sha(Path(__file__))+sha(Path(__file__).with_name('anno_stamp_blueprint.py'));manifest=[];thumbs=OUT/'_thumbnails';thumbs.mkdir(exist_ok=True);used=set();rendered=0
+    report_progress('stamps', 0, len(entries))
     for i,e in enumerate(entries):
         checkpoint()
         packs=set();skin_unknown=False
@@ -345,6 +347,8 @@ def _generate(*, settings=None):
             with Image.open(path) as im:im.thumbnail((640,500));im.convert('RGB').save(thumb,quality=86)
         row={k:e[k] for k in ['name','region','folder','source']};row.update(meta);row.update({'png':rel,'thumb':thumb.relative_to((CONFIG.stamp_output)).as_posix(),'fingerprint':fingerprint,'png_hash':sha(path),'requirements':req,'streets':e['data']['street_tiles'],'rail_points':e['data']['rail_points']});manifest.append(row)
         if (i+1)%75==0:print(f'{i+1}/{len(entries)} Plaene fertig.',flush=True)
+        report_progress('stamps', i+1, len(entries))
+    report_progress('reports')
     assert {p:sha(p) for p in LIB.rglob('*') if p.is_file()}==snapshot,'Stempelbibliothek wurde waehrend des Lesens geaendert.'
     checkpoint()
     archive_old(old,manifest);write_gallery(manifest)
