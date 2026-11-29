@@ -39,8 +39,14 @@ HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
 CACHE_VERSION = 6
-MAP_RENDER_VERSION = 10
+MAP_RENDER_VERSION = 11
 WATER_COLOR = (54, 109, 124)
+# Verified against the installed base/Venice assets and German guids.txt.
+NEUTRAL_BUILDINGS = {
+    35320: 'Karawanserei', 35322: 'Raubritterburg', 35323: 'Grabungsstätte',
+    35328: 'Bergkloster', 35329: 'Akademie der Weisen', 35330: 'Alter Baum',
+    35331: 'Alchemistenturm', 35335: 'Wallfahrtsort', 35339: 'Assassinenfestung',
+}
 NEEDED = {'game2.xml', 'stats.xml', 'save.sww'}
 SETTINGS = {
     'RandomMap': 'Zufallskarte beim Start', 'WorldSize': 'Weltgrösse', 'IslandSize': 'Inselgrösse', 'IslandDifficulty': 'Inselschwierigkeit',
@@ -371,11 +377,13 @@ def map_annotations(data, configured_players, width, height):
                 and name == 'm_KontorModuleStarted' and text == '1'):
             ports.add((int(parents[3][7:]), int(parents[4][9:])))
         if parents == object_path and name == 'Object':
-            obj = dict(owner=0, building=False)
+            obj = dict(owner=0, building=False, third_party=False)
             objects.append(obj)
         elif obj is not None and parents == object_path+['Object']:
             if name == 'm_PlayerID':
                 obj['owner'] = int(text)
+            elif name == 'm_GUID':
+                obj['guid'] = int(text)
             elif name == 'islandID':
                 obj['island'] = int(text)
             elif name == 'm_Position' and len(value) == 24:
@@ -384,6 +392,8 @@ def map_annotations(data, configured_players, width, height):
                     obj['position'] = [x/4096, y/4096]
             elif name == 'Building':
                 obj['building'] = True
+            elif name == 'ThirdPartyObject':
+                obj['third_party'] = True
     by_id = {p['m_PlayerID']: p for p in players if p.get('m_IsPlayerActive') and 'm_PlayerID' in p}
     if by_id.get(own_id, {}).get('m_Type') != 1:
         own_id = None
@@ -409,6 +419,16 @@ def map_annotations(data, configured_players, width, height):
         elif is_player and 'm_Color' in player and (owner == own_id or player.get('name')):
             areas.append(dict(island=island, owner=owner, position=anchor,
                               color=f'#{player["m_Color"] & 0xffffff:06x}', name=player.get('name', '')))
+    neutral_sites = {}
+    for obj in objects:
+        player = by_id.get(obj['owner'], {})
+        building = NEUTRAL_BUILDINGS.get(obj.get('guid'))
+        if (building and obj['building'] and obj['third_party'] and 'position' in obj
+                and player.get('m_Type') == 4 and player.get('name')):
+            key = (obj.get('island', -1), obj['guid'], obj['owner'], tuple(obj['position']))
+            neutral_sites[key] = dict(role='barter', name=f"{building} · {player['name']}",
+                                      position=obj['position'])
+    markers.extend(neutral_sites[key] for key in sorted(neutral_sites))
     return dict(own_id=own_id, areas=areas, markers=markers)
 
 

@@ -12,6 +12,21 @@ spec.loader.exec_module(markers)
 
 
 class MapMarkerTests(unittest.TestCase):
+    def test_crowded_neutral_legend_fits_without_resizing_the_world(self):
+        from unittest.mock import patch
+        font = ImageFont.load_default(size=23)
+        source = Image.new('RGB', (1048, 1100), '#483a2b')
+        entries = [(dict(role='barter', name='Bergkloster · Bruder Hilarius'), 100, 100)] * 11
+        rivals = [dict(name='Another player '+str(i), color='#22bb55') for i in range(3)]
+        with patch.object(markers, 'draw_legend', wraps=markers.draw_legend) as legend, \
+                patch.object(markers, 'draw_owned_flag', wraps=markers.draw_owned_flag) as flags:
+            image = markers.landscape_sheet(source, (24, 56, 1024, 1056), entries, font,
+                                           '#483a2b', '#366d7c', '#ddcc44', other_players=rivals)
+        self.assertEqual(image.size, (1430, 1100))
+        self.assertLess(legend.call_args.args[3].size, 23)
+        self.assertGreaterEqual(legend.call_args.args[3].size, 12)
+        self.assertLess(flags.call_args.args[1][1]+16, 1056)
+
     def test_enbesa_quest_profiles_have_a_separate_role_and_nate_remains_a_trader(self):
         data = b'''<Assets>
         <Asset><Values><Standard><GUID>119051</GUID></Standard><ThirdParty/><Trader/>

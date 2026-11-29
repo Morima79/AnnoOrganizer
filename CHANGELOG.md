@@ -7,6 +7,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Mark saved Anno 1404 neutral service buildings with teal barter badges, building names and their actual occupants, including robber baron castles and mountain monasteries. Fit crowded legends within the existing map-sheet dimensions without changing terrain or ownership flags.
 - Mirror Anno 1404 terrain and all marker positions horizontally to match the in-game trade-route map; preserve upright flags, numbers and legends, and refresh existing map images automatically.
 - Render oriental Anno 1404 islands in sand and ochre tones using saved climate bounds, preserving northern terrain and water. Rotate terrain and all ownership/NPC positions by 180 degrees and another 45 degrees counterclockwise, without cropping the world; keep flags, labels and legends upright. Refresh displayed PNGs after renderer changes while reusing historical save metadata.
 - Show a wait cursor while desktop generation jobs run and restore the normal pointer when they finish.
@@ -26,6 +27,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Gespeicherte neutrale Anno-1404-Gebäude mit türkisgrünen Tauschhandelsnummern, Gebäudenamen und tatsächlichen Bewohnern markieren, einschliesslich Raubritterburg und Bergkloster. Umfangreiche Legenden innerhalb der bestehenden Kartenblattgrösse einpassen; Gelände und Besitzfahnen erhalten.
 - Anno-1404-Gelände und sämtliche Markierungspositionen passend zur Handelsroutenkarte im Spiel horizontal spiegeln; Fahnen, Nummern und Legenden aufrecht erhalten und vorhandene Kartenbilder automatisch erneuern.
 - Orientalische Anno-1404-Inseln anhand gespeicherter Klimazonen in Sand- und Ockertönen darstellen; abendländisches Gelände und Wasser erhalten. Gelände und sämtliche Besitz-/NPC-Positionen um 180 Grad sowie weitere 45 Grad gegen den Uhrzeigersinn drehen, ohne die Welt zu beschneiden; Fahnen, Schrift und Legenden bleiben aufrecht. Angezeigte PNGs bei Rendereränderungen erneuern und historische Save-Metadaten wiederverwenden.
 - Während der Generierung in der Desktop-Oberfläche einen Sanduhr-Mauszeiger anzeigen und nach Ende des Auftrags den normalen Zeiger wiederherstellen.

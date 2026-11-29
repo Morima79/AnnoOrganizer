@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 MARKERS = {'pirate': ('P', '#a63232', 'Piraten'),
            'trader': ('H', '#896015', 'Freie Händler'),
            'quest': ('Q', '#7258a8', 'Quest'),
+           'barter': ('T', '#287a70', 'Tauschhandel'),
            'project': ('B', '#246e98', 'Bauprojekt')}
 
 
@@ -140,27 +141,36 @@ def draw_markers(draw, markers, font):
         draw.text((x, y), str(number), font=font, fill='white', anchor='mm')
 
 
-def draw_legend(draw, markers, position, font, width):
+def legend_lines(draw, text, font, width):
+    """Wrap labels identically when measuring and drawing a legend."""
+    lines, line = [], ''
+    for word in text.split():
+        candidate = (line+' '+word).strip()
+        if line and draw.textlength(candidate, font=font) > width:
+            lines.append(line)
+            line = word
+        else:
+            line = candidate
+    return [*lines, line]
+
+
+def draw_legend(draw, markers, position, font, width, scale=1):
     """List names vertically in the right margin without truncating them."""
     x, y = position
     draw.text((x, y), 'Legende', font=font, fill='white')
-    y += 44
+    indent, line_height, entry_height, badge = (round(n*scale) for n in (44, 29, 84, 32))
+    y += indent
     for index, (identity, _, _) in enumerate(markers):
         _, color, label = MARKERS[identity['role']]
-        draw.ellipse((x, y, x+32, y+32), fill=color, outline='white', width=2)
-        draw.text((x+16, y+16), str(index+1), font=font, fill='white', anchor='mm')
-        line = ''
-        for word in identity['name'].split():
-            candidate = (line + ' ' + word).strip()
-            if line and draw.textlength(candidate, font=font) > width-44:
-                draw.text((x+44, y), line, font=font, fill='white')
-                y += 29
-                line = word
-            else:
-                line = candidate
-        draw.text((x+44, y), line, font=font, fill='white')
-        draw.text((x+44, y+29), label, font=font, fill='#c5d1d4')
-        y += 84
+        draw.ellipse((x, y, x+badge, y+badge), fill=color, outline='white', width=2)
+        draw.text((x+badge/2, y+badge/2), str(index+1), font=font, fill='white', anchor='mm')
+        lines = legend_lines(draw, identity['name'], font, width-indent)
+        for line in lines[:-1]:
+            draw.text((x+indent, y), line, font=font, fill='white')
+            y += line_height
+        draw.text((x+indent, y), lines[-1], font=font, fill='white')
+        draw.text((x+indent, y+line_height), label, font=font, fill='#c5d1d4')
+        y += entry_height
     return y
 
 
@@ -180,22 +190,32 @@ def landscape_sheet(image, world_box, markers, font, background, water, own_colo
     sheet.paste(image.crop((0, bottom, image.width, image.height)).convert('RGB'), (0, top+side))
     legend_x = left+side+left
     if markers or own_color or other_players:
-        y = draw_legend(draw, markers, (legend_x, top), font, sheet.width-legend_x-left)
+        legend_width = sheet.width-legend_x-left
+        original_size = getattr(font, 'size', 23)
+        scale = 1
+        # Keep the largest readable font that fits without resizing the world or sheet.
+        while True:
+            indent, line_height, entry_height, player_height = (round(n*scale) for n in (44, 29, 84, 68))
+            needed = indent + sum(entry_height + (len(legend_lines(draw, m['name'], font, legend_width-indent))-1)*line_height
+                                  for m, _, _ in markers)
+            needed += player_height if own_color else 0
+            needed += sum(player_height + (len(legend_lines(draw, p['name'], font, legend_width-44))-1)*line_height
+                          for p in other_players)
+            if needed <= side or getattr(font, 'size', 12) <= 12 or not hasattr(font, 'font_variant'):
+                break
+            font = font.font_variant(size=font.size-1)
+            scale = font.size/original_size
+        y = draw_legend(draw, markers, (legend_x, top), font, legend_width, scale)
         if own_color:
             draw_owned_flag(draw, (legend_x+8, y+17), own_color)
             draw.text((legend_x+44, y), own_label, font=font, fill='white')
-            y += 68
+            y += player_height
         for player in other_players:
             draw_owned_flag(draw, (legend_x+8, y+17), player['color'])
-            line = ''
-            for word in player['name'].split():
-                candidate = (line+' '+word).strip()
-                if line and draw.textlength(candidate, font=font) > sheet.width-legend_x-left-44:
-                    draw.text((legend_x+44, y), line, font=font, fill='white')
-                    y += 29
-                    line = word
-                else:
-                    line = candidate
-            draw.text((legend_x+44, y), line, font=font, fill='white')
-            y += 68
+            lines = legend_lines(draw, player['name'], font, legend_width-44)
+            for line in lines[:-1]:
+                draw.text((legend_x+44, y), line, font=font, fill='white')
+                y += line_height
+            draw.text((legend_x+44, y), lines[-1], font=font, fill='white')
+            y += player_height
     return sheet

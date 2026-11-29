@@ -24,6 +24,37 @@ with patch.object(sys, 'path', [str(ROOT / 'anno1404/tools'), *sys.path]), patch
 
 
 class MapColourTests(unittest.TestCase):
+    def test_neutral_trade_sites_do_not_require_settlement_or_a_road(self):
+        rows = []
+        def text(parents, name, value):
+            rows.append((parents, name, str(value).encode(), True))
+        players = ['WorldConfig', 'm_GameEngine', 'm_Players']
+        text(['WorldConfig', 'm_GameEngine'], 'm_CurPlayerID', 0)
+        for identity, kind, active, name in ((0, 1, 1, 'Human'), (13, 4, 1, 'Barnabas'),
+                (12, 4, 1, 'Bruder Hilarius'), (23, 4, 1, 'Kaiser'), (11, 4, 0, 'Inactive')):
+            text(players, 'i', '')
+            for key, value in (('m_PlayerID', identity), ('m_Type', kind),
+                               ('m_IsPlayerActive', active), ('m_Name', name)):
+                text(players+['i'], key, value)
+        base = ['WorldConfig', 'Objects', 'Handle', 'Objects']
+        for guid, owner, position, third_party in ((35322, 13, (20, 30), True),
+                (35322, 13, (20, 30), True), (35328, 12, (40, 50), True),
+                (35343, 23, (60, 70), True), (999999, 13, (80, 90), True),
+                (35330, 11, (100, 110), True), (35322, 0, (120, 130), True),
+                (35328, 12, (140, 150), False)):
+            text(base, 'Object', '')
+            for key, value in (('m_GUID', guid), ('m_PlayerID', owner), ('islandID', 1), ('Building', '')):
+                text(base+['Object'], key, value)
+            if third_party:
+                text(base+['Object'], 'ThirdPartyObject', '')
+            rows.append((base+['Object'], 'm_Position', struct.pack('<3q', position[0]*4096, position[1]*4096, 0), False))
+        with patch.object(maps, 'binary_fields', return_value=iter(rows)):
+            result = maps.map_annotations(b'data', {0}, 640, 640)
+        self.assertEqual(result['areas'], [])
+        self.assertEqual(result['markers'], [
+            dict(role='barter', name='Raubritterburg · Barnabas', position=[20, 30]),
+            dict(role='barter', name='Bergkloster · Bruder Hilarius', position=[40, 50])])
+
     def test_projection_mirrors_rotated_world_and_keeps_expanded_corners_visible(self):
         # A half-turn followed by 45 degrees counterclockwise maps NW to east,
         # NE to south, SE to west and SW to north, then mirrors east/west.
@@ -106,6 +137,10 @@ class MapColourTests(unittest.TestCase):
         raw = maps.unpack(files['save.sww'])
         width, height, islands, elevations = maps.read_land(raw)
         annotations = maps.map_annotations(raw, configured, width, height)
+        self.assertEqual(sum(p['role'] == 'barter' for p in annotations['markers']), 7)
+        self.assertIn('Raubritterburg · Barnabas', [p['name'] for p in annotations['markers']])
+        self.assertIn('Bergkloster · Bruder Hilarius', [p['name'] for p in annotations['markers']])
+        self.assertFalse(any('Kaiserresidenz' in p['name'] for p in annotations['markers']))
         self.assertIn(('pirate', 'Hassan ben Sahid'), [(p['role'], p['name']) for p in annotations['markers']])
         self.assertEqual({p['name'] for p in annotations['areas'] if p['owner'] != annotations['own_id']},
                          {'Leif Jorgensen', 'Hildegard von Lewenstein', 'Willem van der Mark'})
