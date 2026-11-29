@@ -5,6 +5,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+## [v0.1.24] - 2026-11-29
+
 ### English
 
 - Mark saved Anno 1404 neutral service buildings with teal barter badges, building names and their actual occupants, including robber baron castles and mountain monasteries. Fit crowded legends within the existing map-sheet dimensions without changing terrain or ownership flags.
