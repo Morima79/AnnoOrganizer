@@ -39,7 +39,7 @@ HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
 CACHE_VERSION = 6
-MAP_RENDER_VERSION = 9
+MAP_RENDER_VERSION = 10
 WATER_COLOR = (54, 109, 124)
 NEEDED = {'game2.xml', 'stats.xml', 'save.sww'}
 SETTINGS = {
@@ -271,10 +271,10 @@ def terrain_image(width, height, value, islands=()):
 
 
 def projected_position(position, width, height, rotated_size, view_box, rendered_size):
-    """Match the terrain's half-turn, counterclockwise 45-degree rotation and resize."""
+    """Match the rotated, horizontally mirrored terrain and its cropped viewport."""
     from math import sqrt
     dx, dy = (width-1)/2-position[0], (height-1)/2-position[1]
-    x = (dx+dy)/sqrt(2)+(rotated_size[0]-1)/2
+    x = (rotated_size[0]-1)/2-(dx+dy)/sqrt(2)
     y = (dy-dx)/sqrt(2)+(rotated_size[1]-1)/2
     return tuple((coordinate-origin+0.5)*rendered/extent-0.5+(1000-rendered)//2
                  for coordinate, origin, extent, rendered
@@ -285,6 +285,7 @@ def draw_map(target, width, height, value, annotations=None, *, islands=()):
     image = terrain_image(width, height, value, islands)
     image = image.transpose(Image.Transpose.ROTATE_180)
     image = image.rotate(45, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=WATER_COLOR)
+    image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     rotated_size = image.size
     from PIL import ImageChops
     bounds = ImageChops.difference(image, Image.new('RGB', image.size, WATER_COLOR)).getbbox()

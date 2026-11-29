@@ -24,13 +24,13 @@ with patch.object(sys, 'path', [str(ROOT / 'anno1404/tools'), *sys.path]), patch
 
 
 class MapColourTests(unittest.TestCase):
-    def test_projection_rotates_counterclockwise_and_keeps_expanded_corners_visible(self):
+    def test_projection_mirrors_rotated_world_and_keeps_expanded_corners_visible(self):
         # A half-turn followed by 45 degrees counterclockwise maps NW to east,
-        # NE to south, SE to west and SW to north; no source corner is cropped.
+        # NE to south, SE to west and SW to north, then mirrors east/west.
         points = [maps.projected_position(p, 101, 101, (143, 143), (0, 0, 143, 143), (143, 143))
                   for p in ((0, 0), (100, 0), (100, 100), (0, 100), (50, 50))]
-        for point, expected in zip(points, ((569.71, 499), (499, 569.71),
-                                           (428.29, 499), (499, 428.29), (499, 499))):
+        for point, expected in zip(points, ((428.29, 499), (499, 569.71),
+                                           (569.71, 499), (499, 428.29), (499, 499))):
             for actual, wanted in zip(point, expected):
                 self.assertAlmostEqual(actual, wanted, places=2)
         # Rectangular worlds retain their centre after thumbnail scaling.
@@ -104,12 +104,18 @@ class MapColourTests(unittest.TestCase):
         players = game.findall('.//PlayerInfos/i') or game.findall('.//FactionInfos/i')
         configured = {int(p.findtext('PlayerId')) for p in players if (p.findtext('PlayerId') or '').isdigit()}
         raw = maps.unpack(files['save.sww'])
-        width, height, _, _ = maps.read_land(raw)
+        width, height, islands, elevations = maps.read_land(raw)
         annotations = maps.map_annotations(raw, configured, width, height)
         self.assertIn(('pirate', 'Hassan ben Sahid'), [(p['role'], p['name']) for p in annotations['markers']])
         self.assertEqual({p['name'] for p in annotations['areas'] if p['owner'] != annotations['own_id']},
                          {'Leif Jorgensen', 'Hildegard von Lewenstein', 'Willem van der Mark'})
         self.assertTrue(any(p['owner'] == annotations['own_id'] for p in annotations['areas']))
+        # The in-game trade-route map places Hassan in the lower-left corner.
+        with tempfile.TemporaryDirectory() as directory, patch.object(maps, 'draw_markers', wraps=maps.draw_markers) as drawn:
+            maps.draw_map(Path(directory)/'map.png', width, height, elevations, annotations, islands=islands)
+            placed = {entry['name']: (x, y) for entry, x, y in drawn.call_args.args[1]}
+            self.assertLess(placed['Hassan ben Sahid'][0], 224)
+            self.assertGreater(placed['Hassan ben Sahid'][1], 856)
 
     def test_saved_roles_names_colours_and_started_kontors_determine_markers(self):
         entries = []
@@ -152,9 +158,9 @@ class MapColourTests(unittest.TestCase):
                                        ('-others', False, True), ('-players', True, True)]:
                 with Image.open(target.with_stem('map'+suffix)) as image:
                     self.assertEqual(image.size, (1430, 1100))
-                    self.assertEqual(image.getpixel((842, 544)) == (34, 187, 85), own)
-                    self.assertEqual(image.getpixel((771, 615)) == (51, 68, 221), others)
-                    self.assertEqual(image.getpixel((684, 697)), (166, 50, 50))
+                    self.assertEqual(image.getpixel((221, 544)) == (34, 187, 85), own)
+                    self.assertEqual(image.getpixel((292, 615)) == (51, 68, 221), others)
+                    self.assertEqual(image.getpixel((346, 697)), (166, 50, 50))
 
     def test_open_sea_and_island_water_share_a_colour_without_changing_land(self):
         values = array('h', [-32768, -4097, -4096, -1, 0, 1, 339, 340, 1100, 2500, 4000])
