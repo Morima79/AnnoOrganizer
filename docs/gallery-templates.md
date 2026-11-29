@@ -64,6 +64,8 @@ Anno 117 additionally offers **Show my islands** above the catalogue and in the 
 
 Anno 117 also offers an independent **Show other players** switch, initially off. Settled rival areas use the same building anchors and flags in each owner's current saved UI colour, with the actual game names in the legend. Rival profiles are identified through inherited `ConstructionAI` metadata; inherited `ThirdParty` or `Trader` profiles are excluded. Current participant colours override inherited defaults. All four combinations have matching preview, viewer and download variants. Both choices persist independently when storage is available. Demo-01 (seed 6936) includes settled islands belonging to Dorian and Licia Ma in Latium and Albion, so all four combinations can be checked in the public demo. The controls sit closer to the header divider.
 
+Anno 1800 uses the same independent ownership switches and larger outlined flags. The header identifies the human runtime participant; saved `MetaProfile` objects map runtime IDs to profile GUIDs and current company colours. `AreaInfo/Owner/id` and owned stationary building positions anchor the flags. The installed game palette and profile defaults resolve colours; saved overrides take precedence, including colour index zero. Only construction AI profiles receive rival flags; traders and pirates retain their numbered badges. Ownership is part of each image cache key, and older geometry entries are reread. The bundled saves already include settled rivals.
+
 ## Changing templates
 
 1. Edit HTML, CSS or `THEMES` in the canonical `templates/` folder only.

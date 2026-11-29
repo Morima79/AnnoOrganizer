@@ -12,6 +12,17 @@ spec.loader.exec_module(markers)
 
 
 class MapMarkerTests(unittest.TestCase):
+    def test_1800_palette_and_profile_colour_names_join_without_a_hardcoded_palette(self):
+        data = b'''<Assets><Asset><Values><Standard><GUID>2002447</GUID></Standard>
+          <Colors><Color1><ParticipantColor>-13807416</ParticipantColor></Color1></Colors>
+          </Values></Asset><Asset><Values><Standard><GUID>11</GUID></Standard>
+          <ConstructionAI/><Profile><DefaultColor>Color1</DefaultColor></Profile>
+          <Text><LocaText><English><Text>Rival</Text></English></LocaText></Text>
+          </Values></Asset></Assets>'''
+        result = markers.special_island_data(data)
+        self.assertEqual(result['colors']['Color1'], '#2d50c8')
+        self.assertEqual(result['players']['11']['color_guid'], 'Color1')
+
     def test_player_flags_have_a_larger_colour_area_and_both_light_and_dark_edges(self):
         image = Image.new('RGB', (80, 80), '#889988')
         markers.draw_owned_flag(ImageDraw.Draw(image), (25, 40), '#22bb55')

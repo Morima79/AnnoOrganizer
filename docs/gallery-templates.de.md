@@ -64,6 +64,8 @@ Neue oder geänderte Übersetzungen in beiden zentralen JSON-Dateien pflegen, da
 
 [Englische Galerie-Vorschau mit DE/EN-Schalter](../anno117/docs/images/stamp-gallery-en.jpg). Alle fünf Galerien besitzen passende deutsche (`*-gallery.jpg`) und englische (`*-gallery-en.jpg`) Aufnahmen. Jede README verwendet ihre eigene Sprache, mit anklickbaren 360-Pixel-Vorschauen und 1264 Pixel Bildbreite. Der geprüfte Aufnahmeweg über die Edge-DevTools steht in `AGENTS.md`. Vorhandene Aufnahmen haben dieselbe Bildbreite.
 
+Anno 1800 verwendet dieselben unabhängigen Besitzschalter und grösseren, umrandeten Fahnen. Der Header identifiziert die menschliche Teilnehmer-ID; gespeicherte `MetaProfile`-Objekte ordnen Teilnehmer-IDs den Profil-GUIDs und aktuellen Firmenfarben zu. `AreaInfo/Owner/id` und Gebäudepositionen des Besitzers bestimmen die Fahnenanker. Spielpalette und Profilvorgaben lösen die Farben auf; gespeicherte Änderungen haben Vorrang, auch Farbindex null. Nur aufbauende KI-Profile erhalten weitere Besitzfahnen; Händler und Piraten behalten ihre Nummern. Besitzdaten gehören zum Bildcache-Schlüssel, ältere Geometrieeinträge werden erneut gelesen. Die mitgelieferten Saves enthalten bereits besiedelte KI-Inseln.
+
 ## Vorlagen ändern
 
 1. HTML, CSS oder `THEMES` ausschliesslich im zentralen Ordner `templates/` bearbeiten.

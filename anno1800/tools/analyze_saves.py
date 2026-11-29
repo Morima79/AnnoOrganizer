@@ -17,7 +17,7 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
-from anno_map_markers import special_island_data, draw_markers, landscape_sheet
+from anno_map_markers import special_island_data, draw_markers, draw_owned_flag, landscape_sheet
 from anno_map_variants import campaign_variants, latest_known_values
 from anno_save_summary import collect_statistics, variant_totals
 from anno_save_statistics import FileDBStatistics
@@ -295,8 +295,66 @@ def bucket(rows):
     return groups
 
 
+def saved_participants(header, data):
+    """Join saved runtime participant IDs to profiles and optional current colours."""
+    own = [val(v) for p, v in (fields(header) if header else []) if p == ('CorporationProfile', 'ParticipantID', 'id')]
+    own_id = own[0] if len(own) == 1 and own[0] < 65535 else None
+    participants, current = {}, None
+    base = ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]')
+    for path, value in fields(data):
+        if path == base+('guid',):
+            guid = val(value)
+            current = dict(profile=str(guid), id=0 if guid == 41 else None, colors=set())
+            participants[guid] = current
+        elif current is not None and path == base+('ParticipantID', 'id'):
+            current['id'] = val(value)
+        elif current is not None and path == base+('MetaProfile', 'CustomCompanyColor', '[]', 'value', 'id'):
+            current['colors'].add(val(value))
+        if current is not None and path[:5] == base+('MetaProfile',):
+            current['is_profile'] = True
+    return dict(own_id=own_id, participants={str(p['id']): dict(profile=p['profile'],
+                color='Color'+str(next(iter(p['colors']))+1) if len(p['colors']) == 1 else None)
+                for p in participants.values() if p['id'] is not None and p.get('is_profile')})
+
+
+def settled_areas(data):
+    """Anchor each currently owned area at an owned stationary building."""
+    from math import isfinite
+    owners, objects = {}, []
+    area, current = None, None
+    for path, value in fields(data):
+        if path == ('GameSessionManager', 'AreaInfo', '[]'):
+            area = val(value)
+        elif path == ('GameSessionManager', 'AreaInfo', '[]', 'Owner', 'id'):
+            owners[area] = val(value)
+        if len(path) == 8 and path[3:] == ('AreaObjectManager', 'GameObject', 'objects', '[]', 'guid'):
+            current = dict(area=int(path[2].split('_')[-1]), owner=0, building=False)
+            objects.append(current)
+        elif current is not None and path[3:7] == ('AreaObjectManager', 'GameObject', 'objects', '[]'):
+            tail = path[7:]
+            if tail == ('ParticipantID', 'id'):
+                current['owner'] = val(value)
+            elif tail == ('Position',) and len(value) == 12:
+                x, _, y = st.unpack('<3f', value)
+                if isfinite(x) and isfinite(y):
+                    current['position'] = [x, y]
+            if tail and tail[0] in ('Warehouse', 'Residence7', 'Factory7', 'BuildingModule'):
+                current['building'] = True
+    result = []
+    for area, owner in sorted(owners.items()):
+        points = [obj['position'] for obj in objects if obj['area'] == area and obj['owner'] == owner
+                  and obj['building'] and 'position' in obj]
+        if points:
+            center = [sum(p[axis] for p in points)/len(points) for axis in (0, 1)]
+            anchor = min(points, key=lambda p: sum((p[axis]-center[axis])**2 for axis in (0, 1)))
+            result.append(dict(area=area, owner=owner, position=anchor))
+    return result
+
+
 def maps_for(path):
-    _,data=next(members(path,{'data.a7s'}))
+    parts = dict(members(path, {'data.a7s', 'header.a7s'}))
+    data = parts['data.a7s']
+    ownership = saved_participants(parts.get('header.a7s', b''), data)
     guid=None
     for key,b in fields(data):
         if key[:2]!=('MetaGameManager','GameSessions'):
@@ -324,12 +382,13 @@ def maps_for(path):
                         item['file']=v.tobytes().decode('utf-16le','replace').rstrip('\0')
                     if k[-1] in ('ProfileGUID','Asset','ThirdPartyGUID'): item[k[-1]]=val(v)
             if details['islands']:
+                details['ownership'] = dict(ownership, areas=settled_areas(bytes(b)))
                 yield details
 
 def collect_maps(groups, previous):
     # A variant number can change when a new seed is added. Reuse geometry only for the same save.
     cached = {(r['source'], r['path'], tuple(r['signature'])): r['maps']
-              for r in previous if r.get('maps') and 'signature' in r}
+              for r in previous if r.get('maps') and 'signature' in r and r.get('format') == 1}
     result = []
     for i, (_, rows) in enumerate(groups, 1):
         checkpoint()
@@ -353,7 +412,7 @@ def collect_maps(groups, previous):
             except Exception as exc:
                 error = str(exc) or type(exc).__name__
         result.append({'id':i, 'source':row['source'], 'path':row['path'],
-                       'signature':row['signature'], 'maps':maps, 'error':error if not maps else ''})
+                       'signature':row['signature'], 'maps':maps, 'format':1, 'error':error if not maps else ''})
         if i % 20 == 0 or i == len(groups):
             print(f'Karten geprüft: {i}/{len(groups)}', flush=True)
     return result
@@ -428,7 +487,7 @@ def time_values(saves, seed_times, zone):
     }
 
 
-MAP_RENDER_VERSION = '8'
+MAP_RENDER_VERSION = '9'
 
 
 def reduce_island_shadow(image):
@@ -488,7 +547,8 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
     idx=index_game()
     role_source = idx.get('data/config/export/main/asset/assets.xml')
     role_texts = idx.get('data/config/gui/texts_german.xml')
-    roles = special_island_data(read_asset(role_source), read_asset(role_texts) if role_texts else None)['islands'] if role_source else {}
+    marker_data = special_island_data(read_asset(role_source), read_asset(role_texts) if role_texts else None) if role_source else {}
+    roles = marker_data.get('islands', {})
     by_image=defaultdict(list)
     for n in idx:
         if n.endswith('/gamemapimage.png'):
@@ -527,7 +587,8 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         if 'size' not in s or not all(0<x<=15000 for x in s['size']): return None
         ils=[e for e in s['islands'] if e.get('file') and 'pos' in e]
         if not ils: return None
-        geometry=(s['guid'],tuple(s['size']),tuple(sorted((e['file'],tuple(e['pos']),e.get('rotation',0)) for e in ils)))
+        geometry=(s['guid'],tuple(s['size']),tuple(sorted((e['file'],tuple(e['pos']),e.get('rotation',0)) for e in ils)),
+                  json.dumps(s.get('ownership', {}), sort_keys=True))
         if geometry in pictures: return pictures[geometry]
         graphics = [(element, tile(element['file'])) for element in ils]
         terrain_bounds = []
@@ -587,7 +648,39 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         sheet = landscape_sheet(canvas, (30,62,30+w,62+h), markers,
                                 font('segoeui',23), '#0b202c', '#123a4c')
         sheet.save(base/fn)
-        pictures[geometry]=(fn,region,len(ils),missing)
+        ownership = s.get('ownership', {})
+        own_color, own_areas, other_areas, other_players = None, [], [], {}
+        for area in ownership.get('areas', []):
+            participant = ownership.get('participants', {}).get(str(area['owner']), {})
+            player = marker_data.get('players', {}).get(participant.get('profile'), {})
+            color = marker_data.get('colors', {}).get(participant.get('color') or player.get('color_guid'))
+            if not color:
+                continue
+            if area['owner'] == ownership.get('own_id'):
+                own_color = color
+                own_areas.append(dict(position=area['position'], color=color))
+            elif player:
+                other_areas.append(dict(position=area['position'], color=color))
+                other_players[participant['profile']] = dict(name=player['name'], color=color)
+        variants = {}
+        for own, others, attr, suffix in ((bool(own_areas), False, 'owned-src', '-owned'),
+                (False, bool(other_areas), 'others-src', '-others'),
+                (bool(own_areas), bool(other_areas), 'players-src', '-players')):
+            if not (own or others) or (attr == 'players-src' and not (own and others)):
+                continue
+            variant = canvas.copy()
+            variant_draw = ImageDraw.Draw(variant)
+            for area in (own_areas if own else []) + (other_areas if others else []):
+                x, y = area['position']
+                if view_left <= x <= view_right and view_bottom <= y <= view_top:
+                    draw_owned_flag(variant_draw, (30+(x-view_left)*scale, 62+h-(y-view_bottom)*scale), area['color'])
+            variant_sheet = landscape_sheet(variant, (30,62,30+w,62+h), markers,
+                font('segoeui',23), '#0b202c', '#123a4c', own_color if own else None,
+                other_players=[other_players[p] for p in sorted(other_players)] if others else ())
+            name = Path(fn).stem+suffix+'.png'
+            variant_sheet.save(base/name)
+            variants[attr] = name
+        pictures[geometry]=(fn,region,len(ils),missing,variants)
         return pictures[geometry]
     def get(setup,k):
         return [v for p,v in setup if p[0]==k and p[-1]!='count']
@@ -640,10 +733,11 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         pics=[]
         links=[]
         for im in filter(None,ims):
-            fn,region,num,miss=im
+            fn,region,num,miss,variants=im
             url='map-images/'+quote(fn)
             tip=f'{num} Inseln' + (f' · {len(miss)} ohne Grafik' if miss else '')
-            pics.append(f'<figure><a href="{url}"><img src="{url}" loading="lazy" alt="{esc(region)}"></a><figcaption>{esc(region)} · {tip}</figcaption></figure>')
+            attrs = ''.join(f' data-{key}="map-images/{quote(name)}"' for key,name in variants.items())
+            pics.append(f'<figure><a href="{url}"{attrs}><img src="{url}" loading="lazy" alt="{esc(region)}"></a><figcaption>{esc(region)} · {tip}</figcaption></figure>')
             links.append({'path':f'map-images/{fn}', 'label':region})
         source=f"{card.get('source','')}: {card.get('path','')}" if pics else card.get('error','Noch keine Karte exportiert')
         profiles = [f'{p} ({n})'+(' [Archiv]' if s=='Archiv' else '') for (s,p),n in sorted(prof.items())]

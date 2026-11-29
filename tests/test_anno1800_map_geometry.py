@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 import sys
+import struct
 import unittest
 from unittest.mock import patch
 
@@ -17,6 +18,28 @@ class IslandImageBoundsTests(unittest.TestCase):
         cls.exporter = importlib.util.module_from_spec(spec)
         with patch.object(sys, 'path', [str(ROOT / 'anno1800/tools'), *sys.path]):
             spec.loader.exec_module(cls.exporter)
+
+    def test_saved_participants_keep_zero_colour_and_ignore_non_profile_objects(self):
+        base = ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]')
+        header = [(('CorporationProfile', 'ParticipantID', 'id'), struct.pack('<H', 0))]
+        data = [(base+('guid',), struct.pack('<I', 41)),
+                (base+('MetaProfile', 'CustomCompanyColor', '[]', 'value', 'id'), struct.pack('<H', 3)),
+                (base+('guid',), struct.pack('<I', 11)),
+                (base+('ParticipantID', 'id'), struct.pack('<H', 28)),
+                (base+('MetaProfile', 'CustomCompanyColor', '[]', 'value', 'id'), struct.pack('<H', 0)),
+                (base+('guid',), struct.pack('<I', 100471)),
+                (base+('ParticipantID', 'id'), struct.pack('<H', 28))]
+        with patch.object(self.exporter, 'fields', side_effect=lambda raw: iter(header if raw == b'header' else data)):
+            self.assertEqual(self.exporter.saved_participants(b'header', b'data'), dict(own_id=0, participants={
+                '0': dict(profile='41', color='Color4'), '28': dict(profile='11', color='Color1')}))
+
+    def test_demo_ownership_contains_human_and_settled_rivals(self):
+        regions = list(self.exporter.maps_for(ROOT/'anno1800/demo/saves/Demo-01/demo-01.a7s'))
+        ownership = regions[0]['ownership']
+        self.assertEqual(ownership['own_id'], 0)
+        self.assertEqual(ownership['participants']['0']['color'], 'Color4')
+        self.assertEqual({a['owner'] for a in ownership['areas']} & {0, 28, 30, 32}, {0, 28, 30, 32})
+        self.assertTrue(all(len(a['position']) == 2 for a in ownership['areas']))
 
     def test_continents_reach_the_upper_right_corner_in_the_reported_save(self):
         # Crown Falls and Manola use 768-tile terrain and 64-tile image margins.

@@ -45,7 +45,13 @@ def special_island_data(data, text_data=None):
             profiles[guid] = dict(base=asset.findtext('BaseAssetGUID'),
                                   player=values.find('ConstructionAI') is not None,
                                   third_party=values.find('ThirdParty') is not None or values.find('Trader') is not None,
-                                  color_guid=values.findtext('Participant/DefaultColor'))
+                                  color_guid=values.findtext('Participant/DefaultColor') or values.findtext('Profile/DefaultColor'))
+        for entry in values.iter():
+            if entry.tag.startswith('Color') and entry.tag[5:].isdigit() and entry.findtext('ParticipantColor'):
+                try:
+                    colors[entry.tag] = f'#{int(entry.findtext("ParticipantColor")) & 0xffffff:06x}'
+                except ValueError:
+                    pass
         color = values.findtext('ParticipantColor/ParticipantUIColor/None')
         if color is not None and values.findtext('Standard/GUID'):
             try:
