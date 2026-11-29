@@ -4,7 +4,8 @@ from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 
 MARKERS = {'pirate': ('P', '#a63232', 'Piraten'),
-           'trader': ('H', '#896015', 'Freie Händler')}
+           'trader': ('H', '#896015', 'Freie Händler'),
+           'project': ('B', '#246e98', 'Bauprojekt')}
 
 
 def island_role_117(filename):
@@ -13,13 +14,13 @@ def island_role_117(filename):
     if '/islands/3rdparty/' not in path:
         return None
     stem = PurePosixPath(path).stem
-    for role in MARKERS:
+    for role in ('pirate', 'trader'):
         if '_3rdparty_' + role + '_' in stem:
             return role
     return None
 
 
-def special_islands(data, text_data=None):
+def special_island_data(data, text_data=None):
     """Join RandomIsland roles to participant names in the installed assets."""
     texts = {}
     if text_data:
@@ -46,8 +47,8 @@ def special_islands(data, text_data=None):
                 if identity:
                     participants[identity] = name
         asset.clear()
-    return {path: {'role': role, 'name': participants.get(identity, 'Name unbekannt')}
-            for path, (role, identity) in islands.items()}
+    return {'islands': {path: {'role': role, 'name': participants.get(identity, 'Name unbekannt')}
+                        for path, (role, identity) in islands.items()}, 'names': participants}
 
 
 def draw_markers(draw, markers, font):

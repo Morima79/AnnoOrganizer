@@ -3,6 +3,7 @@ from io import BytesIO
 import importlib.util
 from pathlib import Path
 import sys
+import struct
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -40,6 +41,54 @@ def mapper(root):
 
 
 class TerrainGraphicsTests(unittest.TestCase):
+    @staticmethod
+    def egypt_objects(objects):
+        base = ('GameSessionManager', 'AreaManagers', 'AreaManager_7',
+                'AreaObjectManager', 'GameObject', 'objects', '[]')
+        entries = []
+        for guid, owner, identity, position, references in objects:
+            for key, value in [('guid', guid), ('OwnerProfile', owner), ('ID', identity)]:
+                entries.append((base+(key,), struct.pack('<Q', value)))
+            if position is not None:
+                entries.append((base+('Position',), struct.pack('<3f', *position)))
+            for reference in references:
+                entries.append((base+('SectorProject', 'SectorProjectBuildings', '[]', 'ObjectID'),
+                                struct.pack('<Q', reference)))
+        return entries
+
+    def test_aegyptus_uses_harbor_ownership_and_the_projects_referenced_pyramids(self):
+        entries = self.egypt_objects([
+            (151180, 182192, 101, (100, 12, 1000), []),
+            (153122, 153069, 2, (430, 1, 215), []),
+            (155936, 153068, 3, (1306, 1, 1225), []),
+            (153121, 153067, 4, (374, 1, 1671), []),
+            (182160, 182192, 102, (300, 5, 1600), []),
+            (182192, 182192, 5, None, [101, 102, 999]),
+        ])
+        with patch.object(maps, 'fields', return_value=iter(entries)):
+            result = maps.egypt_map_markers(b'data')
+        self.assertEqual([m.get('profile') for m in result], [153067, 153068, 153069, None])
+        self.assertEqual(result[0]['position'], [374, 1671])
+        self.assertEqual(result[-1], dict(role='project', name='Pyramidenbaustelle', position=[200, 1300]))
+
+    def test_aegyptus_rejects_other_owners_non_harbors_and_unlinked_or_invalid_positions(self):
+        entries = self.egypt_objects([
+            (153122, 41, 1, (430, 1, 215), []),
+            (153123, 153069, 2, (430, 1, 215), []),
+            (153121, 153067, 3, (float('nan'), 1, 1671), []),
+            (151180, 182192, 101, (100, 12, 1000), []),
+            (182192, 41, 5, None, [101]),
+        ])
+        with patch.object(maps, 'fields', return_value=iter(entries)):
+            self.assertEqual(maps.egypt_map_markers(b'data'), [])
+
+    def test_aegyptus_demo_contains_two_traders_a_pirate_and_the_pyramid_site(self):
+        regions = list(maps.maps_for(ROOT/'anno117/demo/saves/Demo-03/demo-03.a8s'))
+        region = next(r for r in regions if r['guid'] == 149679)
+        self.assertEqual([m['role'] for m in region['markers']], ['trader', 'trader', 'pirate', 'project'])
+        self.assertAlmostEqual(region['markers'][-1]['position'][0], 211.7769, places=3)
+        self.assertAlmostEqual(region['markers'][-1]['position'][1], 1393.2856, places=3)
+
     def test_special_island_marker_follows_albion_centering_on_landscape_sheet(self):
         from PIL import ImageFont
         font = ImageFont.load_default()

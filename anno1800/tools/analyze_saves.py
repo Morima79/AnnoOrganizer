@@ -17,7 +17,7 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
-from anno_map_markers import special_islands, draw_markers, landscape_sheet
+from anno_map_markers import special_island_data, draw_markers, landscape_sheet
 from anno_map_variants import campaign_variants, latest_known_values
 from anno_save_summary import collect_statistics, variant_totals
 from anno_save_statistics import FileDBStatistics
@@ -488,7 +488,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
     idx=index_game()
     role_source = idx.get('data/config/export/main/asset/assets.xml')
     role_texts = idx.get('data/config/gui/texts_german.xml')
-    roles = special_islands(read_asset(role_source), read_asset(role_texts) if role_texts else None) if role_source else {}
+    roles = special_island_data(read_asset(role_source), read_asset(role_texts) if role_texts else None)['islands'] if role_source else {}
     by_image=defaultdict(list)
     for n in idx:
         if n.endswith('/gamemapimage.png'):

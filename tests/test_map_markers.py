@@ -48,7 +48,7 @@ class MapMarkerTests(unittest.TestCase):
             + kind + '</IslandType><ThirdPartyParticipant>' + party
             + '</ThirdPartyParticipant></RandomIsland></Values></Asset>'
             for path, kind, party in records) + '</Assets>'
-        self.assertEqual(markers.special_islands(data.encode()), {
+        self.assertEqual(markers.special_island_data(data.encode())['islands'], {
             'a.a7m': {'role': 'pirate', 'name': 'Name unbekannt'},
             'b.a7m': {'role': 'trader', 'name': 'Name unbekannt'}})
 
@@ -60,7 +60,7 @@ class MapMarkerTests(unittest.TestCase):
         <Asset><Values><RandomIsland><FilePath>moderate.a7m</FilePath><IslandType>PirateIsland</IslandType><ThirdPartyParticipant>ThirdPartyPirate</ThirdPartyParticipant></RandomIsland></Values></Asset>
         </Assets>'''
         texts = b'<Root><Texts><Text><LineId>-42</LineId><Text>Diana</Text></Text></Texts></Root>'
-        result = markers.special_islands(data, texts)
+        result = markers.special_island_data(data, texts)['islands']
         self.assertEqual(result['roman.a7m'], {'role': 'trader', 'name': 'Diana'})
         self.assertEqual(result['moderate.a7m'], {'role': 'pirate', 'name': 'Anne Harlow'})
 

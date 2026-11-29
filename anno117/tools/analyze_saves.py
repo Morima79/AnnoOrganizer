@@ -17,7 +17,7 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
-from anno_map_markers import island_role_117, special_islands, draw_markers, landscape_sheet
+from anno_map_markers import island_role_117, special_island_data, draw_markers, landscape_sheet
 from anno_map_variants import campaign_variants, latest_known_values
 from anno_save_summary import collect_statistics, variant_totals
 from anno_save_statistics import FileDBStatistics
@@ -116,6 +116,54 @@ def scan(accounts, cache, refresh):
         return result
 
 
+# Verified default harbour assets and their owning participant profiles.
+EGYPT_HARBORS = {153121: (153067, 'trader'), 155936: (153068, 'trader'),
+                 153122: (153069, 'pirate')}
+EGYPT_PROJECT_PROFILE = 182192
+MAP_GEOMETRY_VERSION = 3
+
+
+def egypt_map_markers(data):
+    """Use saved NPC harbours and the pyramid project's referenced building."""
+    from math import isfinite
+    objects = []
+    current = None
+    for path, value in fields(data):
+        if len(path) == 8 and path[3:] == ('AreaObjectManager', 'GameObject', 'objects', '[]', 'guid'):
+            current = {'guid': val(value), 'project_buildings': []}
+            objects.append(current)
+        elif current is not None and path[3:7] == ('AreaObjectManager', 'GameObject', 'objects', '[]'):
+            tail = path[7:]
+            if tail == ('Position',) and len(value) == 12:
+                x, _, y = struct.unpack('<3f', value)
+                if isfinite(x) and isfinite(y):
+                    current['position'] = [x, y]
+            elif tail == ('OwnerProfile',):
+                current['owner'] = val(value)
+            elif tail == ('ID',):
+                current['id'] = val(value)
+            elif tail == ('SectorProject', 'SectorProjectBuildings', '[]', 'ObjectID'):
+                current['project_buildings'].append(val(value))
+    harbors = {}
+    project_ids = set()
+    for obj in objects:
+        expected = EGYPT_HARBORS.get(obj['guid'])
+        if expected and obj.get('owner') == expected[0] and 'position' in obj:
+            harbors[expected[0]] = dict(profile=expected[0], role=expected[1], position=obj['position'])
+        if obj['guid'] == EGYPT_PROJECT_PROFILE and obj.get('owner') == EGYPT_PROJECT_PROFILE:
+            project_ids.update(obj['project_buildings'])
+    markers = [harbors[profile] for profile in sorted(harbors)]
+    project_positions = [obj['position'] for obj in objects
+                         if obj.get('id') in project_ids and obj.get('owner') == EGYPT_PROJECT_PROFILE
+                         and 'position' in obj]
+    if project_positions:
+        # The project owns a small and a large pyramid; mark their shared site.
+        centre = [(min(p[axis] for p in project_positions)+max(p[axis] for p in project_positions))/2
+                  for axis in (0, 1)]
+        markers.append(dict(role='project', name='Pyramidenbaustelle', position=centre))
+    return markers
+
+
 def maps_for(file):
     _, data = next(members(file, {'data.a7s'}))
     guid = None
@@ -152,11 +200,13 @@ def maps_for(file):
                 elif island is not None and tag[-1]=='Rotation90':
                     island['rotation'] = val(value)
         region['islands'] = [island for island in region['islands'] if 'file' in island]
+        if guid == 149679:
+            region['markers'] = egypt_map_markers(bytes(raw))
         if region['islands'] and 'size' in region:
             yield region
 
 
-MAP_RENDER_VERSION = '11'
+MAP_RENDER_VERSION = '12'
 TERRAIN_TONES = {
     'roman': (155, 165, 0.8),
     'celtic': (145, 155, 0.8),
@@ -272,7 +322,9 @@ class Maps:
             raise ValueError(f'Keine Kartengrafiken unter {game} gefunden.')
         source = metadata.get('data/base/config/export/assets.xml')
         texts = metadata.get('data/base/config/gui/texts_german.xml')
-        self.roles = special_islands(read_asset(source), read_asset(texts) if texts else None) if source else {}
+        marker_data = special_island_data(read_asset(source), read_asset(texts) if texts else None) if source else {}
+        self.roles = marker_data.get('islands', {})
+        self.participant_names = marker_data.get('names', {})
 
     @lru_cache(maxsize=160)
     def tile(self, island):
@@ -390,6 +442,14 @@ class Maps:
             after = layer.getbbox()
             if before and after:
                 markers = [(role, x+after[0]-before[0], y+after[1]-before[1]) for role, x, y in markers]
+        if guid == 149679:
+            for item in region.get('markers', []):
+                x, y = item['position']
+                if not (0 <= x <= view_x and 0 <= y <= view_y):
+                    continue
+                identity = dict(role=item['role'], name=item.get('name') or
+                                getattr(self, 'participant_names', {}).get(str(item.get('profile')), 'Name unbekannt'))
+                markers.append((identity, x*scale, height-y*scale))
         image.alpha_composite(layer,(24,56))
         detail = f'{len(region["islands"])} Kartenelemente'
         if missing:
@@ -472,11 +532,11 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
         source = latest_name
         for name, row in reversed(rows):
             old = cached_maps.get(name)
-            if old and old.get('format')==2 and old['signature']==row['signature']:
+            if old and old.get('format')==MAP_GEOMETRY_VERSION and old['signature']==row['signature']:
                 geometry = old['maps']
             else:
                 geometry = list(maps_for(accounts/name))
-            new_maps[name] = {'signature':row['signature'],'maps':geometry,'format':2}
+            new_maps[name] = {'signature':row['signature'],'maps':geometry,'format':MAP_GEOMETRY_VERSION}
             if geometry:
                 source = name
                 break
