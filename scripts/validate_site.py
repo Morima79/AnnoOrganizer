@@ -13,7 +13,7 @@ class References(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         self.references.extend(value for key, value in attrs
-                               if key in ('href', 'src', 'data-full', 'data-owned-src') and value)
+                               if key in ('href', 'src', 'data-full', 'data-owned-src', 'data-others-src', 'data-players-src') and value)
 
 
 def validate_site(folder):

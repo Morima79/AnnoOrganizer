@@ -8,7 +8,7 @@ const runtime = fs.readFileSync(path.join(root, 'templates/map_viewer.js'), 'utf
 const historyRuntime = fs.readFileSync(path.join(root, 'templates/stamp_viewer.js'), 'utf8');
 const ownershipRuntime = fs.readFileSync(path.join(root, 'templates/map_ownership.js'), 'utf8');
 
-function environment({ownership = false, stored = null, blocked = false} = {}) {
+function environment({ownership = false, others = false, stored = null, otherStored = null, blocked = false} = {}) {
   const element = (extra = {}) => ({listeners: {}, dataset: {}, attributes: {},
     addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); },
     emit(type, event = {}) { for (const fn of this.listeners[type] || []) fn(event); },
@@ -29,19 +29,23 @@ function environment({ownership = false, stored = null, blocked = false} = {}) {
   for (const node of [image, nodes.full]) Object.defineProperty(node, 'src', {
     get() { return this.attributes.src; }, set(value) { this.attributes.src = value; }});
   const switches = [element(), element()];
+  const otherSwitches = [element(), element()];
   const link = element({attributes: {href: 'map-images/map.png'}, querySelector() { return image; }});
   const topLink = element({querySelector() { return null; }});
   if (ownership) link.dataset.ownedSrc = 'map-images/map-owned.png';
+  if (others) link.dataset.othersSrc = 'map-images/map-others.png';
+  if (ownership && others) link.dataset.playersSrc = 'map-images/map-players.png';
   const document = element({querySelector(selector) { return nodes[selector.slice(1)]; },
     querySelectorAll(selector) {
       if (selector === 'article a[href]') return [link, topLink];
       if (selector === '[data-owned-toggle]') return ownership ? switches : [];
-      if (selector === 'a[data-owned-src]') return ownership ? [link] : [];
+      if (selector === '[data-others-toggle]') return others ? otherSwitches : [];
+      if (selector === 'a[data-owned-src], a[data-others-src]') return ownership || others ? [link] : [];
       return [link];
     }});
   const window = element();
-  window.localStorage = {getItem() { if (blocked) throw Error('blocked'); return stored; },
-    setItem(key, value) { if (blocked) throw Error('blocked'); stored = value; }};
+  window.localStorage = {getItem(key) { if (blocked) throw Error('blocked'); return key.endsWith('.otherIslands') ? otherStored : stored; },
+    setItem(key, value) { if (blocked) throw Error('blocked'); if (key.endsWith('.otherIslands')) otherStored = value; else stored = value; }};
   const entries = [{annoMapCatalog: {query: '1234', mode: 'Kampagne'}}];
   let index = 0;
   window.history = {get state() { return entries[index]; },
@@ -51,9 +55,9 @@ function environment({ownership = false, stored = null, blocked = false} = {}) {
   const galleryI18n = {t(key) { return key; }};
   const context = vm.createContext({document, window, galleryI18n});
   vm.runInContext(runtime, context);
-  if (ownership) vm.runInContext(ownershipRuntime, context);
+  if (ownership || others) vm.runInContext(ownershipRuntime, context);
   vm.runInContext(historyRuntime, context);
-  return {nodes, link, topLink, image, entries, window, document, switches,
+  return {nodes, link, topLink, image, entries, window, document, switches, otherSwitches,
     flush() { while (pending.length) pending.shift()(); }};
 }
 
@@ -146,4 +150,31 @@ test('saved ownership choice restores and blocked storage does not disable toggl
   blocked.switches[0].checked = false; blocked.switches[0].emit('change');
   assert.equal(blocked.image.src, 'map-images/map.png');
   assert.equal(blocked.switches[1].checked, false);
+});
+
+test('own and other player controls independently select all four variants in the open viewer', () => {
+  const e = environment({ownership: true, others: true});
+  e.link.click(); e.nodes.zoom.click();
+  for (const [own, other, suffix] of [[true, true, '-players'], [false, true, '-others'],
+                                     [false, false, ''], [true, false, '-owned']]) {
+    e.switches[1].checked = own; e.switches[1].emit('change');
+    e.otherSwitches[1].checked = other; e.otherSwitches[1].emit('change');
+    const expected = `map-images/map${suffix}.png`;
+    assert.equal(e.image.src, expected);
+    assert.equal(e.nodes.full.src, expected);
+    assert.equal(e.nodes.download.getAttribute('href'), expected);
+    assert.equal(e.switches[0].checked, own);
+    assert.equal(e.otherSwitches[0].checked, other);
+    assert.equal(e.nodes.full.classList.contains('zoomed'), true);
+    assert.equal(e.entries.length, 2);
+  }
+});
+
+test('other player preference restores independently and regions without own islands remain usable', () => {
+  const e = environment({ownership: true, others: true, stored: 'false', otherStored: 'true'});
+  assert.equal(e.image.src, 'map-images/map-others.png');
+  const onlyOthers = environment({others: true, otherStored: 'true'});
+  assert.equal(onlyOthers.image.src, 'map-images/map-others.png');
+  onlyOthers.otherSwitches[0].checked = false; onlyOthers.otherSwitches[0].emit('change');
+  assert.equal(onlyOthers.image.src, 'map-images/map.png');
 });

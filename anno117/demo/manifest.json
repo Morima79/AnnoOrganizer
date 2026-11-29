@@ -3,9 +3,9 @@
   "saves": [
     {
       "file": "saves/Demo-01/demo-01.a8s",
-      "bytes": 882343,
-      "sha256": "7b02315eab66f449a1e897d4127ddb668d2f121266bf9a0058165eaf5f827be0",
-      "seed": 31031979
+      "bytes": 4328554,
+      "sha256": "c697da5ba804bd7d0797bf81e3d46089e1bf1a9fd3683baec8b06aab809a9957",
+      "seed": 6936
     },
     {
       "file": "saves/Demo-02/demo-02.a8s",

@@ -727,5 +727,6 @@
   "saveGuide.description": "Die bebilderte Einsteigeranleitung für ANNO - Save Manager: Saves verschieben, Profilordner umbenennen und Spielernamen ändern.",
   "saveGuide.heading": "Deine Spielstände verwalten.",
   "demo.organizerProtection": "Spielstände und Stempel werden ausschliesslich gelesen. Deine Originaldateien bleiben erhalten.",
-  "map.showOwned": "Eigene Inseln markieren"
+  "map.showOwned": "Eigene Inseln markieren",
+  "map.showOthers": "Andere Spieler markieren"
 }

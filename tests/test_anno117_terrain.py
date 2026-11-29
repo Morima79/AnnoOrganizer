@@ -41,6 +41,20 @@ def mapper(root):
 
 
 class TerrainGraphicsTests(unittest.TestCase):
+    def test_first_demo_exposes_settled_rivals_in_both_island_regions(self):
+        regions = list(maps.maps_for(ROOT/'anno117/demo/saves/Demo-01/demo-01.a8s'))
+        self.assertEqual(maps.read_save(ROOT/'anno117/demo/saves/Demo-01/demo-01.a8s')['seed'], 6936)
+        owners_by_region = {}
+        for region in regions:
+            if region['guid'] in (3245, 6627):
+                owners = {area['profile'] for area in region['ownership']['other_areas']}
+                owners_by_region[region['guid']] = owners
+                self.assertIn(31101, owners)
+                self.assertEqual(region['ownership']['colors']['31099'], 91306)
+                self.assertEqual(region['ownership']['colors']['31101'], 91307)
+        self.assertEqual(set(owners_by_region), {3245, 6627})
+        self.assertIn(31099, owners_by_region[3245])
+
     def test_demo_ownership_uses_current_player_colour_and_only_owned_areas(self):
         regions = list(maps.maps_for(ROOT/'anno117/demo/saves/Demo-03/demo-03.a8s'))
         self.assertEqual([(r['guid'], len(r['ownership']['areas'])) for r in regions],
@@ -66,14 +80,15 @@ class TerrainGraphicsTests(unittest.TestCase):
         with patch.object(maps, 'fields', side_effect=lambda raw: iter(header if raw == b'header' else [])):
             self.assertEqual(maps.single_player_color(b'header', b'data'), 91304)
 
-    def test_owned_area_flags_exclude_foreign_areas_objects_and_non_buildings(self):
+    def test_settled_area_flags_require_buildings_belonging_to_each_current_owner(self):
         base = ('GameSessionManager', 'AreaInfo', '[]')
         entries = [(base, struct.pack('<I', 7)), (base+('OwnerProfile',), struct.pack('<I', 41)),
                    (base, struct.pack('<I', 8)), (base+('OwnerProfile',), struct.pack('<I', 42))]
         for area, owner, building, position in [(7, 41, True, (100, 0, 200)),
                                                  (7, 42, True, (900, 0, 900)),
                                                  (7, 41, False, (800, 0, 800)),
-                                                 (8, 41, True, (700, 0, 700))]:
+                                                 (8, 41, True, (700, 0, 700)),
+                                                 (8, 42, True, (300, 0, 400))]:
             path = ('GameSessionManager', 'AreaManagers', f'AreaManager_{area}',
                     'AreaObjectManager', 'GameObject', 'objects', '[]')
             entries.extend([(path+('guid',), struct.pack('<I', 1000)),
@@ -82,7 +97,47 @@ class TerrainGraphicsTests(unittest.TestCase):
             if building:
                 entries.append((path+('Building', 'State'), struct.pack('<I', 1)))
         with patch.object(maps, 'fields', return_value=iter(entries)):
-            self.assertEqual(maps.owned_areas(b'data'), [dict(area=7, position=[100, 200])])
+            self.assertEqual(maps.settled_areas(b'data'), [dict(area=7, profile=41, position=[100, 200]),
+                                                          dict(area=8, profile=42, position=[300, 400])])
+
+    def test_current_colours_remain_separate_for_each_participant(self):
+        base = ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]')
+        entries = []
+        for profile, colors in [(41, [12]), (31101, [13]), (31099, [14, 15])]:
+            entries.append((base+('guid',), struct.pack('<I', profile)))
+            entries.extend((base+('MetaParticipant', 'CustomCompanyColorGuids', '[]'), struct.pack('<I', c))
+                           for c in colors)
+        with patch.object(maps, 'fields', return_value=iter(entries)):
+            self.assertEqual(maps.participant_color_guids(b'data'), {'41': 12, '31101': 13})
+
+    def test_rival_variants_use_current_colours_and_exclude_neutral_owners(self):
+        from PIL import ImageFont
+        font = ImageFont.load_default()
+        region = dict(guid=3245, size=[1000, 1000], shift=[0, 0],
+                      ownership=dict(color_guid=12, areas=[dict(area=7, position=[50, 50])],
+                                     colors={'31101': 14}, other_areas=[
+                                         dict(area=8, profile=31101, position=[150, 150]),
+                                         dict(area=9, profile=37495, position=[250, 250])]),
+                      islands=[dict(file=ISLAND, position=[50, 50], rotation=0)])
+        with tempfile.TemporaryDirectory() as directory:
+            instance = mapper(Path(directory)); instance.directory.mkdir()
+            instance.participant_colors = {'12': '#22bb55', '13': '#112233', '14': '#cc3344'}
+            instance.player_profiles = {'31101': dict(name='Rival Name', color_guid='13')}
+            with patch.object(instance, 'tile', return_value=Image.new('RGBA', (10, 10), 'green')), \
+                    patch.object(instance, 'bounds', return_value=((100, 100), (0, 0, 100, 100))), \
+                    patch('PIL.ImageFont.truetype', return_value=font):
+                result = instance.render(region)
+            images = {key: Image.open(instance.directory/Path(result[key]).name)
+                      for key in ('path', 'owned_path', 'others_path', 'all_path')}
+            try:
+                self.assertEqual(len({im.size for im in images.values()}), 1)
+                for key, image in images.items():
+                    self.assertEqual(image.getpixel((72, 825)) == (34, 187, 85), key in ('owned_path', 'all_path'))
+                    self.assertEqual(image.getpixel((154, 743)) == (204, 51, 68), key in ('others_path', 'all_path'))
+                    self.assertEqual(image.getpixel((236, 661)), images['path'].getpixel((236, 661)))
+            finally:
+                for image in images.values():
+                    image.close()
 
     def test_owned_png_variant_retains_the_base_and_uses_the_selected_colour(self):
         from PIL import ImageFont

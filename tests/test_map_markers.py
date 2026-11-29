@@ -12,6 +12,30 @@ spec.loader.exec_module(markers)
 
 
 class MapMarkerTests(unittest.TestCase):
+    def test_player_flags_have_a_larger_colour_area_and_both_light_and_dark_edges(self):
+        image = Image.new('RGB', (80, 80), '#889988')
+        markers.draw_owned_flag(ImageDraw.Draw(image), (25, 40), '#22bb55')
+        colors = image.getcolors()
+        self.assertGreater(dict((color, count) for count, color in colors)[(34, 187, 85)], 170)
+        self.assertIn((255, 255, 255), [color for _, color in colors])
+        self.assertIn((16, 33, 42), [color for _, color in colors])
+        self.assertEqual(image.getpixel((79, 79)), (136, 153, 136))
+
+    def test_rival_profiles_inherit_ai_and_colour_but_exclude_neutral_participants(self):
+        data = b'''<Assets>
+        <Asset><Values><Standard><GUID>1</GUID></Standard><ConstructionAI/>
+          <Participant><DefaultColor>12</DefaultColor></Participant></Values></Asset>
+        <Asset><BaseAssetGUID>1</BaseAssetGUID><Values><Standard><GUID>2</GUID></Standard>
+          <Text><OasisId>42</OasisId></Text></Values></Asset>
+        <Asset><BaseAssetGUID>2</BaseAssetGUID><Values><Standard><GUID>3</GUID></Standard>
+          <ThirdParty/><Text><OasisId>42</OasisId></Text></Values></Asset>
+        <Asset><BaseAssetGUID>2</BaseAssetGUID><Values><Standard><GUID>4</GUID></Standard>
+          <Trader/><Text><OasisId>42</OasisId></Text></Values></Asset>
+        </Assets>'''
+        texts = b'<Root><Texts><Text><LineId>42</LineId><Text>Rival Name</Text></Text></Texts></Root>'
+        self.assertEqual(markers.special_island_data(data, texts)['players'],
+                         {'2': {'name': 'Rival Name', 'color_guid': '12'}})
+
     def test_player_colour_is_resolved_from_the_games_ui_argb_value(self):
         data = b'<Assets><Asset><Values><Standard><GUID>120095</GUID></Standard><ParticipantColor><ParticipantUIColor><None>-16736672</None></ParticipantUIColor></ParticipantColor></Values></Asset></Assets>'
         self.assertEqual(markers.special_island_data(data)['colors']['120095'], '#009e60')

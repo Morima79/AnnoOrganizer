@@ -8,7 +8,7 @@ These examples were selected from the project owner's files for the bundled tool
 
 The saves include settled islands with stored population and residence counts.
 
-- `saves/Demo-01/demo-01.a8s` – Seed 31031979
+- `saves/Demo-01/demo-01.a8s` – Seed 6936, including settled islands belonging to Dorian and Licia Ma
 - `saves/Demo-02/demo-02.a8s` – Seed 3087
 - `saves/Demo-03/demo-03.a8s` – Seed 8163
 

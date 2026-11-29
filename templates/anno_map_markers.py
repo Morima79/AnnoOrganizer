@@ -26,7 +26,7 @@ def special_island_data(data, text_data=None):
     if text_data:
         tree = ET.fromstring(text_data)
         texts = {item.findtext('LineId'): item.findtext('Text') for item in tree.findall('./Texts/Text')}
-    islands, participants, colors = {}, {}, {}
+    islands, participants, colors, profiles = {}, {}, {}, {}
     for _, asset in ET.iterparse(BytesIO(data), events=('end',)):
         if asset.tag != 'Asset' or asset.find('Values') is None:
             continue
@@ -40,6 +40,12 @@ def special_island_data(data, text_data=None):
                 if participant:
                     islands[path.lower().replace('\\', '/')] = (role, participant)
         values = asset.find('Values')
+        guid = values.findtext('Standard/GUID')
+        if guid:
+            profiles[guid] = dict(base=asset.findtext('BaseAssetGUID'),
+                                  player=values.find('ConstructionAI') is not None,
+                                  third_party=values.find('ThirdParty') is not None or values.find('Trader') is not None,
+                                  color_guid=values.findtext('Participant/DefaultColor'))
         color = values.findtext('ParticipantColor/ParticipantUIColor/None')
         if color is not None and values.findtext('Standard/GUID'):
             try:
@@ -53,16 +59,36 @@ def special_island_data(data, text_data=None):
                 if identity:
                     participants[identity] = name
         asset.clear()
+    resolved = {}
+    def profile_data(guid, visiting=None):
+        if guid in resolved:
+            return resolved[guid]
+        visiting = (visiting or set()) | {guid}
+        source = profiles[guid]
+        parent = profile_data(source['base'], visiting) if source['base'] in profiles and source['base'] not in visiting else {}
+        result = dict(player=source['player'] or parent.get('player', False),
+                      third_party=source['third_party'] or parent.get('third_party', False),
+                      color_guid=source['color_guid'] or parent.get('color_guid'))
+        resolved[guid] = result
+        return result
+    players = {}
+    for guid in profiles:
+        profile = profile_data(guid)
+        if profile['player'] and not profile['third_party'] and guid in participants:
+            players[guid] = dict(name=participants[guid], color_guid=profile['color_guid'])
     return {'islands': {path: {'role': role, 'name': participants.get(identity, 'Name unbekannt')}
-                        for path, (role, identity) in islands.items()}, 'names': participants, 'colors': colors}
+                        for path, (role, identity) in islands.items()},
+            'names': participants, 'colors': colors, 'players': players}
 
 
 def draw_owned_flag(draw, position, color):
     """Use one colour key for owned areas without renumbering special places."""
     x, y = position
-    draw.line((x, y-17, x, y+15), fill='#10212a', width=5)
-    draw.line((x, y-17, x, y+15), fill='white', width=2)
-    draw.polygon(((x+1, y-17), (x+22, y-11), (x+1, y-4)), fill=color, outline='white', width=2)
+    draw.line((x, y-22, x, y+15), fill='#10212a', width=7)
+    draw.line((x, y-22, x, y+15), fill='white', width=3)
+    flag = ((x+1, y-22), (x+29, y-11), (x+1, y))
+    draw.line((*flag, flag[0]), fill='#10212a', width=6, joint='curve')
+    draw.polygon(flag, fill=color, outline='white', width=2)
 
 
 def draw_markers(draw, markers, font):
@@ -97,7 +123,8 @@ def draw_legend(draw, markers, position, font, width):
     return y
 
 
-def landscape_sheet(image, world_box, markers, font, background, water, own_color=None, own_label='Eigene Inseln'):
+def landscape_sheet(image, world_box, markers, font, background, water, own_color=None,
+                    own_label='Eigene Inseln', other_players=()):
     """Keep the original three margins and add a compact right legend."""
     from PIL import Image, ImageDraw
     left, top, right, bottom = world_box
@@ -111,9 +138,23 @@ def landscape_sheet(image, world_box, markers, font, background, water, own_colo
     sheet.paste(image.crop((0, 0, image.width, top)).convert('RGB'), (0, 0))
     sheet.paste(image.crop((0, bottom, image.width, image.height)).convert('RGB'), (0, top+side))
     legend_x = left+side+left
-    if markers or own_color:
+    if markers or own_color or other_players:
         y = draw_legend(draw, markers, (legend_x, top), font, sheet.width-legend_x-left)
         if own_color:
             draw_owned_flag(draw, (legend_x+8, y+17), own_color)
             draw.text((legend_x+44, y), own_label, font=font, fill='white')
+            y += 68
+        for player in other_players:
+            draw_owned_flag(draw, (legend_x+8, y+17), player['color'])
+            line = ''
+            for word in player['name'].split():
+                candidate = (line+' '+word).strip()
+                if line and draw.textlength(candidate, font=font) > sheet.width-legend_x-left-44:
+                    draw.text((legend_x+44, y), line, font=font, fill='white')
+                    y += 29
+                    line = word
+                else:
+                    line = candidate
+            draw.text((legend_x+44, y), line, font=font, fill='white')
+            y += 68
     return sheet
