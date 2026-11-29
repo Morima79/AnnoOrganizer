@@ -36,7 +36,7 @@ The demo landing page and galleries share the same **DE/EN switch**. Your saved 
 
 Demo Excel downloads (German workbooks): [Anno 117](site/downloads/anno117-map-demo.xlsx) / [ZIP](site/downloads/anno117-map-demo.zip) · [Anno 1800](site/downloads/anno1800-map-demo.xlsx) / [ZIP](site/downloads/anno1800-map-demo.zip) · [Anno 1404](site/downloads/anno1404-map-demo.xlsx) / [ZIP](site/downloads/anno1404-map-demo.zip). The ZIP includes the map images; extract it completely to use the workbook links. Counts and money display as grouped integers; seeds have no grouping. Dates and playtime keep their existing formats.
 
-Map images in all three games open in a dialog with original-size/fit zoom, PNG download and DE/EN controls. Browser Back closes the image and preserves gallery filters; Forward reopens it.
+Map images in all three games open in a dialog with original-size/fit zoom, PNG download and DE/EN controls. Browser Back closes the image and preserves gallery filters; Forward reopens it. Own and rival islands can be marked independently in player colours. Anno 1404 also marks saved traders and corsairs with numbers and their actual names in the legend.
 
 ## Gallery previews
 

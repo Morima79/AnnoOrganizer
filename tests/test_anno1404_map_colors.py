@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+import struct
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -22,6 +23,51 @@ with patch.object(sys, 'path', [str(ROOT / 'anno1404/tools'), *sys.path]), patch
 
 
 class MapColourTests(unittest.TestCase):
+    def test_saved_roles_names_colours_and_started_kontors_determine_markers(self):
+        entries = []
+        def text(parents, name, value):
+            entries.append((parents, name, str(value).encode(), True))
+        text(['WorldConfig', 'm_GameEngine'], 'm_CurPlayerID', 0)
+        for player, kind, nation, name in [(0, 1, 0, 'Human'), (1, 2, 0, 'Rival'),
+                (2, 3, 4, 'Hassan ben Sahid'), (3, 3, 2, 'Lord Richard Northburgh'), (4, 4, 8, 'Native')]:
+            p = ['WorldConfig', 'm_GameEngine', 'm_Players']
+            text(p, 'i', ''); p = p+['i']
+            for key, value in [('m_IsPlayerActive', 1), ('m_PlayerID', player), ('m_Type', kind),
+                               ('m_NationID', nation), ('m_Color', -7679584)]:
+                text(p, key, value)
+            entries.append((p, 'm_Name', name.encode('utf-16le'), False))
+            text(['WorldConfig', 'm_GameEngine', 'm_WorldManager', f'Island_{player}', f'Warehouse{player}'],
+                 'm_KontorModuleStarted', 1)
+            p = ['WorldConfig', 'Objects', 'Handle', 'Objects']
+            text(p, 'Object', ''); p = p+['Object']
+            for key, value in [('m_PlayerID', player), ('islandID', player), ('Building', '')]:
+                text(p, key, value)
+            entries.append((p, 'm_Position', struct.pack('<3q', (100+player*40)*4096, 100*4096, 0), False))
+        with patch.object(maps, 'binary_fields', return_value=iter(entries)):
+            result = maps.map_annotations(b'data', {0, 1}, 640, 640)
+        self.assertEqual(result['own_id'], 0)
+        self.assertEqual([a['owner'] for a in result['areas']], [0, 1])
+        self.assertEqual(result['areas'][1]['position'], [140, 100])
+        self.assertEqual(result['areas'][1]['color'], '#8ad1a0')
+        self.assertEqual([(m['role'], m['name']) for m in result['markers']],
+                         [('pirate', 'Hassan ben Sahid'), ('trader', 'Lord Richard Northburgh')])
+
+    def test_all_four_views_keep_the_same_world_size_and_neutral_markers(self):
+        annotations = dict(own_id=0, areas=[dict(owner=0, position=[100, 100], color='#22bb55', name='Human'),
+            dict(owner=1, position=[200, 100], color='#3344dd', name='Rival')],
+            markers=[dict(role='pirate', name='Hassan ben Sahid', position=[300, 100])])
+        grid = memoryview(array('h', [0]*(640*640)).tobytes())
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)/'map.png'
+            maps.draw_map(target, 640, 640, grid, annotations)
+            for suffix, own, others in [('', False, False), ('-owned', True, False),
+                                       ('-others', False, True), ('-players', True, True)]:
+                with Image.open(target.with_stem('map'+suffix)) as image:
+                    self.assertEqual(image.size, (1430, 1100))
+                    self.assertEqual(image.getpixel((312, 325)) == (34, 187, 85), own)
+                    self.assertEqual(image.getpixel((412, 325)) == (51, 68, 221), others)
+                    self.assertEqual(image.getpixel((495, 336)), (166, 50, 50))
+
     def test_open_sea_and_island_water_share_a_colour_without_changing_land(self):
         values = array('h', [-32768, -4097, -4096, -1, 0, 1, 339, 340, 1100, 2500, 4000])
         if sys.byteorder != 'little':
@@ -59,4 +105,4 @@ class MapColourTests(unittest.TestCase):
                     self.assertEqual(count, 1)
                     self.assertEqual(saves[0]['variant'], data['variant'])
                     with Image.open(stage / data['map']) as image:
-                        self.assertEqual(image.getpixel((0, 0)), maps.WATER_COLOR)
+                        self.assertEqual(image.getpixel((24, 56)), maps.WATER_COLOR)

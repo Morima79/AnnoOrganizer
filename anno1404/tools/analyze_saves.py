@@ -16,6 +16,7 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
 from anno_gallery import render_gallery
+from anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet
 from anno_save_summary import collect_statistics, render_statistics, totals_html, variant_totals, label as summary_label
 from anno_save_statistics import Statistics1404
 from zoneinfo import ZoneInfo
@@ -37,7 +38,7 @@ HERE = Path(__file__).resolve().parent
 HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
-CACHE_VERSION = 4
+CACHE_VERSION = 5
 WATER_COLOR = (54, 109, 124)
 NEEDED = {'game2.xml', 'stats.xml', 'save.sww'}
 SETTINGS = {
@@ -230,7 +231,7 @@ def read_land(data):
     raise ValueError('Höhenraster fehlt')
 
 
-def draw_map(target, width, height, value):
+def draw_map(target, width, height, value, annotations=None):
     elevations = array('h', value.tobytes())
     if sys.byteorder != 'little':
         elevations.byteswap()
@@ -244,7 +245,113 @@ def draw_map(target, width, height, value):
     image.thumbnail((1000, 1000), Image.Resampling.LANCZOS)
     square = Image.new('RGB', (1000, 1000), WATER_COLOR)
     square.paste(image, ((1000-image.width)//2, (1000-image.height)//2))
-    square.save(target, optimize=True)
+    if annotations is None:
+        square.save(target, optimize=True)
+        return
+    from PIL import ImageDraw, ImageFont
+    try:
+        font = ImageFont.truetype('segoeui.ttf', 23)
+        number_font = ImageFont.truetype('segoeuib.ttf', 15)
+    except OSError:
+        font, number_font = ImageFont.load_default(size=23), ImageFont.load_default(size=15)
+    canvas = Image.new('RGB', (1048, 1100), '#483a2b')
+    canvas.paste(square, (24, 56))
+    draw = ImageDraw.Draw(canvas)
+    draw.text((24, 14), 'Anno 1404', font=font, fill='white')
+    draw.text((24, 1067), f'{width} × {height}', font=number_font, fill='#e0d1b6')
+    scale = min(1, 1000/max(width, height))
+    def point(position):
+        return (24+(1000-image.width)/2+position[0]*scale,
+                56+(1000-image.height)/2+position[1]*scale)
+    markers = [(entry, *point(entry['position'])) for entry in annotations['markers']]
+    draw_markers(draw, markers, number_font)
+    variants = ownership_variants(target.name, annotations)
+    for kind, name in {'base': target.name, **variants}.items():
+        own, others = kind in ('owned-src', 'players-src'), kind in ('others-src', 'players-src')
+        variant = canvas.copy()
+        variant_draw = ImageDraw.Draw(variant)
+        for area in annotations['areas']:
+            is_own = area['owner'] == annotations['own_id']
+            if (own and is_own) or (others and not is_own):
+                draw_owned_flag(variant_draw, point(area['position']), area['color'])
+        own_color = next((a['color'] for a in annotations['areas'] if a['owner'] == annotations['own_id']), None)
+        players = {a['owner']: dict(name=a['name'], color=a['color']) for a in annotations['areas']
+                   if a['owner'] != annotations['own_id']}
+        sheet = landscape_sheet(variant, (24, 56, 1024, 1056), markers, font, '#483a2b', WATER_COLOR,
+                                own_color if own else None,
+                                other_players=[players[p] for p in sorted(players)] if others else ())
+        sheet.save(target.parent/name, optimize=True)
+
+
+def ownership_variants(filename, annotations):
+    """Prepare only views with actually resolved ownership markers."""
+    own = any(a['owner'] == annotations['own_id'] for a in annotations['areas'])
+    others = any(a['owner'] != annotations['own_id'] for a in annotations['areas'])
+    stem = Path(filename).stem
+    return {key: stem+suffix+'.png' for key, suffix, enabled in (
+        ('owned-src', '-owned', own), ('others-src', '-others', others), ('players-src', '-players', own and others))
+            if enabled}
+
+
+def map_annotations(data, configured_players, width, height):
+    """Join live players and started island kontors to stationary owned buildings."""
+    own_id, current, obj = None, None, None
+    players, objects, ports = [], [], set()
+    player_path = ['WorldConfig', 'm_GameEngine', 'm_Players']
+    object_path = ['WorldConfig', 'Objects', 'Handle', 'Objects']
+    for parents, name, value, is_text in binary_fields(data):
+        text = bytes(value).decode('utf-8', 'replace') if is_text else None
+        if parents == ['WorldConfig', 'm_GameEngine'] and name == 'm_CurPlayerID':
+            own_id = int(text)
+        if parents == player_path and name == 'i':
+            current = {}
+            players.append(current)
+        elif current is not None and parents == player_path+['i']:
+            if name in ('m_PlayerID', 'm_Type', 'm_NationID', 'm_Color', 'm_IsPlayerActive'):
+                current[name] = int(text)
+            elif name == 'm_Name':
+                current['name'] = bytes(value).decode('utf-8' if is_text else 'utf-16le', 'replace').strip('\0')
+        if (len(parents) == 5 and parents[:3] == ['WorldConfig', 'm_GameEngine', 'm_WorldManager']
+                and parents[3].startswith('Island_') and parents[4].startswith('Warehouse')
+                and name == 'm_KontorModuleStarted' and text == '1'):
+            ports.add((int(parents[3][7:]), int(parents[4][9:])))
+        if parents == object_path and name == 'Object':
+            obj = dict(owner=0, building=False)
+            objects.append(obj)
+        elif obj is not None and parents == object_path+['Object']:
+            if name == 'm_PlayerID':
+                obj['owner'] = int(text)
+            elif name == 'islandID':
+                obj['island'] = int(text)
+            elif name == 'm_Position' and len(value) == 24:
+                x, y, _ = struct.unpack('<3q', value)
+                if 0 <= x/4096 < width and 0 <= y/4096 < height:
+                    obj['position'] = [x/4096, y/4096]
+            elif name == 'Building':
+                obj['building'] = True
+    by_id = {p['m_PlayerID']: p for p in players if p.get('m_IsPlayerActive') and 'm_PlayerID' in p}
+    if by_id.get(own_id, {}).get('m_Type') != 1:
+        own_id = None
+    areas, markers = [], []
+    for island, owner in sorted(ports):
+        player = by_id.get(owner, {})
+        kind, nation = player.get('m_Type'), player.get('m_NationID')
+        role = ('pirate' if nation == 4 else 'trader' if nation in (1, 2, 18) else None) if kind == 3 else None
+        is_player = owner == own_id or (owner in configured_players and kind in (1, 2))
+        if not (role or is_player):
+            continue
+        points = [o['position'] for o in objects if o.get('island') == island and o['owner'] == owner
+                  and o['building'] and 'position' in o]
+        if not points:
+            continue
+        center = [sum(p[axis] for p in points)/len(points) for axis in (0, 1)]
+        anchor = min(points, key=lambda p: sum((p[axis]-center[axis])**2 for axis in (0, 1)))
+        if role and player.get('name'):
+            markers.append(dict(role=role, name=player['name'], position=anchor))
+        elif is_player and 'm_Color' in player and (owner == own_id or player.get('name')):
+            areas.append(dict(island=island, owner=owner, position=anchor,
+                              color=f'#{player["m_Color"] & 0xffffff:06x}', name=player.get('name', '')))
+    return dict(own_id=own_id, areas=areas, markers=markers)
 
 
 def digest(value):
@@ -276,16 +383,20 @@ def read_save(path, stage, output, *, redraw=False):
     settings = {k: game.findtext(f'.//{k}', '').strip() for k in SETTINGS}
     difference = game.findtext('.//GameTypeVariation', '')
     scenario = game.findtext('.//ScenarioID', '')
-    width, height, islands, elevations = read_land(unpack(files['save.sww']))
+    raw = unpack(files['save.sww'])
+    width, height, islands, elevations = read_land(raw)
+    configured_players = {int(p.findtext('PlayerId')) for p in players if (p.findtext('PlayerId') or '').isdigit()}
+    annotations = map_annotations(raw, configured_players, width, height)
     map_key = digest([width, height, islands])
     # Identical settings and island placements can span several editions and several campaigns.
     variant = digest([mode, seed, difference, scenario if mode != 0 else '', map_key, {k: v for k, v in settings.items() if k != 'RandomMap'}, sorted(computer_names)])
-    image = f'map-images/{map_key[:24]}.png'
-    if not (stage/image).is_file() and (redraw or not (output/image).is_file()):
-        draw_map(stage/image, width, height, elevations)
+    image = f'map-images/{digest([map_key, CACHE_VERSION, annotations])[:24]}.png'
+    variants = {key: 'map-images/'+name for key,name in ownership_variants(Path(image).name, annotations).items()}
+    if redraw or any(not (stage/name).is_file() and not (output/name).is_file() for name in [image, *variants.values()]):
+        draw_map(stage/image, width, height, elevations, annotations)
     return {
         'content': hashlib.sha256(files['save.sww']).hexdigest(),
-        'variant': variant, 'map': image, 'seed': seed, 'mode': mode,
+        'variant': variant, 'map': image, 'map_variants': variants, 'seed': seed, 'mode': mode,
         'modeLabel': ('Kampagne · Kapitel ' + str(int(difference)+1) if mode == 4 and difference.isdigit()
                       else MODES.get(mode, f'Spielmodus {mode}')),
         'edition': ('History Edition' if major is not None and major >= 3 else
@@ -314,7 +425,8 @@ def collect(sources, stage, output, refresh):
             stat = path.stat()
             fingerprint = [stat.st_mtime_ns, stat.st_size]
             item = old.get(str(path))
-            if not item or item['fingerprint'] != fingerprint or not (output/item['data']['map']).is_file():
+            if (not item or item['fingerprint'] != fingerprint or not (output/item['data']['map']).is_file()
+                    or any(not (output/name).is_file() for name in item['data'].get('map_variants', {}).values())):
                 item = {'fingerprint': fingerprint, 'data': read_save(path, stage, output, redraw=redraw)}
             current[str(path)] = item
             save = dict(item['data'], path=str(path), name=path.name, timestamp=stat.st_mtime)
@@ -379,7 +491,7 @@ def report(saves, file_count, sources, statistics=None):
         campaign_statistics = [statistics[campaign] for campaign in sorted({campaign_key(save) for save in members})
                                if statistics and campaign in statistics]
         totals_row = variant_totals(campaign_statistics, len(members))
-        rows.append({'values': values, 'image': last['map'], 'editions': editions, 'profiles': profiles,
+        rows.append({'values': values, 'image': last['map'], 'map_variants': last.get('map_variants', {}), 'editions': editions, 'profiles': profiles,
                      'timestamp': last['timestamp'], 'oldest': first['timestamp'], 'longest': longest['duration'],
                      'settings': dict(zip(SETTINGS.values(), values[19:])), 'raw_settings': last['settings'],
                      'paths': [first['path'], last['path'], longest['path']],
@@ -421,10 +533,11 @@ def write_html(stage, payload):
         anchor = f'Seed {v[0]}' if v[0] is not None else v[2]
         details = ''.join(game_labels.row('anno1404', k, [value] if value else [])
                           for k, value in row['raw_settings'].items())
+        variants = ''.join(f' data-{key}="{esc(name)}"' for key,name in row.get('map_variants', {}).items())
         cards.append(f'''<article data-editions="{esc(json.dumps(row['editions']))}"
           data-profiles="{esc(json.dumps(row['profiles']))}" data-seed="{v[0] if v[0] is not None else 99999999}"
           data-timestamp="{row['timestamp']}" data-oldest="{row['oldest']}" data-time="{row['totals']['play_ms'] or 0}">
-          <a href="{row['image']}"><img loading="lazy" src="{row['image']}" alt="Inselkarte – {esc(anchor)}"></a>
+          <a href="{row['image']}"{variants}><img loading="lazy" src="{row['image']}" alt="Inselkarte – {esc(anchor)}"></a>
           <div class="body"><h2>{esc(anchor)}</h2><p>{esc(v[1])} · {esc(v[2])} · {esc(v[3])}</p>
           {totals_html(row.get('statistics', []), v[5])}
           {'' if row.get('statistics') else '<p class="profiles">'+esc(v[6])+'</p>'}{render_statistics(row.get('statistics', []))}

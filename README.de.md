@@ -36,7 +36,7 @@ Demo-Startseite und Galerien verwenden denselben **DE/EN-Schalter**. Die gespeic
 
 Demo-Excel herunterladen (deutsche Arbeitsmappen): [Anno 117](site/downloads/anno117-map-demo.xlsx) / [ZIP](site/downloads/anno117-map-demo.zip) · [Anno 1800](site/downloads/anno1800-map-demo.xlsx) / [ZIP](site/downloads/anno1800-map-demo.zip) · [Anno 1404](site/downloads/anno1404-map-demo.xlsx) / [ZIP](site/downloads/anno1404-map-demo.zip). Das ZIP enthält die Kartenbilder; für funktionierende Bildlinks vollständig entpacken. Kennzahlen und Geld erscheinen als Ganzzahlen mit Tausendertrennzeichen, Seeds ohne Trennzeichen. Datum und Spielzeit behalten ihre bisherigen Formate.
 
-Kartenbilder öffnen in allen drei Spielen einen Dialog mit Originalgrösse/Einpassen, PNG-Download und DE/EN-Schalter. Browser-Zurück schliesst das Bild und erhält die Galeriefilter; Vorwärts öffnet es wieder.
+Kartenbilder öffnen in allen drei Spielen einen Dialog mit Originalgrösse/Einpassen, PNG-Download und DE/EN-Schalter. Browser-Zurück schliesst das Bild und erhält die Galeriefilter; Vorwärts öffnet es wieder. Eigene und fremde Inseln lassen sich unabhängig in Spielerfarben markieren. Anno 1404 kennzeichnet zudem gespeicherte Händler und Korsaren mit Nummern und ihren tatsächlichen Namen in der Legende.
 
 ## Galerie-Vorschau
 

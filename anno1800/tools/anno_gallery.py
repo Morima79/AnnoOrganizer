@@ -147,7 +147,7 @@ def render_gallery(page, game, kind):
         header += '\n' + stamp_totals(content, resources)
     language_switch = '<div class="gallery-language" role="group" aria-label="Sprache" data-i18n-aria-label="language.label"><button type="button" data-gallery-language="de" aria-pressed="true" lang="de">DE</button><button type="button" data-gallery-language="en" aria-pressed="false" lang="en">EN</button></div>'
     ownership_switch = ''
-    if kind == 'map' and game in ('anno117', 'anno1800') and ('data-owned-src=' in content or 'data-others-src=' in content):
+    if kind == 'map' and ('data-owned-src=' in content or 'data-others-src=' in content):
         ownership_switch = ('<div class="map-ownership-controls">'
                             '<label class="owned-map-switch"><input type="checkbox" data-owned-toggle disabled>'
                             '<span data-i18n="map.showOwned">Eigene Inseln markieren</span></label>'
