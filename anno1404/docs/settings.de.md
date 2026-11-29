@@ -48,7 +48,7 @@ Die Galerieausgaben enthalten ausschliesslich HTML, Excel und die benötigten Bi
 
 `--check` prüft die Konfiguration ohne neue Ausgaben. `--no-open` unterdrückt den Browserstart. Eine Datei `settings.<name>.local.json` kann über `--config PFAD` verwendet werden und ist ebenfalls von Git ausgeschlossen.
 
-Ausgabeordner dürfen sich nicht mit Eingaben oder Codeordnern überschneiden. Verschiedene Anno-Versionen dürfen keinen gemeinsamen Ausgabeordner verwenden; eine Spielkennungsdatei schützt bereits verwendete Ausgaben. Ausgaben an externen Orten müssen bei Bedarf auch dort von Git ausgeschlossen werden.
+Tatsächliche Berichts-, Stempel-, Log- und Cacheziele dürfen sich nicht mit Eingaben oder Codeordnern überschneiden. Der Root-Ausgabeordner darf daneben separate Eingabeordner wie ein Save-Archiv enthalten; er darf selbst nicht innerhalb einer Eingabe liegen. Verschiedene Anno-Versionen dürfen keinen gemeinsamen Ausgabeordner verwenden; eine Spielkennungsdatei schützt bereits verwendete Ausgaben. Ausgaben an externen Orten müssen bei Bedarf auch dort von Git ausgeschlossen werden.
 
 
 ## Demo ohne Pfadkonfiguration

@@ -161,6 +161,20 @@ class ConfigurationTests(unittest.TestCase):
             with self.subTest(output=output), self.assertRaises(ValueError):
                 protect_output(output, [self.inputs / 'stamps'])
 
+    def test_root_container_can_include_archive_but_write_targets_cannot(self):
+        archive = self.root / 'Archiv - Save-Kopien'
+        archive.mkdir()
+        (self.inputs / 'game/data0.rda').touch()
+        data = dict(self.data, game='anno1800', output=str(self.root), archive=str(archive),
+                    report_output='./Auswertung', stamp_output='./Stempel')
+        settings = Settings.from_data('anno1800', self.config, data)
+        settings.validate('analyze')
+        settings.validate('stamps')
+        for field, value in (('report_output', '.'), ('stamp_output', str(archive / 'images')),
+                             ('log_output', str(archive / 'logs')), ('output', str(archive))):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'überschneiden'):
+                Settings.from_data('anno1800', self.config, dict(data, **{field: value})).validate('analyze')
+
     def test_code_output_is_rejected(self):
         for output in [PROJECT, ROOT, PROJECT / 'tools/result']:
             with self.subTest(output=output), self.assertRaises(ValueError):

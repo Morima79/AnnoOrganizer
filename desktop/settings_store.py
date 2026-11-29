@@ -177,8 +177,8 @@ class ConfigDocument:
         sources = [settings.expand(self.data[key]) for key in ('game_data', 'account', 'stamps', 'archive')
                    if self.data.get(key)] + settings.saves()
         destinations = [settings.output, settings.report_output, settings.stamp_output, settings.log_output]
-        for destination in destinations:
-            game_api(self.game).protect_output(destination, sources)
+        for index, destination in enumerate(destinations):
+            game_api(self.game).protect_output(destination, sources, container=index == 0)
             # Also protect the root desktop code and the other standalone projects.
             for code in [ROOT, *(ROOT / game for game in GAMES), ROOT / 'desktop', ROOT / 'templates']:
                 if destination == code or code.is_relative_to(destination):

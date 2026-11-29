@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Clear text selection and place the cursor at the end after choosing a path in the desktop interface.
+- Allow the root output container to include a separate save archive; continue rejecting actual report, stamp and log destinations that overlap inputs.
 - Use local AppData for blank log paths, internal root locks/markers and demo outputs. Label the required desktop field as the root output folder and keep demo navigation aligned with its AppData location.
 
 - Store the Anno 117 terrain cache in the user's local AppData instead of the report output. Reserve the shared cache across map jobs with different output directories.
@@ -16,6 +18,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Nach der Pfadauswahl in der Desktop-Oberfläche die Textmarkierung entfernen und den Cursor ans Pfadende setzen.
+- Einen separaten Save-Archivordner innerhalb des Root-Ausgabeordners erlauben; tatsächliche Berichts-, Stempel- und Logziele mit Überschneidungen zu Eingaben weiterhin ablehnen.
 - Leere Logpfade, interne Root-Sperren und Spielkennungen sowie Demo-Ausgaben im lokalen AppData ablegen. Das Pflichtfeld der GUI als Root-Ausgabeordner beschriften und die Demo-Navigation an den AppData-Ort anpassen.
 
 - Den Anno-117-Terrain-Cache im lokalen Benutzer-AppData statt in der Berichtsausgabe speichern. Den gemeinsamen Cache auch bei Kartenaufträgen mit unterschiedlichen Ausgabeordnern reservieren.

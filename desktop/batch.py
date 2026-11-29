@@ -56,13 +56,13 @@ def prepare_all(store, documents):
     for game, view in views.items():
         if game not in active:
             continue
-        targets = [view.output, view.report_output, view.log_output]
+        targets = [view.report_output, view.log_output, view.work_output]
         if game != 'anno1404':
             targets.append(view.stamp_output)
         for other, other_view in views.items():
             if game == other:
                 continue
-            other_targets = [other_view.output, other_view.report_output, other_view.log_output]
+            other_targets = [other_view.report_output, other_view.log_output, other_view.work_output]
             if other != 'anno1404':
                 other_targets.append(other_view.stamp_output)
             if other not in active:

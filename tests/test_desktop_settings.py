@@ -16,6 +16,27 @@ from desktop.settings_store import (ConfigDocument, SettingsConflict, SettingsSt
 
 
 class DesktopSettingsTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == 'nt', 'Windows settings save')
+    def test_save_1800_root_with_separate_archive_and_outputs(self):
+        root = self.folder / 'Anno 1800'
+        for name in ('game', 'account', 'source-stamps', 'Archiv - Save-Kopien'):
+            (root / name).mkdir(parents=True)
+        (root / 'game/data0.rda').touch()
+        source = root / 'Archiv - Save-Kopien/original.a7s'
+        source.write_bytes(b'original')
+        data = dict(version=1, game='anno1800', output='.', game_data='./game',
+                    account='./account', stamps='./source-stamps', archive='./Archiv - Save-Kopien',
+                    report_output='./Auswertung', stamp_output='./Stempel', log_output='')
+        doc = ConfigDocument('anno1800', root / 'settings.json', data)
+        doc.save()
+        doc.view().validate('analyze')
+        doc.view().validate('stamps')
+        self.assertEqual(json.loads(doc.path.read_bytes()), data)
+        self.assertEqual(source.read_bytes(), b'original')
+        for target in ('.', './Archiv - Save-Kopien/reports'):
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, 'überschneiden'):
+                ConfigDocument('anno1800', doc.path, dict(data, report_output=target))
+
     @unittest.skipUnless(os.name == 'nt', 'Windows session lock')
     def test_gui_profile_lock_rejects_another_process_and_releases_on_close(self):
         code = 'from desktop.settings_store import gui_session\nimport sys\nwith gui_session(sys.argv[1]):\n    pass\n'

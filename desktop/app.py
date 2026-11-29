@@ -154,6 +154,7 @@ class DesktopApp:
         if hasattr(self, 'shell'):
             self.shell.destroy()
         self.fields, self.controls, self.folder_fields = {}, [], []
+        self.entries = {}
         self.wrap_labels = []
         shell = ttk.Frame(self.root, padding=20)
         self.shell = shell
@@ -341,6 +342,15 @@ class DesktopApp:
                                        initialdir=str(self.browse_start(variable.get())))
         if path:
             variable.set(path)
+            self.focus_path_end(self.folder_entries[self.folder_fields.index(variable)])
+
+    @staticmethod
+    def focus_path_end(entry):
+        """Show the end of a selected path without retaining an old text selection."""
+        entry.focus_set()
+        entry.selection_clear()
+        entry.icursor(tk.END)
+        entry.xview_moveto(1.0)
 
     def page(self, key):
         page = ttk.Frame(self.notebook)
@@ -399,6 +409,7 @@ class DesktopApp:
         variable = tk.StringVar(self.root, self.document.data.get(key, ''))
         self.fields[key] = variable
         entry = ttk.Entry(parent, textvariable=variable, width=50)
+        self.entries[key] = entry
         entry.grid(row=row * 2 + 1, column=0, sticky='ew', pady=(3, 10))
         self.controls.append(entry)
         if key != 'timezone':
@@ -485,6 +496,7 @@ class DesktopApp:
             path = filedialog.askdirectory(parent=self.root, title=self.t(key), initialdir=str(initial))
         if path:
             self.fields[key].set(path)
+            self.focus_path_end(self.entries[key])
 
     def change_language(self, language):
         if self.client.running or self.snapshot is not None:

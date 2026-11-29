@@ -459,10 +459,18 @@ class DesktopUITests(unittest.TestCase):
             self.app.browse_save_folder(self.app.folder_fields[0])
             self.assertEqual(Path(choose.call_args.kwargs['initialdir']), source.resolve())
         self.app.fields['output'].set('./Saved Games/New Output')
+        self.app.entries['output'].selection_range(0, 4)
         with patch('desktop.app.filedialog.askdirectory', return_value=str(self.folder)) as choose:
             self.app.browse('output')
             self.assertEqual(Path(choose.call_args.kwargs['initialdir']), source.resolve())
         self.assertEqual(self.app.fields['output'].get(), str(self.folder))
+        self.assertFalse(self.app.entries['output'].selection_present())
+        self.assertEqual(self.app.entries['output'].index('insert'), len(str(self.folder)))
+        self.app.folder_entries[0].selection_range(0, 4)
+        with patch('desktop.app.filedialog.askdirectory', return_value=str(source)):
+            self.app.browse_save_folder(self.app.folder_fields[0])
+        self.assertFalse(self.app.folder_entries[0].selection_present())
+        self.assertEqual(self.app.folder_entries[0].index('insert'), len(str(source)))
 
     def test_game_browse_shows_executables_and_resolves_data_from_bin(self):
         self.app.switch_game('anno1800')
@@ -479,6 +487,8 @@ class DesktopUITests(unittest.TestCase):
             self.assertEqual(Path(choose.call_args.kwargs['initialdir']), installation.resolve())
             self.assertEqual(choose.call_args.kwargs['filetypes'][0][1], '*.exe')
         self.assertEqual(Path(self.app.fields['game_data'].get()), data.resolve())
+        self.assertFalse(self.app.entries['game_data'].selection_present())
+        self.assertEqual(self.app.entries['game_data'].index('insert'), len(str(data.resolve())))
         self.app.switch_game('anno117')
         original = self.app.fields['game_data'].get()
         with patch('desktop.app.filedialog.askopenfilename', return_value=str(binary)), \

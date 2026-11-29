@@ -8,7 +8,7 @@ While a job is running, the application uses a wait cursor and restores the norm
 
 Gallery outputs contain only HTML, Excel and required images. Internal metadata, caches and locks are stored in local AppData, separately for each game and output target. Automatic settings backups are stored under `%LOCALAPPDATA%/AnnoOrganizer/backups/settings/<configuration>/`; only the ten newest backups per configuration are kept, with older backups deleted after a successful save.
 
-The required **Root output folder** supplies the default `reports` and `stamps` destinations. Internal working data and demos use local AppData. Leaving **Logs** blank uses the per-game/per-output log directory in AppData; an explicit log path is preserved.
+The required **Root output folder** supplies the default `reports` and `stamps` destinations. It may also contain a separate input folder such as a save archive, provided actual write destinations do not overlap any inputs. Internal working data and demos use local AppData. Leaving **Logs** blank uses the per-game/per-output log directory in AppData; an explicit log path is preserved.
 
 ## Portable Windows package
 

@@ -197,8 +197,8 @@ class Settings:
                         self.work_output]
         if self.game == 'anno117':
             destinations.append(user_cache_directory(self.game) / 'terrain-cache')
-        for destination in destinations:
-            protect_output(destination, self.all_sources())
+        for index, destination in enumerate(destinations):
+            protect_output(destination, self.all_sources(), container=index == 0)
         return self
 
     def all_sources(self):
@@ -207,7 +207,8 @@ class Settings:
         return paths + self.saves()
 
 
-def protect_output(output, sources):
+def protect_output(output, sources, *, container=False):
+    """Protect actual writes; a root container may also contain separate inputs."""
     output = Path(output).resolve()
     if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
         if output.is_relative_to(Path(sys._MEIPASS).resolve()):
@@ -221,7 +222,7 @@ def protect_output(output, sources):
         if source is None:
             continue
         source = Path(source).resolve()
-        if output.is_relative_to(source) or source.is_relative_to(output):
+        if output.is_relative_to(source) or (not container and source.is_relative_to(output)):
             raise ValueError(f'Ausgabe und Eingabedaten dürfen sich nicht überschneiden: {source}')
 
 

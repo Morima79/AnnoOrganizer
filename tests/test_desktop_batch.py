@@ -32,6 +32,16 @@ def configured_games(folder):
 
 
 class BatchPreflightTests(unittest.TestCase):
+    def test_root_container_can_include_a_separate_save_archive(self):
+        root = self.folder / 'Anno 1800'
+        archive = root / 'Archiv - Save-Kopien'
+        archive.mkdir(parents=True)
+        self.documents['anno1800'].data.update(output=str(root), archive=str(archive),
+                                               report_output=str(root / 'Auswertung'),
+                                               stamp_output=str(root / 'Stempel'))
+        plan = prepare_all(self.store, self.documents)
+        self.assertIn(('anno1800', 'analyze'), [(job.game, job.action) for job in plan.jobs])
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

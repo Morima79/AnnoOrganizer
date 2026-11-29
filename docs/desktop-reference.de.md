@@ -8,7 +8,7 @@ Während eines laufenden Auftrags zeigt die Anwendung einen Sanduhr-Mauszeiger. 
 
 Die Galerieausgaben enthalten ausschliesslich HTML, Excel und die benötigten Bilder. Interne Scan-, Karten- und Statistikbestände, Sperrdateien sowie `inventory.json` und `footprints.json` liegen unter `%LOCALAPPDATA%/AnnoOrganizer/cache/<spiel>/`, getrennt nach Galerieart und Ausgabeziel. Die tatsächlichen Windows-AppData-Pfade werden über Windows ermittelt. Der Anno-117-Terrain-Cache liegt unter `%LOCALAPPDATA%/AnnoOrganizer/cache/anno117/terrain-cache/`. Bestehende interne Dateien in der Ausgabe werden bei erfolgreicher Aktualisierung übernommen. Automatische Einstellungsbackups liegen unter `%LOCALAPPDATA%/AnnoOrganizer/backups/settings/<konfiguration>/`; pro Konfiguration bleiben höchstens zehn Sicherungen erhalten. Nach erfolgreichem Speichern werden die ältesten überzähligen Sicherungen gelöscht. Für isolierte Tests kann `ANNOORGANIZER_CACHE_DIR` einen absoluten Cache-Ordner ausserhalb von OneDrive vorgeben.
 
-Der **Root-Ausgabeordner (Pflicht)** bestimmt die Standardziele `reports` und `stamps`. Interne Arbeitsdaten und Demos liegen im lokalen AppData. Ein leeres Feld **Protokolle** verwendet den nach Spiel und Ausgabeziel getrennten AppData-Logordner; explizite Logpfade bleiben erhalten.
+Der **Root-Ausgabeordner (Pflicht)** bestimmt die Standardziele `reports` und `stamps`. Er darf auch einen separaten Eingabeordner wie ein Save-Archiv enthalten, solange sich tatsächliche Schreibziele und Eingaben nicht überschneiden. Interne Arbeitsdaten und Demos liegen im lokalen AppData. Ein leeres Feld **Protokolle** verwendet den nach Spiel und Ausgabeziel getrennten AppData-Logordner; explizite Logpfade bleiben erhalten.
 
 ## Portables Windows-Paket
 
