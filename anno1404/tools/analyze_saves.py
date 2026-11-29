@@ -39,7 +39,7 @@ HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
 CACHE_VERSION = 6
-MAP_RENDER_VERSION = 5
+MAP_RENDER_VERSION = 9
 WATER_COLOR = (54, 109, 124)
 NEEDED = {'game2.xml', 'stats.xml', 'save.sww'}
 SETTINGS = {
@@ -232,7 +232,28 @@ def read_land(data):
     raise ValueError('Höhenraster fehlt')
 
 
-def draw_map(target, width, height, value, annotations=None):
+def oriental_mask(width, height, islands):
+    """Use saved climate bounds; ambiguous overlapping land retains its original palette."""
+    from PIL import ImageDraw
+    mask = Image.new('L', (width, height))
+    draw = ImageDraw.Draw(mask)
+    bounds = []
+    for island in islands:
+        if not isinstance(island, (tuple, list)) or len(island) != 8:
+            continue
+        try:
+            x, y, w, h = map(int, island[1:5])
+        except (ValueError, TypeError):
+            continue
+        if w > 0 and h > 0:
+            bounds.append((island[7] == '1', (x, y, x+w-1, y+h-1)))
+    for oriental, box in sorted(bounds, reverse=True):
+        draw.rectangle(box, fill=255 if oriental else 0)
+    return mask
+
+
+def terrain_image(width, height, value, islands=()):
+    """Colour the saved height raster before applying the map projection."""
     elevations = array('h', value.tobytes())
     if sys.byteorder != 'little':
         elevations.byteswap()
@@ -242,7 +263,40 @@ def draw_map(target, width, height, value, annotations=None):
     image = Image.frombytes('P', (width, height), pixels)
     image.putpalette([*WATER_COLOR, 203, 183, 129, 116, 151, 85,
                       85, 119, 66, 115, 113, 82, 161, 148, 113])
-    image = image.convert('RGB')
+    oriental = image.copy()
+    oriental.putpalette([*WATER_COLOR, 203, 183, 129, 192, 163, 104,
+                         177, 146, 90, 151, 133, 97, 176, 160, 126])
+    return Image.composite(oriental.convert('RGB'), image.convert('RGB'),
+                           oriental_mask(width, height, islands))
+
+
+def projected_position(position, width, height, rotated_size, view_box, rendered_size):
+    """Match the terrain's half-turn, counterclockwise 45-degree rotation and resize."""
+    from math import sqrt
+    dx, dy = (width-1)/2-position[0], (height-1)/2-position[1]
+    x = (dx+dy)/sqrt(2)+(rotated_size[0]-1)/2
+    y = (dy-dx)/sqrt(2)+(rotated_size[1]-1)/2
+    return tuple((coordinate-origin+0.5)*rendered/extent-0.5+(1000-rendered)//2
+                 for coordinate, origin, extent, rendered
+                 in zip((x, y), view_box[:2], view_box[2:], rendered_size))
+
+
+def draw_map(target, width, height, value, annotations=None, *, islands=()):
+    image = terrain_image(width, height, value, islands)
+    image = image.transpose(Image.Transpose.ROTATE_180)
+    image = image.rotate(45, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=WATER_COLOR)
+    rotated_size = image.size
+    from PIL import ImageChops
+    bounds = ImageChops.difference(image, Image.new('RGB', image.size, WATER_COLOR)).getbbox()
+    view_box = (0, 0, *rotated_size)
+    if bounds:
+        left, top, right, bottom = bounds
+        side = max(right-left, bottom-top)
+        side += 2*max(12, round(side*0.04))
+        view_box = ((left+right-side)//2, (top+bottom-side)//2, side, side)
+        cropped = Image.new('RGB', (side, side), WATER_COLOR)
+        cropped.paste(image, (-view_box[0], -view_box[1]))
+        image = cropped
     image.thumbnail((1000, 1000), Image.Resampling.LANCZOS)
     square = Image.new('RGB', (1000, 1000), WATER_COLOR)
     square.paste(image, ((1000-image.width)//2, (1000-image.height)//2))
@@ -260,10 +314,9 @@ def draw_map(target, width, height, value, annotations=None):
     draw = ImageDraw.Draw(canvas)
     draw.text((24, 14), 'Anno 1404', font=font, fill='white')
     draw.text((24, 1067), f'{width} × {height}', font=number_font, fill='#e0d1b6')
-    scale = min(1, 1000/max(width, height))
     def point(position):
-        return (24+(1000-image.width)/2+position[0]*scale,
-                56+(1000-image.height)/2+position[1]*scale)
+        x, y = projected_position(position, width, height, rotated_size, view_box, image.size)
+        return 24+x, 56+y
     markers = [(entry, *point(entry['position'])) for entry in annotations['markers']]
     draw_markers(draw, markers, number_font)
     variants = ownership_variants(target.name, annotations)
@@ -399,7 +452,7 @@ def read_save(path, stage, output, *, redraw=False, render=True):
         image = f'map-images/{digest([map_key, MAP_RENDER_VERSION, annotations])[:24]}.png'
         variants = {key: 'map-images/'+name for key,name in ownership_variants(Path(image).name, annotations).items()}
         if redraw or any(not (stage/name).is_file() and not (output/name).is_file() for name in [image, *variants.values()]):
-            draw_map(stage/image, width, height, elevations, annotations)
+            draw_map(stage/image, width, height, elevations, annotations, islands=islands)
     return {
         'content': hashlib.sha256(files['save.sww']).hexdigest(),
         'variant': variant, 'map': image, 'map_variants': variants, 'seed': seed, 'mode': mode,
@@ -420,6 +473,7 @@ def collect(sources, stage, output, refresh):
         cache = {}
     # Version 5 already has complete metadata; version 6 can omit historical PNGs.
     redraw = refresh or cache.get('version') not in (5, CACHE_VERSION)
+    redraw_images = redraw or cache.get('renderer') != MAP_RENDER_VERSION
     old = {} if redraw else cache.get('files', {})
     current = {}
     by_content = {}
@@ -460,14 +514,15 @@ def collect(sources, stage, output, refresh):
     for index, save in enumerate(latest.values(), 1):
         checkpoint()
         names = [save['map'], *save.get('map_variants', {}).values()]
-        if redraw or any(not name or not (output/name).is_file() for name in names):
-            data = read_save(Path(save['path']), stage, output, redraw=redraw)
+        if redraw_images or any(not name or not (output/name).is_file() for name in names):
+            data = read_save(Path(save['path']), stage, output, redraw=redraw_images)
             if data['content'] != save['content'] or data['variant'] != save['variant']:
                 raise ValueError('Spielstand wurde während der Kartenerstellung geändert')
             save.update(data)
             current[save['path']]['data'] = data
         report_progress('maps', index, len(latest))
-    (stage/CACHE).write_text(json.dumps({'version': CACHE_VERSION, 'files': current}, ensure_ascii=False), encoding='utf-8')
+    (stage/CACHE).write_text(json.dumps({'version': CACHE_VERSION, 'renderer': MAP_RENDER_VERSION,
+                                        'files': current}, ensure_ascii=False), encoding='utf-8')
     return list(by_content.values()), len(paths)
 
 

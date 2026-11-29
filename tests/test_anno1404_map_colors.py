@@ -24,6 +24,34 @@ with patch.object(sys, 'path', [str(ROOT / 'anno1404/tools'), *sys.path]), patch
 
 
 class MapColourTests(unittest.TestCase):
+    def test_projection_rotates_counterclockwise_and_keeps_expanded_corners_visible(self):
+        # A half-turn followed by 45 degrees counterclockwise maps NW to east,
+        # NE to south, SE to west and SW to north; no source corner is cropped.
+        points = [maps.projected_position(p, 101, 101, (143, 143), (0, 0, 143, 143), (143, 143))
+                  for p in ((0, 0), (100, 0), (100, 100), (0, 100), (50, 50))]
+        for point, expected in zip(points, ((569.71, 499), (499, 569.71),
+                                           (428.29, 499), (499, 428.29), (499, 499))):
+            for actual, wanted in zip(point, expected):
+                self.assertAlmostEqual(actual, wanted, places=2)
+        # Rectangular worlds retain their centre after thumbnail scaling.
+        self.assertEqual(maps.projected_position((99.5, 49.5), 200, 100, (214, 214), (0, 0, 214, 214), (100, 100)),
+                         (499.5, 499.5))
+        self.assertEqual(maps.projected_position((50, 50), 101, 101, (143, 143),
+                                                (21, 21, 101, 101), (101, 101)), (499, 499))
+
+    def test_oriental_climate_changes_land_colours_and_preserves_north_and_water(self):
+        values = array('h', [0, 340, 1100, 0, 340, 1100, 340, 340])
+        if sys.byteorder != 'little':
+            values.byteswap()
+        islands = [('north.isd', '0', '0', '3', '1', '0', '0', '0'),
+                   ('south.isd', '3', '0', '5', '1', '0', '0', '1'),
+                   ('overlap.isd', '6', '0', '1', '1', '0', '0', '0'),
+                   ('unknown.isd', '7', '0', '1', '1', '0', '0', '')]
+        image = maps.terrain_image(8, 1, memoryview(values.tobytes()), islands)
+        self.assertEqual([image.getpixel((x, 0)) for x in range(8)], [
+            maps.WATER_COLOR, (116, 151, 85), (85, 119, 66), maps.WATER_COLOR,
+            (192, 163, 104), (177, 146, 90), (116, 151, 85), (116, 151, 85)])
+
     def test_only_latest_variant_images_are_rendered_and_missing_images_are_repaired(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -33,7 +61,7 @@ class MapColourTests(unittest.TestCase):
             for index, name in enumerate(('a', 'b', 'c'), 1):
                 source = inputs/(name+'.sww'); source.write_bytes(name.encode())
                 os.utime(source, (100*index, 100*index))
-            renders = []
+            renders, metadata_reads = [], []
             def read(path, staged, published, *, redraw=False, render=True):
                 data = dict(content=path.stem, variant='one' if path.stem in ('a', 'b') else 'two',
                             map=None, map_variants={})
@@ -41,6 +69,8 @@ class MapColourTests(unittest.TestCase):
                     renders.append(path.stem)
                     data['map'] = 'map-images/'+path.stem+'.png'
                     (staged/data['map']).write_bytes(b'image')
+                else:
+                    metadata_reads.append(path.stem)
                 return data
             with patch.object(maps, 'read_save', side_effect=read):
                 saves, count = maps.collect([inputs], stage, output, False)
@@ -59,6 +89,12 @@ class MapColourTests(unittest.TestCase):
                 (output/'map-images/b.png').unlink()
                 maps.collect([inputs], stage, output, False)
                 self.assertEqual(renders, ['b'])
+                cache['renderer'] = maps.MAP_RENDER_VERSION - 1
+                (output/maps.CACHE).write_text(json.dumps(cache), encoding='utf-8')
+                renders.clear()
+                maps.collect([inputs], stage, output, False)
+                self.assertEqual(renders, ['b', 'c'])
+                self.assertEqual(metadata_reads, ['a', 'b', 'c'])
 
     def test_bundled_sandbox_contains_hassan_and_three_settled_rivals(self):
         files = maps.read_archive(ROOT/'anno1404/demo/saves/Demo-03/demo-03.sww')
@@ -116,24 +152,19 @@ class MapColourTests(unittest.TestCase):
                                        ('-others', False, True), ('-players', True, True)]:
                 with Image.open(target.with_stem('map'+suffix)) as image:
                     self.assertEqual(image.size, (1430, 1100))
-                    self.assertEqual(image.getpixel((312, 325)) == (34, 187, 85), own)
-                    self.assertEqual(image.getpixel((412, 325)) == (51, 68, 221), others)
-                    self.assertEqual(image.getpixel((495, 336)), (166, 50, 50))
+                    self.assertEqual(image.getpixel((842, 544)) == (34, 187, 85), own)
+                    self.assertEqual(image.getpixel((771, 615)) == (51, 68, 221), others)
+                    self.assertEqual(image.getpixel((684, 697)), (166, 50, 50))
 
     def test_open_sea_and_island_water_share_a_colour_without_changing_land(self):
         values = array('h', [-32768, -4097, -4096, -1, 0, 1, 339, 340, 1100, 2500, 4000])
         if sys.byteorder != 'little':
             values.byteswap()
-        with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / 'map.png'
-            maps.draw_map(target, len(values), 1, memoryview(values.tobytes()))
-            with Image.open(target) as image:
-                self.assertEqual(image.size, (1000, 1000))
-                left, top = (1000-len(values))//2, (1000-1)//2
-                self.assertEqual(image.getpixel((0, 0)), maps.WATER_COLOR)
-                self.assertEqual([image.getpixel((left+x, top)) for x in range(len(values))], [maps.WATER_COLOR] * 5 + [
-                    (203, 183, 129), (203, 183, 129), (116, 151, 85),
-                    (85, 119, 66), (115, 113, 82), (161, 148, 113)])
+        image = maps.terrain_image(len(values), 1, memoryview(values.tobytes()))
+        expected = [maps.WATER_COLOR] * 5 + [
+            (203, 183, 129), (203, 183, 129), (116, 151, 85),
+            (85, 119, 66), (115, 113, 82), (161, 148, 113)]
+        self.assertEqual([image.getpixel((x, 0)) for x in range(len(values))], expected)
 
     def test_old_cache_and_explicit_rescan_redraw_existing_images(self):
         source = ROOT / 'anno1404/demo/saves/Demo-03/demo-03.sww'

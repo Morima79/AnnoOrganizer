@@ -7,6 +7,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Render oriental Anno 1404 islands in sand and ochre tones using saved climate bounds, preserving northern terrain and water. Rotate terrain and all ownership/NPC positions by 180 degrees and another 45 degrees counterclockwise, without cropping the world; keep flags, labels and legends upright. Refresh displayed PNGs after renderer changes while reusing historical save metadata.
 - Show a wait cursor while desktop generation jobs run and restore the normal pointer when they finish.
 - Keep Enbesa's three quest islands marked with violet numbers and the legend type Quest; retain gold trader markers for Ketema and Nate's crafting services.
 - Recover Anno 1800 wealth from player-specific economy storage when older saves lack profile totals; preserve negative balances and refresh statistic caches automatically.
@@ -24,6 +25,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Orientalische Anno-1404-Inseln anhand gespeicherter Klimazonen in Sand- und Ockertönen darstellen; abendländisches Gelände und Wasser erhalten. Gelände und sämtliche Besitz-/NPC-Positionen um 180 Grad sowie weitere 45 Grad gegen den Uhrzeigersinn drehen, ohne die Welt zu beschneiden; Fahnen, Schrift und Legenden bleiben aufrecht. Angezeigte PNGs bei Rendereränderungen erneuern und historische Save-Metadaten wiederverwenden.
 - Während der Generierung in der Desktop-Oberfläche einen Sanduhr-Mauszeiger anzeigen und nach Ende des Auftrags den normalen Zeiger wiederherstellen.
 - Die drei Enbesa-Questinseln mit violetten Nummern und dem Legendentyp Quest markieren; goldene Händlermarkierungen für Ketema und Nates Werkstattangebote erhalten.
 - Anno-1800-Vermögen aus dem Wirtschaftslager des jeweiligen Spielers lesen, wenn älteren Saves die Profilsumme fehlt; negative Beträge erhalten und Kennzahlencaches automatisch erneuern.
