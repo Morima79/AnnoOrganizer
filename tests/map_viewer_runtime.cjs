@@ -6,8 +6,9 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const runtime = fs.readFileSync(path.join(root, 'templates/map_viewer.js'), 'utf8');
 const historyRuntime = fs.readFileSync(path.join(root, 'templates/stamp_viewer.js'), 'utf8');
+const ownershipRuntime = fs.readFileSync(path.join(root, 'templates/map_ownership.js'), 'utf8');
 
-function environment() {
+function environment({ownership = false, stored = null, blocked = false} = {}) {
   const element = (extra = {}) => ({listeners: {}, dataset: {}, attributes: {},
     addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); },
     emit(type, event = {}) { for (const fn of this.listeners[type] || []) fn(event); },
@@ -24,12 +25,23 @@ function environment() {
   nodes.full.classList = {contains(c) { return classes.has(c); }, remove(c) { classes.delete(c); },
     toggle(c) { if (classes.has(c)) classes.delete(c); else classes.add(c); }};
   nodes.full.parentElement = {scrollTop: 50, scrollLeft: 75};
-  const image = {alt: 'Inselkarte Seed 1234'};
+  const image = element({alt: 'Inselkarte Seed 1234'});
+  for (const node of [image, nodes.full]) Object.defineProperty(node, 'src', {
+    get() { return this.attributes.src; }, set(value) { this.attributes.src = value; }});
+  const switches = [element(), element()];
   const link = element({attributes: {href: 'map-images/map.png'}, querySelector() { return image; }});
   const topLink = element({querySelector() { return null; }});
+  if (ownership) link.dataset.ownedSrc = 'map-images/map-owned.png';
   const document = element({querySelector(selector) { return nodes[selector.slice(1)]; },
-    querySelectorAll(selector) { return selector === 'article a[href]' ? [link, topLink] : [link]; }});
+    querySelectorAll(selector) {
+      if (selector === 'article a[href]') return [link, topLink];
+      if (selector === '[data-owned-toggle]') return ownership ? switches : [];
+      if (selector === 'a[data-owned-src]') return ownership ? [link] : [];
+      return [link];
+    }});
   const window = element();
+  window.localStorage = {getItem() { if (blocked) throw Error('blocked'); return stored; },
+    setItem(key, value) { if (blocked) throw Error('blocked'); stored = value; }};
   const entries = [{annoMapCatalog: {query: '1234', mode: 'Kampagne'}}];
   let index = 0;
   window.history = {get state() { return entries[index]; },
@@ -39,8 +51,9 @@ function environment() {
   const galleryI18n = {t(key) { return key; }};
   const context = vm.createContext({document, window, galleryI18n});
   vm.runInContext(runtime, context);
+  if (ownership) vm.runInContext(ownershipRuntime, context);
   vm.runInContext(historyRuntime, context);
-  return {nodes, link, topLink, image, entries, window, document,
+  return {nodes, link, topLink, image, entries, window, document, switches,
     flush() { while (pending.length) pending.shift()(); }};
 }
 
@@ -105,4 +118,32 @@ test('all three public map galleries embed the same dialog and runtimes once', (
     assert.equal(page.match(/<script id="gallery-map-viewer">([\s\S]*?)<\/script>/)[1], runtime);
     assert.equal(page.match(/<script id="gallery-stamp-viewer">([\s\S]*?)<\/script>/)[1], historyRuntime);
   }
+});
+
+test('ownership switch updates previews, open viewer and download without losing zoom or history', () => {
+  const e = environment({ownership: true});
+  assert.equal(e.image.src, 'map-images/map-owned.png');
+  e.link.click(); e.nodes.zoom.click();
+  assert.equal(e.nodes.full.src, 'map-images/map-owned.png');
+  assert.equal(e.entries.length, 2);
+  e.switches[1].checked = false; e.switches[1].emit('change');
+  assert.equal(e.nodes.full.src, 'map-images/map.png');
+  assert.equal(e.image.src, 'map-images/map.png');
+  assert.equal(e.nodes.download.getAttribute('href'), 'map-images/map.png');
+  assert.equal(e.nodes.full.classList.contains('zoomed'), true);
+  assert.equal(e.switches[0].checked, false);
+  assert.equal(e.entries.length, 2);
+  e.nodes.close.click(); e.flush(); e.window.history.forward();
+  assert.equal(e.nodes.viewer.open, true);
+  assert.equal(e.nodes.full.src, 'map-images/map.png');
+});
+
+test('saved ownership choice restores and blocked storage does not disable toggling', () => {
+  const saved = environment({ownership: true, stored: 'false'});
+  assert.equal(saved.image.src, 'map-images/map.png');
+  const blocked = environment({ownership: true, blocked: true});
+  assert.equal(blocked.image.src, 'map-images/map-owned.png');
+  blocked.switches[0].checked = false; blocked.switches[0].emit('change');
+  assert.equal(blocked.image.src, 'map-images/map.png');
+  assert.equal(blocked.switches[1].checked, false);
 });

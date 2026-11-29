@@ -26,7 +26,7 @@ def special_island_data(data, text_data=None):
     if text_data:
         tree = ET.fromstring(text_data)
         texts = {item.findtext('LineId'): item.findtext('Text') for item in tree.findall('./Texts/Text')}
-    islands, participants = {}, {}
+    islands, participants, colors = {}, {}, {}
     for _, asset in ET.iterparse(BytesIO(data), events=('end',)):
         if asset.tag != 'Asset' or asset.find('Values') is None:
             continue
@@ -40,6 +40,12 @@ def special_island_data(data, text_data=None):
                 if participant:
                     islands[path.lower().replace('\\', '/')] = (role, participant)
         values = asset.find('Values')
+        color = values.findtext('ParticipantColor/ParticipantUIColor/None')
+        if color is not None and values.findtext('Standard/GUID'):
+            try:
+                colors[values.findtext('Standard/GUID')] = f'#{int(color) & 0xffffff:06x}'
+            except ValueError:
+                pass
         name = (texts.get(values.findtext('Text/OasisId') or values.findtext('Text/LineID'))
                 or values.findtext('Text/LocaText/English/Text'))
         if name:
@@ -48,7 +54,15 @@ def special_island_data(data, text_data=None):
                     participants[identity] = name
         asset.clear()
     return {'islands': {path: {'role': role, 'name': participants.get(identity, 'Name unbekannt')}
-                        for path, (role, identity) in islands.items()}, 'names': participants}
+                        for path, (role, identity) in islands.items()}, 'names': participants, 'colors': colors}
+
+
+def draw_owned_flag(draw, position, color):
+    """Use one colour key for owned areas without renumbering special places."""
+    x, y = position
+    draw.line((x, y-17, x, y+15), fill='#10212a', width=5)
+    draw.line((x, y-17, x, y+15), fill='white', width=2)
+    draw.polygon(((x+1, y-17), (x+22, y-11), (x+1, y-4)), fill=color, outline='white', width=2)
 
 
 def draw_markers(draw, markers, font):
@@ -80,9 +94,10 @@ def draw_legend(draw, markers, position, font, width):
         draw.text((x+44, y), line, font=font, fill='white')
         draw.text((x+44, y+29), label, font=font, fill='#c5d1d4')
         y += 84
+    return y
 
 
-def landscape_sheet(image, world_box, markers, font, background, water):
+def landscape_sheet(image, world_box, markers, font, background, water, own_color=None, own_label='Eigene Inseln'):
     """Keep the original three margins and add a compact right legend."""
     from PIL import Image, ImageDraw
     left, top, right, bottom = world_box
@@ -96,6 +111,9 @@ def landscape_sheet(image, world_box, markers, font, background, water):
     sheet.paste(image.crop((0, 0, image.width, top)).convert('RGB'), (0, 0))
     sheet.paste(image.crop((0, bottom, image.width, image.height)).convert('RGB'), (0, top+side))
     legend_x = left+side+left
-    if markers:
-        draw_legend(draw, markers, (legend_x, top), font, sheet.width-legend_x-left)
+    if markers or own_color:
+        y = draw_legend(draw, markers, (legend_x, top), font, sheet.width-legend_x-left)
+        if own_color:
+            draw_owned_flag(draw, (legend_x+8, y+17), own_color)
+            draw.text((legend_x+44, y), own_label, font=font, fill='white')
     return sheet

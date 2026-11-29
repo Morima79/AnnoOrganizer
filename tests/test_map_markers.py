@@ -12,6 +12,10 @@ spec.loader.exec_module(markers)
 
 
 class MapMarkerTests(unittest.TestCase):
+    def test_player_colour_is_resolved_from_the_games_ui_argb_value(self):
+        data = b'<Assets><Asset><Values><Standard><GUID>120095</GUID></Standard><ParticipantColor><ParticipantUIColor><None>-16736672</None></ParticipantUIColor></ParticipantColor></Values></Asset></Assets>'
+        self.assertEqual(markers.special_island_data(data)['colors']['120095'], '#009e60')
+
     def test_landscape_sheet_preserves_three_margins_and_centres_a_rectangular_view(self):
         source = Image.new('RGB', (28, 24), 'green')
         draw = ImageDraw.Draw(source)

@@ -17,10 +17,10 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
-from anno_map_markers import island_role_117, special_island_data, draw_markers, landscape_sheet
+from anno_map_markers import island_role_117, special_island_data, draw_markers, draw_owned_flag, landscape_sheet
 from anno_map_variants import campaign_variants, latest_known_values
 from anno_save_summary import collect_statistics, variant_totals
-from anno_save_statistics import FileDBStatistics
+from anno_save_statistics import FileDBStatistics, single_header_value
 CONFIG = None
 
 from anno_profile_playtime import profile_name, profile_playtime, ranking_html
@@ -120,7 +120,76 @@ def scan(accounts, cache, refresh):
 EGYPT_HARBORS = {153121: (153067, 'trader'), 155936: (153068, 'trader'),
                  153122: (153069, 'pirate')}
 EGYPT_PROJECT_PROFILE = 182192
-MAP_GEOMETRY_VERSION = 3
+MAP_GEOMETRY_VERSION = 4
+
+
+def single_player_color(header, data):
+    """Accept only the verified single-human save format and its current colour."""
+    values = list(fields(header)) if header else []
+    peers = [val(v) for p, v in values if p == ('CorporationProfile', 'UsedPeerCount')]
+    slot = None
+    slots_present = False
+    slot_colors = []
+    for path, value in values:
+        if path == ('CorporationProfile', 'SetupSlots', 'Slot', 'ID', 'id'):
+            slot = val(value)
+            slots_present = True
+        elif path == ('CorporationProfile', 'SetupSlots', 'Slot', 'ColorGuid'):
+            slot_colors.append((slot, val(value)))
+    colors = {color for slot, color in slot_colors if slot == 0 or not slots_present}
+    if (peers and peers != [1]) or len(colors) != 1:
+        return None
+    if not peers:
+        totals = {p[-1]: bytes(v) for p, v in values
+                  if p in (('CorporationProfile', 'TotalMoney'), ('CorporationProfile', 'TotalPopulation'))}
+        if any(single_header_value(totals.get(key), 5) is None for key in ('TotalMoney', 'TotalPopulation')):
+            return None
+    participant = None
+    current_colors = set()
+    for path, value in fields(data):
+        if path == ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]', 'guid'):
+            participant = val(value)
+        elif (participant == 41 and path[-3:] == ('MetaParticipant', 'CustomCompanyColorGuids', '[]')
+              and len(value) == 4 and val(value)):
+            current_colors.add(val(value))
+    if len(current_colors) > 1:
+        return None
+    return next(iter(current_colors or colors))
+
+
+def owned_areas(data):
+    """Anchor one flag at an owned building in each currently owned area."""
+    from math import isfinite
+    owners, objects = {}, []
+    area = None
+    current = None
+    for path, value in fields(data):
+        if path == ('GameSessionManager', 'AreaInfo', '[]'):
+            area = val(value)
+        elif path == ('GameSessionManager', 'AreaInfo', '[]', 'OwnerProfile'):
+            owners[area] = val(value)
+        if len(path) == 8 and path[3:] == ('AreaObjectManager', 'GameObject', 'objects', '[]', 'guid'):
+            current = dict(area=int(path[2].split('_')[-1]), owner=41, building=False)
+            objects.append(current)
+        elif current is not None and path[3:7] == ('AreaObjectManager', 'GameObject', 'objects', '[]'):
+            tail = path[7:]
+            if tail == ('OwnerProfile',):
+                current['owner'] = val(value)
+            elif tail == ('Position',) and len(value) == 12:
+                x, _, y = struct.unpack('<3f', value)
+                if isfinite(x) and isfinite(y):
+                    current['position'] = [x, y]
+            if tail and tail[0] in ('Building', 'Warehouse', 'Residence7'):
+                current['building'] = True
+    result = []
+    for area in sorted(area for area, owner in owners.items() if owner == 41):
+        points = [obj['position'] for obj in objects if obj['area'] == area and obj['owner'] == 41
+                  and obj['building'] and 'position' in obj]
+        if points:
+            centre = [sum(p[axis] for p in points)/len(points) for axis in (0, 1)]
+            anchor = min(points, key=lambda p: sum((p[axis]-centre[axis])**2 for axis in (0, 1)))
+            result.append(dict(area=area, position=anchor))
+    return result
 
 
 def egypt_map_markers(data):
@@ -165,7 +234,9 @@ def egypt_map_markers(data):
 
 
 def maps_for(file):
-    _, data = next(members(file, {'data.a7s'}))
+    parts = dict(members(file, {'data.a7s', 'header.a7s'}))
+    data = parts['data.a7s']
+    color = single_player_color(parts.get('header.a7s'), data)
     guid = None
     generation = {}
     for key, raw in fields(data):
@@ -202,11 +273,13 @@ def maps_for(file):
         region['islands'] = [island for island in region['islands'] if 'file' in island]
         if guid == 149679:
             region['markers'] = egypt_map_markers(bytes(raw))
+        if color is not None:
+            region['ownership'] = dict(color_guid=color, areas=owned_areas(bytes(raw)))
         if region['islands'] and 'size' in region:
             yield region
 
 
-MAP_RENDER_VERSION = '12'
+MAP_RENDER_VERSION = '13'
 TERRAIN_TONES = {
     'roman': (155, 165, 0.8),
     'celtic': (145, 155, 0.8),
@@ -325,6 +398,7 @@ class Maps:
         marker_data = special_island_data(read_asset(source), read_asset(texts) if texts else None) if source else {}
         self.roles = marker_data.get('islands', {})
         self.participant_names = marker_data.get('names', {})
+        self.participant_colors = marker_data.get('colors', {})
 
     @lru_cache(maxsize=160)
     def tile(self, island):
@@ -380,8 +454,15 @@ class Maps:
         image_data = {key:value for key,value in region.items() if key != 'generation'}
         name = f'{guid}-{sha256((MAP_RENDER_VERSION+json.dumps(image_data,sort_keys=True)).encode()).hexdigest()[:14]}.png'
         path = self.directory/name
-        if path.exists():
-            return {'path':'map-images/'+name,'label':label}
+        owned_path = path.with_stem(path.stem+'-owned')
+        ownership = region.get('ownership', {})
+        own_color = getattr(self, 'participant_colors', {}).get(str(ownership.get('color_guid')))
+        has_owned = bool(own_color and ownership.get('areas'))
+        result = {'path':'map-images/'+name,'label':label}
+        if has_owned:
+            result['owned_path'] = 'map-images/'+owned_path.name
+        if path.exists() and (not has_owned or owned_path.exists()):
+            return result
         size_x,size_y = region['size']
         if not (0 < size_x <= 15000 and 0 < size_y <= 15000):
             raise ValueError(f'Ungültige Kartengrösse für {label}: {region["size"]}')
@@ -395,6 +476,7 @@ class Maps:
         layer = Image.new('RGBA',(width,height))
         layer_draw = ImageDraw.Draw(layer)
         markers = []
+        ownership_offset = (0, 0)
         if guid==149679:
             # Aegyptus has four terrain quadrants under the saved settlement areas.
             for x in range(2):
@@ -441,6 +523,7 @@ class Maps:
             layer = center_terrain(layer)
             after = layer.getbbox()
             if before and after:
+                ownership_offset = (after[0]-before[0], after[1]-before[1])
                 markers = [(role, x+after[0]-before[0], y+after[1]-before[1]) for role, x, y in markers]
         if guid == 149679:
             for item in region.get('markers', []):
@@ -466,7 +549,19 @@ class Maps:
         sheet = landscape_sheet(image, (24,56,24+width,56+height), markers,
                                 ImageFont.truetype(str(fonts/'segoeui.ttf'),23), '#14232a', '#214655')
         sheet.save(path)
-        return {'path':'map-images/'+name,'label':label}
+        if has_owned:
+            owned = image.copy()
+            owned_draw = ImageDraw.Draw(owned)
+            for area in ownership['areas']:
+                x, y = area['position']
+                if 0 <= x <= view_x and 0 <= y <= view_y:
+                    draw_owned_flag(owned_draw, (24+x*scale+ownership_offset[0],
+                                                56+height-y*scale+ownership_offset[1]), own_color)
+            owned_sheet = landscape_sheet(owned, (24,56,24+width,56+height), markers,
+                                           ImageFont.truetype(str(fonts/'segoeui.ttf'),23), '#14232a', '#214655',
+                                           own_color, 'Eigene Sektoren' if guid == 149679 else 'Eigene Inseln')
+            owned_sheet.save(owned_path)
+        return result
 
 
 def clock(seconds):
@@ -572,7 +667,8 @@ def write_html(rows, total, stage, updated_at, total_playtime, profiles):
         maps = []
         for link in row['links']:
             path, name = escape(link['path'], quote=True), escape(link['label'])
-            maps.append(f'<figure><a href="{path}"><img src="{path}" loading="lazy" alt="{name}"></a>'
+            own = (' data-owned-src="'+escape(link['owned_path'], quote=True)+'"') if link.get('owned_path') else ''
+            maps.append(f'<figure><a href="{path}"{own}><img src="{path}" loading="lazy" alt="{name}"></a>'
                         f'<figcaption>{name}</figcaption></figure>')
         settings = '<dl>'
         descriptions = []

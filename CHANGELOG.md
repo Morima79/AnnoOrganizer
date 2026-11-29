@@ -7,6 +7,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Add switchable Anno 117 flags for owned islands and Aegyptus sectors in the saved player colour. Keep gallery/viewer controls in sync and include the selected view in PNG downloads; preserve zoom, filters and navigation.
 - Mark Aegyptus traders and pirates from their saved harbours and owner profiles. Add a blue marker for the pyramid construction site using the sector project's referenced buildings; refresh older map caches automatically.
 - Mark explicitly identified pirate and free-trader islands in Anno 117 and 1800 maps with numbered badges and a legend containing the actual in-game character names.
 - Keep worlds square on landscape Anno 117/1800 map sheets with a numbered legend in the wider right margin; retain the original narrow margins on the other three sides. Keep region previews equally sized within each card. Centre Albion's outer water margins and soften opaque near-black Anno 117 island shadows, including the two affected campaign islands at seed 3087.
@@ -14,6 +15,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Eigene Anno-117-Inseln und Aegyptus-Sektoren mit einblendbaren Fahnen in der gespeicherten Spielerfarbe markieren. Schalter in Galerie und Grossansicht synchron halten und die gewählte Ansicht als PNG herunterladen; Zoom, Filter und Navigation erhalten.
 - Aegyptus-Händler und -Piraten anhand gespeicherter Häfen und Besitzerprofile markieren. Die Pyramidenbaustelle über die Gebäudezuordnung des Bauprojekts mit einer blauen Nummer kennzeichnen; ältere Kartencaches automatisch erneuern.
 - Eindeutig erkannte Piraten- und freie Händlerinseln in Anno-117- und Anno-1800-Karten mit nummerierten Markierungen und einer Legende mit den tatsächlichen Figurennamen aus dem Spiel kennzeichnen.
 - Quadratische Welten auf Anno-117/1800-Kartenblättern im Querformat mit nummerierter Legende im breiteren rechten Rand anzeigen; die anderen drei Ränder behalten ihre bisherige schmale Breite. Regionsvorschauen innerhalb jeder Box gleich gross anzeigen. Albions äussere Wasserränder ausgleichen und deckende, nahezu schwarze Anno-117-Inselschatten abschwächen, einschliesslich der zwei betroffenen Kampagneninseln bei Seed 3087.

@@ -29,6 +29,7 @@
       // Preserve native open-in-new-tab actions and the no-dialog PNG fallback.
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
       event.preventDefault();
+      const source = link.getAttribute('href');
       current = link;
       full.src = source;
       full.classList.remove('zoomed');

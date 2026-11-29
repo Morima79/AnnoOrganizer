@@ -89,7 +89,7 @@ def render_gallery(page, game, kind):
         if not re.search(r'id=["\']gallery-theme["\']', match[1]):
             styles.append(match[2])
     scripts = '\n'.join(match[0] for match in re.finditer(r'<script\b([^>]*)>.*?</script>', page, flags=re.DOTALL | re.IGNORECASE)
-                        if not re.search(r'id=["\']gallery-(?:language-resources|i18n|stamp-viewer|map-viewer|scroll-top)["\']', match[1]))
+                        if not re.search(r'id=["\']gallery-(?:language-resources|i18n|stamp-viewer|map-viewer|map-ownership|scroll-top)["\']', match[1]))
     if '<!-- gallery-content:start -->' in page:
         header, content, navigation, footer = (marker(page, name) for name in ('header', 'content', 'navigation', 'footer'))
     else:
@@ -134,6 +134,7 @@ def render_gallery(page, game, kind):
     folder = HERE / 'gallery_templates'
     if kind == 'map':
         scripts += '\n<script id="gallery-map-viewer">' + (folder / 'map_viewer.js').read_text(encoding='utf-8') + '</script>'
+        scripts += '\n<script id="gallery-map-ownership">' + (folder / 'map_ownership.js').read_text(encoding='utf-8') + '</script>'
     scripts += '\n<script id="gallery-stamp-viewer">' + (folder / 'stamp_viewer.js').read_text(encoding='utf-8') + '</script>'
     scripts += '\n<script id="gallery-scroll-top">' + (folder / 'gallery_scroll_top.js').read_text(encoding='utf-8') + '</script>'
     resources = _i18n.load_resources(folder / 'locales')
@@ -145,6 +146,9 @@ def render_gallery(page, game, kind):
     if kind == 'stamp':
         header += '\n' + stamp_totals(content, resources)
     language_switch = '<div class="gallery-language" role="group" aria-label="Sprache" data-i18n-aria-label="language.label"><button type="button" data-gallery-language="de" aria-pressed="true" lang="de">DE</button><button type="button" data-gallery-language="en" aria-pressed="false" lang="en">EN</button></div>'
+    ownership_switch = ('<label class="owned-map-switch"><input type="checkbox" data-owned-toggle disabled>'
+                        '<span data-i18n="map.showOwned">Eigene Inseln markieren</span></label>'
+                        if kind == 'map' and game == 'anno117' and 'data-owned-src=' in content else '')
     if kind == 'stamp' and 'data-gallery-language=' not in content:
         # A modal makes the page header inert, so offer the same switch in the viewer.
         content = content.replace('<div class="modalbar">', '<div class="modalbar">' + language_switch)
@@ -154,9 +158,10 @@ def render_gallery(page, game, kind):
                     'GAME': game, 'LOGO': logo, 'HEADER': header, 'CONTENT': content,
                     'NAVIGATION': navigation, 'FOOTER': '<footer class="gallery-footer">' + footer + '</footer>' if footer else '',
                     'LANGUAGE_SWITCH': language_switch,
+                    'OWNERSHIP_SWITCH': ownership_switch,
                     'LOCALIZATION': '<script id="gallery-language-resources" type="application/json">' + _i18n.script_json(resources) + '</script>\n<script id="gallery-i18n">' + (folder / 'gallery_i18n.js').read_text(encoding='utf-8') + '</script>',
                     'SCRIPTS': scripts,
-                    'IMAGE_VIEWER': (folder / 'map_viewer.html').read_text(encoding='utf-8').replace('@@LANGUAGE_SWITCH@@', language_switch) if kind == 'map' else ''}
+                    'IMAGE_VIEWER': (folder / 'map_viewer.html').read_text(encoding='utf-8').replace('@@LANGUAGE_SWITCH@@', language_switch).replace('@@OWNERSHIP_SWITCH@@', ownership_switch) if kind == 'map' else ''}
     # Substitute once so marker-looking text inside user data is not interpreted.
     rendered = re.sub(r'@@([A-Z_]+)@@', lambda match: replacements[match[1]], template)
     return _i18n.bind_messages(rendered, resources, kind)

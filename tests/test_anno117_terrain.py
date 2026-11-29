@@ -41,6 +41,68 @@ def mapper(root):
 
 
 class TerrainGraphicsTests(unittest.TestCase):
+    def test_demo_ownership_uses_current_player_colour_and_only_owned_areas(self):
+        regions = list(maps.maps_for(ROOT/'anno117/demo/saves/Demo-03/demo-03.a8s'))
+        self.assertEqual([(r['guid'], len(r['ownership']['areas'])) for r in regions],
+                         [(3245, 2), (6627, 0), (149679, 6)])
+        self.assertTrue(all(r['ownership']['color_guid'] == 120095 for r in regions))
+        campaign = list(maps.maps_for(ROOT/'anno117/demo/saves/Demo-02/demo-02.a8s'))
+        self.assertEqual(campaign[0]['ownership']['color_guid'], 91304)
+        self.assertEqual(len(campaign[0]['ownership']['areas']), 1)
+
+    def test_ambiguous_players_or_colours_do_not_produce_owned_markers(self):
+        color = (('CorporationProfile', 'SetupSlots', 'Slot', 'ColorGuid'), struct.pack('<I', 12))
+        for peers, colors in ((2, [color]), (1, [color, (color[0], struct.pack('<I', 13))])):
+            header = [(('CorporationProfile', 'UsedPeerCount'), struct.pack('<I', peers)), *colors]
+            with patch.object(maps, 'fields', side_effect=lambda raw: iter(header if raw == b'header' else [])):
+                self.assertIsNone(maps.single_player_color(b'header', b'data'))
+
+    def test_single_player_colour_ignores_ai_slot_colours(self):
+        base = ('CorporationProfile', 'SetupSlots', 'Slot')
+        header = [(('CorporationProfile', 'UsedPeerCount'), struct.pack('<I', 1))]
+        for slot, color in ((0, 91304), (1, 91307), (2, 91306)):
+            header.extend([(base+('ID', 'id'), struct.pack('<H', slot)),
+                           (base+('ColorGuid',), struct.pack('<I', color))])
+        with patch.object(maps, 'fields', side_effect=lambda raw: iter(header if raw == b'header' else [])):
+            self.assertEqual(maps.single_player_color(b'header', b'data'), 91304)
+
+    def test_owned_area_flags_exclude_foreign_areas_objects_and_non_buildings(self):
+        base = ('GameSessionManager', 'AreaInfo', '[]')
+        entries = [(base, struct.pack('<I', 7)), (base+('OwnerProfile',), struct.pack('<I', 41)),
+                   (base, struct.pack('<I', 8)), (base+('OwnerProfile',), struct.pack('<I', 42))]
+        for area, owner, building, position in [(7, 41, True, (100, 0, 200)),
+                                                 (7, 42, True, (900, 0, 900)),
+                                                 (7, 41, False, (800, 0, 800)),
+                                                 (8, 41, True, (700, 0, 700))]:
+            path = ('GameSessionManager', 'AreaManagers', f'AreaManager_{area}',
+                    'AreaObjectManager', 'GameObject', 'objects', '[]')
+            entries.extend([(path+('guid',), struct.pack('<I', 1000)),
+                            (path+('OwnerProfile',), struct.pack('<I', owner)),
+                            (path+('Position',), struct.pack('<3f', *position))])
+            if building:
+                entries.append((path+('Building', 'State'), struct.pack('<I', 1)))
+        with patch.object(maps, 'fields', return_value=iter(entries)):
+            self.assertEqual(maps.owned_areas(b'data'), [dict(area=7, position=[100, 200])])
+
+    def test_owned_png_variant_retains_the_base_and_uses_the_selected_colour(self):
+        from PIL import ImageFont
+        font = ImageFont.load_default()
+        region = dict(guid=3245, size=[1000, 1000], shift=[0, 0],
+                      ownership=dict(color_guid=12, areas=[dict(area=7, position=[50, 50])]),
+                      islands=[dict(file=ISLAND, position=[50, 50], rotation=0)])
+        with tempfile.TemporaryDirectory() as directory:
+            instance = mapper(Path(directory)); instance.directory.mkdir()
+            instance.participant_colors = {'12': '#22bb55'}
+            with patch.object(instance, 'tile', return_value=Image.new('RGBA', (10, 10), 'green')), \
+                    patch.object(instance, 'bounds', return_value=((100, 100), (0, 0, 100, 100))), \
+                    patch('PIL.ImageFont.truetype', return_value=font):
+                result = instance.render(region)
+            with Image.open(instance.directory/Path(result['owned_path']).name) as owned, \
+                    Image.open(instance.directory/Path(result['path']).name) as base:
+                self.assertEqual(owned.size, base.size)
+                self.assertEqual(owned.getpixel((72, 825)), (34, 187, 85))
+                self.assertNotEqual(owned.getpixel((72, 825)), base.getpixel((72, 825)))
+
     @staticmethod
     def egypt_objects(objects):
         base = ('GameSessionManager', 'AreaManagers', 'AreaManager_7',
