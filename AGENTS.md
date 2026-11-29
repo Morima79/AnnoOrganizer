@@ -293,6 +293,24 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
 
 - **Der vorhandene Release-Workflow ist der reguläre Veröffentlichungsweg.**
   Nicht ersatzweise lokal ZIPs hochladen oder manuell einen parallelen Release bauen.
+- **Vor jedem Release Demos, Dokumentation und Screenshots verbindlich prüfen.**
+  Diese Prüfung vor dem Release-Commit und dem Tag abschliessen, auch wenn der
+  Auftrag nur «neuen Release erstellen» lautet. Alle fünf Demo-Galerien samt
+  Startseite mit dem aktuellen Funktionsstand abgleichen; bei geänderten Inhalten
+  die freigegebenen Demo-Eingaben erneut exportieren. READMEs, Fachanleitungen,
+  Galeriehinweise sowie Online- und Offline-Anleitungen in beiden vorhandenen
+  Sprachfassungen auf veraltete oder widersprüchliche Aussagen prüfen und korrigieren.
+  Gemeinsame Vorlagen und Anleitungskopien synchronisieren: zuerst
+  `scripts/sync_gallery_templates.py --refresh-site`, danach
+  `scripts/sync_save_manager.py`; beide Skripte mit `--check` und anschliessend
+  `scripts/validate_site.py` ausführen. Auch die sichtbaren HTML-Fallback-Texte prüfen.
+  Alle zehn README-Galerieaufnahmen (fünf Galerien in DE/EN) mit den aktuellen
+  lokalen Demos vergleichen und bei Abweichungen gemäss den Aufnahmevorgaben
+  erneuern; unveränderte, nachweislich aktuelle Bilder dürfen erhalten bleiben.
+  Betroffene Sprachfassungen und Bildverweise gemeinsam aktualisieren. Den
+  Prüfstand und nötige Aktualisierungen vor der Veröffentlichung kurz berichten;
+  erfolgreiche Synchronisationsprüfungen allein ersetzen keine Inhalts- und
+  Sichtprüfung.
 - Vor dem Tag einen eindeutigen, nicht leeren Abschnitt
   `## [vX.Y.Z] - YYYY-MM-DD` in `CHANGELOG.md` mit `### English` und `### Deutsch`
   erstellen und committen. Änderungen zunächst unter `[Unreleased]` sammeln.
