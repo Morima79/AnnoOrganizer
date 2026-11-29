@@ -10,6 +10,8 @@ Spiel wählen und die erkannte Installation sowie die Standard-Eingabeordner pr�
 
 Neue Einstellungen entstehen unter `%LOCALAPPDATA%/AnnoOrganizer/<spiel>/settings.json`. Neue Ausgaben liegen im Windows-Dokumentenordner unter `AnnoOrganizer/Anno <Nummer>/`, auch bei umgeleiteten Dokumenten. Bestehende Einstellungen und Pfade bleiben beim Austausch des Programmordners erhalten. **Erzeugen** verwendet die angezeigten Werte, ohne die persönliche Einstellungsdatei zu speichern; bearbeitete Pfade mit **Speichern** behalten. Vorhandene Konfigurationen lassen sich auswählen oder importieren.
 
+Der **Root-Ausgabeordner (Pflicht)** bestimmt die Standardziele für Berichte und Stempel. Interne Arbeitsdaten, Caches und Demos liegen im lokalen AppData. Ein leeres Feld **Protokolle** verwendet ebenfalls AppData. Automatische Einstellungsbackups liegen dort; pro Konfiguration bleiben die zehn neuesten erhalten.
+
 **Alle Galerien aktualisieren** verarbeitet nutzbare Spiele mit einem Klick und nennt übersprungene Spiele oder Eingabeordner am Ende. **Galerien öffnen** und der Pfeil daneben öffnen vorhandene Seiten; **Galerien nach dem Erzeugen öffnen** öffnet erfolgreiche Ergebnisse auf Wunsch automatisch. Diese Auswahl bleibt gespeichert.
 
 Bei deutscher Windows-Anzeigesprache startet die Oberfläche auf Deutsch, sonst auf Englisch. Eine gespeicherte DE/EN-Auswahl hat Vorrang. Galerien nach einem erfolgreichen Lauf öffnen; Fehler stehen unter **Protokolle**. Ein Abbruch wartet auf die nächste sichere Grenze.

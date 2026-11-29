@@ -5,12 +5,14 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+## [v0.1.27] - 2026-11-29
+
 ### English
 
+- Refresh download links, portable beginner-guide screenshots and English/German output-path documentation. Isolate portable smoke-test caches from personal AppData.
 - Clear text selection and place the cursor at the end after choosing a path in the desktop interface.
 - Allow the root output container to include a separate save archive; continue rejecting actual report, stamp and log destinations that overlap inputs.
 - Use local AppData for blank log paths, internal root locks/markers and demo outputs. Label the required desktop field as the root output folder and keep demo navigation aligned with its AppData location.
-
 - Store the Anno 117 terrain cache in the user's local AppData instead of the report output. Reserve the shared cache across map jobs with different output directories.
 - Keep gallery outputs limited to HTML, Excel and required images. Store internal scan/map/statistic state, stamp inventories, footprints, resource caches and locks in local AppData, isolated by game, gallery kind and output target. Migrate existing output-local metadata after successful generation.
 - Store automatic settings backups in local AppData and retain the ten newest backups per configuration. Retain the ten newest verified automatic Save Manager backups per game and backup folder; delete older backups in each series.
@@ -18,10 +20,10 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Download-Verweise, portable Einsteigeraufnahmen und deutsche/englische Dokumentation der Ausgabewege aktualisieren. Caches portabler Smoke-Tests von persönlichen AppData-Daten trennen.
 - Nach der Pfadauswahl in der Desktop-Oberfläche die Textmarkierung entfernen und den Cursor ans Pfadende setzen.
 - Einen separaten Save-Archivordner innerhalb des Root-Ausgabeordners erlauben; tatsächliche Berichts-, Stempel- und Logziele mit Überschneidungen zu Eingaben weiterhin ablehnen.
 - Leere Logpfade, interne Root-Sperren und Spielkennungen sowie Demo-Ausgaben im lokalen AppData ablegen. Das Pflichtfeld der GUI als Root-Ausgabeordner beschriften und die Demo-Navigation an den AppData-Ort anpassen.
-
 - Den Anno-117-Terrain-Cache im lokalen Benutzer-AppData statt in der Berichtsausgabe speichern. Den gemeinsamen Cache auch bei Kartenaufträgen mit unterschiedlichen Ausgabeordnern reservieren.
 - Galerieausgaben auf HTML, Excel und benötigte Bilder beschränken. Interne Scan-, Karten- und Statistikbestände, Stempelbestände, Grundflächen, Ressourcen-Caches und Sperrdateien im lokalen AppData getrennt nach Spiel, Galerieart und Ausgabeziel ablegen. Bisherige interne Dateien nach erfolgreicher Erzeugung übernehmen.
 - Automatische Einstellungsbackups im lokalen AppData ablegen und die zehn neuesten Sicherungen pro Konfiguration behalten. Die zehn neuesten geprüften automatischen Save-Manager-Sicherungen pro Spiel und Sicherungsordner behalten; ältere Sicherungen der jeweiligen Reihe löschen.

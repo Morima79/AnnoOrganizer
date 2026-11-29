@@ -10,6 +10,8 @@ Select a game and check the detected installation and standard input folders. **
 
 New settings are created under `%LOCALAPPDATA%/AnnoOrganizer/<game>/settings.json`. New output goes to `AnnoOrganizer/Anno <number>/` under your Windows Documents folder, including redirection. Existing settings and paths are preserved when replacing the application folder. **Generate** uses displayed values without saving the personal settings file; use **Save** to retain edited paths. Existing configurations can be selected or imported.
 
+The required **Root output folder** supplies the default report and stamp destinations. Internal working data, caches and demos use local AppData. Leaving **Logs** blank uses AppData too. Automatic settings backups are stored there, with the ten newest retained per configuration.
+
 **Update all galleries** updates usable games with one click and lists skipped games or input folders at the end. **Open galleries** and its adjacent arrow open existing pages; **Open galleries after generation** optionally opens successful results automatically. This choice is saved.
 
 The interface uses German for a German Windows display language, English otherwise. A saved DE/EN choice takes precedence. Open galleries after a successful run; inspect **Logs** if processing fails. Cancellation waits for the next safe boundary.

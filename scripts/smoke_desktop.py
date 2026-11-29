@@ -47,6 +47,8 @@ def run(application, workspace, games):
     environment['PYTHONHOME'] = str(workspace / 'no-python-here')
     environment['PYTHONPATH'] = str(workspace / 'no-python-packages')
     environment.pop('VIRTUAL_ENV', None)
+    environment['ANNOORGANIZER_CACHE_DIR'] = str(workspace / 'cache')
+    environment['ANNOORGANIZER_TEMP_DIR'] = str(workspace)
     results = {}
     for game in games:
         config = workspace / (game + '.json')

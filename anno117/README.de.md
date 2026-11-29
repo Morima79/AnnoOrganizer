@@ -8,7 +8,7 @@
 
 Dieser Ordner ist unabhängig nutzbar und enthält seinen eigenen Starter, Einstellungen, Abhängigkeiten und Lizenz. Die anderen Anno-Ordner und der Hauptstarter werden nicht benötigt. Analyse- und Galeriewerkzeuge lesen Quelldateien ausschliesslich. Die technische Benennung ist Englisch; Menüs und Protokollmeldungen bleiben Deutsch. Die HTML-Galerien bieten einen DE/EN-Schalter.
 
-Der separate **ANNO - Save Manager** ist als [eigenständiges Windows-Paket (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.26/AnnoSaveManager-v0.1.26-windows-x64.zip) verfügbar: vollständig entpacken und `AnnoSaveManager.exe` starten; Python wird dafür nicht benötigt. Er unterstützt Anno 117 und 1800: Saves kopieren oder verschieben, ganze Profilordner umbenennen sowie Prätor-/Spielernamen in einzelnen oder allen Saves eines Ordners ändern. Vor Änderungen entstehen geprüfte ZIP-Sicherungen; bei laufendem Spiel wird die Bearbeitung gesperrt. [Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de) · [Technische Dokumentation](docs/save-manager.de.md). Aus dem Quellcode: `python tools/manage_saves.py`.
+Der separate **ANNO - Save Manager** ist als [eigenständiges Windows-Paket (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.27/AnnoSaveManager-v0.1.27-windows-x64.zip) verfügbar: vollständig entpacken und `AnnoSaveManager.exe` starten; Python wird dafür nicht benötigt. Er unterstützt Anno 117 und 1800: Saves kopieren oder verschieben, ganze Profilordner umbenennen sowie Prätor-/Spielernamen in einzelnen oder allen Saves eines Ordners ändern. Vor Änderungen entstehen geprüfte ZIP-Sicherungen; bei laufendem Spiel wird die Bearbeitung gesperrt. [Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de) · [Technische Dokumentation](docs/save-manager.de.md). Aus dem Quellcode: `python tools/manage_saves.py`.
 
 ## Vorschau
 
@@ -34,7 +34,7 @@ Kartenbilder öffnen in allen drei Spielen einen Dialog mit Originalgrösse/Einp
 
 Falls nötig Python 3.11 oder neuer installieren. Danach **Launch.cmd** doppelklicken und **Demo** wählen oder Enter drücken. Die Python-Umgebung und benötigten Pakete werden beim ersten Start automatisch eingerichtet; dafür wird eine Internetverbindung benötigt. Fehlende Einstellungen legt der Starter selbst an.
 
-Dieser Ordner enthält **3 Spielstände und 5 Stempel**. Die Demo verwendet diese Dateien, ohne persönliche Einstellungen zu verändern. Für 117 und 1800 wird die Installation nach Möglichkeit automatisch erkannt; andernfalls wird nur der Spielpfad abgefragt. Für 1404 ist keine Spielinstallation nötig. Save-/Stempelpfade müssen nicht bearbeitet und keine Dateien ins Spiel importiert werden. Die Ergebnisse öffnen sich im Browser und liegen unter `<eingestellte Ausgabe>/demo/`.
+Dieser Ordner enthält **3 Spielstände und 5 Stempel**. Die Demo verwendet diese Dateien, ohne persönliche Einstellungen zu verändern. Für 117 und 1800 wird die Installation nach Möglichkeit automatisch erkannt; andernfalls wird nur der Spielpfad abgefragt. Für 1404 ist keine Spielinstallation nötig. Save-/Stempelpfade müssen nicht bearbeitet und keine Dateien ins Spiel importiert werden. Die Ergebnisse öffnen sich im Browser und liegen in einem getrennten Demo-Bereich im lokalen AppData.
 
 [Mitgelieferte Beispiele](demo/README.de.md). Nach der Einrichtung geht auch:
 
@@ -60,7 +60,7 @@ Stempelgalerie:
 
 `--check` prüft Pfade ohne neue Ausgaben. `--no-open` unterdrückt den Browserstart. `--config PFAD` wählt eine andere Einstellungsdatei. `--rescan` ignoriert den Metadaten-Zwischenspeicher der Spielstandauswertung. Die bestehende Excel-Arbeitsmappe vor dem Aktualisieren schliessen.
 
-Neue Ausgaben liegen standardmässig in `local-data/` neben dem Starter; übernommene Ausgabeordner bleiben erhalten. Die Galeriepfade sind `reports/map-gallery.html` und bei unterstützten Spielen `stamps/stamp-gallery.html`. Protokolle stehen unter `logs/` im Ausgabeordner. Stempelnamen, eigene Layouts und Quelldateien werden nicht umbenannt oder verändert.
+Neue Ausgaben liegen standardmässig in `local-data/` neben dem Starter; übernommene Ausgabeordner bleiben erhalten. Die Galeriepfade sind `reports/map-gallery.html` und bei unterstützten Spielen `stamps/stamp-gallery.html`. Ohne expliziten Logpfad liegen Protokolle im lokalen AppData. Stempelnamen, eigene Layouts und Quelldateien werden nicht umbenannt oder verändert.
 
 - [Einstellungen](docs/settings.de.md)
 - [Formate und Grenzen](docs/formats-and-limitations.de.md)
