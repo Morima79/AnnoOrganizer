@@ -4,7 +4,7 @@ import sys
 from anno_settings import settings_for, protect_output
 from anno_execution import checkpoint, report_progress
 from anno_output_lock import output_paths, reserve_paths
-from anno_output_transaction import stamp_transaction, stamp_metadata
+from anno_output_transaction import stamp_transaction, stamp_metadata, stamp_thumbnail
 from anno_gallery import render_gallery
 CONFIG = None
 
@@ -235,7 +235,7 @@ def _generate(*, settings=None):
             metadata={k:oldentry[k] for k in ['width','height','buildings','reserve']};reused+=1
         else:
             metadata=render(entry,path,assets,texts);rendered+=1
-        thumbnail=thumbdir/f'{i:03d}.jpg'
+        thumbnail=stamp_thumbnail(relative,oldentry,thumbdir,CONFIG.stamp_output)
         if not (oldentry and oldentry.get('fingerprint')==fingerprint and oldentry.get('thumb')==thumbnail.relative_to((CONFIG.stamp_output)).as_posix() and thumbnail.is_file() and oldentry.get('thumb_hash')==digest(thumbnail)):
             with Image.open(path) as im:
                 im.thumbnail((640,500));im.convert('RGB').save(thumbnail,quality=86)

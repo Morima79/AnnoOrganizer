@@ -93,7 +93,7 @@ class MapColourTests(unittest.TestCase):
                 source = inputs/(name+'.sww'); source.write_bytes(name.encode())
                 os.utime(source, (100*index, 100*index))
             renders, metadata_reads = [], []
-            def read(path, staged, published, *, redraw=False, render=True):
+            def read(path, staged, published, *, redraw=False, render=True, image_names=None):
                 data = dict(content=path.stem, variant='one' if path.stem in ('a', 'b') else 'two',
                             map=None, map_variants={})
                 if render:

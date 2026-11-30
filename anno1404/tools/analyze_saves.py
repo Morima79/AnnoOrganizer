@@ -13,7 +13,7 @@ import sys
 from anno_settings import settings_for, protect_output, output_cache_directory
 from anno_execution import checkpoint, report_progress
 from anno_output_lock import reserve_paths
-from anno_output_transaction import temporary_directory, cached_report_file, publish_report_files
+from anno_output_transaction import temporary_directory, cached_report_file, publish_report_files, MapImageNames
 import anno_game_settings as game_labels
 from anno_gallery import render_gallery
 from anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
@@ -436,7 +436,7 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
-def read_save(path, stage, output, *, redraw=False, render=True):
+def read_save(path, stage, output, *, redraw=False, render=True, image_names=None):
     files = read_archive(path)
     game = metadata_tree(files['game2.xml'])
     stats = metadata_tree(files['stats.xml'])
@@ -471,9 +471,10 @@ def read_save(path, stage, output, *, redraw=False, render=True):
     if render:
         annotations = map_annotations(raw, configured_players, width, height)
         image = f'map-images/{digest([map_key, MAP_RENDER_VERSION, annotations, seed, path.name])[:24]}.png'
+        if image_names is not None:
+            image = 'map-images/' + image_names.name(variant, Path(image).name)
         variants = {key: 'map-images/'+name for key,name in ownership_variants(Path(image).name, annotations).items()}
-        if redraw or any(not (stage/name).is_file() and not (output/name).is_file() for name in [image, *variants.values()]):
-            draw_map(stage/image, width, height, elevations, annotations, islands=islands, seed=seed, save_name=path.name)
+        draw_map(stage/image, width, height, elevations, annotations, islands=islands, seed=seed, save_name=path.name)
     return {
         'content': hashlib.sha256(files['save.sww']).hexdigest(),
         'variant': variant, 'map': image, 'map_variants': variants, 'seed': seed, 'mode': mode,
@@ -488,13 +489,14 @@ def read_save(path, stage, output, *, redraw=False, render=True):
 
 
 def collect(sources, stage, output, refresh):
+    image_names = MapImageNames('anno1404', output)
     try:
         cache = json.loads(cached_report_file('anno1404', output, CACHE).read_text(encoding='utf-8'))
     except (OSError, ValueError):
         cache = {}
     # Version 5 already has complete metadata; version 6 can omit historical PNGs.
     redraw = refresh or cache.get('version') not in (5, CACHE_VERSION)
-    redraw_images = redraw or cache.get('renderer') != MAP_RENDER_VERSION
+    redraw_images = redraw or cache.get('renderer') != MAP_RENDER_VERSION or cache.get('stable_images') != 1
     old = {} if redraw else cache.get('files', {})
     current = {}
     by_content = {}
@@ -538,13 +540,14 @@ def collect(sources, stage, output, refresh):
         checkpoint()
         names = [save['map'], *save.get('map_variants', {}).values()]
         if redraw_images or any(not name or not (output/name).is_file() for name in names):
-            data = read_save(Path(save['path']), stage, output, redraw=redraw_images)
+            data = read_save(Path(save['path']), stage, output, redraw=redraw_images, image_names=image_names)
             if data['content'] != save['content'] or data['variant'] != save['variant']:
                 raise ValueError('Spielstand wurde während der Kartenerstellung geändert')
             save.update(data)
             current[save['path']]['data'] = data
         report_progress('maps', index, len(latest))
-    (stage/CACHE).write_text(json.dumps({'version': CACHE_VERSION, 'renderer': MAP_RENDER_VERSION,
+    image_names.write(stage)
+    (stage/CACHE).write_text(json.dumps({'version': CACHE_VERSION, 'renderer': MAP_RENDER_VERSION, 'stable_images': 1,
                                         'files': current}, ensure_ascii=False), encoding='utf-8')
     return list(by_content.values()), len(paths)
 

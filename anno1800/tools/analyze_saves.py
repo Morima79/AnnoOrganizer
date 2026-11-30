@@ -14,11 +14,11 @@ import sys
 from anno_settings import settings_for, protect_output, output_cache_directory
 from anno_execution import checkpoint, report_progress
 from anno_output_lock import reserve_paths
-from anno_output_transaction import temporary_directory, cached_report_file, publish_report_files
+from anno_output_transaction import temporary_directory, cached_report_file, publish_report_files, MapImageNames
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
 from anno_map_markers import special_island_data, draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
-from anno_map_variants import campaign_variants, latest_known_values
+from anno_map_variants import campaign_variants, latest_known_values, map_variant_identity
 from anno_save_summary import collect_statistics, variant_totals
 from anno_save_statistics import FileDBStatistics
 from functools import lru_cache
@@ -592,7 +592,7 @@ def island_map_view(guid, size, terrain_bounds):
     return left, bottom, right, top
 
 
-def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profile_totals, statistics=None):
+def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profile_totals, statistics=None, output=None):
     from functools import lru_cache
     from PIL import Image, ImageDraw, ImageFont
     from html import escape as esc
@@ -639,13 +639,15 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         return ImageFont.truetype(f'C:/Windows/Fonts/{name}.ttf',size)
 
     pictures={}
-    def image(s, seed, i, save_name):
+    image_names = MapImageNames('anno1800', output or stage)
+    def image(s, seed, i, save_name, variant_identity):
         if 'size' not in s or not all(0<x<=15000 for x in s['size']): return None
         ils=[e for e in s['islands'] if e.get('file') and 'pos' in e]
         if not ils: return None
         geometry=(seed, save_name, s['guid'],tuple(s['size']),tuple(sorted((e['file'],tuple(e['pos']),e.get('rotation',0)) for e in ils)),
                   json.dumps(s.get('ownership', {}), sort_keys=True), json.dumps(s.get('service_objects', []), sort_keys=True))
-        if geometry in pictures: return pictures[geometry]
+        cache_key = (repr(variant_identity), geometry)
+        if cache_key in pictures: return pictures[cache_key]
         graphics = [(element, tile(element['file'])) for element in ils]
         terrain_bounds = []
         if all(graphic is not None for _, graphic in graphics):
@@ -710,6 +712,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                   font=font('segoeui',15),fill='#aac5d3')
         digest = hashlib.sha256(repr((MAP_RENDER_VERSION, geometry)).encode()).hexdigest()[:8]
         fn=f"Seed-{seed}_{i:03d}_{s['guid']}_{digest}.png"
+        fn = image_names.name((variant_identity, s['guid']), fn)
         sheet = landscape_sheet(canvas, (30,62,30+w,62+h), markers,
                                 font('segoeui',23), '#0b202c', '#123a4c')
         sheet.save(base/fn)
@@ -745,8 +748,8 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
             name = Path(fn).stem+suffix+'.png'
             variant_sheet.save(base/name)
             variants[attr] = name
-        pictures[geometry]=(fn,region,len(ils),missing,variants)
-        return pictures[geometry]
+        pictures[cache_key]=(fn,region,len(ils),missing,variants)
+        return pictures[cache_key]
     def get(setup,k):
         return [v for p,v in setup if p[0]==k and p[-1]!='count']
     def one(setup,k,default=None):
@@ -795,7 +798,9 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         seed=one(k,'GameSeed')
         prof=Counter((r['source'],folder(r)) for r in rs)
         card=maps.get(i,{})
-        ims=[image(s,seed,i,Path(card.get('path','')).name) for s in sorted(card.get('maps',[]),key=lambda s:([180023,180025,110934,180045,112132].index(s['guid']) if s['guid'] in [180023,180025,110934,180045,112132] else 10))]
+        known = latest_known_values(row['setup'] for row in sorted(rs, key=save_order, reverse=True))
+        variant_identity = map_variant_identity('anno1800', seed, known, rs[0]['campaign_id'])
+        ims=[image(s,seed,i,Path(card.get('path','')).name,variant_identity) for s in sorted(card.get('maps',[]),key=lambda s:([180023,180025,110934,180045,112132].index(s['guid']) if s['guid'] in [180023,180025,110934,180045,112132] else 10))]
         pics=[]
         links=[]
         for im in filter(None,ims):
@@ -847,6 +852,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
     page = render_catalog_page('anno1800', parts, seeds, len(rows), updated_at, total_playtime,
                                ranking_html(profile_totals, duration), extra)
     (stage/'map-gallery.html').write_text(page, encoding='utf-8')
+    image_names.write(stage)
     print(f'{len(set(seeds))} Seeds, {len(groups)} Varianten, {len(pictures)} Kartenbilder', flush=True)
     return excel_rows
 
@@ -1030,7 +1036,7 @@ def main(argv=None, *, settings=None):
                     FileDBStatistics('anno1800', GAME, index_game), cached_report_file('anno1800', output, 'anno1800-statistics.json'), zone, opts.rescan,
                     cache_only=opts.render_only)
                 (stage/'anno1800-statistics.json').write_text(json.dumps(statistics_cache,ensure_ascii=False),encoding='utf-8')
-                excel_rows = render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profiles, statistics)
+                excel_rows = render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profiles, statistics, output=output)
                 write_excel(excel_rows, stage, target, output, updated_at, total_playtime, profiles)
                 (stage/'anno-scan.json').write_text(json.dumps(rows, ensure_ascii=False), encoding='utf-8')
                 (stage/'anno-maps.jsonl').write_text(

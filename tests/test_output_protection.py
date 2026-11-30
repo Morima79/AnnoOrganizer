@@ -20,6 +20,43 @@ from anno_output_transaction import (stamp_transaction, files_in, StagedTree,
 from anno_settings import Settings
 
 
+class UnchangedPublicationTests(unittest.TestCase):
+    def test_skipped_files_do_not_collide_with_removal_rollback_backups(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            unchanged, changed, obsolete, locked = [root / name for name in
+                                                    ('unchanged.png', 'changed.png', 'obsolete.png', 'locked.png')]
+            for path in (unchanged, changed, obsolete, locked):
+                path.write_bytes(path.name.encode())
+            same, update = root / 'same.png', root / 'update.png'
+            same.write_bytes(unchanged.read_bytes())
+            update.write_bytes(b'new image')
+            unlink = Path.unlink
+            def fail_locked(path, *args, **kwargs):
+                if path == locked:
+                    raise PermissionError('locked image')
+                return unlink(path, *args, **kwargs)
+            with patch.object(Path, 'unlink', fail_locked), self.assertRaisesRegex(PermissionError, 'locked image'):
+                publish_files([(same, unchanged), (update, changed)], root / 'previous', [obsolete, locked])
+            for path in (unchanged, changed, obsolete, locked):
+                self.assertEqual(path.read_bytes(), path.name.encode())
+
+    def test_identical_files_are_neither_replaced_nor_backed_up(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, target = root / 'new.png', root / 'existing.png'
+            source.write_bytes(b'unchanged image')
+            target.write_bytes(source.read_bytes())
+            before = target.stat()
+            with patch('anno_output_transaction.replace_file') as replace, \
+                    patch('anno_output_transaction.shutil.copy2') as backup:
+                publish_files([(source, target)], root / 'previous')
+            replace.assert_not_called()
+            backup.assert_not_called()
+            self.assertEqual(target.stat().st_mtime_ns, before.st_mtime_ns)
+            self.assertEqual(target.stat().st_ino, before.st_ino)
+
+
 @unittest.skipUnless(os.name == 'nt', 'Windows output reservations')
 class OutputLockTests(unittest.TestCase):
     def test_terrain_cache_is_reserved_for_map_jobs_across_output_directories(self):

@@ -33,6 +33,14 @@ def latest_known_values(setups):
     return values
 
 
+def map_variant_identity(game, seed, values, campaign=''):
+    """Identify a displayed map independently of save files and catalogue order."""
+    options = tuple((key, values[key]) for key in MAP_OPTIONS[game] if key in values)
+    mode = next((key for key in MODE_OPTIONS if any(values.get(key, (0,)))), 'sandbox')
+    scenario = values.get('Maps', ()) if game == 'anno1800' and mode == 'EnableScenario' else ()
+    return seed, mode, options, scenario, str(campaign) if not options else ''
+
+
 def campaign_variants(game, entries):
     """Each campaign belongs to exactly one variant, with its full save history.
 
@@ -47,11 +55,6 @@ def campaign_variants(game, entries):
     groups = defaultdict(list)
     for (seed, campaign), history in histories.items():
         values = latest_known_values(entry['setup'] for entry in sorted(history, key=lambda entry: entry['order'], reverse=True))
-        options = tuple((key, values[key]) for key in MAP_OPTIONS[game] if key in values)
-        mode = next((key for key in MODE_OPTIONS if any(values.get(key, (0,)))), 'sandbox')
-        # Scenario templates are player-visible maps, unlike normal session lists.
-        scenario = values.get('Maps', ()) if game == 'anno1800' and mode == 'EnableScenario' else ()
-        unknown = str(campaign) if not options else ''
-        key = seed, mode, options, scenario, unknown
+        key = map_variant_identity(game, seed, values, campaign)
         groups[key].extend(entry['item'] for entry in history)
     return [(key[0], items) for key, items in sorted(groups.items(), key=lambda pair: (pair[0][0], repr(pair[0][1:])))]

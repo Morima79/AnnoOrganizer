@@ -25,6 +25,44 @@ STAMP_CACHE_FILES = ('inventory.json', 'footprints.json', 'game-signature.json',
                      'analysis.json', 'assets.xml', 'texts_german.xml', 'templates.xml')
 
 
+class MapImageNames:
+    """Keep logical map filenames in local state, independent of rendered content."""
+    filename = 'map-image-names.json'
+
+    def __init__(self, game, output):
+        self.output = Path(output)
+        cache = output_cache_directory(game, 'reports', output) / self.filename
+        try:
+            self.names = json.loads(cache.read_text(encoding='utf-8'))
+            if not isinstance(self.names, dict):
+                self.names = {}
+        except (OSError, ValueError):
+            self.names = {}
+
+    def name(self, identity, legacy):
+        key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+        name = self.names.get(key)
+        if not isinstance(name, str) or Path(name).name != name or not name.endswith('.png'):
+            # Adopt an existing image before allocating a new stable filename.
+            name = legacy if (self.output / 'map-images' / legacy).is_file() else f'Map-{key[:24]}.png'
+            if name in self.names.values():
+                name = f'Map-{key[:24]}.png'
+            self.names[key] = name
+        return name
+
+    def write(self, stage):
+        (Path(stage) / self.filename).write_text(json.dumps(self.names, sort_keys=True), encoding='utf-8')
+
+
+def stamp_thumbnail(relative, previous, directory, output):
+    """Preserve existing thumbnail names; allocate new ones from the PNG path."""
+    if previous and isinstance(previous.get('thumb'), str):
+        old = Path(output) / previous['thumb']
+        if old.resolve().parent == Path(directory).resolve() and old.suffix.lower() == '.jpg':
+            return old
+    return Path(directory) / (hashlib.sha256(relative.encode()).hexdigest()[:16] + '.jpg')
+
+
 class RecoveryError(OSError):
     """Publication left recovery files that must survive context cleanup."""
 
@@ -143,8 +181,10 @@ def publish_files(pairs, backup_root, removals=()):
     backup_root.mkdir(parents=True)
     journal = []
     try:
-        for index, (source, target) in enumerate(pairs):
-            backup = backup_root / str(index) if target.is_file() else None
+        for source, target in pairs:
+            if target.is_file() and fingerprint(source) == fingerprint(target):
+                continue
+            backup = backup_root / str(len(journal)) if target.is_file() else None
             if backup is not None:
                 shutil.copy2(target, backup)
             journal.append((target, backup))
@@ -184,6 +224,8 @@ def publish_report_files(game, stage, output, pairs):
     unused = set(obsolete_map_images(html, stage))
     pairs = [(source, target) for source, target in pairs if source not in unused]
     pairs.extend((stage / name, cache / name) for name in REPORT_CACHE_FILES[game])
+    if (stage / MapImageNames.filename).is_file():
+        pairs.append((stage / MapImageNames.filename, cache / MapImageNames.filename))
     removals = obsolete_map_images(html, output)
     removals.extend(Path(output) / name for name in
                     (*REPORT_CACHE_FILES[game], REPORT_LOCK_FILES[game])

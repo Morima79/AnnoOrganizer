@@ -14,11 +14,11 @@ import sys
 from anno_settings import settings_for, protect_output, user_cache_directory, output_cache_directory
 from anno_execution import checkpoint, report_progress
 from anno_output_lock import reserve_paths
-from anno_output_transaction import temporary_directory, publish_files, cached_report_file, publish_report_files
+from anno_output_transaction import temporary_directory, publish_files, cached_report_file, publish_report_files, MapImageNames
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
 from anno_map_markers import island_role_117, special_island_data, draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
-from anno_map_variants import campaign_variants, latest_known_values
+from anno_map_variants import campaign_variants, latest_known_values, map_variant_identity
 from anno_save_summary import collect_statistics, variant_totals
 from anno_save_statistics import FileDBStatistics, single_header_value
 CONFIG = None
@@ -472,13 +472,15 @@ class Maps:
             return None
         return int_pair(info['MapSize']), struct.unpack('<4i',info['ActiveMapRect'])
 
-    def render(self, region, seed=None, save_name=''):
+    def render(self, region, seed=None, save_name='', variant_identity=None):
         from PIL import Image, ImageDraw, ImageFont
         guid = region['guid']
         label = REGIONS.get(guid, f'Provinz {guid}')
         image_data = {key:value for key,value in region.items() if key != 'generation'}
         image_data['source_title'] = [seed, save_name]
         name = f'{guid}-{sha256((MAP_RENDER_VERSION+json.dumps(image_data,sort_keys=True)).encode()).hexdigest()[:14]}.png'
+        if getattr(self, 'image_names', None) is not None:
+            name = self.image_names.name((variant_identity, guid), name)
         path = self.directory/name
         owned_path = path.with_stem(path.stem+'-owned')
         others_path = path.with_stem(path.stem+'-others')
@@ -505,7 +507,7 @@ class Maps:
             result['others_path'] = 'map-images/'+others_path.name
         if has_owned and has_others:
             result['all_path'] = 'map-images/'+all_path.name
-        if (path.exists() and (not has_owned or owned_path.exists()) and (not has_others or others_path.exists())
+        if (getattr(self, 'image_names', None) is None and path.exists() and (not has_owned or owned_path.exists()) and (not has_others or others_path.exists())
                 and (not (has_owned and has_others) or all_path.exists())):
             return result
         size_x,size_y = region['size']
@@ -691,10 +693,11 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
             if geometry:
                 source = name
                 break
-        links = [map_writer.render(region, seed, Path(source).name) for region in geometry]
+        known_setup = latest_known_values(row['setup'] for _, row in reversed(rows))
+        variant_identity = map_variant_identity('anno117', seed, known_setup, latest['campaign_id'])
+        links = [map_writer.render(region, seed, Path(source).name, variant_identity) for region in geometry]
         profiles = Counter(str(Path(name).parent) for name,_ in rows)
         profiles = '\n'.join(f'{name} ({n})' for name,n in sorted(profiles.items()))
-        known_setup = latest_known_values(row['setup'] for _, row in reversed(rows))
         settings = [setting_value(key, known_setup.get(key, [])) for key in GEO_SETTINGS]
         settings[1] = generated_size(geometry, 'mapSize')
         settings[2] = generated_size(geometry, 'islandSize')
@@ -835,7 +838,9 @@ def main(argv=None, *, settings=None):
                     cached_report_file('anno117', output, 'anno117-statistics.json'), zone, args.rescan)
                 report_progress('assets')
                 map_writer = Maps(args.game_data,cards,terrain_cache)
+                map_writer.image_names = MapImageNames('anno117', output)
                 rows,new_maps=prepare(saves,account,map_writer,zone,maps,statistics)
+                map_writer.image_names.write(stage)
                 (stage/'anno117-statistics.json').write_text(json.dumps(statistics_cache,ensure_ascii=False),encoding='utf-8')
                 updated_at = datetime.now(zone)
                 profiles = profile_playtime(

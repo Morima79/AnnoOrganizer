@@ -4,7 +4,7 @@ import sys
 from anno_settings import settings_for, protect_output
 from anno_execution import checkpoint, report_progress
 from anno_output_lock import output_paths, reserve_paths
-from anno_output_transaction import stamp_transaction, stamp_metadata
+from anno_output_transaction import stamp_transaction, stamp_metadata, stamp_thumbnail
 from anno_gallery import render_gallery
 CONFIG = None
 
@@ -341,7 +341,7 @@ def _generate(*, settings=None):
                 with Image.open(path) as im:
                     im.load();d=ImageDraw.Draw(im);f=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',13)
                     d.rectangle((0,im.height-55,im.width,im.height),fill='#fff1df');d.text((32,im.height-38),f'Hinweis: {len(e["unknown_shapes"])} Objekte nur als 1x1-Symbol; Grundflaeche unbekannt. GUIDs siehe Galerie.',font=f,fill='#883f24');im.save(path)
-        thumb=thumbs/(hashlib.sha256(rel.encode()).hexdigest()[:16]+'.jpg')
+        thumb=stamp_thumbnail(rel,previous,thumbs,CONFIG.stamp_output)
         if rendered and (not previous or previous.get('fingerprint')!=fingerprint) or not thumb.exists():
             with Image.open(path) as im:im.thumbnail((640,500));im.convert('RGB').save(thumb,quality=86)
         row={k:e[k] for k in ['name','region','folder','source']};row.update(meta);row.update({'png':rel,'thumb':thumb.relative_to((CONFIG.stamp_output)).as_posix(),'fingerprint':fingerprint,'png_hash':sha(path),'requirements':req,'streets':e['data']['street_tiles'],'rail_points':e['data']['rail_points']});manifest.append(row)
