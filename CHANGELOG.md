@@ -9,6 +9,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Share the three game launchers and the Anno 117/1800 Excel writer while preserving game-specific actions, regions and workbook output.
 - Remove redundant game resource/icon copies, centralise manuals in `docs/`, and use one generator for online/offline guides.
 - Centralise shared Python modules in `shared/`, update imports and Windows packaging, and require the complete source repository for game launchers.
 
@@ -18,6 +19,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Die drei Spielstarter und den Excel-Exporter für Anno 117/1800 gemeinsam implementieren; spielbezogene Aktionen, Regionen und Excel-Ausgaben erhalten.
 - Überflüssige Ressourcen-/Symbolkopien in den Spielordnern entfernen, Anleitungen unter `docs/` zentralisieren und Online-/Offline-Anleitungen gemeinsam erzeugen.
 - Gemeinsame Python-Module unter `shared/` zusammenlegen, Imports und Windows-Paketierung anpassen und für Spielstarter das vollständige Quellrepository voraussetzen.
 

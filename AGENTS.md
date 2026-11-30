@@ -48,6 +48,9 @@ bestimmten Commit oder Release sind keine pauschale Freigabe für spätere Aufga
   Laufzeitkopien nicht allein für die frühere Eigenständigkeit beibehalten.
   Spielbezogene Verarbeitung und Einstellungen bleiben nach Spiel getrennt.
 - `Launch.cmd` und `launch.py` bleiben als Einstieg für die Quellfassung erhalten.
+  Die Spielstarter delegieren an `shared/anno_launcher.py`; gemeinsame
+  Konsolenlogik nicht erneut in die Spielordner kopieren. Die Excel-Ausgaben von
+  117/1800 verwenden `shared/anno_excel_export.py` mit expliziter Spielkennung.
   Neue Benutzer sollen
   mit den mitgelieferten Demos schnell ein Ergebnis sehen; idealerweise müssen sie
   nur den Spielpfad kontrollieren oder angeben. Anno 1404 benötigt für die Demo

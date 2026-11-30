@@ -1,0 +1,91 @@
+"""Check shared map workbook layout, game columns and offline image links."""
+from datetime import datetime
+from pathlib import Path
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
+
+from shared.anno_excel_export import write_workbook
+
+NS = {'s': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+REGIONS = {
+    'anno117': ('Latium', 'Albion', 'Aegyptus', 'Weitere Provinz 1', 'Weitere Provinz 2'),
+    'anno1800': ('Alte Welt', 'Neue Welt', 'Kap Trelawney', 'Arktis', 'Enbesa'),
+}
+
+
+def example_rows(stage, regions):
+    images = stage / 'map-images'
+    images.mkdir()
+    links = []
+    for index, label in enumerate((*regions, 'Szenario · Extra A', 'Szenario · Extra B')):
+        relative = f'map-images/region-{index}.png'
+        (stage / relative).write_bytes(b'Example image')
+        links.append(dict(label=label, path=relative))
+    return [dict(identity=(123456, 'Variant', '=1+1'), links=links,
+                 settings=[2, '=Profile', 'Normal', 'Save', 1, 1.5])]
+
+
+def cell(package, sheet, address):
+    node = ET.fromstring(package.read(f'xl/worksheets/sheet{sheet}.xml')).find(
+        f'.//s:c[@r="{address}"]', NS)
+    value = node.find('s:v', NS).text
+    if node.get('t') == 's':
+        strings = ET.fromstring(package.read('xl/sharedStrings.xml'))
+        value = ''.join(strings[int(value)].itertext())
+    return node, value
+
+
+class SharedExcelTests(unittest.TestCase):
+    def test_games_share_layout_without_mixing_titles_regions_links_or_formats(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for index, game in enumerate(('anno117', 'anno1800', 'anno117')):
+                with self.subTest(game=game, run=index):
+                    stage = root / str(index)
+                    stage.mkdir()
+                    rows = example_rows(stage, REGIONS[game])
+                    write_workbook(game, rows, ['Schwierigkeit'], ['Partien', 'Spielzeit'],
+                                   stage, root / 'reports/result.xlsx', root / 'published',
+                                   datetime(2026, 1, 2, 3, 4), '25:01:01', [('=Profile', 2, 90061000)])
+                    with ZipFile(stage / 'report.xlsx') as package:
+                        names = [item.get('name') for item in ET.fromstring(
+                            package.read('xl/workbook.xml')).find('s:sheets', NS)]
+                        self.assertEqual(names, ['Aktuelle Spielstände', 'Kartenseeds', 'Spielzeit pro Profil'])
+                        self.assertEqual(cell(package, 2, 'A2')[1], f'Anno {game[4:]} · Kartenseeds')
+                        headers = [cell(package, 2, f'{column}6')[1] for column in 'DEFGH']
+                        self.assertEqual(headers, list(REGIONS[game]))
+                        self.assertEqual(cell(package, 2, 'I7')[1], 'Extra A')
+                        self.assertEqual(cell(package, 2, 'P7')[1], 'Extra B')
+                        for address in ('C7', 'K7'):
+                            node, value = cell(package, 2, address)
+                            self.assertTrue(value.startswith('='))
+                            self.assertIsNone(node.find('s:f', NS))
+                        styles = ET.fromstring(package.read('xl/styles.xml'))
+                        custom = {int(item.get('numFmtId')): item.get('formatCode')
+                                  for item in styles.findall('s:numFmts/s:numFmt', NS)}
+                        for address, code in (('A7', '0'), ('J7', '#,##0'), ('O7', '[h]:mm:ss')):
+                            node, value = cell(package, 2, address)
+                            fmt = styles.find('s:cellXfs', NS)[int(node.get('s', 0))]
+                            number = int(fmt.get('numFmtId'))
+                            self.assertEqual(custom.get(number, {1: '0', 3: '#,##0', 46: '[h]:mm:ss'}.get(number)), code)
+                        self.assertEqual(float(cell(package, 2, 'O7')[1]), 1.5)
+                        self.assertAlmostEqual(float(cell(package, 3, 'D6')[1]), 90061 / 86400)
+                        links = [link for link in ET.fromstring(
+                            package.read('xl/worksheets/_rels/sheet2.xml.rels'))
+                            if link.get('Type', '').endswith('/hyperlink')]
+                        self.assertEqual(len(links), 7)
+                        for link in links:
+                            self.assertEqual(link.get('TargetMode'), 'External')
+                            self.assertIn('published/map-images/region-', link.get('Target').replace('\\', '/'))
+
+    def test_missing_map_images_fail_for_both_games(self):
+        for game in REGIONS:
+            with self.subTest(game=game), tempfile.TemporaryDirectory() as directory:
+                stage = Path(directory).resolve()
+                rows = example_rows(stage, REGIONS[game])
+                (stage / rows[0]['links'][0]['path']).unlink()
+                with self.assertRaisesRegex(ValueError, 'Kartenbild fehlt'):
+                    write_workbook(game, rows, ['Schwierigkeit'], ['Partien', 'Spielzeit'],
+                                   stage, stage / 'result.xlsx', stage, datetime(2026, 1, 2), '', [])

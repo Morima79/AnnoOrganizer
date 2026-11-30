@@ -1,4 +1,4 @@
-'Select an independent AnnoOrganizer game project.'
+'Select an AnnoOrganizer game and action.'
 import argparse
 import subprocess
 import sys

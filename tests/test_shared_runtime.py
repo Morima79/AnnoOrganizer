@@ -22,6 +22,10 @@ class SharedRuntimeTests(unittest.TestCase):
             for folder in [ROOT / game / 'tools' for game in GAMES] + [
                     ROOT / 'templates', ROOT / 'templates/save_manager']:
                 with self.subTest(module=module.name, folder=folder):
+                    # Anno 1404 retains its distinct terrain-grid workbook writer.
+                    if module.name == 'anno_excel_export.py' and folder == ROOT / 'anno1404/tools':
+                        self.assertNotEqual((folder / module.name).read_bytes(), module.read_bytes())
+                        continue
                     self.assertFalse((folder / module.name).exists())
 
     def test_all_desktop_games_use_the_same_module_and_settings_class(self):

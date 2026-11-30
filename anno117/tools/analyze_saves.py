@@ -809,7 +809,7 @@ def main(argv=None, *, settings=None):
     parser.add_argument('--rescan',action='store_true')
     args=parser.parse_args(argv)
     from zoneinfo import ZoneInfo
-    from anno117.tools.anno_excel_export import write_workbook
+    from shared.anno_excel_export import write_workbook
     terrain_cache = user_cache_directory('anno117') / 'terrain-cache'
     report_cache = output_cache_directory('anno117', 'reports', args.output)
     with reserve_paths([CONFIG.output, args.output, CONFIG.log_output, terrain_cache, report_cache]):
@@ -852,7 +852,7 @@ def main(argv=None, *, settings=None):
                 report_progress('reports')
                 write_html(rows,len(saves),stage,updated_at,total_playtime,profiles)
                 report='anno117-map-seeds.xlsx'
-                write_workbook(rows,SETTINGS,['Partien insgesamt', 'Gespeicherte Gesamtspielzeit'],CONFIG.zone,stage,output/report,output,updated_at, None, total_playtime, profiles)
+                write_workbook('anno117', rows, SETTINGS, ['Partien insgesamt', 'Gespeicherte Gesamtspielzeit'], stage, output/report, output, updated_at, total_playtime, profiles)
                 (stage/'report.xlsx').rename(stage/report)
                 for name,data in (('anno117-scan.json',saves),('anno117-maps.json',new_maps)):
                     (stage/name).write_text(json.dumps(data,ensure_ascii=False),encoding='utf8')

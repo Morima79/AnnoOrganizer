@@ -73,7 +73,7 @@ class DesktopPackageTests(unittest.TestCase):
                                         'shared/anno_file_formats.py'])
         self.assertIn('xml', {module.split('.')[0] for module in imports})
         self.assertTrue({'shared.anno_settings', 'shared.anno_execution',
-                         'anno117.tools.anno_excel_export', 'anno1800.tools.anno_excel_export'}
+                         'shared.anno_excel_export'}
                         .isdisjoint(imports))
 
     def test_frozen_client_restarts_executable_in_worker_mode(self):

@@ -5,22 +5,30 @@ from pathlib import Path
 import xlsxwriter
 from shared.anno_save_summary import write_statistics_sheet
 
-REGIONS = ('Alte Welt', 'Neue Welt', 'Kap Trelawney', 'Arktis', 'Enbesa')
+GAME_REGIONS = {
+    'anno117': ('Latium', 'Albion', 'Aegyptus', 'Weitere Provinz 1', 'Weitere Provinz 2'),
+    'anno1800': ('Alte Welt', 'Neue Welt', 'Kap Trelawney', 'Arktis', 'Enbesa'),
+}
 WIDTHS = (108, 78, 103, 101, 101, 113, 81, 81, 140, 91, 235, 99, 99, 99, 150,
           108, 157, 104, 315, 378, 350, 179, 179, 190, 190, 172, 190, 190, 350, 190)
 
 
-def write_workbook(rows, settings, times, zone, stage, target, output, updated_at, logo, total_playtime, profiles):
+def write_workbook(game, rows, settings, times, stage, target, output, updated_at, total_playtime, profiles):
+    """Write the shared 117/1800 report with the selected game's region columns."""
+    if game not in GAME_REGIONS:
+        raise ValueError('Unsupported workbook game: ' + str(game))
+    region_names = GAME_REGIONS[game]
+
     def regional_links(row):
         by_name = {link['label']: link for link in row['links']}
-        other = [link for link in row['links'] if link['label'] not in REGIONS]
-        return [by_name.get(name) for name in REGIONS], other
+        other = [link for link in row['links'] if link['label'] not in region_names]
+        return [by_name.get(name) for name in region_names], other
 
     extra_count = max(1, *(len(regional_links(row)[1]) for row in rows))
-    headers = ['Seed', 'Variante', 'Spielmodus', *REGIONS, 'Szenario / weitere Region',
+    headers = ['Seed', 'Variante', 'Spielmodus', *region_names, 'Szenario / weitere Region',
                'Save-Dateien insgesamt', 'Profile', *settings, 'Spielstand für die Kartenbilder', *times]
     extra_start = len(headers)
-    time_start = 3 + len(REGIONS) + 1 + 2 + len(settings) + 1
+    time_start = 3 + len(region_names) + 1 + 2 + len(settings) + 1
     headers.extend(f'Weitere Region {i}' for i in range(2, extra_count + 1))
 
     with xlsxwriter.Workbook(stage/'report.xlsx', {
@@ -52,7 +60,7 @@ def write_workbook(rows, settings, times, zone, stage, target, output, updated_a
         sheet.set_row(2, 18)
         sheet.set_row(3, 18)
         sheet.set_row(4, 23)
-        sheet.write('A2', 'Anno 1800 · Kartenseeds', title)
+        sheet.write('A2', f'Anno {game.removeprefix("anno")} · Kartenseeds', title)
         seed_count = len({row['identity'][0] for row in rows})
         save_count = f"{sum(row['settings'][0] for row in rows):,}".replace(',', '’')
         sheet.write('A3', f'{len(rows)} Kartenvarianten aus {save_count} Spielstanddateien · {seed_count} Seeds', body)
@@ -65,12 +73,12 @@ def write_workbook(rows, settings, times, zone, stage, target, output, updated_a
         })
         for row_index, row in enumerate(rows, 6):
             regions, other = regional_links(row)
-            values = [*row['identity'], *([None] * (len(REGIONS) + 1)), *row['settings']]
+            values = [*row['identity'], *([None] * (len(region_names) + 1)), *row['settings']]
             lines = 3
             for column, value in enumerate(values):
                 if value is None:
                     continue
-                fmt = count if column in (3 + len(REGIONS) + 1, time_start) else time if column == time_start + 1 else body
+                fmt = count if column in (3 + len(region_names) + 1, time_start) else time if column == time_start + 1 else body
                 if column == 0:
                     fmt = seed_format
                 elif fmt is body and isinstance(value, (int, float)):
@@ -82,7 +90,7 @@ def write_workbook(rows, settings, times, zone, stage, target, output, updated_a
                                            for line in value.split('\n')))
             sheet.set_row(row_index, min(400, max(45, lines * 13 + 6)))
             for column, link in [*enumerate(regions, 3),
-                                 *((3 + len(REGIONS) if i == 0 else extra_start + i - 1, link) for i, link in enumerate(other))]:
+                                 *((3 + len(region_names) if i == 0 else extra_start + i - 1, link) for i, link in enumerate(other))]:
                 if link is None:
                     continue
                 relative = Path(link['path'])

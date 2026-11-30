@@ -920,9 +920,9 @@ def add_excel_links(stage, workbook, output):
 
 
 def write_excel(rows, stage, workbook, output, updated_at, total_playtime, profiles):
-    from anno1800.tools.anno_excel_export import write_workbook
-    write_workbook(rows, GAME_SETTINGS, ['Partien insgesamt', 'Gespeicherte Gesamtspielzeit'], ZONE_NAME, stage, workbook, output,
-                   updated_at, None, total_playtime, profiles)
+    from shared.anno_excel_export import write_workbook
+    write_workbook('anno1800', rows, GAME_SETTINGS, ['Partien insgesamt', 'Gespeicherte Gesamtspielzeit'], stage, workbook, output,
+                   updated_at, total_playtime, profiles)
 
 
 def publish(stage, output, workbook):

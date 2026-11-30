@@ -93,7 +93,7 @@ Initially use PyInstaller onedir and --windowed, distributed as a portable Windo
 
 ## Implementation status: preparing shared execution
 
-The first implementation step now provides `anno_execution.py`. Its canonical source lives in `shared/anno_execution.py` and is imported directly by all game tools. All three launchers use this service.
+The first implementation step now provides `anno_execution.py`. Its canonical source lives in `shared/anno_execution.py` and is imported directly by all game tools. All three launchers use this service. Their `launch.py` entry points delegate console options, installation prompts and worker routing to `shared/anno_launcher.py`, passing the project folder and game explicitly. Anno 117 and 1800 use `shared/anno_excel_export.py` with game-specific region columns and titles; Anno 1404 retains its separate workbook layout.
 
 - `prepare_execution(settings, project, action, rescan=False)` accepts an already loaded `Settings` object, selects supported actions, isolates demos and validates every stage without writes, prompts or browser launches. Relative paths and external configurations retain existing `Settings` semantics; personal configuration files are not modified.
 - `execute_plan(plan, on_event=None, on_output=None, *, cancel_requested=None, run_id=None)` executes the plan and returns `ExecutionResult(galleries, logs)` containing `Path` objects. Exceptions propagate. `on_output` receives raw log lines; `on_event` receives dictionaries with `protocol_version: 1`, `run_id`, `type` and `payload`. Currently implemented: `started`, `stage` and `finished`. Callbacks run synchronously on the calling thread and must not raise; a future GUI adapter must marshal events to the UI thread.
