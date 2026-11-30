@@ -20,6 +20,8 @@ Demo Excel: [workbook](https://morima79.github.io/AnnoOrganizer/downloads/anno14
 
 Map images in all three games open in a dialog with original-size/fit zoom, PNG download and DE/EN controls. Browser Back closes the image and preserves gallery filters; Forward reopens it. Own and rival islands can be marked independently in player colours. Anno 1404 also marks saved traders and corsairs with numbers and their actual names in the legend. Neutral service buildings such as robber baron castles and mountain monasteries receive teal barter markers with their building and occupant names; road connections and current offers are not evaluated.
 
+Map image headers show the region or game, seed and source save filename. Map, stamp and thumbnail images keep stable filenames; unchanged files are not rewritten during updates. This reduces deletions and syncing in OneDrive output folders.
+
 ## Quick start
 
 Install Python 3.11 or later if needed, then double-click **Launch.cmd** and choose **Demo** (or press Enter). The launcher sets up the Python environment and packages automatically on first use; this requires an internet connection. Missing settings are created automatically.

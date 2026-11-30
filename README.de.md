@@ -22,7 +22,7 @@ Lokale Windows-Werkzeuge für **Anno 117: Pax Romana**, **Anno 1800** und **Anno
 
 ## Online-Demos und Releases
 
-[Alle fünf Galerien im Browser ausprobieren](https://morima79.github.io/AnnoOrganizer/) · [Windows-Paket herunterladen (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.27/AnnoOrganizer-v0.1.27-windows-x64.zip) · [Alle Versionen und Quellcode](https://github.com/Morima79/AnnoOrganizer/releases/latest)
+[Alle fünf Galerien im Browser ausprobieren](https://morima79.github.io/AnnoOrganizer/) · [Windows-Paket herunterladen (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.28/AnnoOrganizer-v0.1.28-windows-x64.zip) · [Alle Versionen und Quellcode](https://github.com/Morima79/AnnoOrganizer/releases/latest)
 
 | Spiel | Kartengalerie | Stempelgalerie |
 |---|---|---|
@@ -38,6 +38,8 @@ Demo-Excel herunterladen (deutsche Arbeitsmappen): [Anno 117](site/downloads/ann
 
 Kartenbilder öffnen in allen drei Spielen einen Dialog mit Originalgrösse/Einpassen, PNG-Download und DE/EN-Schalter. Browser-Zurück schliesst das Bild und erhält die Galeriefilter; Vorwärts öffnet es wieder. Eigene und fremde Inseln lassen sich unabhängig in Spielerfarben markieren. Anno 1404 kennzeichnet zudem gespeicherte Händler und Korsaren mit Nummern und ihren tatsächlichen Namen in der Legende.
 
+Kartenbilder zeigen im Kopf Region bzw. Spiel, Seed und Quelldateiname. Karten-, Stempel- und Vorschaubilder behalten feste Dateinamen; unveränderte Dateien werden beim Aktualisieren nicht neu geschrieben. Das reduziert Löschungen und Synchronisierungen in OneDrive-Ausgabeordnern.
+
 ## Galerie-Vorschau
 
 Die Vorschauen zeigen alle fünf mitgelieferten Demo-Galerien auf Deutsch; ein Klick öffnet das Bild in voller Auflösung. Die englische README verwendet die entsprechenden englischen Aufnahmen. Die Kartendemos enthalten Einwohner- und Wohnhauszahlen in kompakten aufklappbaren Gruppen. Alle Galerien verwenden Spiel-Logos und passende Farben; Anno 1404 eine helle Pergamentoptik.
@@ -49,14 +51,14 @@ Die Vorschauen zeigen alle fünf mitgelieferten Demo-Galerien auf Deutsch; ein K
 
 ## Schnellstart: Windows-App
 
-1. Das [Windows-x64-Paket (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.27/AnnoOrganizer-v0.1.27-windows-x64.zip) für **Windows 10/11 (64 Bit)** herunterladen.
+1. Das [Windows-x64-Paket (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.28/AnnoOrganizer-v0.1.28-windows-x64.zip) für **Windows 10/11 (64 Bit)** herunterladen.
 2. Das **gesamte ZIP entpacken** und **AnnoOrganizer.exe** öffnen. `_internal/` muss neben der EXE bleiben. Python und ein Installer werden nicht benötigt.
 3. Spiel wählen und die erkannte Installation sowie die Standardordner für Spielstände/Stempel prüfen. Beim ersten Start ist **Karten und Excel** ausgewählt; **Erzeugen** wertet die eigenen Spielstände aus. Für Stempel bei 117/1800 stattdessen **Stempelgalerie** wählen. Eine bereits geöffnete Auswertung vor dem Aktualisieren in Excel schliessen.
 4. Das Ergebnis über **Galerien öffnen** aufrufen oder **Galerien nach dem Erzeugen öffnen** aktivieren. Der Pfeil daneben öffnet gezielt eine Galerie. Die Checkbox-Auswahl bleibt gespeichert.
 
 Neue Einstellungen entstehen automatisch unter `%LOCALAPPDATA%/AnnoOrganizer/<spiel>/settings.json`. Die Ausgaben liegen im tatsächlichen Windows-Dokumentenordner unter `AnnoOrganizer/Anno <Nummer>/`, auch bei umgeleiteten Dokumenten. Bestehende Einstellungen und Ausgabeziele bleiben erhalten. Bei deutscher Windows-Anzeigesprache startet die Oberfläche auf Deutsch, sonst auf Englisch. Die manuelle **DE/EN**-Auswahl wird gespeichert.
 
-**Alle Galerien aktualisieren** verarbeitet die nutzbaren Spiele mit einem Klick. Dafür müssen nicht alle drei Spiele vorhanden sein: Fehlende Spiele oder Eingabeordner werden übersprungen und in der Abschlussmeldung genannt. Ungültige Einstellungen oder fehlgeschlagene Exporte bleiben Fehler. Das Paket ist nicht signiert; Windows kann einen Sicherheitshinweis anzeigen. Versionsdetails und SHA-256-Prüfsummen stehen auf der [Versionsseite](https://github.com/Morima79/AnnoOrganizer/releases/tag/v0.1.27).
+**Alle Galerien aktualisieren** verarbeitet die nutzbaren Spiele mit einem Klick. Dafür müssen nicht alle drei Spiele vorhanden sein: Fehlende Spiele oder Eingabeordner werden übersprungen und in der Abschlussmeldung genannt. Ungültige Einstellungen oder fehlgeschlagene Exporte bleiben Fehler. Das Paket ist nicht signiert; Windows kann einen Sicherheitshinweis anzeigen. Versionsdetails und SHA-256-Prüfsummen stehen auf der [Versionsseite](https://github.com/Morima79/AnnoOrganizer/releases/tag/v0.1.28).
 
 ### Mitgelieferte Demo ausprobieren
 
@@ -76,7 +78,7 @@ Die Windows-App bietet Spielauswahl, bearbeitbare Pfade, Auswahl/Import vorhande
 
 ## ANNO - Save Manager
 
-Das eigenständige [Windows-Paket herunterladen (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.27/AnnoSaveManager-v0.1.27-windows-x64.zip) und vollständig entpacken, dann **AnnoSaveManager.exe** starten. Python wird nicht benötigt; die DE/EN-Sprachwahl wird gespeichert.
+Das eigenständige [Windows-Paket herunterladen (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.28/AnnoSaveManager-v0.1.28-windows-x64.zip) und vollständig entpacken, dann **AnnoSaveManager.exe** starten. Python wird nicht benötigt; die DE/EN-Sprachwahl wird gespeichert.
 
 Für **Anno 117 und Anno 1800**: einzelne Saves kopieren oder verschieben, ganze Profilordner umbenennen und Prätor-/Spielernamen in einzelnen oder allen Saves eines Ordners ändern. Vor Änderungen entstehen geprüfte ZIP-Sicherungen; bei laufendem Spiel wird die Bearbeitung gesperrt. [Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de) · [Technische Dokumentation und geprüfte Save-Felder](docs/save-manager.de.md).
 

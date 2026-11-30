@@ -5,6 +5,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+## [v0.1.28] - 2026-11-30
+
 ### English
 
 - Add the seed and source save filename to map image headers in all three games, including ownership views.
