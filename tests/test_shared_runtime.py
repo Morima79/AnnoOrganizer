@@ -43,8 +43,8 @@ class SharedRuntimeTests(unittest.TestCase):
                     os.environ, {'ANNOORGANIZER_SETTINGS': ''}):
                 for game in (*GAMES, *reversed(GAMES)):
                     settings = anno_settings.Settings(game)
-                    self.assertEqual(settings.filename, application / game / 'settings.json')
-                    self.assertEqual(settings.output, application / game / 'result')
+                    self.assertEqual(settings.filename, (application / game / 'settings.json').resolve())
+                    self.assertEqual(settings.output, (application / game / 'result').resolve())
 
     def test_outputs_cannot_replace_shared_or_game_sources(self):
         for relative in ('shared/results', 'templates/results', 'desktop/results',
