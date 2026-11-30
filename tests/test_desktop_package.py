@@ -32,15 +32,17 @@ class DesktopPackageTests(unittest.TestCase):
                     self.assertEqual(document.view().output, Path(directory).resolve() / game / 'local-data')
 
     def test_public_payload_includes_shared_runtime_and_central_resources(self):
-        tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().rstrip('\0').split('\0')
+        tracked = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=ROOT).decode().rstrip('\0').split('\0')
         tracked = sorted({name for name in tracked if (ROOT / name).is_file()}
                          | {p.relative_to(ROOT).as_posix() for p in (ROOT / 'shared').glob('*.py')})
         names = payload_files(ROOT, tracked)
         self.assertIn('desktop/assets/annoorganizer.ico', names)
         self.assertIn('anno1404/demo/manifest.json', names)
         self.assertIn('shared/anno_output_transaction.py', names)
-        for resource in ('anno1800/tools/stamp_gallery_template.html',
-                         'anno1800/tools/stamp_gallery.css', 'anno1404/tools/map_gallery_template.html'):
+        for resource in ('templates/stamp_catalog.html', 'templates/stamp_card.html',
+                         'templates/stamp_filters.json', 'templates/stamp_catalog.js', 'templates/gallery_catalog.js',
+                         'templates/map_grid.html', 'templates/map_grid.css',
+                         'templates/gallery_viewer.html', 'templates/profile_ranking.html'):
             self.assertIn(resource, names)
         for source in (ROOT / 'shared').glob('*.py'):
             self.assertIn(source.relative_to(ROOT).as_posix(), names)

@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
+const common = fs.readFileSync(path.join(root, 'templates/gallery_catalog.js'), 'utf8');
 const runtime = fs.readFileSync(path.join(root, 'templates/map_catalog.js'), 'utf8');
 
 function element(dataset = {}) {
@@ -46,7 +47,7 @@ function environment(source = runtime, history = {state: null}) {
   history.replaceState ??= function(state) { this.state = structuredClone(state); };
   const window = {history, listeners: {},
     addEventListener(type, listener) { this.listeners[type] = listener; }};
-  vm.runInNewContext(source, {document, galleryI18n, window});
+  vm.runInNewContext(common + source, {document, galleryI18n, window});
   return {nodes, cards, links, backs, chips, history, window,
     search(text) { nodes.query.value = text; nodes.query.listeners.input(); },
     language() { language = 'en'; document.listeners.gallerylanguagechange(); }};
@@ -168,14 +169,13 @@ test('public 117 and 1800 exports embed the identical canonical runtime and shar
     assert.equal(script[1], runtime);
     assert.match(page, /class="seed-list"/);
     assert.match(page, /id="variant-filters" class="catalog-controls"/);
-    assert.equal((page.match(/data-back-to-profiles/g) || []).length, 3); // Two buttons and script selector.
+    assert.equal((page.match(/data-back-to-profiles hidden/g) || []).length, 2);
     environment(script[1]);
   }
 });
 
 function environment1404(history = {state: null}) {
-  const source = fs.readFileSync(path.join(root, 'anno1404/tools/map_gallery_template.html'), 'utf8')
-    .match(/<script>([\s\S]*?)<\/script>/)[1];
+  const source = runtime;
   const nodes = Object.fromEntries(['cards', 'query', 'edition', 'sort', 'count', 'filter', 'rangliste']
     .map(id => [id, element()]));
   nodes.sort.value = 'timestamp';
@@ -190,10 +190,10 @@ function environment1404(history = {state: null}) {
   const window = {history, listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; }};
   history.replaceState ??= function(state) { this.state = structuredClone(state); };
   const document = {querySelector(selector) { return nodes[selector.slice(1)]; },
-    querySelectorAll(selector) { return selector === '.back' ? backs : links; }, addEventListener() {}};
+    querySelectorAll(selector) { return selector === '.back' ? backs : selector === '[data-filter]' ? [] : links; }, addEventListener() {}};
   const galleryI18n = {searchText(row) { return row.dataset.profiles; },
     t(key, {shown, total}) { return `${shown}/${total}`; }};
-  vm.runInNewContext(source, {document, galleryI18n, window});
+  vm.runInNewContext(common + source, {document, galleryI18n, window});
   return {nodes, rows, backs, links, history, window};
 }
 

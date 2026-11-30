@@ -6,11 +6,10 @@ from shared.anno_settings import settings_for, protect_output
 from shared.anno_execution import checkpoint, report_progress
 from shared.anno_output_lock import output_paths, reserve_paths
 from shared.anno_output_transaction import stamp_transaction, stamp_metadata, stamp_thumbnail
-from shared.anno_gallery import render_gallery
+from shared.anno_stamp_catalog import write_gallery as write_stamp_gallery
 CONFIG = None
 
-import json,struct as st,collections,math,re,hashlib,datetime,copy,html,os
-from urllib.parse import quote
+import json,struct as st,collections,math,re,hashlib,copy
 import xml.etree.ElementTree as ET
 from PIL import Image
 from shared.anno_file_formats import inflate,rda_index,read_asset
@@ -365,35 +364,6 @@ def _generate(*, settings=None):
 # GALLERY
 
 def write_gallery(entries):
-    esc=html.escape;cards=[]
-    for e in entries:
-        r=e['requirements'];packs=' '.join(p['id'] for p in r['packs']);png=quote(e['png'],safe='/');thumb=quote(e['thumb'],safe='/')
-        badge='Keine DLC-Objekte erkannt' if r['state']=='no' else 'DLC-Zuordnung prüfen' if r['state']=='unknown' else ', '.join(p['name'] for p in r['packs'])
-        details=[]
-        if r['skin_unknown']:details.append('Nicht alle gespeicherten Skins sind eindeutig einem Paket zuordenbar.')
-        if r['geometry_unknown']:details.append('Grundfläche unbekannt; im Plan als 1×1-Symbol: '+', '.join(map(str,r['geometry_unknown'])))
-        tech=r['technology']
-        for title,key in [('Rathäuser','townhalls'),('Handelskammern','tradeunions'),('Traktormodule','tractors'),('Silos','silos'),('Strom erforderlich','required'),('Strombonus möglich','optional'),('Kraftwerke','powerplants')]:
-            if tech[key]:details.append(title+': '+', '.join(f'{x["name"]} ({x["count"]}×)' for x in tech[key]))
-        if tech['unknown_guids']:details.append('Technik unbekannter Objekte prüfen: '+', '.join(map(str,tech['unknown_guids'])))
-        tractor_label=f'Traktormodule: {tech["tractor_count"]}' if tech['tractor']=='yes' else 'Traktoren: prüfen' if tech['tractor']=='unknown' else 'Ohne Traktormodule'
-        silo_label=f'Silos: {tech["silo_count"]}' if tech['silo']=='yes' else 'Silos: prüfen' if tech['silo']=='unknown' else 'Ohne Silos'
-        power_label={'required':'Strom erforderlich','optional':'Strombonus möglich','none':'Keine Stromgebäude erkannt','unknown':'Strom: prüfen'}[tech['electricity']]
-        tech_badges='<div class="badges tech-badges">'+''.join('<span class="badge">'+esc(x)+'</span>' for x in [tractor_label,silo_label,power_label])+('<span class="badge">Kraftwerk vorhanden</span>' if tech['powerplant_count'] else '')+'</div>'
-        civic_labels=[]
-        for key,title in [('townhall','Rathaus'),('tradeunion','Handelskammer')]:
-            if tech[key]=='yes':civic_labels.append(f'{title}: {tech[key+"_count"]}')
-            elif tech[key]=='unknown':civic_labels.append(title+': prüfen')
-        if civic_labels:tech_badges+='<div class="badges civic-badges">'+''.join('<span class="badge">'+esc(x)+'</span>' for x in civic_labels)+'</div>'
-        detail=('<details><summary>Hinweise zum Plan</summary><ul>'+''.join('<li>'+esc(d)+'</li>' for d in details)+'</ul></details>') if details else ''
-        search=esc((e['name']+' '+e['region']+' '+e['folder']+' '+badge).casefold(),quote=True)
-        cards.append(f'''<article class="card" data-region="{esc(e['region'])}" data-folder="{esc(e['folder'],quote=True)}" data-search="{search}" data-dlc="{r['state']}" data-packs="{packs}" data-geometry="{int(bool(r['geometry_unknown']))}" data-townhall="{tech['townhall']}" data-tradeunion="{tech['tradeunion']}" data-tractor="{tech['tractor']}" data-silo="{tech['silo']}" data-electricity="{tech['electricity']}" data-powerplant="{int(bool(tech['powerplant_count']))}"><button class="preview" data-full="{png}" data-name="{esc(e['name'],quote=True)}" aria-label="Bauplan {esc(e['name'],quote=True)} öffnen"><img src="{thumb}" loading="lazy" alt="Bauplan {esc(e['name'],quote=True)}"></button><div class="body"><p class="crumb">{esc(e['region'])} / {esc(e['folder'] or 'Direkt in der Region')}</p><h2>{esc(e['name'])}</h2><div class="badges"><span class="badge {r['state']}">{esc(badge)}</span>{'<span class="badge">Grundflächen prüfen</span>' if r['geometry_unknown'] else ''}</div>{tech_badges}<p>{e['width']} × {e['height']} Kacheln · {e['buildings']} Gebäude/Module · {e['streets']} Strassenkacheln</p>{detail}<a href="{png}" download="{esc(e['name'],quote=True)}.png">PNG herunterladen ↗</a></div></article>''')
-    packmap={p['id']:p for e in entries for p in e['requirements']['packs']}
-    packoptions=''.join(f'<option value="{esc(k)}">{esc(v["name"])}</option>' for k,v in sorted(packmap.items()))
-    regions=''.join(f'<option>{esc(r)}</option>' for r in ['Alte Welt','Neue Welt','Enbesa','Arktis'] if any(e['region']==r for e in entries))
-    payload=json.dumps([{'region':e['region'],'folder':e['folder']} for e in entries],ensure_ascii=False).replace('<','\u003c')
-    page=(HERE/'stamp_gallery_template.html').read_text(encoding='utf-8')
-    for marker,value in {'__CSS__':(HERE/'stamp_gallery.css').read_text(encoding='utf-8'),'__COUNT__':str(len(entries)),'__REGIONS__':regions,'__PACKS__':packoptions,'__CARDS__':''.join(cards),'__DATE__':datetime.datetime.now().strftime('%d.%m.%Y %H:%M'),'__INVENTORY__':payload}.items():page=page.replace(marker,value)
-    target=(CONFIG.stamp_output)/'stamp-gallery.html';tmp=target.with_suffix('.tmp');tmp.write_text(render_gallery(page, 'anno1800', 'stamp'),encoding='utf-8');os.replace(tmp,target)
+    write_stamp_gallery(entries, CONFIG.stamp_output, 'anno1800')
 
 if __name__=='__main__':main()

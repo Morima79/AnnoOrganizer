@@ -81,6 +81,9 @@ if __name__ == '__main__':
             for kind in (('map',) if game == 'anno1404' else ('map', 'stamp')):
                 folder = 'maps' if kind == 'map' else 'stamps'
                 page = ROOT / 'site' / game / folder / 'index.html'
-                page.write_text(module.render_gallery(page.read_text(encoding='utf-8'), game, kind),
-                                encoding='utf-8', newline='\n')
+                content = page.read_text(encoding='utf-8')
+                if kind == 'stamp':
+                    from shared.anno_stamp_catalog import refresh_stamp_page
+                    content = refresh_stamp_page(content, game)
+                page.write_text(module.render_gallery(content, game, kind), encoding='utf-8', newline='\n')
         print('Refreshed the demo landing page and five gallery frames without reading game data.')

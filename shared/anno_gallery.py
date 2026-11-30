@@ -7,6 +7,7 @@ import re
 
 HERE = Path(__file__).resolve().parent
 from shared import anno_i18n as _i18n
+from shared.anno_gallery_widgets import template as render_template
 THEMES = {
     'anno117': {'label': 'Anno 117: Pax Romana', 'scheme': 'light', 'background': '#f1e5cc',
                 'ink': '#263b37', 'muted': '#5d6657', 'heading': '#62461c', 'surface': '#fffaf0',
@@ -81,12 +82,21 @@ def render_gallery(page, game, kind):
     theme = THEMES[game]
     title_match = re.search(r'<title\b[^>]*>(.*?)</title>', page, flags=re.DOTALL | re.IGNORECASE)
     title = title_match[1] if title_match else escape(theme['label'])
+    folder = HERE.parent / 'templates'
+    catalogue = ('id="search"' in page and 'id="region"' in page) if kind == 'stamp' else ('id="variants"' in page or 'id="cards"' in page)
     styles = []
-    for match in re.finditer(r'<style\b([^>]*)>(.*?)</style>', page, flags=re.DOTALL | re.IGNORECASE):
-        if not re.search(r'id=["\']gallery-theme["\']', match[1]):
-            styles.append(match[2])
-    scripts = '\n'.join(match[0] for match in re.finditer(r'<script\b([^>]*)>.*?</script>', page, flags=re.DOTALL | re.IGNORECASE)
-                        if not re.search(r'id=["\']gallery-(?:language-resources|i18n|stamp-viewer|map-viewer|map-ownership|scroll-top)["\']', match[1]))
+    if catalogue and game == 'anno1404':
+        styles.append((folder / 'map_grid.css').read_text(encoding='utf-8'))
+    if not catalogue:
+        for match in re.finditer(r'<style\b([^>]*)>(.*?)</style>', page, flags=re.DOTALL | re.IGNORECASE):
+            if not re.search(r'id=["\']gallery-theme["\']', match[1]):
+                styles.append(match[2])
+    def keep_script(match):
+        if re.search(r'id=["\'](?:gallery-(?:language-resources|i18n|stamp-viewer|map-viewer|map-ownership|scroll-top|catalog)|map-catalog-runtime|stamp-catalog-runtime)["\']', match[1]):
+            return False
+        return True
+    scripts = '\n'.join(match[0] for match in re.finditer(r'<script\b([^>]*)>.*?</script>', page,
+                         flags=re.DOTALL | re.IGNORECASE) if keep_script(match))
     if '<!-- gallery-content:start -->' in page:
         header, content, navigation, footer = (marker(page, name) for name in ('header', 'content', 'navigation', 'footer'))
     else:
@@ -123,12 +133,17 @@ def render_gallery(page, game, kind):
     # Shared snapshots store footer text rather than a second nested footer element.
     footer = re.sub(r'^<footer[^>]*>(.*?)</footer>$', r'\1', footer.strip(), flags=re.DOTALL)
     content = re.sub(r'<p class="card-navigation">.*?</p>', '', content, flags=re.DOTALL)
+    content = re.sub(r'<dialog\b[^>]*id="viewer"[^>]*>.*?</dialog>', '', content, flags=re.DOTALL).strip()
     if kind == 'stamp':
         header += '\n<p class="gallery-updated">' + footer + '</p>'
     image = HERE.parent / game / 'docs/images/game-logo.png'
     logo = logo_markup(image, theme['label'])
     theme_css = ':root{' + ';'.join('--gallery-' + name + ':' + value for name, value in theme.items() if name != 'label') + '}'
-    folder = HERE.parent / 'templates'
+    scripts += '\n<script id="gallery-catalog">' + (folder / 'gallery_catalog.js').read_text(encoding='utf-8') + '</script>'
+    if catalogue:
+        runtime = 'stamp_catalog.js' if kind == 'stamp' else 'map_catalog.js'
+        identifier = 'stamp-catalog-runtime' if kind == 'stamp' else 'map-catalog-runtime'
+        scripts += '\n<script id="' + identifier + '">' + (folder / runtime).read_text(encoding='utf-8') + '</script>'
     if kind == 'map':
         scripts += '\n<script id="gallery-map-viewer">' + (folder / 'map_viewer.js').read_text(encoding='utf-8') + '</script>'
         scripts += '\n<script id="gallery-map-ownership">' + (folder / 'map_ownership.js').read_text(encoding='utf-8') + '</script>'
@@ -155,9 +170,12 @@ def render_gallery(page, game, kind):
                             '<span data-i18n="map.showOwned">Eigene Inseln markieren</span></label>'
                             '<label class="owned-map-switch"><input type="checkbox" data-others-toggle disabled>'
                             '<span data-i18n="map.showOthers">Andere Spieler markieren</span></label></div>')
-    if kind == 'stamp' and 'data-gallery-language=' not in content:
-        # A modal makes the page header inert, so offer the same switch in the viewer.
-        content = content.replace('<div class="modalbar">', '<div class="modalbar">' + language_switch)
+    viewer = render_template('gallery_viewer.html', dict(
+        CLASS='map-viewer' if kind == 'map' else 'stamp-viewer',
+        HISTORY_KEY='annoMapViewer' if kind == 'map' else 'annoStampViewer',
+        LANGUAGE_SWITCH=language_switch, OWNERSHIP_SWITCH=ownership_switch,
+        ZOOM=('<button type="button" id="zoom" aria-pressed="false" data-i18n="viewer.originalSize">'
+              'Originalgrösse</button>') if kind == 'map' else ''))
     template = (folder / (kind + '_gallery.html')).read_text(encoding='utf-8')
     replacements = {'TITLE': title, 'COMPONENT_CSS': '\n'.join(styles),
                     'THEME_CSS': theme_css, 'SHARED_CSS': (folder / (kind + '_gallery.css')).read_text(encoding='utf-8') + '\n' + (folder / 'gallery_i18n.css').read_text(encoding='utf-8') + '\n' + (folder / 'gallery_scroll_top.css').read_text(encoding='utf-8'),
@@ -167,7 +185,7 @@ def render_gallery(page, game, kind):
                     'OWNERSHIP_SWITCH': ownership_switch,
                     'LOCALIZATION': '<script id="gallery-language-resources" type="application/json">' + _i18n.script_json(resources) + '</script>\n<script id="gallery-i18n">' + (folder / 'gallery_i18n.js').read_text(encoding='utf-8') + '</script>',
                     'SCRIPTS': scripts,
-                    'IMAGE_VIEWER': (folder / 'map_viewer.html').read_text(encoding='utf-8').replace('@@LANGUAGE_SWITCH@@', language_switch).replace('@@OWNERSHIP_SWITCH@@', ownership_switch) if kind == 'map' else ''}
+                    'IMAGE_VIEWER': viewer}
     # Substitute once so marker-looking text inside user data is not interpreted.
     rendered = re.sub(r'@@([A-Z_]+)@@', lambda match: replacements[match[1]], template)
     return _i18n.bind_messages(rendered, resources, kind)

@@ -1,0 +1,223 @@
+{
+  "anno117": {
+    "regions": [
+      "Latium",
+      "Albion",
+      "Aegyptus"
+    ],
+    "groups": [
+      [
+        {
+          "id": "ceres",
+          "label": "Ceres",
+          "options": [
+            [
+              "",
+              "filters.allFields"
+            ],
+            [
+              "no",
+              "filters.normalFields"
+            ],
+            [
+              "yes",
+              "filters.ceresFields"
+            ],
+            [
+              "unknown",
+              "filters.check"
+            ]
+          ]
+        },
+        {
+          "id": "cdlc",
+          "label": "filters.cosmetic",
+          "options": [
+            [
+              "",
+              "filters.requirements"
+            ],
+            [
+              "no",
+              "filters.noCosmetic"
+            ],
+            [
+              "yes",
+              "filters.withCosmetic"
+            ],
+            [
+              "unknown",
+              "filters.check"
+            ]
+          ],
+          "packs": true
+        }
+      ]
+    ]
+  },
+  "anno1800": {
+    "regions": [
+      "Alte Welt",
+      "Neue Welt",
+      "Enbesa",
+      "Arktis"
+    ],
+    "groups": [
+      [
+        {
+          "id": "dlc",
+          "label": "filters.expansions",
+          "options": [
+            [
+              "",
+              "filters.requirements"
+            ],
+            [
+              "no",
+              "filters.noDlc"
+            ],
+            [
+              "yes",
+              "filters.withDlc"
+            ],
+            [
+              "cosmetic",
+              "filters.withCosmeticDlc"
+            ],
+            [
+              "unknown",
+              "filters.checkAssignment"
+            ]
+          ],
+          "packs": true
+        }
+      ],
+      [
+        {
+          "id": "tractor",
+          "label": "filters.tractors",
+          "options": [
+            [
+              "",
+              "filters.allStamps"
+            ],
+            [
+              "yes",
+              "filters.withTractors"
+            ],
+            [
+              "no",
+              "filters.noTractors"
+            ],
+            [
+              "unknown",
+              "filters.checkAssignment"
+            ]
+          ]
+        },
+        {
+          "id": "silo",
+          "label": "filters.silos",
+          "options": [
+            [
+              "",
+              "filters.allStamps"
+            ],
+            [
+              "yes",
+              "filters.withSilos"
+            ],
+            [
+              "no",
+              "filters.noSilos"
+            ],
+            [
+              "unknown",
+              "filters.checkAssignment"
+            ]
+          ]
+        },
+        {
+          "id": "electricity",
+          "label": "filters.power",
+          "options": [
+            [
+              "",
+              "filters.allStamps"
+            ],
+            [
+              "required",
+              "filters.powerRequired"
+            ],
+            [
+              "optional",
+              "filters.powerOptional"
+            ],
+            [
+              "none",
+              "filters.noPower"
+            ],
+            [
+              "consumers",
+              "filters.withPower"
+            ],
+            [
+              "powerplant",
+              "filters.powerplant"
+            ],
+            [
+              "unknown",
+              "filters.checkAssignment"
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "id": "townhall",
+          "label": "filters.townhall",
+          "options": [
+            [
+              "",
+              "filters.allStamps"
+            ],
+            [
+              "yes",
+              "filters.withTownhall"
+            ],
+            [
+              "no",
+              "filters.noTownhall"
+            ],
+            [
+              "unknown",
+              "filters.checkAssignment"
+            ]
+          ]
+        },
+        {
+          "id": "tradeunion",
+          "label": "filters.tradeunion",
+          "options": [
+            [
+              "",
+              "filters.allStamps"
+            ],
+            [
+              "yes",
+              "filters.withTradeunion"
+            ],
+            [
+              "no",
+              "filters.noTradeunion"
+            ],
+            [
+              "unknown",
+              "filters.checkAssignment"
+            ]
+          ]
+        }
+      ]
+    ]
+  }
+}

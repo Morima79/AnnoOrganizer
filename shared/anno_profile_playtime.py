@@ -29,16 +29,21 @@ def profile_playtime(entries):
             sorted(totals.items(), key=lambda item: (-item[1], item[0].casefold()))]
 
 
+def render_ranking(profiles, format_milliseconds, *, grid=False):
+    """Share table markup while retaining each game's timing and navigation semantics."""
+    from shared.anno_gallery_widgets import template, text
+    rows = []
+    for index, (name, count, milliseconds) in enumerate(profiles, 1):
+        identity = escape(name, quote=True)
+        link = (f'<button type="button" data-profile="{identity}">{identity}</button>' if grid else
+                f'<a href="#variant-filters" data-profile-filter="{identity}">{identity}</a>')
+        rows.append(f'<tr><th scope="row">{index}</th><td>{link}</td><td>{count}</td>'
+                    f'<td>{format_milliseconds(milliseconds)}</td></tr>')
+    return template('profile_ranking.html', dict(ID='rangliste' if grid else 'profile-ranking',
+                    TITLE=text('ranking.title'), NOTE=text('ranking.note1404' if grid else 'ranking.note'),
+                    RANK=text('ranking.rank'), PROFILE=text('ranking.profile'), GAMES=text('ranking.games'),
+                    TIME=text('ranking.time' if grid else 'ranking.timeFormat'), ROWS=''.join(rows)))
+
+
 def ranking_html(profiles, format_duration):
-    rows = ''.join(f'<tr><th scope="row">{index}</th><td>'
-                   f'<a href="#variant-filters" data-profile-filter="{escape(name)}">{escape(name)}</a></td>'
-                   f'<td>{count}</td><td>{format_duration(ms // 1000)}</td></tr>'
-                   for index, (name, count, ms) in enumerate(profiles, 1))
-    return (
-        '<details id="profile-ranking" class="profile-ranking" open><summary>Spielzeit pro Profil</summary>'
-        '<p>Jede Partie zählt beim Profil ihres längsten gespeicherten Stands. '
-        'Bei gleicher Spielzeit hat das Spielkonto Vorrang vor Archivkopien.</p>'
-        '<table><thead><tr><th scope="col">Rang</th><th scope="col">Profil</th>'
-        '<th scope="col">Partien</th><th scope="col">Spielzeit (h:mm:ss)</th></tr></thead>'
-        f'<tbody>{rows}</tbody></table></details>'
-    )
+    return render_ranking(profiles, lambda milliseconds: format_duration(milliseconds // 1000))

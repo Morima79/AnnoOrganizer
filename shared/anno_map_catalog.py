@@ -1,18 +1,14 @@
-"""Render the shared Anno 117/1800 map catalogue and card structure."""
+"""Render the map catalogues, cards and rankings for all three games."""
 from collections import Counter
 from html import escape
 import json
-from pathlib import Path
 import re
 
 from shared.anno_gallery import render_gallery
+from shared.anno_gallery_widgets import template, text
+import shared.anno_game_settings as game_labels
+from shared.anno_profile_playtime import render_ranking
 from shared.anno_save_summary import label, message, render_statistics, totals_html
-
-
-def text(key, **params):
-    attributes = escape(json.dumps(params, ensure_ascii=False), quote=True)
-    return (f'<span data-i18n="{key}" data-i18n-params="{attributes}">'
-            + escape(message(key).format(**params)) + '</span>')
 
 
 def describe_options(options):
@@ -40,7 +36,6 @@ def render_card(seed, variant, mode, profiles, profile_text, sort, statistics,
 
 
 def render_catalog_page(game, cards, seeds, save_count, updated_at, total_playtime, ranking, extra=''):
-    folder = Path(__file__).resolve().parents[1] / 'templates'
     counts = Counter(seeds)
     chips = ''.join(f'<button type="button" data-filter="{escape(str(seed), quote=True)}" '
                     f'title="{escape(message("map.seedTooltip").format(count=count), quote=True)}" '
@@ -55,11 +50,41 @@ def render_catalog_page(game, cards, seeds, save_count, updated_at, total_playti
                   SUMMARY=text('map.summary', seeds=len(counts), variants=len(cards), saves=save_count),
                   GEOMETRY=label('map.geometry' + number), TIME_NOTE=label('map.time' + number),
                   RANKING=ranking, SEED_SUMMARY=text('map.showSeeds', count=len(counts)), SEEDS=chips,
-                  CARDS=''.join(cards), EXTRA=extra,
-                  SCRIPT=(folder / 'map_catalog.js').read_text(encoding='utf-8'))
-    template = (folder / 'map_catalog.html').read_text(encoding='utf-8')
-    page = re.sub(r'@@([A-Z_]+)@@', lambda match: values[match[1]], template)
+                  CARDS=''.join(cards), EXTRA=extra)
+    page = template('map_catalog.html', values)
     # A title is plain text; the heading keeps its explicit localisation binding.
     page = page.replace('<title>' + values['TITLE'] + '</title>',
                         '<title>' + escape(message('map.title').format(game=number)) + '</title>')
     return render_gallery(page, game, 'map')
+
+
+def render_grid_page(payload, duration_label):
+    def esc(value):
+        return escape(str(value), quote=True)
+
+    ranking = render_ranking(payload['ranking'], duration_label, grid=True)
+    editions = ''.join(f'<option>{esc(name)}</option>' for name in sorted(payload['editions']))
+    cards = []
+    for row in payload['rows']:
+        v = row['values']
+        anchor = f'Seed {v[0]}' if v[0] is not None else v[2]
+        details = ''.join(game_labels.row('anno1404', k, [value] if value else [])
+                          for k, value in row['raw_settings'].items())
+        variants = ''.join(f' data-{key}="{esc(name)}"' for key,name in row.get('map_variants', {}).items())
+        cards.append(f'''<article data-editions="{esc(json.dumps(row['editions']))}"
+          data-profiles="{esc(json.dumps(row['profiles']))}" data-seed="{v[0] if v[0] is not None else 99999999}"
+          data-timestamp="{row['timestamp']}" data-oldest="{row['oldest']}" data-time="{row['totals']['play_ms'] or 0}">
+          <a href="{row['image']}"{variants}><img loading="lazy" src="{row['image']}" alt="Inselkarte – {esc(anchor)}"></a>
+          <div class="body"><h2>{esc(anchor)}</h2><p>{esc(v[1])} · {esc(v[2])} · {esc(v[3])}</p>
+          {totals_html(row.get('statistics', []), v[5])}
+          {'' if row.get('statistics') else '<p class="profiles">'+esc(v[6])+'</p>'}{render_statistics(row.get('statistics', []))}
+          <details><summary>{label('stats.settings')}</summary>
+          <p><span data-i18n="map.ai">KI:</span> {esc(v[7])}</p>
+          <p>{esc(v[17])} Felder · {f'{v[18]} Inseln' if v[18] is not None else ''}</p><dl>{details}</dl></details>
+          </div>
+          </article>''')
+    data = {'UPDATED': esc(payload['updated']), 'TOTAL': esc(payload['total']), 'NOTE': esc(payload['note']),
+            'RANKING': ranking, 'CARDS': ''.join(cards), 'EDITIONS': editions,
+            'SOURCES': ''.join(f'<li>{esc(path)}</li>' for path in payload['sources'])}
+    page = template('map_grid.html', data)
+    return render_gallery(page, 'anno1404', 'map')

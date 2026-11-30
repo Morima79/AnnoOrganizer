@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="map.title" data-i18n-params="{&quot;game&quot;:&quot;1404&quot;}">Anno 1404 · Kartenseeds und Karten</title>
+
+</head>
+<body>
+<header>
+<h1><span data-i18n="map.title" data-i18n-params="{&quot;game&quot;:&quot;1404&quot;}">Anno 1404 · Kartenseeds und Karten</span></h1>
+<p class="gallery-scope"><span data-i18n="map.scope1404">Grundspiel, Venedig und History Edition</span></p>
+<p class="gallery-updated"><span data-i18n="map.updatedTotal" data-i18n-params="{&quot;date&quot;:&quot;@@UPDATED@@&quot;,&quot;time&quot;:&quot;@@TOTAL@@&quot;}">Zuletzt aktualisiert am: @@UPDATED@@ · Gesamtspielzeit: @@TOTAL@@</span></p>
+<p class="gallery-summary"><strong>@@NOTE@@</strong></p>
+<p class="gallery-description"><span data-i18n="map.description">Die Galerie gruppiert lokale Spielstände nach Seed und gespeicherter Kartenkonfiguration. Ein Klick auf eine Karte öffnet die Grossansicht mit Zoom und PNG-Download.</span></p>
+<details class="gallery-notes"><summary><span data-i18n="map.notes">Hinweise zu Karten und Spielzeit</span></summary>
+<p><span data-i18n="map.totalNote">Für die Gesamtspielzeit zählt pro gespeicherter Partie der höchste gespeicherte Spielzeitwert.</span></p>
+<p><span data-i18n="map.geometry1404">Die Karten werden direkt aus dem gespeicherten Gelände rekonstruiert. Eigene und fremde Inseln lassen sich mit Fahnen in den gespeicherten Spielerfarben markieren. Nummern kennzeichnen erkannte Händler, Korsaren und neutrale Tauschhandelsorte; Namen und Typen stehen in der Legende. Vollständige Städte und Gebäude werden nicht dargestellt. Tauschhandelsmarkierungen bestätigen keinen Weganschluss und keine aktuellen Angebote.</span></p>
+<p><span data-i18n="map.time1404">Die Datumsangaben stammen aus den Änderungszeitpunkten der Dateien und verwenden die lokale Rechnerzeit. Die Spielzeit stammt aus den gespeicherten Spielstatistiken. Identische Save-Kopien werden zusammengefasst; die Zusammenfassung weist zusätzliche Kopien gesondert aus.</span></p>
+</details>
+</header>
+@@RANKING@@
+<div id="filter" class="controls">
+<label><span data-i18n="filters.seedSave">Seed, Variante oder Save</span><input type="search" id="query"></label>
+<label><span data-i18n="filters.edition">Edition</span><select id="edition"><option value="" data-i18n="filters.allEditions">Alle Editionen</option>@@EDITIONS@@</select></label>
+<label><span data-i18n="filters.sortShort">Sortierung</span><select id="sort"><option value="timestamp" data-i18n="filters.newest">Neuester Save zuerst</option>
+<option value="oldest" data-i18n="filters.oldest">Ältester Save zuerst</option><option value="time" data-i18n="history.totalTime">Gesamtspielzeit der Partien</option>
+<option value="seed" data-i18n="filters.seedAscending">Seed aufsteigend</option></select></label>
+<output id="count" aria-live="polite"></output>
+</div>
+<button type="button" class="back" hidden><span data-i18n="ranking.back">Zurück zur Profilrangliste</span></button>
+<div id="cards" class="grid">@@CARDS@@</div>
+<button type="button" class="back" hidden><span data-i18n="ranking.back">Zurück zur Profilrangliste</span></button>
+<details><summary><span data-i18n="map.sources">Datenquellen</span></summary>
+<p><span data-i18n="map.sourceNote">Die Inselkarten entstehen aus dem Höhenraster der Saves. Die Zeitpunkte stammen aus den Dateizeitstempeln.</span></p>
+<ul>@@SOURCES@@</ul>
+</details>
+
+</body>
+</html>

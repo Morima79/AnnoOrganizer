@@ -16,9 +16,9 @@ from shared.anno_execution import checkpoint, report_progress
 from shared.anno_output_lock import reserve_paths
 from shared.anno_output_transaction import temporary_directory, cached_report_file, publish_report_files, MapImageNames
 import shared.anno_game_settings as game_labels
-from shared.anno_gallery import render_gallery
+from shared.anno_map_catalog import render_grid_page
 from shared.anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
-from shared.anno_save_summary import collect_statistics, render_statistics, totals_html, variant_totals, label as summary_label
+from shared.anno_save_summary import collect_statistics, variant_totals
 from shared.anno_save_statistics import Statistics1404
 from zoneinfo import ZoneInfo
 CONFIG = None
@@ -624,40 +624,7 @@ def duration_label(ms):
 
 
 def write_html(stage, payload):
-    def esc(value):
-        return escape(str(value), quote=True)
-
-    ranking = ''.join(
-        f'<tr><td>{i}</td><td><button type="button" data-profile="{esc(name)}">{esc(name)}</button></td>'
-        f'<td>{count}</td><td>{duration_label(ms)}</td></tr>'
-        for i, (name, count, ms) in enumerate(payload['ranking'], 1)
-    )
-    editions = ''.join(f'<option>{esc(name)}</option>' for name in sorted(payload['editions']))
-    cards = []
-    for row in payload['rows']:
-        v = row['values']
-        anchor = f'Seed {v[0]}' if v[0] is not None else v[2]
-        details = ''.join(game_labels.row('anno1404', k, [value] if value else [])
-                          for k, value in row['raw_settings'].items())
-        variants = ''.join(f' data-{key}="{esc(name)}"' for key,name in row.get('map_variants', {}).items())
-        cards.append(f'''<article data-editions="{esc(json.dumps(row['editions']))}"
-          data-profiles="{esc(json.dumps(row['profiles']))}" data-seed="{v[0] if v[0] is not None else 99999999}"
-          data-timestamp="{row['timestamp']}" data-oldest="{row['oldest']}" data-time="{row['totals']['play_ms'] or 0}">
-          <a href="{row['image']}"{variants}><img loading="lazy" src="{row['image']}" alt="Inselkarte – {esc(anchor)}"></a>
-          <div class="body"><h2>{esc(anchor)}</h2><p>{esc(v[1])} · {esc(v[2])} · {esc(v[3])}</p>
-          {totals_html(row.get('statistics', []), v[5])}
-          {'' if row.get('statistics') else '<p class="profiles">'+esc(v[6])+'</p>'}{render_statistics(row.get('statistics', []))}
-          <details><summary>{summary_label('stats.settings')}</summary>
-          <p><span data-i18n="map.ai">KI:</span> {esc(v[7])}</p>
-          <p>{esc(v[17])} Felder · {f'{v[18]} Inseln' if v[18] is not None else ''}</p><dl>{details}</dl></details>
-          </div>
-          </article>''')
-    template = (HERE/'map_gallery_template.html').read_text(encoding='utf-8')
-    data = {'UPDATED': esc(payload['updated']), 'TOTAL': esc(payload['total']), 'NOTE': esc(payload['note']),
-            'RANKING': ranking, 'CARDS': ''.join(cards), 'EDITIONS': editions,
-            'SOURCES': ''.join(f'<li>{esc(path)}</li>' for path in payload['sources'])}
-    page = re.sub(r'@@([A-Z]+)@@', lambda match: data[match[1]], template)
-    (stage/HTML).write_text(render_gallery(page, 'anno1404', 'map'), encoding='utf-8')
+    (stage / HTML).write_text(render_grid_page(payload, duration_label), encoding='utf-8')
 
 
 def write_excel(stage, payload):

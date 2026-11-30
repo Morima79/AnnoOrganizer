@@ -6,13 +6,35 @@
   const historyKey = viewer.dataset?.historyKey || 'annoStampViewer';
   let restoring = false;
 
+  // Both stamp exporters use this one dialog implementation; maps keep their ownership-aware viewer.
+  if (historyKey === 'annoStampViewer' && typeof viewer.showModal === 'function') {
+    const full = document.querySelector('#full');
+    const title = document.querySelector('#modalname');
+    const download = document.querySelector('#download');
+    for (const preview of previews) preview.addEventListener('click', () => {
+      full.src = preview.dataset.full;
+      full.alt = galleryI18n.t('stamp.alt', {name: preview.dataset.name});
+      full.classList.remove('zoomed');
+      title.textContent = preview.dataset.name;
+      download.href = preview.dataset.full;
+      download.download = preview.dataset.name + '.png';
+      viewer.showModal();
+    });
+    document.querySelector('#close').addEventListener('click', () => viewer.close());
+    full.addEventListener('click', () => full.classList.toggle('zoomed'));
+    viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+    document.addEventListener('gallerylanguagechange', () => {
+      if (full.getAttribute('src')) full.alt = galleryI18n.t('stamp.alt', {name: title.textContent});
+    });
+  }
+
   function savedViewer() {
     try { return window.history.state?.[historyKey]; }
     catch { return null; }
   }
 
   for (const preview of previews) {
-    // The exporter opens the dialog first; this adds navigation without changing its UI.
+    // Opening runs first; the shared history layer then records the selected image.
     preview.addEventListener('click', () => {
       if (restoring || !viewer.open) return;
       try {
