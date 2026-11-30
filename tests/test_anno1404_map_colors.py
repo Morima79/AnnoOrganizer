@@ -15,11 +15,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('map1404_colors', ROOT / 'anno1404/tools/analyze_saves.py')
 maps = importlib.util.module_from_spec(spec)
-# Standalone game modules must not replace another game's settings in the suite.
-with patch.object(sys, 'path', [str(ROOT / 'anno1404/tools'), *sys.path]), patch.dict(sys.modules):
-    for name in list(sys.modules):
-        if name.startswith('anno_'):
-            del sys.modules[name]
+with patch.object(sys, 'path', sys.path.copy()):
     spec.loader.exec_module(maps)
 
 

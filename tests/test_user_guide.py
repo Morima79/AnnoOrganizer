@@ -78,7 +78,9 @@ class UserGuideTests(unittest.TestCase):
         guide_files += [p.relative_to(ROOT).as_posix() for p in (ROOT / 'docs/images').glob('user-guide-117-*.jpg')]
         required = ['desktop/app.py', 'desktop/locales/de.json', 'desktop/locales/en.json',
                     'desktop/assets/annoorganizer.ico', 'LICENSE']
-        required += [game + '/tools/anno_worker.py' for game in ('anno117', 'anno1800', 'anno1404')]
+        required += ['shared/__init__.py', 'shared/anno_worker.py', 'shared/anno_settings.py',
+                     'shared/anno_gallery.py', 'templates/map_gallery.html',
+                     'templates/locales/de.json', 'templates/locales/en.json']
         selected = payload_files(ROOT, required + guide_files)
         self.assertTrue(set(guide_files).issubset(selected))
 

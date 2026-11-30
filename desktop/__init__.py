@@ -1,1 +1,1 @@
-"""Desktop adapters for the independently usable Anno game tools."""
+"""Desktop adapters for the shared AnnoOrganizer game tools."""

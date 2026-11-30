@@ -2,12 +2,10 @@
 import importlib.util
 import json
 from pathlib import Path
-import shutil
-import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('game_labels_test', ROOT/'templates/anno_game_settings.py')
+spec = importlib.util.spec_from_file_location('game_labels_test', ROOT/'shared/anno_game_settings.py')
 labels = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(labels)
 
@@ -62,24 +60,8 @@ class GameSettingTests(unittest.TestCase):
         self.assertNotIn('<Player', html)
         self.assertIn('stats.unavailable', labels.value('anno117', 'SetupFertility', [], html=True))
 
-    def test_each_game_loads_labels_without_the_repository_or_game_installation(self):
-        for game in ('anno117', 'anno1800', 'anno1404'):
-            with self.subTest(game=game), tempfile.TemporaryDirectory() as directory:
-                tools = Path(directory)/'tools'
-                folder = tools/'gallery_templates'
-                (folder/'locales').mkdir(parents=True)
-                shutil.copyfile(ROOT/game/'tools/anno_game_settings.py', tools/'anno_game_settings.py')
-                shutil.copyfile(ROOT/game/'tools/gallery_templates/game_settings.json', folder/'game_settings.json')
-                shutil.copyfile(ROOT/game/'tools/gallery_templates/locales/de.json', folder/'locales/de.json')
-                isolated_spec = importlib.util.spec_from_file_location('isolated_labels', tools/'anno_game_settings.py')
-                module = importlib.util.module_from_spec(isolated_spec)
-                isolated_spec.loader.exec_module(module)
-                key = 'WorldSize' if game == 'anno1404' else 'SetupFertility'
-                self.assertTrue(module.name(game, key))
-                self.assertIn('data-i18n=', module.value(game, key, [0], html=True))
-
     def test_scoped_normal_translations_do_not_change_generic_message_binding(self):
-        i18n_spec = importlib.util.spec_from_file_location('settings_i18n', ROOT/'templates/anno_i18n.py')
+        i18n_spec = importlib.util.spec_from_file_location('settings_i18n', ROOT/'shared/anno_i18n.py')
         i18n = importlib.util.module_from_spec(i18n_spec)
         i18n_spec.loader.exec_module(i18n)
         page = i18n.bind_messages('<p>Normal</p>' + labels.value('anno117', 'SetupFertility', [1], html=True)

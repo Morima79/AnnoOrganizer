@@ -6,7 +6,7 @@ Status: Oberfläche, Einstellungsverwaltung, Ausgabeschutz und portables Windows
 
 ## Ziel
 
-Eine portable Windows-Anwendung soll Anno-Spielern ermöglichen, die vorhandenen Werkzeuge ohne Python-Installation, manuelle JSON-Bearbeitung oder Kommandozeile zu konfigurieren und zu starten. Bestehende CLI, eigenständig nutzbare Spielordner und HTML-Galerien bleiben erhalten. Eine erste nutzbare GUI sollte möglichst vor der breiteren Community-Veröffentlichung bereitstehen.
+Eine portable Windows-Anwendung soll Anno-Spielern ermöglichen, die vorhandenen Werkzeuge ohne Python-Installation, manuelle JSON-Bearbeitung oder Kommandozeile zu konfigurieren und zu starten. Bestehende CLI und HTML-Galerien bleiben erhalten; die Spielwerkzeuge verwenden die gemeinsame Anwendungslaufzeit. Eine erste nutzbare GUI sollte möglichst vor der breiteren Community-Veröffentlichung bereitstehen.
 
 ## MVP
 
@@ -44,7 +44,7 @@ Die folgenden Festlegungen beschreiben den vorgesehenen ersten Implementierungss
 ### 1. Ausführung im Quellcode und im Windows-Paket
 
 - Die GUI startet pro Auftrag einen separaten Arbeitsprozess. Im Quellcodebetrieb ist dies ein Python-Worker-Modul; im paketierten Betrieb startet dieselbe EXE mit einem internen `--worker`-Modus, der vor der GUI-Initialisierung ausgewertet wird. `sys.executable` wird im Paket nicht als Python-Interpreter für eine `.py`-Datei verwendet. Ein Auftrag umfasst Spiel, Aktion (`demo`, `analyze`, `stamps`), absoluten Konfigurationspfad und gegebenenfalls `rescan`.
-- Der Worker ruft nicht interaktive, spielspezifische Dienste auf. Diese werden aus den bestehenden Einstiegspunkten extrahiert und von GUI und CLI verwendet. Die heutigen Skriptstarts und Konsolenabfragen werden dabei gezielt abgelöst; Parser und Generatoren bleiben die gemeinsame Fachlogik. Jeder Spielordner behält die für seinen Einzelbetrieb erforderlichen Dienste ohne Abhängigkeit vom Hauptordner.
+- Der Worker ruft nicht interaktive, spielspezifische Dienste auf. Diese werden aus den bestehenden Einstiegspunkten extrahiert und von GUI und CLI verwendet. Die heutigen Skriptstarts und Konsolenabfragen werden dabei gezielt abgelöst; Parser und Generatoren bleiben die gemeinsame Fachlogik. Gemeinsame Dienste liegen unter `shared/`; spielspezifische Exporter bleiben in den Spielordnern und verwenden den vollständigen Anwendungsordner.
 - GUI und Worker tauschen versionierte UTF-8-JSON-Zeilen aus: auf stdout Ereignisse mit `protocol_version`, `run_id`, `type` und Nutzdaten; über stdin einen Abbruchauftrag. Ereignistypen sind `started`, `stage`, `progress`, `diagnostic` und `finished`. Fortschritt enthält nur bei bekanntem Umfang `completed` und `total`. Bestehende Textausgaben gehen ins Log und dürfen den Ereigniskanal nicht verunreinigen; stderr dient unerwarteten Prozessfehlern.
 - `finished` enthält den Zustand `success`, `failed` oder `cancelled`, tatsächlich erzeugte Galeriepfade, Logpfad und einen Hinweis auf Teilergebnisse. Exitcodes: `0` Erfolg, `1` Verarbeitungsfehler, `2` ungültiger Auftrag/Konfiguration, `130` Abbruch. Fehlendes oder widersprüchliches Abschlussereignis wird als Fehler behandelt. Die GUI öffnet neue Ergebnisse erst nach bestätigtem Erfolg. Ein Hintergrundleser übergibt Ereignisse per Queue an den Tk-Hauptthread; nur dieser verändert Widgets.
 - Der paketierte Worker verwendet ausschliesslich mitgelieferte Module und Ressourcen. Ein Smoke-Test nach dem Entpacken startet alle drei Demos ohne installiertes Python, aus einem anderen Arbeitsverzeichnis und mit den jeweils erforderlichen Spielressourcen.
@@ -93,7 +93,7 @@ Zunächst PyInstaller im onedir- und --windowed-Modus verwenden und als portable
 
 ## Implementierungsstand: gemeinsame Ausführung vorbereiten
 
-Der erste Umsetzungsschritt stellt jetzt `anno_execution.py` bereit. Die zentrale Quelle liegt unter `templates/`; `scripts/sync_gallery_templates.py` verteilt identische Kopien nach `<spiel>/tools/`, damit jeder Spielordner eigenständig bleibt. Alle drei Launcher verwenden diesen Dienst.
+Der erste Umsetzungsschritt stellt jetzt `anno_execution.py` bereit. Die zentrale Quelle liegt unter `shared/anno_execution.py` und wird von allen Spielwerkzeugen direkt importiert. Alle drei Launcher verwenden diesen Dienst.
 
 - `prepare_execution(settings, project, action, rescan=False)` übernimmt ein bereits geladenes `Settings`-Objekt, wählt die unterstützten Aktionen, isoliert die Demo und validiert alle Schritte ohne Schreibzugriffe, Rückfragen oder Browserstart. Relative Pfade und externe Einstellungen behalten die bestehende `Settings`-Semantik; persönliche Konfigurationsdateien werden nicht verändert.
 - `execute_plan(plan, on_event=None, on_output=None, *, cancel_requested=None, run_id=None)` führt den Plan aus und liefert `ExecutionResult(galleries, logs)` mit `Path`-Objekten. Ausnahmen werden weitergegeben. `on_output` erhält rohe Logzeilen; `on_event` erhält Dictionaries mit `protocol_version: 1`, `run_id`, `type` und `payload`. Bisher implementiert: `started`, `stage` und `finished`. Callbacks laufen synchron im aufrufenden Thread und dürfen keine Ausnahmen auslösen; ein späterer GUI-Adapter muss Ereignisse an den UI-Thread weiterreichen.
@@ -112,7 +112,7 @@ Ausgabesperren über getrennte Ziele und die Stempel-Veröffentlichung sind unte
 
 ## Implementierungsstand: Quellcode-Worker
 
-Jeder Spielstarter bietet intern `--worker --action <action> --config <path>` und optional `--rescan`. Dieser Einstieg wird vor dem normalen CLI-Menü ausgewertet, öffnet keinen Browser und legt keine Konfiguration an. Er verwendet `anno_worker.py`, ebenfalls zentral gepflegt und in alle Spielordner synchronisiert. Ein Worker verarbeitet genau einen Auftrag.
+Jeder Spielstarter bietet intern `--worker --action <action> --config <path>` und optional `--rescan`. Dieser Einstieg wird vor dem normalen CLI-Menü ausgewertet, öffnet keinen Browser und legt keine Konfiguration an. Er verwendet `anno_worker.py`, direkt aus `shared/` importiert. Ein Worker verarbeitet genau einen Auftrag.
 
 ```powershell
 .\.venv\Scripts\python.exe anno1404/launch.py --worker --action demo --config "D:/Anno/settings.json"
@@ -128,7 +128,7 @@ Ein echter Quellcode-Worker-Demolauf für 1404 sowie Protokollfehler und ein Abb
 
 `desktop/settings_store.py` verwaltet pro Spiel eine Konfiguration unter dem tatsächlich von Windows gemeldeten LocalAppData-Ordner. Neue Dateien werden beim ersten Öffnen mit `desktop/first_run.py` automatisch angelegt: erkannte Installationen, Standard-Eingaben und Dokumente-Ausgaben; die Erstaktion ist Karten/Excel. Demos bleiben ausdrücklich wählbar. Externe Dateien können am bisherigen Ort verwendet oder ausdrücklich kopiert werden. Beim Kopieren werden bekannte relative Pfade und implizite Ausgabeziele gegen den Quellordner aufgelöst; unbekannte Werte bleiben erhalten. Eine verschwundene externe Datei wird nicht stillschweigend neu angelegt.
 
-`Settings.from_data` stellt dieselbe Pfadauflösung für ungespeicherte Werte bereit. `anno_settings.py` wird jetzt ebenfalls aus `templates/` synchronisiert. Speichern prüft Schema, Pfadtypen und Überschneidungen mit Eingaben und Code; noch fehlende Spielinstallationen dürfen konfiguriert werden, die aktionsbezogene Vollprüfung bleibt vor der Verarbeitung. Änderungen verwenden eine Schreibsperre, eine Sicherung des bisherigen Inhalts und atomaren Dateiersatz. Seit dem Laden erkannte externe Änderungen führen zu einem Konflikt statt zum Überschreiben; gegen fremde Editoren ohne gemeinsame Sperre gibt es keine vollständige Transaktionsgarantie. GUI-Präferenzen und externe Dateiauswahl bleiben in `gui.json` erhalten.
+`Settings.from_data` stellt dieselbe Pfadauflösung für ungespeicherte Werte bereit. `anno_settings.py` wird aus `shared/` importiert. Speichern prüft Schema, Pfadtypen und Überschneidungen mit Eingaben und Code; noch fehlende Spielinstallationen dürfen konfiguriert werden, die aktionsbezogene Vollprüfung bleibt vor der Verarbeitung. Änderungen verwenden eine Schreibsperre, eine Sicherung des bisherigen Inhalts und atomaren Dateiersatz. Seit dem Laden erkannte externe Änderungen führen zu einem Konflikt statt zum Überschreiben; gegen fremde Editoren ohne gemeinsame Sperre gibt es keine vollständige Transaktionsgarantie. GUI-Präferenzen und externe Dateiauswahl bleiben in `gui.json` erhalten.
 
 ## Implementierungsstand: Oberfläche
 
@@ -140,7 +140,7 @@ Bedienung und konkrete Restgrenzen: [Desktop-Anleitung](desktop.de.md). Die Pake
 
 ## Implementierungsstand: Ausgabeschutz
 
-`anno_output_lock.py` reserviert die vollständigen Schreibziele unter einer benutzerweiten Windows-Sperrverwaltung. Gleiche und verschachtelte Ziele kollidieren auch bei unterschiedlichen Konfigurationsdateien. Kurzpfade und Verzeichnisverknüpfungen werden vor dem Vergleich aufgelöst. Reservierungsdateien tragen eine gehaltene Betriebssystemsperre; nicht mehr gesperrte Einträge werden unter der Verwaltungssperre bereinigt. `anno_output_transaction.py` erzeugt Stempelgalerien und ihren Ressourcen-Cache in separaten Arbeitskopien, prüft externe Änderungen und veröffentlicht Ressourcen vor HTML. Fehlgeschlagene Veröffentlichungen werden zurückgerollt; blockierte Wiederherstellungen behalten Sicherungsdaten und einen lokalen Wiederherstellungsindex. Die Module werden wie die übrigen gemeinsamen Quellen in alle Spielordner synchronisiert.
+`anno_output_lock.py` reserviert die vollständigen Schreibziele unter einer benutzerweiten Windows-Sperrverwaltung. Gleiche und verschachtelte Ziele kollidieren auch bei unterschiedlichen Konfigurationsdateien. Kurzpfade und Verzeichnisverknüpfungen werden vor dem Vergleich aufgelöst. Reservierungsdateien tragen eine gehaltene Betriebssystemsperre; nicht mehr gesperrte Einträge werden unter der Verwaltungssperre bereinigt. `anno_output_transaction.py` erzeugt Stempelgalerien und ihren Ressourcen-Cache in separaten Arbeitskopien, prüft externe Änderungen und veröffentlicht Ressourcen vor HTML. Fehlgeschlagene Veröffentlichungen werden zurückgerollt; blockierte Wiederherstellungen behalten Sicherungsdaten und einen lokalen Wiederherstellungsindex. Die Module liegen unter `shared/` und werden von allen Spiel-Exportern importiert.
 
 ## Implementierungsstand: portables Paket
 

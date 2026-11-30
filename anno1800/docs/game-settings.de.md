@@ -2,7 +2,7 @@
 
 [English](game-settings.md) · [Deutsch](game-settings.de.md)
 
-Die Galerien verwenden eine geprüfte, spielbezogene Beschriftungstabelle. Die kanonischen Quellen sind `templates/game_settings.json`, `templates/anno_game_settings.py` und die zentralen Sprachressourcen. Sie werden in jeden eigenständig nutzbaren Spielordner kopiert. Es werden keine vollständigen Spieldateien mitgeliefert. Anno 1404 benötigt weiterhin keine Installation für den Demo- oder normalen Save-Export.
+Die Galerien verwenden eine geprüfte, spielbezogene Beschriftungstabelle. Die kanonischen Quellen sind `templates/game_settings.json`, `shared/anno_game_settings.py` und die zentralen Sprachressourcen. Das Python-Modul wird aus `shared/` importiert; die Laufzeitressourcen werden aus dem zentralen Ordner `templates/` gelesen. Es werden keine vollständigen Spieldateien mitgeliefert. Anno 1404 benötigt weiterhin keine Installation für den Demo- oder normalen Save-Export.
 
 ## Quellen und Wertzuordnung
 

@@ -9,8 +9,8 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'anno117/tools'))
-from anno_settings import Settings, protect_output, user_cache_directory, output_cache_directory, prune_backups
+sys.path.insert(0, str(ROOT))
+from shared.anno_settings import Settings, protect_output, user_cache_directory, output_cache_directory, prune_backups
 PROJECT = ROOT / 'anno117'
 
 
@@ -51,7 +51,7 @@ class ConfigurationTests(unittest.TestCase):
                          {'manual.bak', 'auto-00.bak', *(f'auto-{n:02}.bak' for n in range(3, 12))})
 
     def test_internal_cache_is_separate_for_each_game_kind_and_output(self):
-        with patch('anno_settings.user_cache_directory', side_effect=lambda game: self.root / game):
+        with patch('shared.anno_settings.user_cache_directory', side_effect=lambda game: self.root / game):
             paths = {output_cache_directory(game, kind, self.root / output)
                      for game in ('anno117', 'anno1800', 'anno1404')
                      for kind in ('reports', 'stamps') for output in ('normal', 'demo')}
@@ -67,7 +67,7 @@ class ConfigurationTests(unittest.TestCase):
             return 0
 
         with patch.dict(os.environ, {'LOCALAPPDATA': str(self.root / 'sandbox'), 'ANNOORGANIZER_CACHE_DIR': ''}), \
-                patch('anno_settings.ctypes.windll.shell32.SHGetFolderPathW', side_effect=known_folder):
+                patch('shared.anno_settings.ctypes.windll.shell32.SHGetFolderPathW', side_effect=known_folder):
             cache = user_cache_directory('anno117')
         self.assertEqual(cache, self.root / 'actual-local-appdata/AnnoOrganizer/cache/anno117')
         self.assertFalse(cache.exists())
@@ -75,7 +75,7 @@ class ConfigurationTests(unittest.TestCase):
     @unittest.skipUnless(os.name == 'nt', 'Windows known folders')
     def test_cache_does_not_fall_back_to_report_output_if_local_appdata_fails(self):
         with patch.dict(os.environ, {'ANNOORGANIZER_CACHE_DIR': ''}), \
-                patch('anno_settings.ctypes.windll.shell32.SHGetFolderPathW', return_value=1):
+                patch('shared.anno_settings.ctypes.windll.shell32.SHGetFolderPathW', return_value=1):
             with self.assertRaisesRegex(OSError, 'LocalAppData'):
                 user_cache_directory('anno117')
 
@@ -111,8 +111,11 @@ class ConfigurationTests(unittest.TestCase):
         alternate = self.root / 'alternate.json'
         alternate.write_text(json.dumps(self.data), encoding='utf-8')
         with patch.dict(os.environ, {'ANNOORGANIZER_SETTINGS': '', 'ANNO' + 'TOOLS_SETTINGS': str(alternate)}), \
-                patch('anno_settings.PROJECT', self.root):
-            self.assertEqual(Settings('anno117').filename, self.config)
+                patch('shared.anno_settings.PROJECT', self.root):
+            default = self.root / 'anno117/settings.json'
+            default.parent.mkdir()
+            default.write_bytes(self.config.read_bytes())
+            self.assertEqual(Settings('anno117').filename, default)
 
     def test_relative_paths_use_configuration_directory(self):
         config = Settings('anno117', self.config).validate('stamps')
@@ -139,7 +142,7 @@ class ConfigurationTests(unittest.TestCase):
                 del self.data[key]
 
     def test_demo_keeps_custom_outputs_separate(self):
-        from anno_demo import demo_settings
+        from shared.anno_demo import demo_settings
         self.data.update(report_output='./Auswertung', stamp_output='./Stempel', log_output='./logs')
         self.save()
         config = Settings('anno117', self.config)

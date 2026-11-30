@@ -1,4 +1,4 @@
-"""Exercise the non-interactive service and standalone launcher boundaries."""
+"""Exercise the non-interactive service and application launcher boundaries."""
 import json
 import os
 from pathlib import Path
@@ -10,9 +10,9 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'anno117/tools'))
-import anno_execution as execution
-from anno_settings import Settings, output_cache_directory
+sys.path.insert(0, str(ROOT))
+import shared.anno_execution as execution
+from shared.anno_settings import Settings, output_cache_directory
 
 
 class ExecutionTests(unittest.TestCase):
@@ -171,8 +171,8 @@ import importlib.util, os, sys
 from pathlib import Path
 from unittest.mock import patch
 project = Path(sys.argv[1])
-sys.path.insert(0, str(project / 'tools'))
-with patch('anno_settings.settings_for', side_effect=AssertionError('Configuration read on import')):
+sys.path.insert(0, str(project.parent))
+with patch('shared.anno_settings.settings_for', side_effect=AssertionError('Configuration read on import')):
     for name in ('analyze_saves.py', 'build_stamp_gallery.py'):
         path = project / 'tools' / name
         if not path.is_file():
@@ -225,8 +225,10 @@ with patch('anno_settings.settings_for', side_effect=AssertionError('Configurati
             self.assertFalse(settings.output.exists())
 
     @unittest.skipUnless(os.name == 'nt', 'Windows launcher')
-    def test_standalone_1404_demo_runs_from_another_working_directory(self):
-        project = self.root / 'standalone'
+    def test_application_1404_demo_runs_from_another_working_directory(self):
+        project = self.root / 'anno1404'
+        shutil.copytree(ROOT / 'shared', self.root / 'shared', ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copytree(ROOT / 'templates', self.root / 'templates')
         shutil.copytree(ROOT / 'anno1404', project,
                         ignore=shutil.ignore_patterns('settings.json', '.venv', '__pycache__',
                                                      'local-data', 'LokaleDaten'))

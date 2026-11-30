@@ -11,10 +11,10 @@ from threading import Event
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'anno117/tools'))
-from anno_worker import read_commands
-from anno_execution import ExecutionCancelled, execute_plan, prepare_execution, checkpoint
-from anno_settings import Settings
+sys.path.insert(0, str(ROOT))
+from shared.anno_worker import read_commands
+from shared.anno_execution import ExecutionCancelled, execute_plan, prepare_execution, checkpoint
+from shared.anno_settings import Settings
 
 
 class WorkerTests(unittest.TestCase):
@@ -93,12 +93,14 @@ class WorkerTests(unittest.TestCase):
     def test_cancel_command_reaches_generator_without_publishing(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
-            project = folder / 'standalone'
+            project = folder / 'anno1404'
+            shutil.copytree(ROOT / 'shared', folder / 'shared', ignore=shutil.ignore_patterns('__pycache__'))
+            shutil.copytree(ROOT / 'templates', folder / 'templates')
             shutil.copytree(ROOT / 'anno1404', project,
                             ignore=shutil.ignore_patterns('settings.json', '.venv', '__pycache__',
                                                          'local-data', 'LokaleDaten'))
             generator = project / 'tools/analyze_saves.py'
-            generator.write_text('from anno_execution import checkpoint\nimport time\n'
+            generator.write_text('from shared.anno_execution import checkpoint\nimport time\n'
                                  'def run(settings, *, rescan=False):\n'
                                  '    for _ in range(500):\n'
                                  '        checkpoint()\n        time.sleep(0.01)\n', encoding='utf-8')

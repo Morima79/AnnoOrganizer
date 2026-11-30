@@ -59,7 +59,7 @@ Die Implementierung wurde mit synthetischen V1-/V2-Fällen, kürzeren/längeren 
 
 Das Fenster verwendet die dunkle Organizer-Palette, goldene Akzente, Segoe UI, helle Eingabecursor und das gleiche Anwendungssymbol. Die Tabelle, Auswahlmarkierungen und Bildlaufleiste passen zur Oberfläche.
 
-Beim Schliessen werden Position, Grösse und Maximiertzustand in `%LOCALAPPDATA%/AnnoOrganizer/save-manager.json` gespeichert. Die normale Fenstergrösse bleibt beim Maximieren erhalten; minimierte Fenster werden beim nächsten Start normal geöffnet. Ist ein früherer Monitor nicht mehr angeschlossen, wird das Fenster auf einen erreichbaren Arbeitsbereich verschoben. Der gemerkte Kontoordner und andere Einstellungen bleiben beim Speichern der Fensterdaten erhalten. Die eigenständig nutzbare Kopie der Fensterlogik in `anno117/tools/anno_save_ui.py` entspricht der Organizer-Implementierung in `desktop/window_state.py`.
+Beim Schliessen werden Position, Grösse und Maximiertzustand in `%LOCALAPPDATA%/AnnoOrganizer/save-manager.json` gespeichert. Die normale Fenstergrösse bleibt beim Maximieren erhalten; minimierte Fenster werden beim nächsten Start normal geöffnet. Ist ein früherer Monitor nicht mehr angeschlossen, wird das Fenster auf einen erreichbaren Arbeitsbereich verschoben. Der gemerkte Kontoordner und andere Einstellungen bleiben beim Speichern der Fensterdaten erhalten. Die gemeinsame Save-Manager-Fensterlogik in `shared/anno_save_ui.py` entspricht der Organizer-Implementierung in `desktop/window_state.py`.
 
 ## Belegte und offene Namensfelder für Anno 117
 
@@ -115,7 +115,7 @@ Ergebnisprotokoll: Variante, Quelldatei, drei gesetzte Werte, angezeigter Profil
 
 ## Aus dem Quellcode
 
-Fenster starten: `.venv\Scripts\python.exe anno117/tools/manage_saves.py`.
+Fenster starten: `.venv\Scripts\python.exe shared/manage_saves.py`.
 
 Windows-Testpaket bauen: `.venv\Scripts\python.exe scripts/build_save_manager.py`. Erfordert die vorhandenen `requirements-build.txt`; Ausgabe unter `dist/save-manager-dev/`, keine Veröffentlichung, kein Commit oder Tag. Für einen weiteren Build einen neuen `--output`-Ordner wählen. Der Build prüft GUI-Start, Profilumbenennung, Prätoränderung am selben Ort und die Sperre für verschachtelte Ziele mit isolierten Kopien eines freigegebenen Demo-Saves. Er erzeugt ZIP, Prüfsumme, Quell-Prüfsummen und Lizenzhinweise. Die EXE ist ein Entwicklungsstand und nicht digital signiert.
 
@@ -130,7 +130,7 @@ Am 28. November 2026 wurden folgende Schritte mit getrennten Kopien eines frühe
 
 ## Gemeinsame Quellen
 
-Die kanonischen Module liegen unter `templates/save_manager/`. `python scripts/sync_save_manager.py` aktualisiert Code, Symbol und Anleitungen in den unabhängig nutzbaren Ordnern `anno117/` und `anno1800/`; `--check` prüft die Kopien. Änderungen nur an den kanonischen Modulen vornehmen.
+Die kanonischen Module liegen unter `shared/`. `python scripts/sync_save_manager.py` aktualisiert Symbole und Anleitungen in `anno117/` und `anno1800/`; `--check` prüft diese Ressourcen. Beide Spiele und der Windows-Build verwenden die gemeinsamen Python-Module direkt.
 
 ## Ergänzende lokale Prüfung für Anno 1800
 

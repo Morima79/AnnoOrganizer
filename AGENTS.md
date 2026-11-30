@@ -41,11 +41,14 @@ bestimmten Commit oder Release sind keine pauschale Freigabe für spätere Aufga
 
 ## Architektur und einfacher Einstieg
 
-- Ein Repository für `anno117/`, `anno1800/` und `anno1404/`. Jeder Spielordner
-  bleibt unabhängig nutzbar, mit eigenem Starter, Einstellungen, Abhängigkeiten,
-  Anleitungen und Lizenz. Keine Abhängigkeit vom Hauptordner oder anderen Spielen
-  in den eigenständig verwendeten Werkzeugen einführen.
-- `Launch.cmd` und `launch.py` bleiben der einfache Einstieg. Neue Benutzer sollen
+- Ein Repository und eine gemeinsame Anwendung für `anno117/`, `anno1800/` und
+  `anno1404/`. Der einfache Haupteinstieg ist `AnnoOrganizer.exe`. Die Spielordner
+  müssen nicht mehr einzeln kopierbar oder unabhängig vom Hauptordner nutzbar sein.
+  Gemeinsamen Python-Code zentral pflegen und gemeinsam verwenden; identische
+  Laufzeitkopien nicht allein für die frühere Eigenständigkeit beibehalten.
+  Spielbezogene Verarbeitung und Einstellungen bleiben nach Spiel getrennt.
+- `Launch.cmd` und `launch.py` bleiben als Einstieg für die Quellfassung erhalten.
+  Neue Benutzer sollen
   mit den mitgelieferten Demos schnell ein Ergebnis sehen; idealerweise müssen sie
   nur den Spielpfad kontrollieren oder angeben. Anno 1404 benötigt für die Demo
   keine Spielinstallation.
@@ -91,9 +94,10 @@ bestimmten Commit oder Release sind keine pauschale Freigabe für spätere Aufga
 
 ## Galerievorlagen, Gestaltung und Sprachen
 
-- Gemeinsame Quellen sind `templates/`, insbesondere `anno_gallery.py`,
-  `anno_i18n.py`, HTML/CSS, JavaScript und `locales/de.json` / `locales/en.json`.
-  Synchronisierte Kopien unter den Spielordnern nicht separat bearbeiten.
+- Gemeinsame Python-Module liegen ausschliesslich in `shared/` und werden als
+  Paket importiert. `templates/` enthält HTML/CSS, JavaScript,
+  `game_settings.json` und `locales/de.json` / `locales/en.json`. Verbleibende
+  synchronisierte Ressourcenkopien unter den Spielordnern nicht separat bearbeiten.
 - Nach zentralen Änderungen ausführen:
 
   ```powershell

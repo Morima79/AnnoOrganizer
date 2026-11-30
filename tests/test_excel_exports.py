@@ -25,7 +25,7 @@ def cell_format(package, sheet, address):
 
 class ExcelExportTests(unittest.TestCase):
     def test_integer_display_preserves_the_saved_fractional_value(self):
-        spec = importlib.util.spec_from_file_location('excel_summary', ROOT/'templates/anno_save_summary.py')
+        spec = importlib.util.spec_from_file_location('excel_summary', ROOT/'shared/anno_save_summary.py')
         summary = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(summary)
         with tempfile.TemporaryDirectory() as folder:

@@ -1,6 +1,6 @@
 'Export Excel workbooks with XlsxWriter.'
 import xlsxwriter
-from anno_save_summary import write_statistics_sheet
+from shared.anno_save_summary import write_statistics_sheet
 
 
 def write_workbook(target, data):

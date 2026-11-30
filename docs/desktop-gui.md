@@ -6,7 +6,7 @@ Status: interface, settings management, output protection and portable Windows x
 
 ## Goal
 
-Provide a portable Windows application that lets Anno players configure and run the existing tools without installing Python, editing JSON manually or using a command prompt. Preserve the existing CLI, standalone game folders and browser-based galleries. Aim to deliver the first usable GUI before broader community promotion.
+Provide a portable Windows application that lets Anno players configure and run the existing tools without installing Python, editing JSON manually or using a command prompt. Preserve the existing CLI and browser-based galleries; game tools use the shared application runtime. Aim to deliver the first usable GUI before broader community promotion.
 
 ## MVP
 
@@ -44,7 +44,7 @@ The following decisions describe the intended initial implementation. They are o
 ### 1. Execution from source and in the Windows package
 
 - The GUI starts a separate worker process for each job. Source installations use a Python worker module; the packaged application starts the same executable with an internal `--worker` mode handled before GUI initialization. The package must not use `sys.executable` as a Python interpreter for a `.py` file. A job specifies the game, action (`demo`, `analyze`, `stamps`), absolute configuration path and optional `rescan`.
-- The worker calls non-interactive, game-specific services extracted from existing entry points and shared by GUI and CLI. Replace the current script launches and console prompts deliberately; parsers and generators remain the shared domain logic. Each game folder retains the services required for standalone operation without depending on the repository root.
+- The worker calls non-interactive, game-specific services extracted from existing entry points and shared by GUI and CLI. Replace the current script launches and console prompts deliberately; parsers and generators remain the shared domain logic. Shared services live in `shared/`; game-specific exporters remain in the game folders and use the complete application tree.
 - GUI and worker exchange versioned UTF-8 JSON lines: stdout carries events with `protocol_version`, `run_id`, `type` and payload; stdin accepts a cancellation request. Event types are `started`, `stage`, `progress`, `diagnostic` and `finished`. Progress includes `completed` and `total` only when totals are known. Existing text output goes to the log and must not pollute the event channel; stderr carries unexpected process errors.
 - `finished` includes status `success`, `failed` or `cancelled`, actual generated gallery paths, the log path and partial-output information. Exit codes: `0` success, `1` processing failure, `2` invalid job/configuration, `130` cancellation. A missing or contradictory completion event is a failure. The GUI opens new results only after confirmed success. A background reader queues events for the Tk main thread; only that thread updates widgets.
 - The packaged worker uses only bundled modules and resources. After extraction, a smoke test runs all three demos without installed Python, from a different working directory and with the required game resources.
@@ -83,7 +83,7 @@ Initially use PyInstaller onedir and --windowed, distributed as a portable Windo
 
 - [ ] Fresh supported Windows machine without Python: extract and launch successfully.
 - [ ] All three game paths can be detected or configured manually; settings survive restart and upgrade.
-- [ ] Existing CLI and standalone game folders remain functional; existing regression tests pass.
+- [ ] Existing CLI and shared game tools remain functional; existing regression tests pass.
 - [ ] All five supported demo galleries work subject to existing game-resource prerequisites; demo does not scan personal files.
 - [ ] Personal map/Excel and supported stamp outputs match CLI behavior on equivalent inputs.
 - [ ] Paths containing spaces, Unicode and redirected Documents work; invalid paths and locked Excel workbooks produce actionable messages.
@@ -93,7 +93,7 @@ Initially use PyInstaller onedir and --windowed, distributed as a portable Windo
 
 ## Implementation status: preparing shared execution
 
-The first implementation step now provides `anno_execution.py`. Its canonical source lives under `templates/`; `scripts/sync_gallery_templates.py` distributes identical copies to `<game>/tools/` so each game folder remains independent. All three launchers use this service.
+The first implementation step now provides `anno_execution.py`. Its canonical source lives in `shared/anno_execution.py` and is imported directly by all game tools. All three launchers use this service.
 
 - `prepare_execution(settings, project, action, rescan=False)` accepts an already loaded `Settings` object, selects supported actions, isolates demos and validates every stage without writes, prompts or browser launches. Relative paths and external configurations retain existing `Settings` semantics; personal configuration files are not modified.
 - `execute_plan(plan, on_event=None, on_output=None, *, cancel_requested=None, run_id=None)` executes the plan and returns `ExecutionResult(galleries, logs)` containing `Path` objects. Exceptions propagate. `on_output` receives raw log lines; `on_event` receives dictionaries with `protocol_version: 1`, `run_id`, `type` and `payload`. Currently implemented: `started`, `stage` and `finished`. Callbacks run synchronously on the calling thread and must not raise; a future GUI adapter must marshal events to the UI thread.
@@ -112,7 +112,7 @@ Reservations across separate destinations and stamp publication are implemented 
 
 ## Implementation status: source worker
 
-Each game launcher internally accepts `--worker --action <action> --config <path>` and optional `--rescan`. This entry point is handled before the normal CLI menu, opens no browser and creates no configuration. It uses `anno_worker.py`, also centrally maintained and synchronized into every game folder. Each worker processes exactly one job.
+Each game launcher internally accepts `--worker --action <action> --config <path>` and optional `--rescan`. This entry point is handled before the normal CLI menu, opens no browser and creates no configuration. It uses `anno_worker.py`, imported directly from `shared/`. Each worker processes exactly one job.
 
 ```powershell
 .\.venv\Scripts\python.exe anno1404/launch.py --worker --action demo --config "D:/Anno/settings.json"
@@ -128,7 +128,7 @@ Automated checks cover a real 1404 source-worker demo, protocol errors and cance
 
 `desktop/settings_store.py` manages one configuration per game beneath the actual LocalAppData directory reported by Windows. New files are created automatically on first opening through `desktop/first_run.py`: detected installations, standard inputs and Documents outputs; the initial action is Maps and Excel. Demos remain explicitly selectable. External files can be used in place or explicitly copied. Copying resolves known relative paths and implicit output destinations against the source directory, preserving unknown values. A missing external file is never silently recreated.
 
-`Settings.from_data` provides the same path resolution for unsaved values. `anno_settings.py` is now also synchronized from `templates/`. Saving checks schema, path types and overlaps with inputs/code; missing installations may still be configured, with complete action-specific checks before processing. Changes use an edit lock, a backup of previous content and atomic replacement. Detected external edits since loading cause a conflict instead of an overwrite; editors that do not share the lock cannot be covered by a complete transaction guarantee. GUI preferences and external file selections persist in `gui.json`.
+`Settings.from_data` provides the same path resolution for unsaved values. `anno_settings.py` is imported from `shared/`. Saving checks schema, path types and overlaps with inputs/code; missing installations may still be configured, with complete action-specific checks before processing. Changes use an edit lock, a backup of previous content and atomic replacement. Detected external edits since loading cause a conflict instead of an overwrite; editors that do not share the lock cannot be covered by a complete transaction guarantee. GUI preferences and external file selections persist in `gui.json`.
 
 ## Implementation status: interface
 
@@ -140,7 +140,7 @@ Usage and remaining limitations: [desktop guide](desktop.md). Packaging is descr
 
 ## Implementation status: output protection
 
-`anno_output_lock.py` reserves complete write destinations through a per-user Windows registry lock. Equal and nested targets conflict across different configurations. Short paths and directory links are resolved before comparison. Reservation files carry a held OS lock; unlocked stale entries are removed under the registry guard. `anno_output_transaction.py` generates stamp galleries and resource caches in separate working copies, checks for external edits and publishes resources before HTML. Failed publication rolls back; blocked rollback retains backups and a local recovery index. Both modules are synchronized into every standalone game folder.
+`anno_output_lock.py` reserves complete write destinations through a per-user Windows registry lock. Equal and nested targets conflict across different configurations. Short paths and directory links are resolved before comparison. Reservation files carry a held OS lock; unlocked stale entries are removed under the registry guard. `anno_output_transaction.py` generates stamp galleries and resource caches in separate working copies, checks for external edits and publishes resources before HTML. Failed publication rolls back; blocked rollback retains backups and a local recovery index. Both modules live in `shared/` and are imported by all game exporters.
 
 ## Implementation status: portable package
 

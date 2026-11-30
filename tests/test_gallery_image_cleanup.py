@@ -1,4 +1,4 @@
-"""Exercise image cleanup through each standalone game's actual exporters."""
+"""Exercise image cleanup through each game's actual exporters."""
 import importlib.util
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,10 +16,7 @@ def load(game, script):
     spec = importlib.util.spec_from_file_location(
         f'cleanup_{game}_{script}', ROOT / game / 'tools' / f'{script}.py')
     module = importlib.util.module_from_spec(spec)
-    with patch.object(sys, 'path', [str(ROOT / game / 'tools'), *sys.path]), patch.dict(sys.modules):
-        for name in list(sys.modules):
-            if name.startswith('anno_'):
-                del sys.modules[name]
+    with patch.object(sys, 'path', sys.path.copy()):
         spec.loader.exec_module(module)
     return module
 

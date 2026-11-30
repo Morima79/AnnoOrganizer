@@ -12,7 +12,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('i18n_tests', ROOT / 'templates/anno_i18n.py')
+spec = importlib.util.spec_from_file_location('i18n_tests', ROOT / 'shared/anno_i18n.py')
 i18n = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(i18n)
 
@@ -167,7 +167,7 @@ class GalleryLanguageTests(unittest.TestCase):
 
     def test_renderer_preserves_domain_scripts_and_data_on_refresh(self):
         for game in ('anno117', 'anno1800', 'anno1404'):
-            spec = importlib.util.spec_from_file_location('render_' + game, ROOT / game / 'tools/anno_gallery.py')
+            spec = importlib.util.spec_from_file_location('render_' + game, ROOT / 'shared/anno_gallery.py')
             renderer = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(renderer)
             for folder in ('maps', 'stamps') if game != 'anno1404' else ('maps',):
@@ -175,7 +175,7 @@ class GalleryLanguageTests(unittest.TestCase):
                 self.assertEqual(text, renderer.render_gallery(text, game, 'map' if folder == 'maps' else 'stamp'))
 
     def test_all_five_exporters_create_bilingual_pages_without_game_data(self):
-        # Separate interpreters preserve each standalone game's import environment.
+        # Separate interpreters isolate exporter globals for each game and gallery kind.
         program = '''
 import importlib.util, sys, tempfile, os, json
 from datetime import datetime, timezone
@@ -183,7 +183,7 @@ from pathlib import Path
 from types import SimpleNamespace
 game, kind = sys.argv[1:]
 tools = Path(game) / 'tools'
-sys.path.insert(0, str(tools.resolve()))
+sys.path.insert(0, str(Path.cwd()))
 source = tools / ('analyze_saves.py' if kind == 'map' else 'build_stamp_gallery.py')
 spec = importlib.util.spec_from_file_location('exporter_fixture', source)
 module = importlib.util.module_from_spec(spec)

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / 'templates' / (name + '.py'))
+    spec = importlib.util.spec_from_file_location(name, ROOT / 'shared' / (name + '.py'))
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)

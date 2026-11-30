@@ -18,7 +18,7 @@ Local Windows tools for **Anno 117: Pax Romana**, **Anno 1800** and **Anno 1404*
 | Additional stamp filters | Ceres field sizes, cosmetic DLCs | DLCs, tractors, silos, electricity, town halls, trade unions | — |
 | Move saves, rename profiles and player names (Save Manager) | Yes | Yes | — |
 
-**Analysis and gallery tools read source files only.** Console output defaults to `<game>/local-data/`; new desktop configurations use `Documents/AnnoOrganizer/Anno <number>/`. The output directory is configurable. Each game folder is independently usable and includes its own launcher, configuration, dependencies, documentation and license. The root launcher provides an optional shared menu. The separate experimental [ANNO - Save Manager](docs/save-manager.md) edits selected saves only when an action is explicitly confirmed.
+**Analysis and gallery tools read source files only.** Console output defaults to `<game>/local-data/`; new desktop configurations use `Documents/AnnoOrganizer/Anno <number>/`. The output directory is configurable. The Windows EXE is the main entry point. Source installations use the complete repository, including the shared Python runtime in `shared/`; the root launcher provides a common menu. The separate experimental [ANNO - Save Manager](docs/save-manager.md) edits selected saves only when an action is explicitly confirmed.
 
 ## Online demos and releases
 
@@ -84,7 +84,7 @@ For **Anno 117 and Anno 1800**: copy or move individual saves, rename complete p
 
 ## Run from source
 
-For the source ZIP or a checkout, install **Python 3.11 or later**, including Tkinter. Double-click **Launch.cmd** for the console menu, or run `Launch.cmd --gui` for the desktop interface. The launcher prepares a local Python environment and installs dependencies on first use; that initial setup needs internet access. Console launchers retain their bundled demo defaults and `<game>/local-data/` output. Each game folder remains independently usable.
+For the source ZIP or a checkout, install **Python 3.11 or later**, including Tkinter. Double-click **Launch.cmd** for the console menu, or run `Launch.cmd --gui` for the desktop interface. The launcher prepares a local Python environment and installs dependencies on first use; that initial setup needs internet access. Console launchers retain their bundled demo defaults and `<game>/local-data/` output. Keep the complete source directory together; game launchers use `shared/` from the repository root.
 
 ## Command-line use
 
@@ -165,7 +165,7 @@ When redistributing the scripts, including modified versions, retain the copyrig
 
 ## Gallery templates
 
-Map and stamp galleries each use a shared page template with colours inspired by each game's interface. Each Anno folder remains independently usable. See the [template guide](docs/gallery-templates.md) for maintenance and synchronisation.
+Map and stamp galleries each use a shared page template with colours inspired by each game's interface. The exporters use the common Python runtime in `shared/`. See the [template guide](docs/gallery-templates.md) for maintenance and synchronisation.
 
 ## Automated publishing
 

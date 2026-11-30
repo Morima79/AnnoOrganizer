@@ -16,7 +16,7 @@ class IslandImageBoundsTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location(
             'map1800_geometry', ROOT / 'anno1800/tools/analyze_saves.py')
         cls.exporter = importlib.util.module_from_spec(spec)
-        with patch.object(sys, 'path', [str(ROOT / 'anno1800/tools'), *sys.path]):
+        with patch.object(sys, 'path', sys.path.copy()):
             spec.loader.exec_module(cls.exporter)
 
     def test_saved_participants_keep_zero_colour_and_ignore_non_profile_objects(self):

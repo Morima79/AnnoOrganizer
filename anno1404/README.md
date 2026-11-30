@@ -6,7 +6,7 @@
 
 [English](README.md) · [Deutsch](README.de.md)
 
-This folder is independently usable. It includes its own launcher, settings, dependencies and license and does not require the repository's main launcher or the other games. Source game files are read only. Menus and log messages remain German; HTML galleries provide a DE/EN switch.
+This game folder is part of AnnoOrganizer. Use the Windows EXE or keep the complete source repository together: the game launcher uses the shared Python runtime in `../shared/`. Source game files are read only. Menus and log messages remain German; HTML galleries provide a DE/EN switch.
 
 ## Preview
 

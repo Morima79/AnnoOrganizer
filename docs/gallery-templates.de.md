@@ -16,7 +16,7 @@ Die fünf Galerien verwenden zwei zentral gepflegte Seitenvorlagen:
 | Stempel | [stamp_gallery.html](../templates/stamp_gallery.html) | [stamp_gallery.css](../templates/stamp_gallery.css) |
 | Demo-Startseite | [demo_index.html](../templates/demo_index.html) | Seitenstil in der Vorlage, gemeinsames Schalter-CSS |
 
-Der gemeinsame Renderer [anno_gallery.py](../templates/anno_gallery.py) setzt den Seitenrahmen, das Logo und das Farbthema zusammen. Anno 117 und 1800 teilen zusätzlich den vollständigen Katalog in `templates/map_catalog.html`, die Laufzeit `map_catalog.js` und den Karten-/Seitenrenderer `anno_map_catalog.py`. Die Exporte liefern spielbezogene Karten und Detailwerte. Anno 1404 behält sein Gelände-Kartenraster und den Editionsfilter und verwendet denselben Rahmen, dieselben Farbressourcen und Kennzahlengruppen. Bilder, CSS und Logo werden wie bisher lokal eingebunden; für die erzeugte Galerie ist kein Webserver erforderlich.
+Der gemeinsame Renderer [anno_gallery.py](../shared/anno_gallery.py) setzt den Seitenrahmen, das Logo und das Farbthema zusammen. Anno 117 und 1800 teilen zusätzlich den vollständigen Katalog in `templates/map_catalog.html`, die Laufzeit `map_catalog.js` und den Karten-/Seitenrenderer `anno_map_catalog.py`. Die Exporte liefern spielbezogene Karten und Detailwerte. Anno 1404 behält sein Gelände-Kartenraster und den Editionsfilter und verwendet denselben Rahmen, dieselben Farbressourcen und Kennzahlengruppen. Bilder, CSS und Logo werden wie bisher lokal eingebunden; für die erzeugte Galerie ist kein Webserver erforderlich.
 
 Karten- und Stempelgalerien verwenden einheitlich `system-ui, sans-serif`, einschliesslich Haupt- und Kartentiteln. Haupttitel teilen sich Schriftgrösse, Gewicht und Zeilenhöhe. Die README-Vorschauen stehen in einer gemeinsamen Tabelle mit einheitlich 360 Pixel breiten Bildern; neue Screenshots werden mit 1264 Pixel Bildbreite aufgenommen (1280 Pixel Browserbreite einschliesslich Scrollleiste).
 
@@ -64,13 +64,13 @@ Die fünf Galerielinks öffnen eigene Tabs und kündigen dies in ihren übersetz
 
 Die zentralen Sprachressourcen liegen in [locales/de.json](../templates/locales/de.json) und [locales/en.json](../templates/locales/en.json). Beide Dateien verwenden dieselben stabilen Schlüssel und Platzhalter, beispielsweise `stamp.count` mit `{shown}` und `{total}`. `.one`-Varianten behandeln Einzahlformen. Fehlende Schlüssel oder abweichende Platzhalter führen beim Export zu einer verständlichen Fehlermeldung.
 
-[anno_i18n.py](../templates/anno_i18n.py) bindet bekannte Oberflächentexte und erzeugte Anzeigen an Ressourcenschlüssel. Explizite Markierungen wie `<span data-i18n="filters.allRegions">Alle Regionen</span>` können direkt in Vorlagen stehen. Für dynamische Texte verwenden die Exporter `galleryI18n.t('stamp.count', {shown, total})` und reagieren auf `gallerylanguagechange`. Nur Text und Beschriftungen ändern sich; interne Optionswerte bleiben stabil. Eigene Namen und Pfade werden von der Bindung ausgeschlossen. Zusätzliche unveränderte Inhalte können mit `data-i18n-ignore` markiert werden.
+[anno_i18n.py](../shared/anno_i18n.py) bindet bekannte Oberflächentexte und erzeugte Anzeigen an Ressourcenschlüssel. Explizite Markierungen wie `<span data-i18n="filters.allRegions">Alle Regionen</span>` können direkt in Vorlagen stehen. Für dynamische Texte verwenden die Exporter `galleryI18n.t('stamp.count', {shown, total})` und reagieren auf `gallerylanguagechange`. Nur Text und Beschriftungen ändern sich; interne Optionswerte bleiben stabil. Eigene Namen und Pfade werden von der Bindung ausgeschlossen. Zusätzliche unveränderte Inhalte können mit `data-i18n-ignore` markiert werden.
 
 Der Renderer bettet beide JSON-Ressourcen sowie [gallery_i18n.js](../templates/gallery_i18n.js) und das Schalter-CSS in jede erzeugte HTML-Datei ein. Es gibt keine Sprachdatei-Abrufe und keine neue Laufzeitabhängigkeit. Die Umschaltung funktioniert dadurch auch beim direkten Öffnen einer lokalen HTML-Datei. Deutsch ist die Vorgabe; die Auswahl wird unter `annoorganizer.gallery.language` im Browser gespeichert, sofern dessen Speicher verfügbar ist. Gesperrter Speicher verhindert die Umschaltung nicht. Ohne JavaScript bleibt die deutsche Oberfläche lesbar.
 
 Eigene Profil-, Ordner- und Stempelnamen, Dateipfade, technische Rohwerte und aus dem Spiel übernommene Objekt-/DLC-Namen bleiben erhalten. Beschriftungen innerhalb der PNGs, Excel-Auswertungen, Startermenüs und Protokolle sind nicht Teil der HTML-Sprachumschaltung.
 
-Neue oder geänderte Übersetzungen in beiden zentralen JSON-Dateien pflegen, danach die Vorlagen synchronisieren und die Demo-Seiten aktualisieren. Die Tests prüfen Ressourcen-/Platzhaltergleichheit, gültige Bindungen aller fünf Seiten, unveränderte Identitäten, sichere Einbettung, eigenständige Anno-Kopien sowie das JavaScript-Verhalten bei gesperrtem oder ungültigem Browserspeicher. `node --test tests/gallery_i18n_runtime.cjs tests/map_catalog_runtime.cjs` führt die JavaScript-Tests separat aus; die Python-Tests rufen sie bei verfügbarem Node.js ebenfalls auf.
+Neue oder geänderte Übersetzungen in beiden zentralen JSON-Dateien pflegen, danach die Vorlagen synchronisieren und die Demo-Seiten aktualisieren. Die Tests prüfen Ressourcen-/Platzhaltergleichheit, gültige Bindungen aller fünf Seiten, unveränderte Identitäten, sichere Einbettung, gemeinsame Anwendungsressourcen sowie das JavaScript-Verhalten bei gesperrtem oder ungültigem Browserspeicher. `node --test tests/gallery_i18n_runtime.cjs tests/map_catalog_runtime.cjs` führt die JavaScript-Tests separat aus; die Python-Tests rufen sie bei verfügbarem Node.js ebenfalls auf.
 
 [Englische Galerie-Vorschau mit DE/EN-Schalter](../anno117/docs/images/stamp-gallery-en.jpg). Alle fünf Galerien besitzen passende deutsche (`*-gallery.jpg`) und englische (`*-gallery-en.jpg`) Aufnahmen. Jede README verwendet ihre eigene Sprache, mit anklickbaren 360-Pixel-Vorschauen und 1264 Pixel Bildbreite. Der geprüfte Aufnahmeweg über die Edge-DevTools steht in `AGENTS.md`. Vorhandene Aufnahmen haben dieselbe Bildbreite.
 
@@ -86,18 +86,18 @@ Anno 1404 markiert zusätzlich neutrale Gebäude mit türkisgrünen Nummern und 
 
 ## Vorlagen ändern
 
-1. HTML, CSS oder `THEMES` ausschliesslich im zentralen Ordner `templates/` bearbeiten.
+1. HTML und CSS unter `templates/`, Python-Renderer und `THEMES` unter `shared/` bearbeiten.
 2. `python scripts/sync_gallery_templates.py --refresh-site` ausführen. Das synchronisiert die mitgelieferten Kopien und aktualisiert die Demo-Startseite sowie den Seitenrahmen der fünf bestehenden Demo-Snapshots. Die Demo-Daten und Bildverweise bleiben erhalten; dafür sind keine Spieldaten nötig.
 3. `python scripts/sync_gallery_templates.py --check`, `python scripts/validate_site.py` und `python -m unittest discover -s tests -v` ausführen.
 4. Persönliche Galerien mit dem jeweiligen AnnoOrganizer-Starter aktualisieren. Bei geänderten Demo-Inhalten die Demos zusätzlich regulär neu erzeugen.
 
-Jeder Anno-Ordner enthält den Renderer und seine Vorlagen unter `tools/`. Diese Kopien werden automatisch aus den zentralen Quellen übernommen und von den Tests geprüft. Dadurch bleibt ein einzelner Anno-Ordner ohne den Rest des Repositories nutzbar. Keine Symlinks und keine zusätzlichen Laufzeit-Abhängigkeiten sind erforderlich. Die mitgelieferten Kopien nicht separat bearbeiten.
+Python-Renderer liegen ausschliesslich unter `shared/` und lesen die zentralen Ressourcen unter `templates/`. Die Spiel-Exporter importieren dieses Paket direkt. Das Windows-Paket enthält das gemeinsame Paket und die zentralen Ressourcen. Verbleibende Ressourcenkopien unter `tools/gallery_templates/` werden synchronisiert und nicht separat bearbeitet.
 
 Reine Betriebs- und Dateistatusmeldungen gehören in die Protokolle, nicht in die Galerien. Karten, Bauplan-Eigenschaften und die für ihre Verwendung nötigen Hinweise bleiben sichtbar.
 
 ## Spielstand-Gruppen
 
-Die gemeinsame Darstellung liegt in `templates/anno_save_summary.py`, die konservative Auslesung in `templates/anno_save_statistics.py`. Beide Dateien werden zusammen mit den Vorlagen in die eigenständig nutzbaren Spielordner synchronisiert. Die Exporter liefern getrennte Zusammenfassungen pro Partie; Details werden mit nativen, zunächst geschlossenen `details`/`summary`-Elementen dargestellt. Labels und Bevölkerungsstufen liegen in beiden zentralen Sprachressourcen. [Kennzahlen und Grenzen](save-statistics.de.md).
+Die gemeinsame Darstellung liegt in `shared/anno_save_summary.py`, die konservative Auslesung in `shared/anno_save_statistics.py`. Beide Dateien werden direkt aus dem gemeinsamen Anwendungspaket importiert. Die Exporter liefern getrennte Zusammenfassungen pro Partie; Details werden mit nativen, zunächst geschlossenen `details`/`summary`-Elementen dargestellt. Labels und Bevölkerungsstufen liegen in beiden zentralen Sprachressourcen. [Kennzahlen und Grenzen](save-statistics.de.md).
 
 ## Navigation der Bildansichten
 

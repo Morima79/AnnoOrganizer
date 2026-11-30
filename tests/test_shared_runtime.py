@@ -1,0 +1,54 @@
+"""Keep shared modules unique and game configuration independent of import order."""
+import importlib
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from desktop.settings_store import game_api
+from shared import anno_settings
+
+ROOT = Path(__file__).resolve().parents[1]
+GAMES = ('anno117', 'anno1800', 'anno1404')
+
+
+class SharedRuntimeTests(unittest.TestCase):
+    def test_shared_python_modules_have_no_game_or_template_copies(self):
+        modules = list((ROOT / 'shared').glob('*.py'))
+        self.assertGreater(len(modules), 1)
+        for module in modules:
+            for folder in [ROOT / game / 'tools' for game in GAMES] + [
+                    ROOT / 'templates', ROOT / 'templates/save_manager']:
+                with self.subTest(module=module.name, folder=folder):
+                    self.assertFalse((folder / module.name).exists())
+
+    def test_all_desktop_games_use_the_same_module_and_settings_class(self):
+        for game in GAMES:
+            self.assertIs(game_api(game), anno_settings)
+            self.assertIs(importlib.import_module('shared.anno_settings'), anno_settings)
+        with self.assertRaises(ValueError):
+            game_api('unknown')
+
+    def test_default_settings_are_selected_per_game_in_one_process(self):
+        with tempfile.TemporaryDirectory() as directory:
+            application = Path(directory)
+            for game in GAMES:
+                folder = application / game
+                folder.mkdir()
+                (folder / 'settings.json').write_text(json.dumps(dict(
+                    version=1, game=game, output='./result')), encoding='utf-8')
+            with patch.object(anno_settings, 'PROJECT', application), patch.dict(
+                    os.environ, {'ANNOORGANIZER_SETTINGS': ''}):
+                for game in (*GAMES, *reversed(GAMES)):
+                    settings = anno_settings.Settings(game)
+                    self.assertEqual(settings.filename, application / game / 'settings.json')
+                    self.assertEqual(settings.output, application / game / 'result')
+
+    def test_outputs_cannot_replace_shared_or_game_sources(self):
+        for relative in ('shared/results', 'templates/results', 'desktop/results',
+                         'anno117/tools/results', 'anno1800/demo/results', 'anno1404/docs/results',
+                         'anno117/.venv/results'):
+            with self.subTest(relative=relative), self.assertRaises(ValueError):
+                anno_settings.protect_output(ROOT / relative, [])

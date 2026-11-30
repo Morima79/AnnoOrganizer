@@ -95,7 +95,7 @@ class DesktopSettingsTests(unittest.TestCase):
                 self.assertEqual(view.output, documents / 'AnnoOrganizer' / game.replace('anno', 'Anno '))
                 self.assertTrue(doc.path.is_file())
                 self.assertEqual(json.loads(doc.path.read_text(encoding='utf-8')), doc.data)
-                self.assertEqual(game_api(game).PROJECT, ROOT / game)
+                self.assertEqual(game_api(game).PROJECT, ROOT)
                 if game == 'anno1404':
                     self.assertEqual(view.saves(), [documents / 'Anno 1404/Savegames',
                                                     documents / 'ANNO 1404 Venedig/Savegames'])

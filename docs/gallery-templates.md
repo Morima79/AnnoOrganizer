@@ -10,7 +10,7 @@ The five galleries use two centrally maintained page templates:
 | Stamps | [stamp_gallery.html](../templates/stamp_gallery.html) | [stamp_gallery.css](../templates/stamp_gallery.css) |
 | Demo landing page | [demo_index.html](../templates/demo_index.html) | Page styles in the template, shared switch CSS |
 
-The shared [anno_gallery.py](../templates/anno_gallery.py) renderer assembles the page frame, logo and colour theme. Anno 117 and 1800 additionally share the complete catalogue in `templates/map_catalog.html`, its `map_catalog.js` runtime and the card/page renderer `anno_map_catalog.py`. Their exporters supply game-specific maps and detail values. Anno 1404 retains its terrain-card grid and edition filter, using the same frame, theme resources and statistic groups. Images, CSS and logos remain local or embedded; generated galleries do not require a web server.
+The shared [anno_gallery.py](../shared/anno_gallery.py) renderer assembles the page frame, logo and colour theme. Anno 117 and 1800 additionally share the complete catalogue in `templates/map_catalog.html`, its `map_catalog.js` runtime and the card/page renderer `anno_map_catalog.py`. Their exporters supply game-specific maps and detail values. Anno 1404 retains its terrain-card grid and edition filter, using the same frame, theme resources and statistic groups. Images, CSS and logos remain local or embedded; generated galleries do not require a web server.
 
 Map and stamp galleries consistently use `system-ui, sans-serif`, including page and card headings. Page headings share their font size, weight and line height. README previews use one shared table with images set to 360 pixels wide; capture new screenshots at an image width of 1264 pixels (1280-pixel browser width including the scrollbar).
 
@@ -46,13 +46,13 @@ The five gallery links open separate tabs and announce this in their translated 
 
 The canonical resources are [locales/de.json](../templates/locales/de.json) and [locales/en.json](../templates/locales/en.json). Both use matching stable keys and placeholders, for example `stamp.count` with `{shown}` and `{total}`. `.one` variants handle singular forms. Missing keys or mismatched placeholders stop the export with an explanatory error.
 
-[anno_i18n.py](../templates/anno_i18n.py) binds known interface messages and generated labels to resource keys. Templates can contain explicit bindings such as `<span data-i18n="filters.allRegions">Alle Regionen</span>`. Dynamic exporter scripts use `galleryI18n.t('stamp.count', {shown, total})` and listen for `gallerylanguagechange`. Only text and labels change; option values stay stable. Identity text and paths are excluded. Use `data-i18n-ignore` for additional content that must remain unchanged.
+[anno_i18n.py](../shared/anno_i18n.py) binds known interface messages and generated labels to resource keys. Templates can contain explicit bindings such as `<span data-i18n="filters.allRegions">Alle Regionen</span>`. Dynamic exporter scripts use `galleryI18n.t('stamp.count', {shown, total})` and listen for `gallerylanguagechange`. Only text and labels change; option values stay stable. Identity text and paths are excluded. Use `data-i18n-ignore` for additional content that must remain unchanged.
 
 The renderer embeds both JSON resources, [gallery_i18n.js](../templates/gallery_i18n.js) and switch CSS into each generated HTML file. There are no language-file requests or new runtime dependencies, so switching also works when opening a local HTML file directly. German is the default. The browser stores the choice under `annoorganizer.gallery.language` when storage is available; blocked storage does not prevent switching. With JavaScript disabled the German interface remains readable.
 
 Custom profile, folder and stamp names, paths, raw technical values and object/DLC names read from game data remain unchanged. Labels inside PNGs, Excel reports, launcher menus and logs are outside the HTML language switch.
 
-Maintain both canonical JSON files, then synchronise the templates and refresh the demos. Tests cover matching keys/placeholders, valid bindings on all five pages, identity preservation, safe embedding, independent game bundles and JavaScript behaviour with blocked or invalid browser storage. Run `node --test tests/gallery_i18n_runtime.cjs tests/map_catalog_runtime.cjs` for the JavaScript tests alone; Python tests also run them when Node.js is available.
+Maintain both canonical JSON files, then synchronise the templates and refresh the demos. Tests cover matching keys/placeholders, valid bindings on all five pages, identity preservation, safe embedding, shared application resources and JavaScript behaviour with blocked or invalid browser storage. Run `node --test tests/gallery_i18n_runtime.cjs tests/map_catalog_runtime.cjs` for the JavaScript tests alone; Python tests also run them when Node.js is available.
 
 [English gallery preview with the DE/EN switch](../anno117/docs/images/stamp-gallery-en.jpg). All five galleries have matching German (`*-gallery.jpg`) and English (`*-gallery-en.jpg`) screenshots. Each README uses its own language, with clickable 360-pixel previews and a source image width of 1264 pixels. The verified Edge DevTools capture workflow is documented in `AGENTS.md`.
 
@@ -86,18 +86,18 @@ Anno 1404 also marks neutral service buildings with teal numbers and the PNG typ
 
 ## Changing templates
 
-1. Edit HTML, CSS or `THEMES` in the canonical `templates/` folder only.
+1. Edit HTML and CSS in `templates/`, and Python renderers and `THEMES` in `shared/`.
 2. Run `python scripts/sync_gallery_templates.py --refresh-site`. This synchronises the bundled copies, updates the demo landing page and refreshes the frames of the five existing demo snapshots. Demo data and image references are preserved; game data is not needed for this operation.
 3. Run `python scripts/sync_gallery_templates.py --check`, `python scripts/validate_site.py` and `python -m unittest discover -s tests -v`.
 4. Refresh personal galleries using the relevant AnnoOrganizer launcher. If demo contents changed, regenerate the demos through the regular exporters as well.
 
-Each Anno folder includes the renderer and template copies under `tools/`. These are synchronised from the canonical sources and checked by tests, so each game folder remains independently usable. No symlinks or additional runtime dependencies are required. Do not edit bundled copies separately.
+Python renderers live only in `shared/` and read the central assets in `templates/`. The game exporters import this package directly. The Windows build includes the shared package and central assets. Remaining asset copies under `tools/gallery_templates/` are synchronised; do not edit them separately.
 
 Operational and file-status messages belong in logs rather than galleries. Maps, blueprint properties and information needed to use them remain visible.
 
 ## Save statistic groups
 
-Shared presentation lives in `templates/anno_save_summary.py`; conservative readers live in `templates/anno_save_statistics.py`. Both are synchronised into the independently usable game bundles together with the templates. Exporters supply separate campaign summaries; native `details`/`summary` elements keep details collapsed initially. Labels and population tiers are maintained in both central language resources. [Statistics and limitations](save-statistics.md).
+Shared presentation lives in `shared/anno_save_summary.py`; conservative readers live in `shared/anno_save_statistics.py`. Both are imported directly from the shared application package. Exporters supply separate campaign summaries; native `details`/`summary` elements keep details collapsed initially. Labels and population tiers are maintained in both central language resources. [Statistics and limitations](save-statistics.md).
 
 ## Image navigation
 

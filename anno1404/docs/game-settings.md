@@ -2,7 +2,7 @@
 
 [English](game-settings.md) · [Deutsch](game-settings.de.md)
 
-Galleries use a verified game-specific label table. Canonical sources are `templates/game_settings.json`, `templates/anno_game_settings.py` and the shared language resources. Copies ship with each independently usable game folder. Full game files are not distributed. Anno 1404 still needs no game installation for its demo or regular save export.
+Galleries use a verified game-specific label table. Canonical sources are `templates/game_settings.json`, `shared/anno_game_settings.py` and the shared language resources. The Python module is imported from `shared/`; runtime resources are read from the central `templates/` folder. Full game files are not distributed. Anno 1404 still needs no game installation for its demo or regular save export.
 
 ## Sources and value mappings
 

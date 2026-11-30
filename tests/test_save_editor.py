@@ -11,11 +11,7 @@ import zipfile
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOLS = ROOT / 'anno117/tools'
-with patch.object(sys, 'path', [str(TOOLS), *sys.path]):
-    spec = importlib.util.spec_from_file_location('anno117_save_editor', TOOLS / 'anno_save_editor.py')
-    editor = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(editor)
+from shared import anno_save_editor as editor
 
 
 def filedb_rows(rows, version=2):

@@ -1,4 +1,4 @@
-"""Verify that independent exporters and public demos embed the real logo assets."""
+"""Verify that game exporters and public demos embed the real logo assets."""
 import base64
 from html.parser import HTMLParser
 import importlib.util
@@ -37,7 +37,7 @@ class BrandingTests(unittest.TestCase):
         self.assertIn('https://github.com/Morima79/AnnoOrganizer/releases/latest', landing)
 
     def test_current_runtime_identifiers_have_no_obsolete_brand(self):
-        paths = list((ROOT / 'templates').rglob('*.py'))
+        paths = list((ROOT / 'shared').rglob('*.py'))
         paths += list((ROOT / 'templates').rglob('*.js'))
         paths += list((ROOT / 'desktop').rglob('*.py'))
         paths += list((ROOT / 'scripts').glob('*.py'))
@@ -56,11 +56,11 @@ class BrandingTests(unittest.TestCase):
         self.assertEqual(data, (ROOT / game / 'docs/images/game-logo.png').read_bytes())
         self.assertTrue(data.startswith(b'\x89PNG\r\n\x1a\n'))
 
-    def test_each_independent_exporter_embeds_its_logo(self):
+    def test_each_game_embeds_its_logo(self):
         for game in ('anno117', 'anno1800', 'anno1404'):
             with self.subTest(game=game):
                 spec = importlib.util.spec_from_file_location('branding_' + game,
-                                                              ROOT / game / 'tools/anno_gallery.py')
+                                                              ROOT / 'shared/anno_gallery.py')
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
                 self.assert_logo(module.render_gallery('<header><h1>Demo</h1></header>', game, 'map'), game)

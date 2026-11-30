@@ -1,9 +1,12 @@
-"""Bundle canonical gallery templates with each independently usable Anno project."""
+"""Synchronise gallery assets and render the public demo pages."""
 import argparse
 import importlib.util
 from pathlib import Path
 import re
 import shutil
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 ROOT = Path(__file__).resolve().parents[1]
 guide_spec = importlib.util.spec_from_file_location('guide_renderer', ROOT / 'scripts/render_user_guide.py')
@@ -15,7 +18,7 @@ GUIDES = ((False, 'guide', 'user-guide', 'user-guide-117-*.jpg'),
 
 
 def render_page(name, extra=None):
-    spec = importlib.util.spec_from_file_location('landing_i18n', ROOT / 'templates/anno_i18n.py')
+    spec = importlib.util.spec_from_file_location('landing_i18n', ROOT / 'shared/anno_i18n.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     folder = ROOT / 'templates'
@@ -36,9 +39,9 @@ def render_landing_page():
 def sync(check=False):
     mismatches = []
     for game in ('anno117', 'anno1800', 'anno1404'):
-        for name in ('anno_output_transaction.py', 'anno_output_lock.py', 'anno_settings.py', 'anno_worker.py', 'anno_execution.py', 'anno_gallery.py', 'anno_i18n.py', 'anno_save_summary.py', 'anno_save_statistics.py', 'anno_map_catalog.py', 'anno_map_markers.py', 'anno_map_variants.py', 'anno_game_settings.py', 'game_settings.json', 'map_catalog.html', 'map_catalog.js', 'map_gallery.html', 'map_gallery.css', 'map_viewer.html', 'map_viewer.js', 'map_ownership.js', 'stamp_gallery.html', 'stamp_gallery.css', 'stamp_viewer.js', 'gallery_i18n.js', 'gallery_i18n.css', 'gallery_scroll_top.js', 'gallery_scroll_top.css', 'locales/de.json', 'locales/en.json'):
+        for name in ('game_settings.json', 'map_catalog.html', 'map_catalog.js', 'map_gallery.html', 'map_gallery.css', 'map_viewer.html', 'map_viewer.js', 'map_ownership.js', 'stamp_gallery.html', 'stamp_gallery.css', 'stamp_viewer.js', 'gallery_i18n.js', 'gallery_i18n.css', 'gallery_scroll_top.js', 'gallery_scroll_top.css', 'locales/de.json', 'locales/en.json'):
             source = ROOT / 'templates' / name
-            target = ROOT / game / 'tools' / (name if name.endswith('.py') else 'gallery_templates/' + name)
+            target = ROOT / game / 'tools/gallery_templates' / name
             if not target.is_file() or source.read_bytes() != target.read_bytes():
                 mismatches.append(str(target.relative_to(ROOT)))
                 if not check:
@@ -82,7 +85,7 @@ if __name__ == '__main__':
                 shutil.copyfile(source, images / source.name)
         for game in ('anno117', 'anno1800', 'anno1404'):
             spec = importlib.util.spec_from_file_location('gallery_' + game,
-                                                          ROOT / game / 'tools/anno_gallery.py')
+                                                          ROOT / 'shared/anno_gallery.py')
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             for kind in (('map',) if game == 'anno1404' else ('map', 'stamp')):

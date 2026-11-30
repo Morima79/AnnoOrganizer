@@ -31,13 +31,19 @@ class DesktopPackageTests(unittest.TestCase):
                     document = SettingsStore(Path(directory)).open_game(game)
                     self.assertEqual(document.view().output, Path(directory).resolve() / game / 'local-data')
 
-    def test_only_tracked_public_resources_are_selected(self):
+    def test_public_payload_includes_shared_runtime_and_central_resources(self):
         tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().rstrip('\0').split('\0')
-        tracked = sorted(set(tracked) | {'desktop/assets/annoorganizer.ico'})
+        tracked = sorted({name for name in tracked if (ROOT / name).is_file()}
+                         | {p.relative_to(ROOT).as_posix() for p in (ROOT / 'shared').glob('*.py')})
         names = payload_files(ROOT, tracked)
         self.assertIn('desktop/assets/annoorganizer.ico', names)
         self.assertIn('anno1404/demo/manifest.json', names)
-        self.assertIn('anno117/tools/anno_output_transaction.py', names)
+        self.assertIn('shared/anno_output_transaction.py', names)
+        for source in (ROOT / 'shared').glob('*.py'):
+            self.assertIn(source.relative_to(ROOT).as_posix(), names)
+        for resource in ('map_gallery.html', 'stamp_gallery.html', 'map_catalog.html',
+                         'game_settings.json', 'locales/de.json', 'locales/en.json'):
+            self.assertIn('templates/' + resource, names)
         self.assertFalse(any('local-data' in name or name.endswith('/settings.json') for name in names))
         with self.assertRaisesRegex(ValueError, 'Private or generated'):
             payload_files(ROOT, [*tracked, 'anno117/tools/settings.json'])
@@ -51,14 +57,15 @@ class DesktopPackageTests(unittest.TestCase):
             self.assertEqual(image.format, 'ICO')
             self.assertTrue({(16, 16), (32, 32), (48, 48), (256, 256)} <= image.ico.sizes())
 
-    def test_colliding_game_modules_are_data_not_frozen_hidden_imports(self):
+    def test_hidden_imports_include_external_dependencies_and_exclude_local_packages(self):
         imports = hidden_imports(ROOT, ['anno117/tools/analyze_saves.py',
                                         'anno1800/tools/analyze_saves.py',
-                                        'anno117/tools/anno_settings.py',
-                                        'anno117/tools/anno_file_formats.py'])
+                                        'shared/anno_settings.py',
+                                        'shared/anno_file_formats.py'])
         self.assertIn('xml', {module.split('.')[0] for module in imports})
-        self.assertNotIn('anno_settings', imports)
-        self.assertNotIn('anno_file_formats', imports)
+        self.assertTrue({'shared.anno_settings', 'shared.anno_execution',
+                         'anno117.tools.anno_excel_export', 'anno1800.tools.anno_excel_export'}
+                        .isdisjoint(imports))
 
     def test_frozen_client_restarts_executable_in_worker_mode(self):
         client = WorkerClient()

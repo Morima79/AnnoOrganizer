@@ -56,8 +56,7 @@ def main(argv=None):
                     partial_output=False, error_code='invalid_job', message=str(exc)))]:
                 print(json.dumps(dict(protocol_version=1, run_id=run_id, type=kind, payload=payload)), flush=True)
             return 2
-        sys.path.insert(0, str(ROOT / args.game / 'tools'))
-        from anno_worker import main as worker_main
+        from shared.anno_worker import main as worker_main
         return worker_main(ROOT / args.game, args.game, remaining)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--game', choices=('anno117', 'anno1800', 'anno1404'), default='anno117')

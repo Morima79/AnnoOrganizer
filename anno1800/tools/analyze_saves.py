@@ -11,20 +11,21 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 import sys
-from anno_settings import settings_for, protect_output, output_cache_directory
-from anno_execution import checkpoint, report_progress
-from anno_output_lock import reserve_paths
-from anno_output_transaction import temporary_directory, cached_report_file, publish_report_files, MapImageNames
-import anno_game_settings as game_labels
-from anno_map_catalog import render_card, render_catalog_page
-from anno_map_markers import special_island_data, draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
-from anno_map_variants import campaign_variants, latest_known_values, map_variant_identity
-from anno_save_summary import collect_statistics, variant_totals
-from anno_save_statistics import FileDBStatistics
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from shared.anno_settings import settings_for, protect_output, output_cache_directory
+from shared.anno_execution import checkpoint, report_progress
+from shared.anno_output_lock import reserve_paths
+from shared.anno_output_transaction import temporary_directory, cached_report_file, publish_report_files, MapImageNames
+import shared.anno_game_settings as game_labels
+from shared.anno_map_catalog import render_card, render_catalog_page
+from shared.anno_map_markers import special_island_data, draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
+from shared.anno_map_variants import campaign_variants, latest_known_values, map_variant_identity
+from shared.anno_save_summary import collect_statistics, variant_totals
+from shared.anno_save_statistics import FileDBStatistics
 from functools import lru_cache
 CONFIG = None
 
-from anno_profile_playtime import profile_name, profile_playtime, ranking_html
+from shared.anno_profile_playtime import profile_name, profile_playtime, ranking_html
 from zoneinfo import ZoneInfo
 import struct as st
 import zlib
@@ -919,7 +920,7 @@ def add_excel_links(stage, workbook, output):
 
 
 def write_excel(rows, stage, workbook, output, updated_at, total_playtime, profiles):
-    from anno_excel_export import write_workbook
+    from anno1800.tools.anno_excel_export import write_workbook
     write_workbook(rows, GAME_SETTINGS, ['Partien insgesamt', 'Gespeicherte Gesamtspielzeit'], ZONE_NAME, stage, workbook, output,
                    updated_at, None, total_playtime, profiles)
 

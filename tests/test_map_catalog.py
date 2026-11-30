@@ -79,14 +79,6 @@ class MapCatalogTests(unittest.TestCase):
             self.assertEqual(page.count('class="gallery-scroll-top"'), 1)
             self.assertNotIn('class="card-navigation"', page)
 
-    def test_game_exporters_share_the_card_and_page_renderer(self):
-        for game in ('anno117', 'anno1800'):
-            source = (ROOT/game/'tools/analyze_saves.py').read_text(encoding='utf-8')
-            self.assertIn('from anno_map_catalog import render_card, render_catalog_page', source)
-            self.assertIn('parts.append(render_card(' if game == 'anno1800' else 'cards.append(render_card(', source)
-            self.assertNotIn('map_gallery_template.html', source)
-        self.assertFalse((ROOT/'anno117/tools/map_gallery_template.html').exists())
-
     def test_exporters_keep_current_dates_and_values_in_their_own_variant(self):
         program = '''
 import importlib.util, json, os, sys, tempfile
@@ -94,7 +86,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 game = sys.argv[1]
-sys.path.insert(0, str((Path(game)/'tools').resolve()))
+sys.path.insert(0, str(Path.cwd()))
 with tempfile.TemporaryDirectory() as directory:
     stage = Path(directory)
     config = stage/'settings.json'
@@ -103,7 +95,7 @@ with tempfile.TemporaryDirectory() as directory:
     spec = importlib.util.spec_from_file_location('exporter', Path(game)/'tools/analyze_saves.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    from anno_save_statistics import empty_statistics
+    from shared.anno_save_statistics import empty_statistics
     summaries = {}
     for campaign, stamp, population, money in [(1, 20, 100, 200), (2, 30, 300, 400)]:
         values = empty_statistics()
@@ -147,20 +139,19 @@ with tempfile.TemporaryDirectory() as directory:
                                         capture_output=True, text=True, encoding='utf-8')
                 self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_catalogue_renders_in_an_isolated_game_bundle(self):
+    def test_catalogue_renders_in_an_isolated_application(self):
         for game in ('anno117', 'anno1800'):
             with self.subTest(game=game), tempfile.TemporaryDirectory() as directory:
                 project = Path(directory)/game
                 tools = project/'tools'
                 tools.mkdir(parents=True)
                 (project/'docs/images').mkdir(parents=True)
-                for name in ('anno_gallery.py', 'anno_i18n.py', 'anno_save_summary.py', 'anno_map_catalog.py'):
-                    shutil.copyfile(ROOT/game/'tools'/name, tools/name)
-                shutil.copytree(ROOT/game/'tools/gallery_templates', tools/'gallery_templates')
+                shutil.copytree(ROOT/'shared', Path(directory)/'shared', ignore=shutil.ignore_patterns('__pycache__'))
+                shutil.copytree(ROOT/'templates', Path(directory)/'templates')
                 shutil.copyfile(ROOT/game/'docs/images/game-logo.png', project/'docs/images/game-logo.png')
                 program = '''
 from datetime import datetime, timezone
-from anno_map_catalog import render_card, render_catalog_page
+from shared.anno_map_catalog import render_card, render_catalog_page
 name = '<private> @@CARDS@@'
 card = render_card(7, 1, 'Sandkasten', [name], name,
                    dict(first=1, latest=2, recordTime=3), [], 1, '', '', '')
@@ -170,7 +161,7 @@ assert 'id="map-catalog-runtime"' in page
 assert 'id="gallery-language-resources"' in page
 assert 'class="seed-list"' in page
 '''.replace('GAME', repr(game))
-                result = subprocess.run([sys.executable, '-X', 'utf8', '-c', program], cwd=tools,
+                result = subprocess.run([sys.executable, '-X', 'utf8', '-c', program], cwd=directory,
                                         capture_output=True, text=True, encoding='utf-8')
                 self.assertEqual(result.returncode, 0, result.stderr)
 

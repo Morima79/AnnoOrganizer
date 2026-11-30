@@ -11,23 +11,24 @@ import json
 import os
 from pathlib import Path
 import sys
-from anno_settings import settings_for, protect_output, user_cache_directory, output_cache_directory
-from anno_execution import checkpoint, report_progress
-from anno_output_lock import reserve_paths
-from anno_output_transaction import temporary_directory, publish_files, cached_report_file, publish_report_files, MapImageNames
-import anno_game_settings as game_labels
-from anno_map_catalog import render_card, render_catalog_page
-from anno_map_markers import island_role_117, special_island_data, draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
-from anno_map_variants import campaign_variants, latest_known_values, map_variant_identity
-from anno_save_summary import collect_statistics, variant_totals
-from anno_save_statistics import FileDBStatistics, single_header_value
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from shared.anno_settings import settings_for, protect_output, user_cache_directory, output_cache_directory
+from shared.anno_execution import checkpoint, report_progress
+from shared.anno_output_lock import reserve_paths
+from shared.anno_output_transaction import temporary_directory, publish_files, cached_report_file, publish_report_files, MapImageNames
+import shared.anno_game_settings as game_labels
+from shared.anno_map_catalog import render_card, render_catalog_page
+from shared.anno_map_markers import island_role_117, special_island_data, draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
+from shared.anno_map_variants import campaign_variants, latest_known_values, map_variant_identity
+from shared.anno_save_summary import collect_statistics, variant_totals
+from shared.anno_save_statistics import FileDBStatistics, single_header_value
 CONFIG = None
 
-from anno_profile_playtime import profile_name, profile_playtime, ranking_html
+from shared.anno_profile_playtime import profile_name, profile_playtime, ranking_html
 import struct
 import sys
 
-from anno_file_formats import fields, members, rda_index, read_asset, val
+from shared.anno_file_formats import fields, members, rda_index, read_asset, val
 
 HERE = Path(__file__).resolve().parent
 ACCOUNT = None
@@ -808,7 +809,7 @@ def main(argv=None, *, settings=None):
     parser.add_argument('--rescan',action='store_true')
     args=parser.parse_args(argv)
     from zoneinfo import ZoneInfo
-    from anno_excel_export import write_workbook
+    from anno117.tools.anno_excel_export import write_workbook
     terrain_cache = user_cache_directory('anno117') / 'terrain-cache'
     report_cache = output_cache_directory('anno117', 'reports', args.output)
     with reserve_paths([CONFIG.output, args.output, CONFIG.log_output, terrain_cache, report_cache]):

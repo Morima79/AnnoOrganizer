@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 import xlsxwriter
-from anno_save_summary import write_statistics_sheet
+from shared.anno_save_summary import write_statistics_sheet
 
 REGIONS = ('Alte Welt', 'Neue Welt', 'Kap Trelawney', 'Arktis', 'Enbesa')
 WIDTHS = (108, 78, 103, 101, 101, 113, 81, 81, 140, 91, 235, 99, 99, 99, 150,

@@ -14,10 +14,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('map117_terrain', ROOT / 'anno117/tools/analyze_saves.py')
 maps = importlib.util.module_from_spec(spec)
-with patch.object(sys, 'path', [str(ROOT / 'anno117/tools'), *sys.path]), patch.dict(sys.modules):
-    for name in list(sys.modules):
-        if name.startswith('anno_'):
-            del sys.modules[name]
+with patch.object(sys, 'path', sys.path.copy()):
     spec.loader.exec_module(maps)
 
 

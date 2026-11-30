@@ -10,10 +10,10 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding='utf-8')
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / 'tools'))
-from anno_settings import Settings, initialize_settings
-from anno_execution import dependencies, prepare_execution, execute_plan
-from anno_installation import resolve_game_data
+sys.path.insert(0, str(ROOT.parent))
+from shared.anno_settings import Settings, initialize_settings
+from shared.anno_execution import dependencies, prepare_execution, execute_plan
+from shared.anno_installation import resolve_game_data
 
 GAME = 'anno1404'
 SCRIPTS = {'analyze': 'analyze_saves.py'}
@@ -121,7 +121,7 @@ def main():
 
 if __name__ == '__main__':
     if '--worker' in sys.argv[1:]:
-        from anno_worker import main as worker_main
+        from shared.anno_worker import main as worker_main
         worker_args = list(sys.argv[1:])
         worker_args.remove('--worker')
         sys.exit(worker_main(ROOT, GAME, worker_args))

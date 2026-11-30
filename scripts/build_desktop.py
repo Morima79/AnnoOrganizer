@@ -26,6 +26,8 @@ def payload_files(root, tracked):
         parts = path.parts
         allowed = name in ('LICENSE', 'CHANGELOG.md', 'README.md', 'README.de.md')
         allowed |= len(parts) >= 2 and parts[0] == 'desktop' and path.suffix in ('.py', '.json', '.ico')
+        allowed |= len(parts) == 2 and parts[0] == 'shared' and path.suffix == '.py'
+        allowed |= len(parts) >= 2 and parts[0] == 'templates' and path.suffix in ('.json', '.html', '.js', '.css')
         allowed |= len(parts) >= 2 and parts[0] == 'docs' and path.suffix in ('.md', '.html', '.png', '.jpg', '.svg')
         if parts and parts[0] in GAMES:
             allowed |= len(parts) >= 3 and parts[1] == 'tools' and path.suffix in ('.py', '.json', '.html', '.js', '.css')
@@ -51,7 +53,9 @@ def payload_files(root, tracked):
             raise ValueError('Unapproved demo input in desktop payload')
     required = ['desktop/app.py', 'desktop/locales/de.json', 'desktop/locales/en.json',
                 'desktop/assets/annoorganizer.ico', 'LICENSE']
-    required += [game + '/tools/anno_worker.py' for game in GAMES]
+    required += ['shared/__init__.py', 'shared/anno_worker.py', 'shared/anno_settings.py',
+                 'shared/anno_gallery.py', 'templates/map_gallery.html',
+                 'templates/locales/de.json', 'templates/locales/en.json']
     if any(name not in selected for name in required):
         raise ValueError('Desktop resources are incomplete')
     return sorted(selected)
@@ -66,7 +70,8 @@ def hidden_imports(root, names):
         for node in ast.walk(ast.parse((root / name).read_text(encoding='utf-8'))):
             modules = [a.name for a in node.names] if isinstance(node, ast.Import) else (
                 [node.module] if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module else [])
-            imports.update(module for module in modules if module.split('.')[0] not in local)
+            imports.update(module for module in modules
+                           if module.split('.')[0] not in local | {'shared', *GAMES})
     return sorted(imports)
 
 
@@ -128,6 +133,10 @@ def build(version, output, development=False):
         raise ValueError('Commit tracked changes before a release build, or use --development')
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode('utf-8').rstrip('\0').split('\0')
+    if development:
+        tracked = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+                                          cwd=ROOT).decode('utf-8').rstrip('\0').split('\0')
+        tracked = [name for name in tracked if (ROOT / name).is_file()]
     required_build = ('desktop_entry.py', 'requirements-build.txt', 'packaging/README.md', 'packaging/README.de.md')
     if any(name not in tracked for name in required_build) and not development:
         raise ValueError('The desktop entry point and build resources must be committed')

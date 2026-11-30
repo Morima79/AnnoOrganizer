@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('map_variants', ROOT/'templates/anno_map_variants.py')
+spec = importlib.util.spec_from_file_location('map_variants', ROOT/'shared/anno_map_variants.py')
 variants = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(variants)
 

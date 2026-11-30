@@ -6,7 +6,7 @@ import unittest
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('map_markers', ROOT / 'templates/anno_map_markers.py')
+spec = importlib.util.spec_from_file_location('map_markers', ROOT / 'shared/anno_map_markers.py')
 markers = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(markers)
 

@@ -5,7 +5,6 @@ import ctypes
 import hashlib
 from datetime import datetime, timezone
 from functools import lru_cache
-import importlib.util
 import json
 import os
 import re
@@ -43,26 +42,11 @@ def settings_backup_directory(path):
 
 @lru_cache(maxsize=3)
 def game_api(game):
-    """Load each Settings class with its own project root; no configuration is read."""
+    """Return the shared settings API after validating the game; read no configuration."""
     if game not in GAMES:
         raise ValueError('Unbekanntes Spiel: ' + str(game))
-    tools = ROOT / game / 'tools'
-    # Resolve the standalone module's dependency without leaving imports on sys.path.
-    previous = sys.modules.get('anno_installation')
-    try:
-        spec = importlib.util.spec_from_file_location('anno_installation', tools / 'anno_installation.py')
-        installation = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(installation)
-        sys.modules['anno_installation'] = installation
-        spec = importlib.util.spec_from_file_location('desktop_settings_' + game, tools / 'anno_settings.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-    finally:
-        if previous is None:
-            sys.modules.pop('anno_installation', None)
-        else:
-            sys.modules['anno_installation'] = previous
+    from shared import anno_settings
+    return anno_settings
 
 
 def read_json(path):
@@ -179,7 +163,7 @@ class ConfigDocument:
         destinations = [settings.output, settings.report_output, settings.stamp_output, settings.log_output]
         for index, destination in enumerate(destinations):
             game_api(self.game).protect_output(destination, sources, container=index == 0)
-            # Also protect the root desktop code and the other standalone projects.
+            # Also protect the root desktop code and the game projects.
             for code in [ROOT, *(ROOT / game for game in GAMES), ROOT / 'desktop', ROOT / 'templates']:
                 if destination == code or code.is_relative_to(destination):
                     raise ValueError('Ausgabe und Programmordner dürfen sich nicht überschneiden.')

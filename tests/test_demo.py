@@ -10,10 +10,10 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'anno117/tools'))
-from anno_settings import Settings
-from anno_demo import demo_settings
-from anno_installation import resolve_game_data, steam_libraries
+sys.path.insert(0, str(ROOT))
+from shared.anno_settings import Settings
+from shared.anno_demo import demo_settings
+from shared.anno_installation import resolve_game_data, steam_libraries
 
 
 class DemoTests(unittest.TestCase):
@@ -62,6 +62,8 @@ class DemoTests(unittest.TestCase):
     def test_first_demo_check_creates_no_settings_or_output(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory) / 'anno1404'
+            shutil.copytree(ROOT / 'shared', Path(directory) / 'shared', ignore=shutil.ignore_patterns('__pycache__'))
+            shutil.copytree(ROOT / 'templates', Path(directory) / 'templates')
             shutil.copytree(ROOT / 'anno1404', project,
                             ignore=shutil.ignore_patterns('settings.json', '.venv', '__pycache__', 'local-data', 'LokaleDaten'))
             result = subprocess.run([sys.executable, str(project / 'launch.py'), '--action', 'demo', '--check'],

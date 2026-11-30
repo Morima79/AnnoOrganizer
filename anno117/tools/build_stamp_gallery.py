@@ -1,19 +1,20 @@
 'Read the stamp library and export blueprint PNGs and a local gallery.'
 from pathlib import Path
 import sys
-from anno_settings import settings_for, protect_output
-from anno_execution import checkpoint, report_progress
-from anno_output_lock import output_paths, reserve_paths
-from anno_output_transaction import stamp_transaction, stamp_metadata, stamp_thumbnail
-from anno_gallery import render_gallery
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from shared.anno_settings import settings_for, protect_output
+from shared.anno_execution import checkpoint, report_progress
+from shared.anno_output_lock import output_paths, reserve_paths
+from shared.anno_output_transaction import stamp_transaction, stamp_metadata, stamp_thumbnail
+from shared.anno_gallery import render_gallery
 CONFIG = None
 
 import base64,zlib,struct as st,json,math,hashlib,collections,html,re,datetime
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
 from PIL import Image,ImageDraw,ImageFont
-from anno_file_formats import rda_index,read_asset
-from anno_stamp_requirements import requirements,asset_cdlc_sources
+from shared.anno_file_formats import rda_index,read_asset
+from anno117.tools.anno_stamp_requirements import requirements,asset_cdlc_sources
 
 HERE=Path(__file__).resolve().parent
 ROOT = None

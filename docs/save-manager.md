@@ -59,7 +59,7 @@ Validation covers synthetic V1/V2 fixtures, shorter/longer Unicode names, backup
 
 The window uses the Organizer dark palette, gold accents, Segoe UI, bright insertion cursors and the same application icon. The table, selection colours and scrollbar match the interface.
 
-Closing saves position, size and maximised state in `%LOCALAPPDATA%/AnnoOrganizer/save-manager.json`. Normal bounds are retained when maximising; minimised windows reopen normally. If a previous monitor is disconnected, the window is moved to a reachable work area. Saving window bounds preserves the remembered account root and other preferences. The standalone window-state copy in `anno117/tools/anno_save_ui.py` follows the Organizer implementation in `desktop/window_state.py`.
+Closing saves position, size and maximised state in `%LOCALAPPDATA%/AnnoOrganizer/save-manager.json`. Normal bounds are retained when maximising; minimised windows reopen normally. If a previous monitor is disconnected, the window is moved to a reachable work area. Saving window bounds preserves the remembered account root and other preferences. The shared save-manager window-state implementation in `shared/anno_save_ui.py` follows the Organizer implementation in `desktop/window_state.py`.
 
 ## Known and unresolved Anno 117 name fields
 
@@ -115,7 +115,7 @@ Record variant, source file, three input names, displayed profile name, suggeste
 
 ## Source and build
 
-Run: `.venv\Scripts\python.exe anno117/tools/manage_saves.py`.
+Run: `.venv\Scripts\python.exe shared/manage_saves.py`.
 
 Build a Windows development package: `.venv\Scripts\python.exe scripts/build_save_manager.py`, using the existing `requirements-build.txt`. Output: `dist/save-manager-dev/`. This does not publish, commit or tag anything. Use a new `--output` directory for subsequent builds. The builder checks GUI startup, profile renaming, in-place praetor editing and nested-target rejection on isolated copies of an approved demo save. It includes a ZIP, checksum, source hashes and licence notices. The development executable is unsigned.
 
@@ -130,7 +130,7 @@ On 28 November 2026 separate copies of an early manual save (about 0.4 MB) were 
 
 ## Shared sources
 
-Canonical modules live in `templates/save_manager/`. `python scripts/sync_save_manager.py` updates code, icon and guides in the independently usable `anno117/` and `anno1800/` directories; `--check` verifies the copies. Edit canonical modules only.
+Canonical modules live in `shared/`. `python scripts/sync_save_manager.py` updates icons and guides in `anno117/` and `anno1800/`; `--check` verifies these resources. Both games and the Windows build use the shared Python modules directly.
 
 ## Additional local Anno 1800 validation
 

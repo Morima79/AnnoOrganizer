@@ -10,12 +10,8 @@ from unittest.mock import patch
 
 from test_save_editor import account, editor, save
 
-TOOLS = Path(__file__).resolve().parents[1] / 'anno117/tools'
-with patch.object(sys, 'path', [str(TOOLS), *sys.path]):
-    from anno_save_language import choose_language, error_text, MESSAGES
-    spec = importlib.util.spec_from_file_location('save_manager_ui_fixture', TOOLS / 'manage_saves.py')
-    ui = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ui)
+from shared.anno_save_language import choose_language, error_text, MESSAGES
+from shared import manage_saves as ui
 
 
 class SaveManagerUITests(unittest.TestCase):
@@ -49,7 +45,7 @@ class SaveManagerUITests(unittest.TestCase):
     def test_guide_button_opens_local_manual_in_selected_language_without_changing_inputs(self):
         self.app.load([self.source])
         self.app.target_name.set('Mein Profil')
-        page = TOOLS.parent / 'docs/save-manager-guide.html'
+        page = Path(ui.__file__).resolve().parents[1] / 'docs/save-manager-guide.html'
         self.assertTrue(page.is_file())
         for language, label in (('de', 'Anleitung'), ('en', 'Guide')):
             self.app.change_language(language)
@@ -265,8 +261,7 @@ class SaveManagerUITests(unittest.TestCase):
         self.assertEqual(style.lookup('Accent.TButton', 'background'), '#cba56a')
         self.assertEqual(style.lookup('Treeview', 'fieldbackground'), '#181c22')
         self.assertEqual(style.lookup('TEntry', 'insertcolor'), '#ffffff')
-        self.assertEqual((TOOLS / 'assets/annoorganizer.ico').read_bytes(),
-                         (TOOLS.parents[1] / 'desktop/assets/annoorganizer.ico').read_bytes())
+        self.assertTrue((Path(ui.__file__).resolve().parents[1] / 'desktop/assets/annoorganizer.ico').is_file())
 
     def test_1800_uses_its_own_account_root_and_file_filter(self):
         self.app.load([self.source])
@@ -315,7 +310,7 @@ class SaveManagerUITests(unittest.TestCase):
                     self.assertEqual(editor.player_name(source.read_bytes(), game), 'All Players Renamed')
 
     def test_window_bounds_survive_restart_without_losing_account_preferences(self):
-        from anno_save_ui import visible_bounds, work_areas
+        from shared.anno_save_ui import visible_bounds, work_areas
         self.app.deiconify()
         self.app.geometry('1040x800+60+70')
         self.app.update()
@@ -342,7 +337,7 @@ class SaveManagerUITests(unittest.TestCase):
         self.assertEqual(stored['unrelated_preference'], 'keep')
 
     def test_unreachable_saved_window_is_recovered_and_minimised_state_is_not_restored(self):
-        from anno_save_ui import visible_bounds
+        from shared.anno_save_ui import visible_bounds
         saved = dict(x=-1800, y=100, width=1040, height=800, state='iconic')
         areas = [(-1920, 0, 0, 1080), (0, 0, 1920, 1080)]
         self.assertEqual(visible_bounds(saved, areas, (980, 760))['x'], -1800)

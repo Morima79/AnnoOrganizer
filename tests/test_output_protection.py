@@ -12,12 +12,12 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'anno117/tools'))
-from anno_output_lock import reserve_paths, output_paths
-from anno_output_transaction import (stamp_transaction, files_in, StagedTree,
+sys.path.insert(0, str(ROOT))
+from shared.anno_output_lock import reserve_paths, output_paths
+from shared.anno_output_transaction import (stamp_transaction, files_in, StagedTree,
                                      staging_directory, temporary_directory, publish_files,
                                      obsolete_map_images, stamp_metadata)
-from anno_settings import Settings
+from shared.anno_settings import Settings
 
 
 class UnchangedPublicationTests(unittest.TestCase):
@@ -48,8 +48,8 @@ class UnchangedPublicationTests(unittest.TestCase):
             source.write_bytes(b'unchanged image')
             target.write_bytes(source.read_bytes())
             before = target.stat()
-            with patch('anno_output_transaction.replace_file') as replace, \
-                    patch('anno_output_transaction.shutil.copy2') as backup:
+            with patch('shared.anno_output_transaction.replace_file') as replace, \
+                    patch('shared.anno_output_transaction.shutil.copy2') as backup:
                 publish_files([(source, target)], root / 'previous')
             replace.assert_not_called()
             backup.assert_not_called()
@@ -64,7 +64,7 @@ class OutputLockTests(unittest.TestCase):
             root = Path(directory)
             settings = Settings.from_data('anno117', root / 'settings.json',
                                           dict(version=1, game='anno117', output='./output'))
-            with patch('anno_output_lock.user_cache_directory', return_value=root / 'cache'):
+            with patch('shared.anno_output_lock.user_cache_directory', return_value=root / 'cache'):
                 self.assertIn(root / 'cache/terrain-cache', output_paths(settings, ['analyze']))
                 self.assertNotIn(root / 'cache/terrain-cache', output_paths(settings, ['stamps']))
 
@@ -73,7 +73,7 @@ class OutputLockTests(unittest.TestCase):
 import sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
-from anno_output_lock import reserve_paths
+from shared.anno_output_lock import reserve_paths
 try:
     with reserve_paths([Path(sys.argv[3])], directory=Path(sys.argv[2])):
         pass
@@ -85,10 +85,10 @@ except ValueError:
             registry = root / 'registry'
             with reserve_paths([root / 'reports'], directory=registry):
                 for target in (root / 'reports', root / 'reports/images', root):
-                    result = subprocess.run([sys.executable, '-c', program, str(ROOT / 'anno117/tools'),
+                    result = subprocess.run([sys.executable, '-c', program, str(ROOT),
                                              str(registry), str(target)], capture_output=True, timeout=20)
                     self.assertEqual(result.returncode, 7, result.stderr)
-                result = subprocess.run([sys.executable, '-c', program, str(ROOT / 'anno117/tools'),
+                result = subprocess.run([sys.executable, '-c', program, str(ROOT),
                                          str(registry), str(root / 'other')], capture_output=True, timeout=20)
                 self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse(list(registry.glob('job-*.json')))
@@ -98,13 +98,13 @@ except ValueError:
 import os, sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
-from anno_output_lock import reserve_paths
+from shared.anno_output_lock import reserve_paths
 with reserve_paths([Path(sys.argv[3])], directory=Path(sys.argv[2])):
     os._exit(9)
 '''
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            result = subprocess.run([sys.executable, '-c', program, str(ROOT / 'anno117/tools'),
+            result = subprocess.run([sys.executable, '-c', program, str(ROOT),
                                      str(root / 'registry'), str(root / 'output')], timeout=20)
             self.assertEqual(result.returncode, 9)
             with reserve_paths([root / 'output'], directory=root / 'registry'):
@@ -148,7 +148,7 @@ class StampTransactionTests(unittest.TestCase):
         self.settings = Settings.from_data('anno117', self.root / 'settings.json', dict(
             version=1, game='anno117', output='./output'))
         self.stamps = self.settings.stamp_output
-        self.cache_patch = patch('anno_settings.user_cache_directory', return_value=self.root / 'appdata')
+        self.cache_patch = patch('shared.anno_settings.user_cache_directory', return_value=self.root / 'appdata')
         self.cache_patch.start()
         self.addCleanup(self.cache_patch.stop)
         self.cache = self.settings.stamp_cache
@@ -250,7 +250,7 @@ class StampTransactionTests(unittest.TestCase):
             if str(source).endswith('stamps' + os.sep + 'stamp-gallery.html') and 'rollback' not in str(source):
                 raise PermissionError('locked gallery')
             return real_replace(source, target)
-        with patch('anno_output_transaction.os.replace', side_effect=replace):
+        with patch('shared.anno_output_transaction.os.replace', side_effect=replace):
             with self.assertRaisesRegex(PermissionError, 'locked gallery'):
                 with stamp_transaction(self.settings, lambda: None) as staged:
                     self.generate(staged)
@@ -271,7 +271,7 @@ class StampTransactionTests(unittest.TestCase):
             if source.name == 'stamp-gallery.html' or 'rollback' in source.parts:
                 raise PermissionError('locked output')
             return real_replace(source, target)
-        with patch('anno_output_transaction.os.replace', side_effect=replace):
+        with patch('shared.anno_output_transaction.os.replace', side_effect=replace):
             with self.assertRaisesRegex(OSError, 'Sicherungsdaten bleiben erhalten'):
                 with stamp_transaction(self.settings, lambda: None) as staged:
                     self.generate(staged)
@@ -293,7 +293,7 @@ class StampTransactionTests(unittest.TestCase):
     def test_cross_volume_publication_and_removal(self):
         obsolete = self.stamps / 'obsolete.txt'
         obsolete.write_text('obsolete')
-        with patch('anno_output_transaction.os.replace', side_effect=OSError(errno.EXDEV, 'different volume')):
+        with patch('shared.anno_output_transaction.os.replace', side_effect=OSError(errno.EXDEV, 'different volume')):
             with stamp_transaction(self.settings, lambda: None) as staged:
                 self.generate(staged)
                 (staged.stamp_output / 'obsolete.txt').unlink()
@@ -311,8 +311,8 @@ class StampTransactionTests(unittest.TestCase):
                 Path(target).write_text('partial')
                 raise OSError('copy interrupted')
             return copy(source, target, **kwargs)
-        with patch('anno_output_transaction.os.replace', side_effect=OSError(errno.EXDEV, 'different volume')), \
-                patch('anno_output_transaction.shutil.copyfile', side_effect=partial_copy):
+        with patch('shared.anno_output_transaction.os.replace', side_effect=OSError(errno.EXDEV, 'different volume')), \
+                patch('shared.anno_output_transaction.shutil.copyfile', side_effect=partial_copy):
             with self.assertRaisesRegex(OSError, 'copy interrupted'):
                 with stamp_transaction(self.settings, lambda: None) as staged:
                     self.generate(staged)
@@ -331,8 +331,8 @@ class StampTransactionTests(unittest.TestCase):
                     Path(destination).write_text('partial map')
                     raise OSError('map interrupted')
                 return copy(origin, destination, **kwargs)
-            with patch('anno_output_transaction.os.replace', side_effect=OSError(errno.EXDEV, 'different volume')), \
-                    patch('anno_output_transaction.shutil.copyfile', side_effect=partial_copy):
+            with patch('shared.anno_output_transaction.os.replace', side_effect=OSError(errno.EXDEV, 'different volume')), \
+                    patch('shared.anno_output_transaction.shutil.copyfile', side_effect=partial_copy):
                 with self.assertRaisesRegex(OSError, 'map interrupted'):
                     publish_files([(source, target)], stage / 'previous')
             self.assertEqual(target.read_text(), 'old gallery')
@@ -405,7 +405,7 @@ class StampTransactionTests(unittest.TestCase):
                     if path.name == 'RECOVERY.json':
                         raise PermissionError('manifest blocked')
                     return write(path, *args, **kwargs)
-                with patch('anno_output_transaction.os.replace', side_effect=fail_replace), \
+                with patch('shared.anno_output_transaction.os.replace', side_effect=fail_replace), \
                         patch.object(Path, 'write_text', fail_manifest):
                     publish_files([(source, target)], stage / 'previous')
         self.assertEqual((stage / 'previous/0').read_text(), 'old gallery')
@@ -419,7 +419,7 @@ class TemporaryStorageTests(unittest.TestCase):
 
     def test_default_uses_user_temp(self):
         with tempfile.TemporaryDirectory() as directory:
-            with patch('anno_output_transaction.tempfile.gettempdir', return_value=directory):
+            with patch('shared.anno_output_transaction.tempfile.gettempdir', return_value=directory):
                 with temporary_directory('.anno-test-') as name:
                     self.assertEqual(Path(name).parent, Path(directory).resolve())
 
@@ -428,7 +428,7 @@ class TemporaryStorageTests(unittest.TestCase):
             preferred = Path(directory) / 'custom-temp'
             preferred.mkdir()
             with patch.dict(os.environ, {'ANNOORGANIZER_TEMP_DIR': str(preferred)}), \
-                    patch('anno_output_transaction.tempfile.gettempdir', return_value=directory):
+                    patch('shared.anno_output_transaction.tempfile.gettempdir', return_value=directory):
                 with temporary_directory('.anno-test-') as name:
                     self.assertEqual(Path(name).parent, preferred.resolve())
 
@@ -436,7 +436,7 @@ class TemporaryStorageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
             with patch.dict(os.environ, {'ANNOORGANIZER_TEMP_DIR': str(base / 'missing')}), \
-                    patch('anno_output_transaction.tempfile.gettempdir', return_value=directory):
+                    patch('shared.anno_output_transaction.tempfile.gettempdir', return_value=directory):
                 with temporary_directory('.anno-test-') as name:
                     self.assertEqual(Path(name).parent, base.resolve())
                 self.assertFalse(Path(name).exists())
@@ -452,8 +452,8 @@ class TemporaryStorageTests(unittest.TestCase):
                     raise PermissionError('custom temp denied')
                 return allocate(*args, **kwargs)
             with patch.dict(os.environ, {'ANNOORGANIZER_TEMP_DIR': str(preferred)}), \
-                    patch('anno_output_transaction.tempfile.gettempdir', return_value=directory), \
-                    patch('anno_output_transaction.tempfile.mkdtemp', side_effect=denied):
+                    patch('shared.anno_output_transaction.tempfile.gettempdir', return_value=directory), \
+                    patch('shared.anno_output_transaction.tempfile.mkdtemp', side_effect=denied):
                 with temporary_directory('.anno-test-') as name:
                     self.assertEqual(Path(name).parent, base.resolve())
 
@@ -463,7 +463,7 @@ class TemporaryStorageTests(unittest.TestCase):
             cloud = base / 'cloud'
             cloud.mkdir()
             with patch.dict(os.environ, {'ANNOORGANIZER_TEMP_DIR': str(cloud), 'OneDrive': str(cloud)}), \
-                    patch('anno_output_transaction.tempfile.gettempdir', return_value=directory):
+                    patch('shared.anno_output_transaction.tempfile.gettempdir', return_value=directory):
                 with temporary_directory('.anno-test-') as name:
                     self.assertEqual(Path(name).parent, base.resolve())
                 self.assertFalse(list(cloud.iterdir()))
@@ -471,14 +471,14 @@ class TemporaryStorageTests(unittest.TestCase):
     def test_relative_override_falls_back_to_user_temp(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {'ANNOORGANIZER_TEMP_DIR': '.'}), \
-                    patch('anno_output_transaction.tempfile.gettempdir', return_value=directory):
+                    patch('shared.anno_output_transaction.tempfile.gettempdir', return_value=directory):
                 with temporary_directory('.anno-test-') as name:
                     self.assertEqual(Path(name).parent, Path(directory).resolve())
 
     def test_onedrive_temp_is_rejected_without_creating_work_files(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
-            with patch('anno_output_transaction.tempfile.gettempdir', return_value=directory), \
+            with patch('shared.anno_output_transaction.tempfile.gettempdir', return_value=directory), \
                     patch.dict(os.environ, {'OneDrive': directory}):
                 with self.assertRaisesRegex(OSError, 'ausserhalb von OneDrive'):
                     staging_directory()

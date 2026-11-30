@@ -13,7 +13,7 @@ class AccountSaveScanTests(unittest.TestCase):
     def test_nested_account_metadata_is_excluded_from_accounts_and_archive_roots(self):
         spec = importlib.util.spec_from_file_location('account_scan_fixture', ROOT / 'anno1800/tools/analyze_saves.py')
         module = importlib.util.module_from_spec(spec)
-        with patch.object(sys, 'path', [str(ROOT / 'anno1800/tools'), *sys.path]):
+        with patch.object(sys, 'path', sys.path.copy()):
             spec.loader.exec_module(module)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

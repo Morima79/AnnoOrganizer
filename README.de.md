@@ -18,7 +18,7 @@ Lokale Windows-Werkzeuge für **Anno 117: Pax Romana**, **Anno 1800** und **Anno
 | Zusätzliche Stempelfilter | Ceres-Feldgrössen, kosmetische DLCs | DLCs, Traktoren, Silos, Strom, Rathaus, Handelskammer | — |
 | Saves verschieben, Profile und Spielernamen ändern (Save Manager) | Ja | Ja | — |
 
-**Analyse- und Galeriewerkzeuge lesen Quelldateien ausschliesslich.** Konsolenausgaben liegen standardmässig in `<spiel>/local-data/`; neue Desktop-Konfigurationen verwenden `Dokumente/AnnoOrganizer/Anno <Nummer>/`. Der Ausgabeordner ist konfigurierbar. Jeder Anno-Ordner ist unabhängig nutzbar und enthält seinen eigenen Starter, Einstellungen, Abhängigkeiten, Anleitungen und Lizenz. Der Hauptstarter bietet zusätzlich ein gemeinsames Auswahlmenü. Der separate experimentelle [ANNO - Save Manager](docs/save-manager.de.md) bearbeitet ausgewählte Saves nur bei ausdrücklich bestätigter Aktion.
+**Analyse- und Galeriewerkzeuge lesen Quelldateien ausschliesslich.** Konsolenausgaben liegen standardmässig in `<spiel>/local-data/`; neue Desktop-Konfigurationen verwenden `Dokumente/AnnoOrganizer/Anno <Nummer>/`. Der Ausgabeordner ist konfigurierbar. Die Windows-EXE ist der Haupteinstieg. Quellinstallationen verwenden das vollständige Repository einschliesslich der gemeinsamen Python-Laufzeit unter `shared/`; der Hauptstarter bietet ein gemeinsames Auswahlmenü. Der separate experimentelle [ANNO - Save Manager](docs/save-manager.de.md) bearbeitet ausgewählte Saves nur bei ausdrücklich bestätigter Aktion.
 
 ## Online-Demos und Releases
 
@@ -84,7 +84,7 @@ Für **Anno 117 und Anno 1800**: einzelne Saves kopieren oder verschieben, ganze
 
 ## Start aus dem Quellcode
 
-Für das Quellcode-ZIP oder einen Checkout **Python 3.11 oder neuer** einschliesslich Tkinter installieren. **Launch.cmd** öffnet das Konsolenmenü, `Launch.cmd --gui` die Desktop-Oberfläche. Der Starter richtet beim ersten Start eine lokale Python-Umgebung und die Abhängigkeiten ein; dafür wird eine Internetverbindung benötigt. Die Konsolenstarter behalten ihre mitgelieferten Demo-Voreinstellungen und `<spiel>/local-data/` als Ausgabeziel. Jeder Spielordner bleibt unabhängig nutzbar.
+Für das Quellcode-ZIP oder einen Checkout **Python 3.11 oder neuer** einschliesslich Tkinter installieren. **Launch.cmd** öffnet das Konsolenmenü, `Launch.cmd --gui` die Desktop-Oberfläche. Der Starter richtet beim ersten Start eine lokale Python-Umgebung und die Abhängigkeiten ein; dafür wird eine Internetverbindung benötigt. Die Konsolenstarter behalten ihre mitgelieferten Demo-Voreinstellungen und `<spiel>/local-data/` als Ausgabeziel. Den vollständigen Quellordner zusammenhalten; die Spielstarter verwenden `shared/` im Hauptordner.
 
 ## Kommandozeile
 
@@ -165,7 +165,7 @@ Bei einer Weiterveröffentlichung der Skripte, auch in geänderter Form, müssen
 
 ## Galerie-Vorlagen
 
-Karten- und Stempelgalerien verwenden jeweils eine gemeinsame Seitenvorlage mit an die Spieloberfläche angelehnten Farben. Die Anno-Ordner bleiben eigenständig nutzbar. Pflege und Synchronisation sind in der [Vorlagen-Anleitung](docs/gallery-templates.de.md) beschrieben.
+Karten- und Stempelgalerien verwenden jeweils eine gemeinsame Seitenvorlage mit an die Spieloberfläche angelehnten Farben. Die Exporte verwenden die gemeinsame Python-Laufzeit unter `shared/`. Pflege und Synchronisation sind in der [Vorlagen-Anleitung](docs/gallery-templates.de.md) beschrieben.
 
 ## Automatische Veröffentlichung
 

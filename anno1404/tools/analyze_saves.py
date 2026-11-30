@@ -10,15 +10,16 @@ import json
 import os
 from pathlib import Path
 import sys
-from anno_settings import settings_for, protect_output, output_cache_directory
-from anno_execution import checkpoint, report_progress
-from anno_output_lock import reserve_paths
-from anno_output_transaction import temporary_directory, cached_report_file, publish_report_files, MapImageNames
-import anno_game_settings as game_labels
-from anno_gallery import render_gallery
-from anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
-from anno_save_summary import collect_statistics, render_statistics, totals_html, variant_totals, label as summary_label
-from anno_save_statistics import Statistics1404
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from shared.anno_settings import settings_for, protect_output, output_cache_directory
+from shared.anno_execution import checkpoint, report_progress
+from shared.anno_output_lock import reserve_paths
+from shared.anno_output_transaction import temporary_directory, cached_report_file, publish_report_files, MapImageNames
+import shared.anno_game_settings as game_labels
+from shared.anno_gallery import render_gallery
+from shared.anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
+from shared.anno_save_summary import collect_statistics, render_statistics, totals_html, variant_totals, label as summary_label
+from shared.anno_save_statistics import Statistics1404
 from zoneinfo import ZoneInfo
 CONFIG = None
 
@@ -660,7 +661,7 @@ def write_html(stage, payload):
 
 
 def write_excel(stage, payload):
-    from anno_excel_export import write_workbook
+    from anno1404.tools.anno_excel_export import write_workbook
     write_workbook(stage/XLSX, payload)
 
 

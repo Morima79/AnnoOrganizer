@@ -12,8 +12,8 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'anno117/tools'))
-from anno_save_editor import temporary_root
+sys.path.insert(0, str(ROOT))
+from shared.anno_save_editor import temporary_root
 from build_desktop import notices
 
 
@@ -54,10 +54,11 @@ def build(output, version=None):
                    PYINSTALLER_CONFIG_DIR=str(work / 'cache'))
         command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir',
                    '--windowed', '--name', 'AnnoSaveManager', '--distpath', str(work / 'dist'),
+                   '--paths', str(ROOT),
                    '--workpath', str(work / 'build'), '--specpath', str(work),
                    '--icon', str(ROOT / 'desktop/assets/annoorganizer.ico'),
-                   '--add-data', str(ROOT / 'anno117/tools/assets/annoorganizer.ico') + os.pathsep + 'assets',
-                   str(ROOT / 'anno117/tools/manage_saves.py')]
+                   '--add-data', str(ROOT / 'desktop/assets/annoorganizer.ico') + os.pathsep + 'desktop/assets',
+                   str(ROOT / 'shared/manage_saves.py')]
         subprocess.run(command, cwd=work, env=env, check=True)
         built = work / 'dist/AnnoSaveManager'
         shutil.copy2(ROOT / 'LICENSE', built / 'LICENSE')
@@ -65,9 +66,9 @@ def build(output, version=None):
             shutil.copy2(ROOT / ('docs/save-manager' + suffix + '.md'), built / ('README' + suffix + '.md'))
         copy_user_guide(built)
         notices(built / 'licenses')
-        inputs = ['anno117/tools/' + name for name in ('manage_saves.py', 'anno_save_editor.py',
+        inputs = ['shared/' + name for name in ('__init__.py', 'manage_saves.py', 'anno_save_editor.py',
                   'anno_file_formats.py', 'anno_settings.py', 'anno_installation.py', 'anno_save_ui.py', 'anno_save_language.py')]
-        inputs.append('anno117/tools/assets/annoorganizer.ico')
+        inputs.append('desktop/assets/annoorganizer.ico')
         (built / 'BUILD.json').write_text(json.dumps(dict(development=version is None, version=version, python=sys.version,
             commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
             inputs={name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in inputs}),

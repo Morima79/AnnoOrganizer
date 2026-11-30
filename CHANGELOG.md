@@ -9,11 +9,15 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Centralise shared Python modules in `shared/`, update imports and Windows packaging, and require the complete source repository for game launchers.
+
 - Add the seed and source save filename to map image headers in all three games, including ownership views.
 - Respect the enabled flag of Anno 1800 custom company colours; inactive zero placeholders now retain each participant's default colour.
 - Keep stable map image filenames across save, ownership and renderer updates. Adopt existing names where possible, retain stamp thumbnail names when the library order changes, and leave identical published files untouched to reduce OneDrive churn.
 
 ### Deutsch
+
+- Gemeinsame Python-Module unter `shared/` zusammenlegen, Imports und Windows-Paketierung anpassen und für Spielstarter das vollständige Quellrepository voraussetzen.
 
 - Seed und Dateinamen des verwendeten Spielstands in den Bildkopf aller drei Kartengalerien aufnehmen, einschliesslich Besitzansichten.
 - Den Aktivierungsstatus eigener Firmenfarben in Anno 1800 beachten; inaktive Null-Platzhalter erhalten nun die Standardfarbe des jeweiligen Teilnehmers.
