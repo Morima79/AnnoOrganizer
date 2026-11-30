@@ -5,6 +5,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+## [v0.1.30] - 2026-11-30
+
 ### English
 
 - Share stamp PNG drawing, worker path validation and generated-image cleanup between Anno 117 and 1800 while preserving game-specific rendering and including shared renderer changes in cache fingerprints.
