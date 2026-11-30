@@ -5,6 +5,16 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+### English
+
+- Add the seed and source save filename to map image headers in all three games, including ownership views.
+- Respect the enabled flag of Anno 1800 custom company colours; inactive zero placeholders now retain each participant's default colour.
+
+### Deutsch
+
+- Seed und Dateinamen des verwendeten Spielstands in den Bildkopf aller drei Kartengalerien aufnehmen, einschliesslich Besitzansichten.
+- Den Aktivierungsstatus eigener Firmenfarben in Anno 1800 beachten; inaktive Null-Platzhalter erhalten nun die Standardfarbe des jeweiligen Teilnehmers.
+
 ## [v0.1.27] - 2026-11-29
 
 ### English

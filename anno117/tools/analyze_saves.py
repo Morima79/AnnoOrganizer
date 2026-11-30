@@ -17,7 +17,7 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, publish_files, cached_report_file, publish_report_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
-from anno_map_markers import island_role_117, special_island_data, draw_markers, draw_owned_flag, landscape_sheet
+from anno_map_markers import island_role_117, special_island_data, draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
 from anno_map_variants import campaign_variants, latest_known_values
 from anno_save_summary import collect_statistics, variant_totals
 from anno_save_statistics import FileDBStatistics, single_header_value
@@ -303,7 +303,7 @@ def maps_for(file):
             yield region
 
 
-MAP_RENDER_VERSION = '15'
+MAP_RENDER_VERSION = '16'
 TERRAIN_TONES = {
     'roman': (155, 165, 0.8),
     'celtic': (145, 155, 0.8),
@@ -472,11 +472,12 @@ class Maps:
             return None
         return int_pair(info['MapSize']), struct.unpack('<4i',info['ActiveMapRect'])
 
-    def render(self, region):
+    def render(self, region, seed=None, save_name=''):
         from PIL import Image, ImageDraw, ImageFont
         guid = region['guid']
         label = REGIONS.get(guid, f'Provinz {guid}')
         image_data = {key:value for key,value in region.items() if key != 'generation'}
+        image_data['source_title'] = [seed, save_name]
         name = f'{guid}-{sha256((MAP_RENDER_VERSION+json.dumps(image_data,sort_keys=True)).encode()).hexdigest()[:14]}.png'
         path = self.directory/name
         owned_path = path.with_stem(path.stem+'-owned')
@@ -584,7 +585,8 @@ class Maps:
         fonts = Path(os.environ.get('WINDIR',r'C:\Windows'))/'Fonts'
         draw_markers(draw, [(role, x+24, y+56) for role, x, y in markers],
                      ImageFont.truetype(str(fonts/'segoeuib.ttf'),15))
-        draw.text((24,12),label,font=ImageFont.truetype(str(fonts/'segoeuib.ttf'),28),fill='#f5eddb')
+        draw_map_title(draw, label, seed, save_name, ImageFont.truetype(str(fonts/'segoeuib.ttf'),28),
+                       (24,12), width, '#f5eddb')
         dimensions = f'{view_x} × {view_y}'
         if (view_x, view_y) != (size_x, size_y):
             dimensions = f'Ausschnitt: {dimensions}'
@@ -689,7 +691,7 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
             if geometry:
                 source = name
                 break
-        links = [map_writer.render(region) for region in geometry]
+        links = [map_writer.render(region, seed, Path(source).name) for region in geometry]
         profiles = Counter(str(Path(name).parent) for name,_ in rows)
         profiles = '\n'.join(f'{name} ({n})' for name,n in sorted(profiles.items()))
         known_setup = latest_known_values(row['setup'] for _, row in reversed(rows))

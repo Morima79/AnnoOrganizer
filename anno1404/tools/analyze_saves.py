@@ -16,7 +16,7 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, cached_report_file, publish_report_files
 import anno_game_settings as game_labels
 from anno_gallery import render_gallery
-from anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet
+from anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
 from anno_save_summary import collect_statistics, render_statistics, totals_html, variant_totals, label as summary_label
 from anno_save_statistics import Statistics1404
 from zoneinfo import ZoneInfo
@@ -39,7 +39,7 @@ HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
 CACHE_VERSION = 6
-MAP_RENDER_VERSION = 11
+MAP_RENDER_VERSION = 12
 WATER_COLOR = (54, 109, 124)
 # Verified against the installed base/Venice assets and German guids.txt.
 NEUTRAL_BUILDINGS = {
@@ -287,7 +287,7 @@ def projected_position(position, width, height, rotated_size, view_box, rendered
                  in zip((x, y), view_box[:2], view_box[2:], rendered_size))
 
 
-def draw_map(target, width, height, value, annotations=None, *, islands=()):
+def draw_map(target, width, height, value, annotations=None, *, islands=(), seed=None, save_name=''):
     image = terrain_image(width, height, value, islands)
     image = image.transpose(Image.Transpose.ROTATE_180)
     image = image.rotate(45, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=WATER_COLOR)
@@ -319,7 +319,7 @@ def draw_map(target, width, height, value, annotations=None, *, islands=()):
     canvas = Image.new('RGB', (1048, 1100), '#483a2b')
     canvas.paste(square, (24, 56))
     draw = ImageDraw.Draw(canvas)
-    draw.text((24, 14), 'Anno 1404', font=font, fill='white')
+    draw_map_title(draw, 'Anno 1404', seed, save_name, font, (24, 14), 1000, 'white')
     draw.text((24, 1067), f'{width} × {height}', font=number_font, fill='#e0d1b6')
     def point(position):
         x, y = projected_position(position, width, height, rotated_size, view_box, image.size)
@@ -470,10 +470,10 @@ def read_save(path, stage, output, *, redraw=False, render=True):
     image, variants = None, {}
     if render:
         annotations = map_annotations(raw, configured_players, width, height)
-        image = f'map-images/{digest([map_key, MAP_RENDER_VERSION, annotations])[:24]}.png'
+        image = f'map-images/{digest([map_key, MAP_RENDER_VERSION, annotations, seed, path.name])[:24]}.png'
         variants = {key: 'map-images/'+name for key,name in ownership_variants(Path(image).name, annotations).items()}
         if redraw or any(not (stage/name).is_file() and not (output/name).is_file() for name in [image, *variants.values()]):
-            draw_map(stage/image, width, height, elevations, annotations, islands=islands)
+            draw_map(stage/image, width, height, elevations, annotations, islands=islands, seed=seed, save_name=path.name)
     return {
         'content': hashlib.sha256(files['save.sww']).hexdigest(),
         'variant': variant, 'map': image, 'map_variants': variants, 'seed': seed, 'mode': mode,

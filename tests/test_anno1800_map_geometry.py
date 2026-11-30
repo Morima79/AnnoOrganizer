@@ -23,15 +23,34 @@ class IslandImageBoundsTests(unittest.TestCase):
         base = ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]')
         header = [(('CorporationProfile', 'ParticipantID', 'id'), struct.pack('<H', 0))]
         data = [(base+('guid',), struct.pack('<I', 41)),
+                (base+('MetaProfile', 'CustomCompanyColor', '[]'), b'\x01'),
                 (base+('MetaProfile', 'CustomCompanyColor', '[]', 'value', 'id'), struct.pack('<H', 3)),
                 (base+('guid',), struct.pack('<I', 11)),
                 (base+('ParticipantID', 'id'), struct.pack('<H', 28)),
+                (base+('MetaProfile', 'CustomCompanyColor', '[]'), b'\x01'),
                 (base+('MetaProfile', 'CustomCompanyColor', '[]', 'value', 'id'), struct.pack('<H', 0)),
                 (base+('guid',), struct.pack('<I', 100471)),
                 (base+('ParticipantID', 'id'), struct.pack('<H', 28))]
         with patch.object(self.exporter, 'fields', side_effect=lambda raw: iter(header if raw == b'header' else data)):
             self.assertEqual(self.exporter.saved_participants(b'header', b'data'), dict(own_id=0, participants={
                 '0': dict(profile='41', color_id=3), '28': dict(profile='11', color_id=0)}))
+
+    def test_disabled_custom_colour_uses_each_profile_default(self):
+        base = ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]')
+        data = []
+        for guid, participant in ((7, 11), (31, 12)):
+            data.extend([(base+('guid',), struct.pack('<I', guid)),
+                         (base+('ParticipantID', 'id'), struct.pack('<H', participant)),
+                         (base+('MetaProfile', 'CustomCompanyColor', '[]'), b'\x00'),
+                         (base+('MetaProfile', 'CustomCompanyColor', '[]', 'value', 'id'), b'\x00\x00')])
+        with patch.object(self.exporter, 'fields', return_value=iter(data)):
+            saved = self.exporter.saved_participants(b'', b'data')['participants']
+        metadata = dict(players={'7': dict(color_guid='Color2'), '31': dict(color_guid='Color3')},
+                        color_ids={'0': 'Color1'},
+                        colors={'Color1': '#000000', 'Color2': '#ff0000', 'Color3': '#00ff00'})
+        self.assertIsNone(saved['11']['color_id'])
+        self.assertEqual(self.exporter.participant_color(saved['11'], metadata), '#ff0000')
+        self.assertEqual(self.exporter.participant_color(saved['12'], metadata), '#00ff00')
 
     def test_demo_ownership_contains_human_and_settled_rivals(self):
         regions = list(self.exporter.maps_for(ROOT/'anno1800/demo/saves/Demo-01/demo-01.a7s'))

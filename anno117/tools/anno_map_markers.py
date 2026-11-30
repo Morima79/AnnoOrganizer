@@ -10,6 +10,14 @@ MARKERS = {'pirate': ('P', '#a63232', 'Piraten'),
            'project': ('B', '#246e98', 'Bauprojekt')}
 
 
+def draw_map_title(draw, title, seed, save_name, font, position, width, fill):
+    """Fit the complete source identity into the existing image header."""
+    label = f'{title} - {seed} - {save_name}' if save_name else title
+    while draw.textlength(label, font=font) > width and font.size > 1:
+        font = font.font_variant(size=font.size-1)
+    draw.text(position, label, font=font, fill=fill)
+
+
 def island_role_117(filename):
     """Only classify the game's explicitly named third-party island assets."""
     path = filename.lower().replace('\\', '/')

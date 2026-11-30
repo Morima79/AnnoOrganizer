@@ -17,7 +17,7 @@ from anno_output_lock import reserve_paths
 from anno_output_transaction import temporary_directory, cached_report_file, publish_report_files
 import anno_game_settings as game_labels
 from anno_map_catalog import render_card, render_catalog_page
-from anno_map_markers import special_island_data, draw_markers, draw_owned_flag, landscape_sheet
+from anno_map_markers import special_island_data, draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
 from anno_map_variants import campaign_variants, latest_known_values
 from anno_save_summary import collect_statistics, variant_totals
 from anno_save_statistics import FileDBStatistics
@@ -317,11 +317,13 @@ def saved_participants(header, data):
     for path, value in fields(data):
         if path == base+('guid',):
             guid = val(value)
-            current = dict(profile=str(guid), id=0 if guid == 41 else None, colors=set())
+            current = dict(profile=str(guid), id=0 if guid == 41 else None, colors=set(), custom_color=False)
             participants[guid] = current
         elif current is not None and path == base+('ParticipantID', 'id'):
             current['id'] = val(value)
-        elif current is not None and path == base+('MetaProfile', 'CustomCompanyColor', '[]', 'value', 'id'):
+        elif current is not None and path == base+('MetaProfile', 'CustomCompanyColor', '[]'):
+            current['custom_color'] = val(value) == 1
+        elif current is not None and current['custom_color'] and path == base+('MetaProfile', 'CustomCompanyColor', '[]', 'value', 'id'):
             current['colors'].add(val(value))
         if current is not None and path[:5] == base+('MetaProfile',):
             current['is_profile'] = True
@@ -416,7 +418,7 @@ def maps_for(path, crafting_buildings=()):
 def collect_maps(groups, previous):
     # A variant number can change when a new seed is added. Reuse geometry only for the same save.
     cached = {(r['source'], r['path'], tuple(r['signature'])): r['maps']
-              for r in previous if r.get('maps') and 'signature' in r and r.get('format') == 2}
+              for r in previous if r.get('maps') and 'signature' in r and r.get('format') == 3}
     result = []
     report_progress('assets')
     crafting_buildings = set(map_marker_data().get('crafting_buildings', []))
@@ -443,7 +445,7 @@ def collect_maps(groups, previous):
             except Exception as exc:
                 error = str(exc) or type(exc).__name__
         result.append({'id':i, 'source':row['source'], 'path':row['path'],
-                       'signature':row['signature'], 'maps':maps, 'format':2, 'error':error if not maps else ''})
+                       'signature':row['signature'], 'maps':maps, 'format':3, 'error':error if not maps else ''})
         if i % 20 == 0 or i == len(groups):
             print(f'Karten geprüft: {i}/{len(groups)}', flush=True)
         report_progress('geometry', i, len(groups))
@@ -519,7 +521,7 @@ def time_values(saves, seed_times, zone):
     }
 
 
-MAP_RENDER_VERSION = '12'
+MAP_RENDER_VERSION = '13'
 
 
 def service_markers(region, metadata):
@@ -637,11 +639,11 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         return ImageFont.truetype(f'C:/Windows/Fonts/{name}.ttf',size)
 
     pictures={}
-    def image(s, seed, i):
+    def image(s, seed, i, save_name):
         if 'size' not in s or not all(0<x<=15000 for x in s['size']): return None
         ils=[e for e in s['islands'] if e.get('file') and 'pos' in e]
         if not ils: return None
-        geometry=(s['guid'],tuple(s['size']),tuple(sorted((e['file'],tuple(e['pos']),e.get('rotation',0)) for e in ils)),
+        geometry=(seed, save_name, s['guid'],tuple(s['size']),tuple(sorted((e['file'],tuple(e['pos']),e.get('rotation',0)) for e in ils)),
                   json.dumps(s.get('ownership', {}), sort_keys=True), json.dumps(s.get('service_objects', []), sort_keys=True))
         if geometry in pictures: return pictures[geometry]
         graphics = [(element, tile(element['file'])) for element in ils]
@@ -698,7 +700,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                 seen.add(key)
         draw_markers(draw, [(role,x+30,y+62) for role,x,y in markers], font('segoeuib',15))
         region=REGIONS.get(s['guid'],f"Szenario / Region {s['guid']}")
-        draw.text((30,15),region,font=font('segoeuib',28),fill='#ecf5f8')
+        draw_map_title(draw, region, seed, save_name, font('segoeuib',28), (30,15), w, '#ecf5f8')
         dimensions = f'{view_size[0]:g} × {view_size[1]:g}'
         if (view_left, view_bottom, view_right, view_top) != (0, 0, *s['size']):
             dimensions = f'Ausschnitt: {dimensions}'
@@ -793,7 +795,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         seed=one(k,'GameSeed')
         prof=Counter((r['source'],folder(r)) for r in rs)
         card=maps.get(i,{})
-        ims=[image(s,seed,i) for s in sorted(card.get('maps',[]),key=lambda s:([180023,180025,110934,180045,112132].index(s['guid']) if s['guid'] in [180023,180025,110934,180045,112132] else 10))]
+        ims=[image(s,seed,i,Path(card.get('path','')).name) for s in sorted(card.get('maps',[]),key=lambda s:([180023,180025,110934,180045,112132].index(s['guid']) if s['guid'] in [180023,180025,110934,180045,112132] else 10))]
         pics=[]
         links=[]
         for im in filter(None,ims):

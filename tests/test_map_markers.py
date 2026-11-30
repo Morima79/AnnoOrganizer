@@ -12,6 +12,17 @@ spec.loader.exec_module(markers)
 
 
 class MapMarkerTests(unittest.TestCase):
+    def test_map_title_keeps_seed_and_complete_filename_within_header(self):
+        from unittest.mock import patch
+        draw = ImageDraw.Draw(Image.new('RGB', (400, 62)))
+        filename = 'Session Backup with a long name.a7s'
+        with patch.object(draw, 'text', wraps=draw.text) as text:
+            markers.draw_map_title(draw, 'Alte Welt', 12345, filename,
+                                   ImageFont.load_default(size=28), (24, 12), 352, 'white')
+        args, kwargs = text.call_args
+        self.assertEqual(args[1], 'Alte Welt - 12345 - '+filename)
+        self.assertLessEqual(draw.textlength(args[1], font=kwargs['font']), 352)
+
     def test_crowded_neutral_legend_fits_without_resizing_the_world(self):
         from unittest.mock import patch
         font = ImageFont.load_default(size=23)
