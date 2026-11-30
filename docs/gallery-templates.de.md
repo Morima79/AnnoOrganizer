@@ -87,11 +87,11 @@ Anno 1404 markiert zusätzlich neutrale Gebäude mit türkisgrünen Nummern und 
 ## Vorlagen ändern
 
 1. HTML und CSS unter `templates/`, Python-Renderer und `THEMES` unter `shared/` bearbeiten.
-2. `python scripts/sync_gallery_templates.py --refresh-site` ausführen. Das synchronisiert die mitgelieferten Kopien und aktualisiert die Demo-Startseite sowie den Seitenrahmen der fünf bestehenden Demo-Snapshots. Die Demo-Daten und Bildverweise bleiben erhalten; dafür sind keine Spieldaten nötig.
+2. `python scripts/sync_gallery_templates.py --refresh-site` ausführen. Das erzeugt die Online-/Offline-Anleitungen samt Website-Bildern und aktualisiert die Demo-Startseite sowie den Seitenrahmen der fünf bestehenden Demo-Snapshots. Die Demo-Daten und Bildverweise bleiben erhalten; dafür sind keine Spieldaten nötig.
 3. `python scripts/sync_gallery_templates.py --check`, `python scripts/validate_site.py` und `python -m unittest discover -s tests -v` ausführen.
 4. Persönliche Galerien mit dem jeweiligen AnnoOrganizer-Starter aktualisieren. Bei geänderten Demo-Inhalten die Demos zusätzlich regulär neu erzeugen.
 
-Python-Renderer liegen ausschliesslich unter `shared/` und lesen die zentralen Ressourcen unter `templates/`. Die Spiel-Exporter importieren dieses Paket direkt. Das Windows-Paket enthält das gemeinsame Paket und die zentralen Ressourcen. Verbleibende Ressourcenkopien unter `tools/gallery_templates/` werden synchronisiert und nicht separat bearbeitet.
+Python-Renderer liegen ausschliesslich unter `shared/` und lesen die zentralen Ressourcen unter `templates/`. Die Spiel-Exporter importieren dieses Paket direkt. Das Windows-Paket enthält das gemeinsame Paket und die zentralen Ressourcen. Gemeinsame Anleitungen liegen unter `docs/`, das Anwendungssymbol unter `desktop/assets/annoorganizer.ico`. Spiel-READMEs verlinken diese zentralen Anleitungen. Gemeinsame Ressourcen, Symbole und Anleitungen werden nicht mehr in die Spielordner kopiert; Spiel-Logos und Galerieaufnahmen bleiben spielbezogen.
 
 Reine Betriebs- und Dateistatusmeldungen gehören in die Protokolle, nicht in die Galerien. Karten, Bauplan-Eigenschaften und die für ihre Verwendung nötigen Hinweise bleiben sichtbar.
 

@@ -39,11 +39,20 @@ class DesktopPackageTests(unittest.TestCase):
         self.assertIn('desktop/assets/annoorganizer.ico', names)
         self.assertIn('anno1404/demo/manifest.json', names)
         self.assertIn('shared/anno_output_transaction.py', names)
+        for resource in ('anno1800/tools/stamp_gallery_template.html',
+                         'anno1800/tools/stamp_gallery.css', 'anno1404/tools/map_gallery_template.html'):
+            self.assertIn(resource, names)
         for source in (ROOT / 'shared').glob('*.py'):
             self.assertIn(source.relative_to(ROOT).as_posix(), names)
         for resource in ('map_gallery.html', 'stamp_gallery.html', 'map_catalog.html',
                          'game_settings.json', 'locales/de.json', 'locales/en.json'):
             self.assertIn('templates/' + resource, names)
+        for game in ('anno117', 'anno1800', 'anno1404'):
+            obsolete = [game + suffix for suffix in (
+                '/tools/gallery_templates/map_gallery.html',
+                '/tools/assets/annoorganizer.ico', '/docs/save-manager-guide.html',
+                '/docs/images/save-manager-names.jpg')]
+            self.assertEqual(payload_files(ROOT, [*tracked, *obsolete]), names)
         self.assertFalse(any('local-data' in name or name.endswith('/settings.json') for name in names))
         with self.assertRaisesRegex(ValueError, 'Private or generated'):
             payload_files(ROOT, [*tracked, 'anno117/tools/settings.json'])

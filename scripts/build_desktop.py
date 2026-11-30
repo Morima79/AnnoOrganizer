@@ -30,9 +30,11 @@ def payload_files(root, tracked):
         allowed |= len(parts) >= 2 and parts[0] == 'templates' and path.suffix in ('.json', '.html', '.js', '.css')
         allowed |= len(parts) >= 2 and parts[0] == 'docs' and path.suffix in ('.md', '.html', '.png', '.jpg', '.svg')
         if parts and parts[0] in GAMES:
-            allowed |= len(parts) >= 3 and parts[1] == 'tools' and path.suffix in ('.py', '.json', '.html', '.js', '.css')
+            allowed |= len(parts) == 3 and parts[1] == 'tools' and path.suffix in ('.py', '.json', '.html', '.js', '.css')
             allowed |= len(parts) >= 3 and parts[1] == 'demo'
-            allowed |= len(parts) == 4 and parts[1:3] == ('docs', 'images') and path.suffix in ('.png', '.jpg')
+            allowed |= (len(parts) == 4 and parts[1:3] == ('docs', 'images')
+                        and (path.name == 'game-logo.png'
+                             or re.fullmatch(r'(?:map|stamp)-gallery(?:-en)?\.jpg', path.name) is not None))
             allowed |= len(parts) == 2 and parts[1] in ('settings.example.json', 'LICENSE')
         if not allowed:
             continue

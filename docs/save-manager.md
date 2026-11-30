@@ -130,7 +130,7 @@ On 28 November 2026 separate copies of an early manual save (about 0.4 MB) were 
 
 ## Shared sources
 
-Canonical modules live in `shared/`. `python scripts/sync_save_manager.py` updates icons and guides in `anno117/` and `anno1800/`; `--check` verifies these resources. Both games and the Windows build use the shared Python modules directly.
+Canonical modules live in `shared/`. Manuals and guide sources live in `docs/`, and the icon in `desktop/assets/annoorganizer.ico`. `python scripts/sync_gallery_templates.py` generates the online/offline guides and copies guide images to the website; `--check` verifies those outputs without writing. Both games and the Windows build use the central resources directly.
 
 ## Additional local Anno 1800 validation
 

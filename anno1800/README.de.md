@@ -8,7 +8,7 @@
 
 Dieser Spielordner gehört zu AnnoOrganizer. Die Windows-EXE verwenden oder das vollständige Quellrepository zusammenhalten: Der Spielstarter benötigt die gemeinsame Python-Laufzeit unter `../shared/`. Analyse- und Galeriewerkzeuge lesen Quelldateien ausschliesslich. Die technische Benennung ist Englisch; Menüs und Protokollmeldungen bleiben Deutsch. Die HTML-Galerien bieten einen DE/EN-Schalter.
 
-Der separate **ANNO - Save Manager** ist als [eigenständiges Windows-Paket (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.28/AnnoSaveManager-v0.1.28-windows-x64.zip) verfügbar: vollständig entpacken und `AnnoSaveManager.exe` starten; Python wird dafür nicht benötigt. Er unterstützt Anno 117 und 1800: Saves kopieren oder verschieben, ganze Profilordner umbenennen sowie Prätor-/Spielernamen in einzelnen oder allen Saves eines Ordners ändern. Vor Änderungen entstehen geprüfte ZIP-Sicherungen; bei laufendem Spiel wird die Bearbeitung gesperrt. [Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de) · [Technische Dokumentation](docs/save-manager.de.md). Aus dem Quellcode: `python ../shared/manage_saves.py --game anno1800`.
+Der separate **ANNO - Save Manager** ist als [eigenständiges Windows-Paket (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.28/AnnoSaveManager-v0.1.28-windows-x64.zip) verfügbar: vollständig entpacken und `AnnoSaveManager.exe` starten; Python wird dafür nicht benötigt. Er unterstützt Anno 117 und 1800: Saves kopieren oder verschieben, ganze Profilordner umbenennen sowie Prätor-/Spielernamen in einzelnen oder allen Saves eines Ordners ändern. Vor Änderungen entstehen geprüfte ZIP-Sicherungen; bei laufendem Spiel wird die Bearbeitung gesperrt. [Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de) · [Technische Dokumentation](../docs/save-manager.de.md). Aus dem Quellcode: `python ../shared/manage_saves.py --game anno1800`.
 
 ## Vorschau
 
@@ -66,8 +66,8 @@ Als Spielkonto kann auch der übergeordnete `accounts`-Ordner gewählt werden. `
 
 Neue Ausgaben liegen standardmässig in `local-data/` neben dem Starter; übernommene Ausgabeordner bleiben erhalten. Die Galeriepfade sind `reports/map-gallery.html` und bei unterstützten Spielen `stamps/stamp-gallery.html`. Ohne expliziten Logpfad liegen Protokolle im lokalen AppData. Stempelnamen, eigene Layouts und Quelldateien werden nicht umbenannt oder verändert.
 
-- [Einstellungen](docs/settings.de.md)
-- [Formate und Grenzen](docs/formats-and-limitations.de.md)
+- [Einstellungen](../docs/settings.de.md)
+- [Formate und Grenzen](../docs/formats-and-limitations.de.md)
 - [MIT-Lizenz](LICENSE)
 
 Inoffizielles Projekt ohne Verbindung zu Ubisoft. Spiel-Logos sind zur Kennzeichnung enthalten und nicht Teil der MIT-Lizenz des Werkzeugcodes; Spieldatenarchive werden nicht mitgeliefert; Python-Abhängigkeiten stehen in `requirements.txt`.
@@ -76,7 +76,7 @@ Galerien lassen sich oben rechts mit **DE / EN** umschalten, auch in der Grossan
 
 ## Aktuelle Spielstand-Kennzahlen
 
-Die Kartengalerie zeigt pro Partie den neuesten Save mit Bevölkerung, Vermögen, Bilanz, Wohnhäusern und Schiffen. Jede Kennzahlengruppe bleibt zunächst geschlossen; Stufen, Baupläne und weitere Details erscheinen erst beim Anklicken. Frühere Save- und Spielzeitangaben stehen unter **Save-Details**. Nicht zuverlässig auslesbare Werte werden als **nicht verfügbar** angezeigt. Excel erhält das zusätzliche Blatt **Aktuelle Spielstände**. [Datenquellen und Grenzen](docs/save-statistics.de.md).
+Die Kartengalerie zeigt pro Partie den neuesten Save mit Bevölkerung, Vermögen, Bilanz, Wohnhäusern und Schiffen. Jede Kennzahlengruppe bleibt zunächst geschlossen; Stufen, Baupläne und weitere Details erscheinen erst beim Anklicken. Frühere Save- und Spielzeitangaben stehen unter **Save-Details**. Nicht zuverlässig auslesbare Werte werden als **nicht verfügbar** angezeigt. Excel erhält das zusätzliche Blatt **Aktuelle Spielstände**. [Datenquellen und Grenzen](../docs/save-statistics.de.md).
 
 ## Nutzung und Weiterveröffentlichung
 
@@ -92,4 +92,4 @@ Die Online-Galerien zeigen die mitgelieferten Beispiele ohne Installation. Autom
 
 Save-Anzahl und Spielzeitangaben stehen pro Partie in deren Save-Details. Kartenvarianten zeigen nur die Gesamtsummen; Spielzeitvergleiche bleiben innerhalb derselben Partie.
 
-Karten- und Spieleinstellungen verwenden geprüfte DE/EN-Spieltexte und kontextbezogene Wertzuordnungen. Unbekannte Werte bleiben erkennbar. [Originalbezeichnungen und Grenzen](docs/game-settings.de.md).
+Karten- und Spieleinstellungen verwenden geprüfte DE/EN-Spieltexte und kontextbezogene Wertzuordnungen. Unbekannte Werte bleiben erkennbar. [Originalbezeichnungen und Grenzen](../docs/game-settings.de.md).

@@ -96,8 +96,10 @@ bestimmten Commit oder Release sind keine pauschale Freigabe für spätere Aufga
 
 - Gemeinsame Python-Module liegen ausschliesslich in `shared/` und werden als
   Paket importiert. `templates/` enthält HTML/CSS, JavaScript,
-  `game_settings.json` und `locales/de.json` / `locales/en.json`. Verbleibende
-  synchronisierte Ressourcenkopien unter den Spielordnern nicht separat bearbeiten.
+  `game_settings.json` und `locales/de.json` / `locales/en.json`. Diese Ressourcen
+  werden direkt verwendet; keine Kopien unter den Spielordnern anlegen.
+  Gemeinsame Anleitungen liegen unter `docs/`, das Anwendungssymbol unter
+  `desktop/assets/annoorganizer.ico`. Spiel-READMEs verlinken zentrale Anleitungen.
 - Nach zentralen Änderungen ausführen:
 
   ```powershell
@@ -304,9 +306,9 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
   die freigegebenen Demo-Eingaben erneut exportieren. READMEs, Fachanleitungen,
   Galeriehinweise sowie Online- und Offline-Anleitungen in beiden vorhandenen
   Sprachfassungen auf veraltete oder widersprüchliche Aussagen prüfen und korrigieren.
-  Gemeinsame Vorlagen und Anleitungskopien synchronisieren: zuerst
-  `scripts/sync_gallery_templates.py --refresh-site`, danach
-  `scripts/sync_save_manager.py`; beide Skripte mit `--check` und anschliessend
+  Online-/Offline-Anleitungen und Demo-Seiten aus zentralen Quellen erzeugen:
+  `scripts/sync_gallery_templates.py --refresh-site`, danach dasselbe Skript mit
+  `--check` und anschliessend
   `scripts/validate_site.py` ausführen. Auch die sichtbaren HTML-Fallback-Texte prüfen.
   Alle zehn README-Galerieaufnahmen (fünf Galerien in DE/EN) mit den aktuellen
   lokalen Demos vergleichen und bei Abweichungen gemäss den Aufnahmevorgaben

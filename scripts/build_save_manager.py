@@ -41,7 +41,7 @@ def build(output, version=None):
     filename = archive_name(version)
     if version and subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT).strip():
         raise ValueError('Commit changes before building a save-manager release.')
-    subprocess.run([sys.executable, str(ROOT / 'scripts/sync_save_manager.py'), '--check'],
+    subprocess.run([sys.executable, str(ROOT / 'scripts/sync_gallery_templates.py'), '--check'],
                    cwd=ROOT, check=True)
     output = output.resolve()
     application = output / 'AnnoSaveManager'

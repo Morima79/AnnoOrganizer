@@ -130,7 +130,7 @@ Am 28. November 2026 wurden folgende Schritte mit getrennten Kopien eines frühe
 
 ## Gemeinsame Quellen
 
-Die kanonischen Module liegen unter `shared/`. `python scripts/sync_save_manager.py` aktualisiert Symbole und Anleitungen in `anno117/` und `anno1800/`; `--check` prüft diese Ressourcen. Beide Spiele und der Windows-Build verwenden die gemeinsamen Python-Module direkt.
+Die kanonischen Module liegen unter `shared/`. Anleitungen und deren Quellen liegen unter `docs/`, das Symbol unter `desktop/assets/annoorganizer.ico`. `python scripts/sync_gallery_templates.py` erzeugt die Online-/Offline-Anleitungen und kopiert Anleitungsbilder in die Website; `--check` prüft diese Ausgaben ohne Schreibzugriffe. Beide Spiele und der Windows-Build verwenden die zentralen Ressourcen direkt.
 
 ## Ergänzende lokale Prüfung für Anno 1800
 

@@ -87,11 +87,11 @@ Anno 1404 also marks neutral service buildings with teal numbers and the PNG typ
 ## Changing templates
 
 1. Edit HTML and CSS in `templates/`, and Python renderers and `THEMES` in `shared/`.
-2. Run `python scripts/sync_gallery_templates.py --refresh-site`. This synchronises the bundled copies, updates the demo landing page and refreshes the frames of the five existing demo snapshots. Demo data and image references are preserved; game data is not needed for this operation.
+2. Run `python scripts/sync_gallery_templates.py --refresh-site`. This generates the online/offline guides and their website images, updates the demo landing page and refreshes the frames of the five existing demo snapshots. Demo data and image references are preserved; game data is not needed for this operation.
 3. Run `python scripts/sync_gallery_templates.py --check`, `python scripts/validate_site.py` and `python -m unittest discover -s tests -v`.
 4. Refresh personal galleries using the relevant AnnoOrganizer launcher. If demo contents changed, regenerate the demos through the regular exporters as well.
 
-Python renderers live only in `shared/` and read the central assets in `templates/`. The game exporters import this package directly. The Windows build includes the shared package and central assets. Remaining asset copies under `tools/gallery_templates/` are synchronised; do not edit them separately.
+Python renderers live only in `shared/` and read the central assets in `templates/`. The game exporters import this package directly. The Windows build includes the shared package and central assets. Shared manuals live in `docs/` and the application icon in `desktop/assets/annoorganizer.ico`. Game READMEs link to these central manuals. No shared resource, icon or manual copies are maintained in game folders; game logos and gallery screenshots remain game-specific.
 
 Operational and file-status messages belong in logs rather than galleries. Maps, blueprint properties and information needed to use them remain visible.
 

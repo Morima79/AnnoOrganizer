@@ -1,4 +1,4 @@
-"""Synchronise gallery assets and render the public demo pages."""
+"""Generate and verify central offline guides and public website resources."""
 import argparse
 import importlib.util
 from pathlib import Path
@@ -37,31 +37,32 @@ def render_landing_page():
 
 
 def sync(check=False):
+    """Generate guides and website image copies without duplicating game resources."""
     mismatches = []
-    for game in ('anno117', 'anno1800', 'anno1404'):
-        for name in ('game_settings.json', 'map_catalog.html', 'map_catalog.js', 'map_gallery.html', 'map_gallery.css', 'map_viewer.html', 'map_viewer.js', 'map_ownership.js', 'stamp_gallery.html', 'stamp_gallery.css', 'stamp_viewer.js', 'gallery_i18n.js', 'gallery_i18n.css', 'gallery_scroll_top.js', 'gallery_scroll_top.css', 'locales/de.json', 'locales/en.json'):
-            source = ROOT / 'templates' / name
-            target = ROOT / game / 'tools/gallery_templates' / name
-            if not target.is_file() or source.read_bytes() != target.read_bytes():
-                mismatches.append(str(target.relative_to(ROOT)))
-                if not check:
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(source, target)
-    if check and (ROOT / 'site/index.html').read_text(encoding='utf-8') != render_landing_page():
-        mismatches.append('site/index.html')
-    if check:
-        for save_manager, online_folder, offline_stem, pattern in GUIDES:
-            for target, online in ((ROOT / 'site' / online_folder / 'index.html', True),
-                                   (ROOT / 'docs' / (offline_stem + '.html'), False)):
-                if not target.is_file() or target.read_text(encoding='utf-8') != render_user_guide(render_page, online=online, save_manager=save_manager):
-                    mismatches.append(str(target.relative_to(ROOT)))
-            for source in (ROOT / 'docs/images').glob(pattern):
-                target = ROOT / 'site' / online_folder / 'images' / source.name
-                if not target.is_file() or target.read_bytes() != source.read_bytes():
-                    mismatches.append(str(target.relative_to(ROOT)))
+    pages = [(ROOT / 'site/index.html', render_landing_page())]
+    images = []
+    for save_manager, online_folder, offline_stem, pattern in GUIDES:
+        for target, online in ((ROOT / 'site' / online_folder / 'index.html', True),
+                               (ROOT / 'docs' / (offline_stem + '.html'), False)):
+            pages.append((target, render_user_guide(render_page, online=online, save_manager=save_manager)))
+        images.extend((source, ROOT / 'site' / online_folder / 'images' / source.name)
+                      for source in (ROOT / 'docs/images').glob(pattern))
+    for target, content in pages:
+        if not target.is_file() or target.read_text(encoding='utf-8') != content:
+            mismatches.append(str(target.relative_to(ROOT)))
+            if not check:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding='utf-8', newline='\n')
+    for source, target in images:
+        if not target.is_file() or target.read_bytes() != source.read_bytes():
+            mismatches.append(str(target.relative_to(ROOT)))
+            if not check:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, target)
     if check and mismatches:
-        raise ValueError('Gallery template copies differ: ' + ', '.join(mismatches))
-    print('Gallery template copies verified.' if check else f'Synchronised {len(mismatches)} gallery files.')
+        raise ValueError('Generated guides or website resources differ: ' + ', '.join(mismatches))
+    print('Generated guides and website resources verified.' if check
+          else f'Updated {len(mismatches)} generated guides and website resources.')
 
 
 if __name__ == '__main__':
@@ -73,16 +74,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     sync(args.check)
     if args.refresh_site:
-        (ROOT / 'site/index.html').write_text(render_landing_page(), encoding='utf-8', newline='\n')
-        for save_manager, online_folder, offline_stem, pattern in GUIDES:
-            for target, online in ((ROOT / 'site' / online_folder / 'index.html', True),
-                                   (ROOT / 'docs' / (offline_stem + '.html'), False)):
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(render_user_guide(render_page, online=online, save_manager=save_manager), encoding='utf-8', newline='\n')
-            images = ROOT / 'site' / online_folder / 'images'
-            images.mkdir(parents=True, exist_ok=True)
-            for source in (ROOT / 'docs/images').glob(pattern):
-                shutil.copyfile(source, images / source.name)
         for game in ('anno117', 'anno1800', 'anno1404'):
             spec = importlib.util.spec_from_file_location('gallery_' + game,
                                                           ROOT / 'shared/anno_gallery.py')

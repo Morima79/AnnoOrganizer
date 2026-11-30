@@ -9,6 +9,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Remove redundant game resource/icon copies, centralise manuals in `docs/`, and use one generator for online/offline guides.
 - Centralise shared Python modules in `shared/`, update imports and Windows packaging, and require the complete source repository for game launchers.
 
 - Add the seed and source save filename to map image headers in all three games, including ownership views.
@@ -17,6 +18,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Überflüssige Ressourcen-/Symbolkopien in den Spielordnern entfernen, Anleitungen unter `docs/` zentralisieren und Online-/Offline-Anleitungen gemeinsam erzeugen.
 - Gemeinsame Python-Module unter `shared/` zusammenlegen, Imports und Windows-Paketierung anpassen und für Spielstarter das vollständige Quellrepository voraussetzen.
 
 - Seed und Dateinamen des verwendeten Spielstands in den Bildkopf aller drei Kartengalerien aufnehmen, einschliesslich Besitzansichten.

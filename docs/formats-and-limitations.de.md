@@ -35,7 +35,7 @@ Unterstützung hängt von den Formaten der jeweiligen Spielversion ab. Unbekannt
 
 ## Galeriesprache
 
-Alle fünf Galerien besitzen einen DE/EN-Schalter. Die Umschaltung betrifft die HTML-Oberfläche; eigene Namen, Dateipfade, technische Rohwerte, aus den Spieldaten übernommene Objekt-/DLC-Namen, Beschriftungen innerhalb der PNGs und Excel-Auswertungen behalten ihre bisherige Sprache.
+Alle fünf Galerien besitzen einen DE/EN-Schalter. Die Galeriesprache ist unabhängig von der Sprache der Spielinstallation. Die Umschaltung betrifft die HTML-Oberfläche; eigene Namen, Dateipfade, technische Rohwerte, aus den Spieldaten übernommene Objekt-/DLC-Namen, Beschriftungen innerhalb der PNGs und Excel-Auswertungen behalten ihre bisherige Sprache.
 
 ## Aktuelle Kennzahlen
 

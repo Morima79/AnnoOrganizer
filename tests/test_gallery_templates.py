@@ -45,7 +45,7 @@ class GalleryTemplateTests(unittest.TestCase):
                         str(ROOT / 'tests/gallery_scroll_top_runtime.cjs')],
                        cwd=ROOT, check=True, capture_output=True, text=True, encoding='utf-8')
 
-    def test_bundled_templates_match_the_canonical_sources(self):
+    def test_generated_guides_and_website_resources_match_the_central_sources(self):
         sync(check=True)
 
     def test_stamp_frame_preserves_filters_data_scripts_and_timestamp(self):
