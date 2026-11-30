@@ -59,7 +59,7 @@ Validation covers synthetic V1/V2 fixtures, shorter/longer Unicode names, backup
 
 The window uses the Organizer dark palette, gold accents, Segoe UI, bright insertion cursors and the same application icon. The table, selection colours and scrollbar match the interface.
 
-Closing saves position, size and maximised state in `%LOCALAPPDATA%/AnnoOrganizer/save-manager.json`. Normal bounds are retained when maximising; minimised windows reopen normally. If a previous monitor is disconnected, the window is moved to a reachable work area. Saving window bounds preserves the remembered account root and other preferences. The shared save-manager window-state implementation in `shared/anno_save_ui.py` follows the Organizer implementation in `desktop/window_state.py`.
+Closing saves position, size and maximised state in `%LOCALAPPDATA%/AnnoOrganizer/save-manager.json`. Normal bounds are retained when maximising; minimised windows reopen normally. If a previous monitor is disconnected, the window is moved to a reachable work area. Saving window bounds preserves the remembered account root and other preferences. Both programs import the same window-state implementation from `shared/anno_window_state.py` and Windows language selection from `shared/anno_language.py`.
 
 ## Known and unresolved Anno 117 name fields
 

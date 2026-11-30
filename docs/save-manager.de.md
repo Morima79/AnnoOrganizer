@@ -59,7 +59,7 @@ Die Implementierung wurde mit synthetischen V1-/V2-Fällen, kürzeren/längeren 
 
 Das Fenster verwendet die dunkle Organizer-Palette, goldene Akzente, Segoe UI, helle Eingabecursor und das gleiche Anwendungssymbol. Die Tabelle, Auswahlmarkierungen und Bildlaufleiste passen zur Oberfläche.
 
-Beim Schliessen werden Position, Grösse und Maximiertzustand in `%LOCALAPPDATA%/AnnoOrganizer/save-manager.json` gespeichert. Die normale Fenstergrösse bleibt beim Maximieren erhalten; minimierte Fenster werden beim nächsten Start normal geöffnet. Ist ein früherer Monitor nicht mehr angeschlossen, wird das Fenster auf einen erreichbaren Arbeitsbereich verschoben. Der gemerkte Kontoordner und andere Einstellungen bleiben beim Speichern der Fensterdaten erhalten. Die gemeinsame Save-Manager-Fensterlogik in `shared/anno_save_ui.py` entspricht der Organizer-Implementierung in `desktop/window_state.py`.
+Beim Schliessen werden Position, Grösse und Maximiertzustand in `%LOCALAPPDATA%/AnnoOrganizer/save-manager.json` gespeichert. Die normale Fenstergrösse bleibt beim Maximieren erhalten; minimierte Fenster werden beim nächsten Start normal geöffnet. Ist ein früherer Monitor nicht mehr angeschlossen, wird das Fenster auf einen erreichbaren Arbeitsbereich verschoben. Der gemerkte Kontoordner und andere Einstellungen bleiben beim Speichern der Fensterdaten erhalten. Beide Programme importieren dieselbe Fensterlogik aus `shared/anno_window_state.py` und die Windows-Sprachauswahl aus `shared/anno_language.py`.
 
 ## Belegte und offene Namensfelder für Anno 117
 

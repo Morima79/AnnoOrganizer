@@ -9,10 +9,14 @@ from functools import lru_cache
 from xml.etree.ElementTree import ParseError
 
 
-@lru_cache(maxsize=None)
-def message(key):
+@lru_cache(maxsize=1)
+def _messages():
     resources = Path(__file__).resolve().parents[1] / 'templates/locales/de.json'
-    return json.loads(resources.read_text(encoding='utf-8'))[key]
+    return json.loads(resources.read_text(encoding='utf-8'))
+
+
+def message(key):
+    return _messages()[key]
 
 
 def label(key):

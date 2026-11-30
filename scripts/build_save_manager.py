@@ -67,7 +67,8 @@ def build(output, version=None):
         copy_user_guide(built)
         notices(built / 'licenses')
         inputs = ['shared/' + name for name in ('__init__.py', 'manage_saves.py', 'anno_save_editor.py',
-                  'anno_file_formats.py', 'anno_settings.py', 'anno_installation.py', 'anno_save_ui.py', 'anno_save_language.py')]
+                  'anno_file_formats.py', 'anno_settings.py', 'anno_installation.py', 'anno_save_ui.py', 'anno_save_language.py',
+                  'anno_window_state.py', 'anno_language.py', 'anno_ui.py')]
         inputs.append('desktop/assets/annoorganizer.ico')
         (built / 'BUILD.json').write_text(json.dumps(dict(development=version is None, version=version, python=sys.version,
             commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),

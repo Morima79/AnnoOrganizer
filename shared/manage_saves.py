@@ -16,8 +16,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from shared.anno_save_editor import (GAME_FORMATS, ensure_game_closed, game_format, profile_saves, read_summary, account_directory, inspect_save, player_name, transfer,
                               temporary_root, validate_destination, validate_profile_name, validate_player_name)
 from shared.anno_settings import documents_folder
-from shared.anno_save_ui import WindowState, apply_theme
-from shared.anno_save_language import choose_language, error_text, text
+from shared.anno_window_state import WindowState
+from shared.anno_save_ui import apply_theme
+from shared.anno_language import choose_language
+from shared.anno_save_language import error_text, text
 
 GAME_LABELS = {
     'anno117': 'Anno 117: Pax Romana',

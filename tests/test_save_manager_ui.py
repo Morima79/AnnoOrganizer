@@ -10,7 +10,8 @@ from unittest.mock import patch
 
 from test_save_editor import account, editor, save
 
-from shared.anno_save_language import choose_language, error_text, MESSAGES
+from shared.anno_language import choose_language
+from shared.anno_save_language import error_text, MESSAGES
 from shared import manage_saves as ui
 
 
@@ -310,7 +311,7 @@ class SaveManagerUITests(unittest.TestCase):
                     self.assertEqual(editor.player_name(source.read_bytes(), game), 'All Players Renamed')
 
     def test_window_bounds_survive_restart_without_losing_account_preferences(self):
-        from shared.anno_save_ui import visible_bounds, work_areas
+        from shared.anno_window_state import visible_bounds, work_areas
         self.app.deiconify()
         self.app.geometry('1040x800+60+70')
         self.app.update()
@@ -337,7 +338,7 @@ class SaveManagerUITests(unittest.TestCase):
         self.assertEqual(stored['unrelated_preference'], 'keep')
 
     def test_unreachable_saved_window_is_recovered_and_minimised_state_is_not_restored(self):
-        from shared.anno_save_ui import visible_bounds
+        from shared.anno_window_state import visible_bounds
         saved = dict(x=-1800, y=100, width=1040, height=800, state='iconic')
         areas = [(-1920, 0, 0, 1080), (0, 0, 1920, 1080)]
         self.assertEqual(visible_bounds(saved, areas, (980, 760))['x'], -1800)

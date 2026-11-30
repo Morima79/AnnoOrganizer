@@ -10,6 +10,8 @@ This game folder is part of AnnoOrganizer. Use the Windows EXE or keep the compl
 
 The separate **ANNO - Save Manager** is available as a [standalone Windows package (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.28/AnnoSaveManager-v0.1.28-windows-x64.zip): extract the complete ZIP and start `AnnoSaveManager.exe`; Python is not required. It supports Anno 117 and 1800 save copying/moving, complete profile-folder renaming, and praetor/player-name edits in selected saves or every save of a folder. Changes create verified ZIP backups; editing is blocked while the selected game is running. [Illustrated beginner guide](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=en) · [Technical documentation](../docs/save-manager.md). From source: `python ../shared/manage_saves.py`.
 
+The source edition requires the complete repository. All `Launch.cmd` entry points use the central `.venv/` and `requirements.txt` in the repository root.
+
 ## Preview
 
 ### Stamp gallery
@@ -64,7 +66,7 @@ Use `--check` to validate paths without generating output, `--no-open` to suppre
 
 New output defaults to `local-data/` next to this launcher. Gallery files are `reports/map-gallery.html` and, where supported, `stamps/stamp-gallery.html`. With no explicit log path, logs are stored in local AppData. Stamp names, custom layouts and source files are not renamed or edited.
 
-Detailed documentation is currently in German: [Settings](../docs/settings.de.md), [Formats and limitations](../docs/formats-and-limitations.de.md). This is an unofficial project with no affiliation to Ubisoft. Game logos are included for identification and are not covered by the tool code's MIT license; game resource archives are not bundled. Tool code: [MIT license](LICENSE).
+Detailed documentation is currently in German: [Settings](../docs/settings.de.md), [Formats and limitations](../docs/formats-and-limitations.de.md). This is an unofficial project with no affiliation to Ubisoft. Game logos are included for identification and are not covered by the tool code's MIT license; game resource archives are not bundled. Tool code: [MIT license](../LICENSE).
 
 Use **DE / EN** at the top right to switch gallery language; all galleries also offer the switch in the image viewer. Search, filters and open views are preserved. The browser remembers your choice when storage is available. Both languages are embedded in the HTML and work offline. Custom names, paths, labels inside PNGs and Excel reports retain their original language.
 
@@ -74,7 +76,7 @@ The map gallery shows each campaign’s latest save with population, wealth, bal
 
 ## Use and redistribution
 
-Use these scripts at your own risk. They are supplied without warranty. The warranty disclaimer and liability terms in [LICENSE](LICENSE) apply.
+Use these scripts at your own risk. They are supplied without warranty. The warranty disclaimer and liability terms in [LICENSE](../LICENSE) apply.
 
 When redistributing the scripts, including modified versions, retain the copyright notice naming **Morima79**, its reference to the original [AnnoOrganizer repository](https://github.com/Morima79/AnnoOrganizer), and the MIT license notices.
 

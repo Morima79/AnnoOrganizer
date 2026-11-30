@@ -15,6 +15,24 @@ GAMES = ('anno117', 'anno1800', 'anno1404')
 
 
 class SharedRuntimeTests(unittest.TestCase):
+    def test_1800_reuses_the_common_archive_and_filedb_parsers(self):
+        from shared.anno_execution import load_generator
+        from shared import anno_file_formats
+        analyzer = load_generator(ROOT / 'anno1800', 'analyze')
+        for name in ('members', 'inflate', 'legacy_fields', 'fields', 'val', 'rda_index', 'read_asset'):
+            with self.subTest(parser=name):
+                self.assertIs(getattr(analyzer, name), getattr(anno_file_formats, name))
+
+    def test_applications_share_window_state_and_language_selection(self):
+        from desktop import app
+        from shared import manage_saves, anno_language, anno_window_state, anno_ui, anno_save_ui
+        self.assertIs(app.apply_theme, anno_ui.apply_theme)
+        self.assertIs(anno_save_ui.apply_common_theme, anno_ui.apply_theme)
+        self.assertIs(app.WindowState, anno_window_state.WindowState)
+        self.assertIs(manage_saves.WindowState, anno_window_state.WindowState)
+        self.assertIs(app.choose_language, anno_language.choose_language)
+        self.assertIs(manage_saves.choose_language, anno_language.choose_language)
+
     def test_shared_python_modules_have_no_game_or_template_copies(self):
         modules = list((ROOT / 'shared').glob('*.py'))
         self.assertGreater(len(modules), 1)

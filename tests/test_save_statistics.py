@@ -8,6 +8,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -336,6 +337,21 @@ class SelectionAndPresentationTests(unittest.TestCase):
         order = ['stats.money', 'stats.population', 'stats.houses', 'stats.ships']
         self.assertEqual(sorted(order, key=page.index), order)
         self.assertEqual(summary.number(-0.4, signed=True), '-0.4')
+
+
+class SummaryCatalogTests(unittest.TestCase):
+    def test_distinct_messages_load_the_catalog_only_once(self):
+        summary._messages.cache_clear()
+        try:
+            with patch.object(Path, 'read_text', return_value='{"first": "One", "second": "Two"}') as read:
+                self.assertEqual(summary.message('first'), 'One')
+                self.assertEqual(summary.message('second'), 'Two')
+                self.assertEqual(summary.message('first'), 'One')
+                with self.assertRaises(KeyError):
+                    summary.message('missing')
+                read.assert_called_once_with(encoding='utf-8')
+        finally:
+            summary._messages.cache_clear()
 
 
 if __name__ == '__main__':

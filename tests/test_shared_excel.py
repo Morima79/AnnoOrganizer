@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 import tempfile
 import unittest
+import warnings
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
@@ -79,6 +80,29 @@ class SharedExcelTests(unittest.TestCase):
                         for link in links:
                             self.assertEqual(link.get('TargetMode'), 'External')
                             self.assertIn('published/map-images/region-', link.get('Target').replace('\\', '/'))
+
+    def test_empty_maps_and_profiles_keep_headers_without_placeholder_records(self):
+        for game in REGIONS:
+            for maps, profiles in ((False, False), (True, False), (False, True)):
+                with self.subTest(game=game, maps=maps, profiles=profiles), tempfile.TemporaryDirectory() as directory:
+                    stage = Path(directory).resolve()
+                    rows = example_rows(stage, REGIONS[game]) if maps else []
+                    ranking = [('Profile', 1, 1000)] if profiles else []
+                    with warnings.catch_warnings():
+                        warnings.simplefilter('error')
+                        write_workbook(game, rows, ['Difficulty'], ['Games', 'Playtime'],
+                                       stage, stage / 'result.xlsx', stage, datetime(2026, 1, 2), '', ranking)
+                    with ZipFile(stage / 'report.xlsx') as package:
+                        self.assertIsNone(package.testzip())
+                        self.assertEqual(cell(package, 2, 'A6')[1], 'Seed')
+                        self.assertEqual(cell(package, 3, 'A5')[1], 'Rang')
+                        for sheet, empty, row in ((2, not maps, 7), (3, not profiles, 6)):
+                            document = ET.fromstring(package.read(f'xl/worksheets/sheet{sheet}.xml'))
+                            if empty:
+                                self.assertIsNone(document.find(f'.//s:row[@r="{row}"]', NS))
+                                self.assertIsNone(document.find('s:tableParts', NS))
+                            else:
+                                self.assertIsNotNone(document.find('s:tableParts', NS))
 
     def test_missing_map_images_fail_for_both_games(self):
         for game in REGIONS:

@@ -5,6 +5,16 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+### English
+
+- Centralize source batch startup and dependencies, remove redundant licence and Git-attribute copies, cache the statistics language catalog once, and support empty map/profile workbooks.
+- Reuse the common Anno 1800 file parsers and share widget styles, window-state and Windows language helpers between both applications.
+
+### Deutsch
+
+- Batch-Start und Abhängigkeiten zentralisieren, überflüssige Lizenz- und Git-Attributkopien entfernen, den Statistik-Sprachkatalog einmal laden und leere Karten-/Profilberichte unterstützen.
+- Gemeinsame Dateiparser in Anno 1800 verwenden sowie Widget-Stile, Fenster- und Windows-Sprachhilfen für beide Programme zusammenführen.
+
 ## [v0.1.28] - 2026-11-30
 
 ### English

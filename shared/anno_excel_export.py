@@ -24,7 +24,7 @@ def write_workbook(game, rows, settings, times, stage, target, output, updated_a
         other = [link for link in row['links'] if link['label'] not in region_names]
         return [by_name.get(name) for name in region_names], other
 
-    extra_count = max(1, *(len(regional_links(row)[1]) for row in rows))
+    extra_count = max(1, max((len(regional_links(row)[1]) for row in rows), default=0))
     headers = ['Seed', 'Variante', 'Spielmodus', *region_names, 'Szenario / weitere Region',
                'Save-Dateien insgesamt', 'Profile', *settings, 'Spielstand für die Kartenbilder', *times]
     extra_start = len(headers)
@@ -67,10 +67,13 @@ def write_workbook(game, rows, settings, times, stage, target, output, updated_a
         sheet.write('A4', 'Blaue Einträge öffnen die PNGs im Ordner map-images.', note)
         sheet.write('A5', 'Zuletzt aktualisiert am: ' + updated_at.strftime('%d.%m.%Y %H:%M') +
                     ' (Schweizer Lokalzeit) · Gesamtspielzeit: ' + total_playtime, note)
-        sheet.add_table(5, 0, 5 + len(rows), len(headers) - 1, {
-            'name':'KartenseedVarianten', 'style':'Table Style Light 9',
-            'columns':[{'header':label, 'header_format':head} for label in headers],
-        })
+        if rows:
+            sheet.add_table(5, 0, 5 + len(rows), len(headers) - 1, {
+                'name':'KartenseedVarianten', 'style':'Table Style Light 9',
+                'columns':[{'header':label, 'header_format':head} for label in headers],
+            })
+        else:
+            sheet.write_row(5, 0, headers, head)
         for row_index, row in enumerate(rows, 6):
             regions, other = regional_links(row)
             values = [*row['identity'], *([None] * (len(region_names) + 1)), *row['settings']]
@@ -113,11 +116,14 @@ def write_workbook(game, rows, settings, times, stage, target, output, updated_a
         ranking.set_row(4, 25)
         ranking.write('A2', 'Spielzeit pro Profil', title)
         ranking.write('A3', 'Jede Partie zählt beim Profil ihres längsten gespeicherten Stands.', note)
-        ranking.add_table(4, 0, 4 + len(profiles), 3, {
-            'name':'Profilspielzeiten', 'style':'Table Style Light 9',
-            'columns':[{'header':label, 'header_format':head}
-                       for label in ('Rang', 'Profil', 'Partien', 'Spielzeit (h:mm:ss)')],
-        })
+        if profiles:
+            ranking.add_table(4, 0, 4 + len(profiles), 3, {
+                'name':'Profilspielzeiten', 'style':'Table Style Light 9',
+                'columns':[{'header':label, 'header_format':head}
+                           for label in ('Rang', 'Profil', 'Partien', 'Spielzeit (h:mm:ss)')],
+            })
+        else:
+            ranking.write_row(4, 0, ('Rang', 'Profil', 'Partien', 'Spielzeit (h:mm:ss)'), head)
         for index, (profile, games, milliseconds) in enumerate(profiles, 1):
             excel_row = index + 4
             ranking.set_row(excel_row, 19)

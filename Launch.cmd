@@ -1,6 +1,13 @@
 @echo off
-setlocal
-cd /d "%~dp0"
+setlocal DisableDelayedExpansion
+set "annoorganizer_root=%~dp0"
+set "annoorganizer_entry=%~dp0launch.py"
+if /i "%ANNOORGANIZER_LAUNCH_GAME%"=="anno117" set "annoorganizer_entry=%~dp0anno117\launch.py"
+if /i "%ANNOORGANIZER_LAUNCH_GAME%"=="anno1800" set "annoorganizer_entry=%~dp0anno1800\launch.py"
+if /i "%ANNOORGANIZER_LAUNCH_GAME%"=="anno1404" set "annoorganizer_entry=%~dp0anno1404\launch.py"
+if defined ANNOORGANIZER_LAUNCH_GAME if "%annoorganizer_entry%"=="%~dp0launch.py" goto failed
+for %%I in ("%annoorganizer_entry%") do set "annoorganizer_workdir=%%~dpI"
+cd /d "%annoorganizer_root%"
 if exist ".venv\Scripts\python.exe" goto check_python
 where py >nul 2>&1
 if errorlevel 1 goto use_python
@@ -21,7 +28,8 @@ echo Installing the required Python packages...
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 goto failed
 :run_tools
-".venv\Scripts\python.exe" launch.py %*
+cd /d "%annoorganizer_workdir%"
+"%annoorganizer_root%.venv\Scripts\python.exe" "%annoorganizer_entry%" %*
 set "annoorganizer_exit=%errorlevel%"
 if "%~1"=="" pause
 exit /b %annoorganizer_exit%

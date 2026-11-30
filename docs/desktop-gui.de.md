@@ -83,7 +83,7 @@ Zunächst PyInstaller im onedir- und --windowed-Modus verwenden und als portable
 
 - [ ] Auf einem frischen unterstützten Windows-System ohne Python lässt sich die Anwendung entpacken und starten.
 - [ ] Pfade aller drei Spiele werden erkannt oder manuell konfiguriert; Einstellungen bleiben bei Neustart und Upgrade erhalten.
-- [ ] Bestehende CLI und eigenständige Spielordner funktionieren weiterhin; Regressionstests bestehen.
+- [ ] Bestehende CLI und gemeinsam genutzte Spielwerkzeuge funktionieren weiterhin; Regressionstests bestehen.
 - [ ] Alle fünf unterstützten Demo-Galerien funktionieren unter den bestehenden Spielressourcen-Voraussetzungen; Demos durchsuchen keine persönlichen Dateien.
 - [ ] Persönliche Karten-/Excel- und unterstützte Stempelausgaben entsprechen bei gleichen Eingaben dem CLI-Verhalten.
 - [ ] Pfade mit Leerzeichen, Unicode und umgeleitetem Dokumente-Ordner funktionieren; ungültige Pfade und gesperrte Excel-Dateien erzeugen verständliche Meldungen.

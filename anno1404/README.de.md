@@ -8,6 +8,8 @@
 
 Dieser Spielordner gehört zu AnnoOrganizer. Die Windows-EXE verwenden oder das vollständige Quellrepository zusammenhalten: Der Spielstarter benötigt die gemeinsame Python-Laufzeit unter `../shared/`. Quelldateien werden ausschliesslich gelesen. Die technische Benennung ist Englisch; Menüs und Protokollmeldungen bleiben Deutsch. Die HTML-Galerien bieten einen DE/EN-Schalter.
 
+Die Quellfassung benötigt das vollständige Repository. Alle `Launch.cmd`-Starter verwenden die zentrale `.venv/` und `requirements.txt` im Hauptordner.
+
 ## Vorschau
 
 Einheitlicher Galerie-Kopfbereich und drei Kartenvarianten aus Anno 1404, Venedig und der History Edition.
@@ -52,9 +54,9 @@ Neue Ausgaben liegen standardmässig in `local-data/` neben dem Starter; überno
 
 - [Einstellungen](../docs/settings.de.md)
 - [Formate und Grenzen](../docs/formats-and-limitations.de.md)
-- [MIT-Lizenz](LICENSE)
+- [MIT-Lizenz](../LICENSE)
 
-Inoffizielles Projekt ohne Verbindung zu Ubisoft. Spiel-Logos sind zur Kennzeichnung enthalten und nicht Teil der MIT-Lizenz des Werkzeugcodes; Spieldatenarchive werden nicht mitgeliefert; Python-Abhängigkeiten stehen in `requirements.txt`.
+Inoffizielles Projekt ohne Verbindung zu Ubisoft. Spiel-Logos sind zur Kennzeichnung enthalten und nicht Teil der MIT-Lizenz des Werkzeugcodes; Spieldatenarchive werden nicht mitgeliefert; Python-Abhängigkeiten stehen in `../requirements.txt`.
 
 Galerien lassen sich oben rechts mit **DE / EN** umschalten, auch in der Grossansicht. Suche, Filter und offene Ansichten bleiben erhalten. Die Sprachwahl wird nach Möglichkeit im Browser gespeichert. Beide Sprachen sind in der HTML-Datei enthalten und funktionieren offline. Eigene Namen, Dateipfade, Beschriftungen in PNGs und Excel-Auswertungen behalten ihre bisherige Sprache.
 
@@ -64,7 +66,7 @@ Die Kartengalerie zeigt pro Partie den neuesten Save mit Bevölkerung, Vermögen
 
 ## Nutzung und Weiterveröffentlichung
 
-Die Verwendung dieser Skripte erfolgt auf eigene Gefahr. Sie werden ohne Gewähr bereitgestellt. Es gilt der Gewährleistungs- und Haftungsausschluss in der [Lizenz](LICENSE).
+Die Verwendung dieser Skripte erfolgt auf eigene Gefahr. Sie werden ohne Gewähr bereitgestellt. Es gilt der Gewährleistungs- und Haftungsausschluss in der [Lizenz](../LICENSE).
 
 Bei einer Weiterveröffentlichung der Skripte, auch in geänderter Form, müssen der Urheberhinweis auf **Morima79** samt Verweis auf das [Original-Repository AnnoOrganizer](https://github.com/Morima79/AnnoOrganizer) und die MIT-Lizenzhinweise erhalten bleiben.
 

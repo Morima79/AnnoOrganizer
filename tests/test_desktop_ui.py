@@ -13,9 +13,10 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from desktop.language import choose_language, resources
+from shared.anno_language import choose_language
+from desktop.language import resources
 from desktop.worker_client import WorkerClient
-from desktop.window_state import visible_bounds, work_areas
+from shared.anno_window_state import visible_bounds, work_areas
 
 
 class LanguageTests(unittest.TestCase):
@@ -23,7 +24,7 @@ class LanguageTests(unittest.TestCase):
         for language in ('de', 'de-DE', 'de-CH', 'de_AT', 'DE-ch'):
             self.assertEqual(choose_language(display_language=language), 'de')
         for language in ('', None, 'fr-CH', 'en-DE', 'it-CH'):
-            with patch('desktop.language.windows_display_language', return_value=''):
+            with patch('shared.anno_language.windows_display_language', return_value=''):
                 self.assertEqual(choose_language(display_language=language), 'en')
         self.assertEqual(choose_language('en', 'de-CH'), 'en')
         self.assertEqual(choose_language('de', 'en-US'), 'de')

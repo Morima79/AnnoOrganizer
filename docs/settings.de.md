@@ -59,7 +59,7 @@ Tatsächliche Berichts-, Stempel-, Log- und Cacheziele dürfen sich nicht mit Ei
 
 ## Einzelne Anno-Version verwenden
 
-Den gewünschten Spielordner einzeln kopieren, eine Python-Umgebung erstellen und dessen `requirements.txt` installieren. Die eigene `settings.json` anpassen und `Launch.cmd` öffnen. Der unabhängige Starter verwendet `--action stamps` beziehungsweise `--action analyze`. Nur der Hauptstarter benötigt zusätzlich `--game`. Der Hauptordner und die anderen Annos sind für den Einzelbetrieb nicht erforderlich.
+Das vollständige Repository behalten. Alle Spielstarter verwenden die gemeinsame Python-Umgebung `.venv/` und `requirements.txt` im Hauptordner. Die eigene `settings.json` anpassen und `Launch.cmd` im gewünschten Spielordner öffnen. Dieser Starter verwendet `--action stamps` beziehungsweise `--action analyze`; nur der Hauptstarter benötigt zusätzlich `--game`. Relative Konfigurationspfade beziehen sich beim jeweiligen Spielstarter weiterhin auf dessen Spielordner.
 
 ## Externe Einstellungen und getrennte Ausgabeordner
 

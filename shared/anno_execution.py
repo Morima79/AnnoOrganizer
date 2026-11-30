@@ -62,7 +62,7 @@ def dependencies():
                if importlib.util.find_spec(name) is None]
     if missing:
         raise ValueError('Python-Pakete fehlen: ' + ', '.join(missing)
-                         + '. Bitte Launch.cmd öffnen oder python -m pip install -r requirements.txt ausführen.')
+                         + '. Bitte Launch.cmd öffnen oder im Hauptordner python -m pip install -r requirements.txt ausführen.')
 
 
 def prepare_execution(settings, project, action, rescan=False):

@@ -13,11 +13,13 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 import webbrowser
 
-from desktop.language import choose_language, resources
+from shared.anno_ui import apply_theme
+from shared.anno_language import choose_language
+from desktop.language import resources
 from desktop.batch import BatchError, prepare_all
 from desktop.settings_store import ConfigDocument, GAMES, ROOT, SettingsConflict, SettingsStore, gui_session, local_app_data
 from desktop.worker_client import WorkerClient
-from desktop.window_state import WindowState
+from shared.anno_window_state import WindowState
 
 
 def source_version():
@@ -83,15 +85,7 @@ class DesktopApp:
         return self.texts[key].format(**values)
 
     def _style(self):
-        style = ttk.Style(self.root)
-        style.theme_use('clam')
-        style.configure('.', font=('Segoe UI', 10), background='#20252d', foreground='#e5e7eb')
-        style.configure('TFrame', background='#20252d')
-        style.configure('TLabel', background='#20252d', foreground='#e5e7eb')
-        style.configure('Title.TLabel', font=('Segoe UI', 21, 'bold'), foreground='#dfb875')
-        style.configure('Muted.TLabel', foreground='#b6bdc8')
-        style.configure('TButton', padding=(10, 6), background='#3c424c')
-        style.map('TButton', background=[('active', '#505966')], foreground=[('disabled', '#89919d')])
+        style = apply_theme(self.root)
         style.configure('TMenubutton', padding=(5, 6), background='#3c424c', foreground='#e5e7eb', arrowcolor='#e5e7eb')
         style.map('TMenubutton', background=[('active', '#505966')], foreground=[('disabled', '#89919d')],
                   arrowcolor=[('disabled', '#89919d')])
@@ -107,8 +101,6 @@ class DesktopApp:
         style.map('Accent.TButton', background=[('active', '#dfb875')])
         style.configure('LanguageSelected.TButton', background='#cba56a', foreground='#171b22')
         style.map('LanguageSelected.TButton', background=[('active', '#dfb875')])
-        style.configure('TEntry', fieldbackground='#181c22', foreground='#e5e7eb',
-                        insertcolor='#ffffff', insertwidth=2, padding=5)
         style.configure('TNotebook', background='#20252d', borderwidth=0)
         style.configure('TNotebook.Tab', background='#3c424c', padding=(14, 7))
         style.map('TNotebook.Tab', background=[('selected', '#cba56a'), ('!selected', '#3c424c')],
@@ -118,11 +110,7 @@ class DesktopApp:
         style.configure('TRadiobutton', background='#20252d', foreground='#e5e7eb')
         style.map('TRadiobutton', background=[('disabled', '#20252d')],
                   foreground=[('disabled', '#89919d')])
-        style.configure('TCheckbutton', background='#20252d', foreground='#e5e7eb')
-        style.map('TCheckbutton', background=[('active', '#20252d'), ('disabled', '#20252d')],
-                  foreground=[('disabled', '#89919d')])
         style.configure('Horizontal.TProgressbar', troughcolor='#181c22', background='#cba56a')
-        self.root.configure(background='#20252d')
 
     def _load(self, game, config=None):
         self.game = game
