@@ -176,7 +176,8 @@ class GalleryImageCleanupTests(unittest.TestCase):
                 (stage / 'map-gallery.html').write_text(
                     '<a href="map-images/new.png" data-owned-src="map-images/cached.png">Map</a>',
                     encoding='utf-8')
-                args = (stage, output, output / 'report.xlsx') if game == 'anno1800' else (stage, output)
+                workbook = root / 'separate-workbooks/custom.xlsx'
+                args = (stage, output, workbook) if game == 'anno1800' else (stage, output)
                 with patch.dict(module.output_cache_directory.__globals__,
                                 user_cache_directory=lambda game: root / 'appdata' / game):
                     cache = module.output_cache_directory(game, 'reports', output)
@@ -185,7 +186,10 @@ class GalleryImageCleanupTests(unittest.TestCase):
                 self.assertTrue(all(not (output / name).exists() for name in legacy_names))
                 for name in legacy_names[:-1]:
                     self.assertEqual((cache / name).read_text(), '{}')
-                self.assertEqual({p.suffix for p in output.iterdir() if p.is_file()}, {'.html', '.xlsx'})
+                self.assertEqual({p.suffix for p in output.iterdir() if p.is_file()},
+                                 {'.html'} if game == 'anno1800' else {'.html', '.xlsx'})
+                if game == 'anno1800':
+                    self.assertEqual(workbook.read_text(encoding='utf-8'), '{}')
                 self.assertEqual({p.name for p in (output / 'map-images').iterdir()},
                                  {'new.png', 'cached.png'})
                 self.assertFalse((output / 'backups').exists())
@@ -198,18 +202,20 @@ class GalleryImageCleanupTests(unittest.TestCase):
                 module = load(game, 'build_stamp_gallery')
                 output = Path(directory)
                 module.CONFIG = SimpleNamespace(stamp_output=output)
-                module.OUT = output
+                module.OUT = output / 'library'
+                module.OUT.mkdir()
                 for name in ('old.png', 'old.jpg', 'live.png', 'live.jpg', 'user.png'):
-                    (output / name).write_bytes(b'image')
+                    (module.OUT / name).write_bytes(b'image')
                 backup = output / 'backups/gallery/existing.png'
                 backup.parent.mkdir(parents=True)
                 backup.write_bytes(b'backup')
-                old = [{'png': 'old.png', 'thumb': 'old.jpg'}, {'png': 'live.png', 'thumb': 'live.jpg'}]
-                module.remove_obsolete(old, old[1:])
-                self.assertFalse((output / 'old.png').exists())
-                self.assertFalse((output / 'old.jpg').exists())
+                old = [{'png': 'library/old.png', 'thumb': 'library/old.jpg'},
+                       {'png': 'library/live.png', 'thumb': 'library/live.jpg'}]
+                self.assertEqual(module.remove_obsolete(old, old[1:], module.OUT), 2)
+                self.assertFalse((module.OUT / 'old.png').exists())
+                self.assertFalse((module.OUT / 'old.jpg').exists())
                 for name in ('live.png', 'live.jpg', 'user.png'):
-                    self.assertTrue((output / name).exists())
+                    self.assertTrue((module.OUT / name).exists())
                 self.assertEqual(list(backup.parent.iterdir()), [backup])
 
 

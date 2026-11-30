@@ -216,6 +216,20 @@ def cached_report_file(game, output, name):
     return target if target.is_file() else Path(output) / name
 
 
+def publish_map_report(game, stage, output, workbook, *, workbook_source=None):
+    """Publish map outputs together, preserving a separately configured workbook."""
+    workbook.parent.mkdir(parents=True, exist_ok=True)
+    images = output / 'map-images'
+    images.mkdir(exist_ok=True)
+    for target in (workbook, *(output / name for name in ('map-gallery.html', *REPORT_CACHE_FILES[game]))):
+        if target.exists() and not target.is_file():
+            raise ValueError(f'Ausgabeziel ist keine Datei: {target}')
+    pairs = [(source, images / source.name) for source in (stage / 'map-images').glob('*.png')]
+    pairs.append((stage / (workbook_source or workbook.name), workbook))
+    pairs.append((stage / 'map-gallery.html', output / 'map-gallery.html'))
+    publish_report_files(game, stage, output, pairs)
+
+
 def publish_report_files(game, stage, output, pairs):
     """Publish deliverables and internal state together, then remove legacy state."""
     cache = output_cache_directory(game, 'reports', output)

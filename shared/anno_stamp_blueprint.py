@@ -1,7 +1,18 @@
+"""Draw stamp blueprints with explicit game-specific colours and labels."""
+from pathlib import Path
+import hashlib
 from PIL import Image,ImageDraw,ImageFont
 import math,collections
 
-def render(entry,path,assets,texts):
+def renderer_signature():
+    """Invalidate stamp image caches whenever the common renderer changes."""
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
+def render(game,entry,path,assets,texts):
+    if game not in ('anno117', 'anno1800'):
+        raise ValueError('Unknown stamp game: ' + str(game))
+    is_1800 = game == 'anno1800'
     data=entry['data'];buildings=data['buildings'];polys=data['polygons'];edges=data['edges'];reserve=data['reserve']
     points=[pt for b in buildings for pt in b['points']]
     for p in polys:
@@ -42,19 +53,19 @@ def render(entry,path,assets,texts):
         a=assets.get(e['guid']);typ=a.findtext('Template','') if a is not None else ''
         name=label(e['guid']) if a is not None else ''
         road=typ=='Street'
-        color=('#bdab91' if 'stein' in name.lower() or 'pflaster' in name.lower() else '#cfb68f') if road else ('#35603b' if typ=='Hedge' else '#666f77' if typ=='Railway' else '#799fac')
-        draw.line((*xy(*e['PosMin']),*xy(*e['PosMax'])),fill=color,width=max(1,round(scale if road else scale*.25)))
+        color=('#bdab91' if 'stein' in name.lower() or 'pflaster' in name.lower() else '#cfb68f') if road else ('#35603b' if typ=='Hedge' else '#666f77' if is_1800 and typ=='Railway' else '#799fac')
+        draw.line((*xy(*e['PosMin']),*xy(*e['PosMax'])),fill=color,width=max(1,round(scale if road else scale*(.25 if is_1800 else .22))))
     def bcolor(g):
         a=assets[g];typ=a.findtext('Template','');n=a.findtext('Values/Standard/Name','')
         if typ in ['OrnamentalBuilding','Hedge']:return '#4d773f'
-        if typ=='Farmfield':return '#d4bc7f'
+        if is_1800 and typ=='Farmfield':return '#d4bc7f'
         if 'Module' in typ:return '#c5b995'
         if 'Residence' in typ:return '#d6c99c'
         if any(k in typ for k in ['Institution','PublicService','Warehouse','GuestHouse','Governor'] ) or 'Warehouse' in n:return '#8aa8ba'
         return '#b47d59'
     for b in buildings:
         g=b['guid'];shape=[xy(*p) for p in b['points']];draw.polygon(shape,fill=bcolor(g),outline='#494b3b')
-        if assets[g].findtext('Template') in ['OrnamentalBuilding','Hedge','Farmfield']:continue
+        if assets[g].findtext('Template') in (['OrnamentalBuilding','Hedge','Farmfield'] if is_1800 else ['OrnamentalBuilding','Hedge']):continue
         width=(max(x for x,y in b['points'])-min(x for x,y in b['points']))*scale
         height=(max(y for x,y in b['points'])-min(y for x,y in b['points']))*scale
         if width<12 or height<11:continue

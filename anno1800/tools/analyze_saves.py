@@ -15,7 +15,7 @@ from shared.anno_file_formats import members, inflate, legacy_fields, fields, va
 from shared.anno_settings import settings_for, protect_output, output_cache_directory
 from shared.anno_execution import checkpoint, report_progress
 from shared.anno_output_lock import reserve_paths
-from shared.anno_output_transaction import temporary_directory, cached_report_file, publish_report_files, MapImageNames
+from shared.anno_output_transaction import temporary_directory, cached_report_file, publish_map_report, MapImageNames
 import shared.anno_game_settings as game_labels
 from shared.anno_map_catalog import render_card, render_catalog_page
 from shared.anno_map_markers import special_island_data, draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
@@ -756,17 +756,7 @@ def write_excel(rows, stage, workbook, output, updated_at, total_playtime, profi
 
 def publish(stage, output, workbook):
     checkpoint()
-    workbook.parent.mkdir(parents=True, exist_ok=True)
-    images = output / 'map-images'
-    images.mkdir(exist_ok=True)
-    for name in ('map-gallery.html', 'anno-scan.json', 'anno-maps.jsonl'):
-        if (output / name).exists() and not (output / name).is_file():
-            raise ValueError(f'Ausgabeziel ist keine Datei: {output/name}')
-    pairs = [(image, images / image.name) for image in (stage / 'map-images').glob('*.png')
-             if not (images / image.name).is_file() or image.read_bytes() != (images / image.name).read_bytes()]
-    pairs.append((stage / 'report.xlsx', workbook))
-    pairs.append((stage / 'map-gallery.html', output / 'map-gallery.html'))
-    publish_report_files('anno1800', stage, output, pairs)
+    publish_map_report('anno1800', stage, output, workbook, workbook_source='report.xlsx')
 
 
 def configure(settings):

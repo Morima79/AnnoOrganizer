@@ -15,6 +15,16 @@ GAMES = ('anno117', 'anno1800', 'anno1404')
 
 
 class SharedRuntimeTests(unittest.TestCase):
+    def test_stamp_exporters_use_common_drawing_paths_and_cleanup(self):
+        from shared.anno_execution import load_generator
+        from shared import anno_stamp_blueprint, anno_stamp_export
+        for game in ('anno117', 'anno1800'):
+            module = load_generator(ROOT / game, 'stamps')
+            self.assertIs(module.render, anno_stamp_blueprint.render)
+            self.assertIs(module.renderer_signature, anno_stamp_blueprint.renderer_signature)
+            self.assertIs(module.stamp_paths, anno_stamp_export.stamp_paths)
+            self.assertIs(module.remove_obsolete, anno_stamp_export.remove_obsolete)
+
     def test_1800_reuses_the_common_archive_and_filedb_parsers(self):
         from shared.anno_execution import load_generator
         from shared import anno_file_formats

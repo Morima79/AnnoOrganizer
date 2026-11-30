@@ -7,13 +7,14 @@ from shared.anno_execution import checkpoint, report_progress
 from shared.anno_output_lock import output_paths, reserve_paths
 from shared.anno_output_transaction import stamp_transaction, stamp_metadata, stamp_thumbnail
 from shared.anno_stamp_catalog import write_gallery as write_stamp_gallery
+from shared.anno_stamp_export import stamp_paths, remove_obsolete
+from shared.anno_stamp_blueprint import render, renderer_signature
 CONFIG = None
 
 import json,struct as st,collections,math,re,hashlib,copy
 import xml.etree.ElementTree as ET
 from PIL import Image
 from shared.anno_file_formats import inflate,rda_index,read_asset
-from anno1800.tools.anno_stamp_blueprint import render
 from anno1800.tools.anno_resident_files import index_resident,read_resident
 from anno1800.tools.anno_stamp_technology import analyze_technology
 HERE=Path(__file__).resolve().parent
@@ -232,29 +233,12 @@ def build_shapes(entries,assets,index,changed):
             b['points']=[(b['pos'][0]+x*c-y*s,b['pos'][1]+x*s+y*c) for x,y in pts]
     return dict(unresolved)
 
-def remove_obsolete(old,current):
-    live={r[k] for r in current for k in ['png','thumb']}
-    for row in old:
-        for key in ['png','thumb']:
-            relative=row[key]
-            if relative in live:continue
-            source=((CONFIG.stamp_output)/relative).resolve()
-            assert source.is_relative_to(OUT.resolve())
-            if source.is_file():source.unlink()
 
 def configure(settings):
-    """Bind one explicit configuration within this game worker process."""
+    """Bind validated paths within this game worker process."""
     global CONFIG, ROOT, GAME, LIB, OUT, CACHE
-    if settings.game != 'anno1800':
-        raise ValueError('Die Einstellungsdatei gehört nicht zu anno1800.')
-    checkpoint()
-    settings.validate('stamps')
+    ROOT, GAME, LIB, OUT, CACHE = stamp_paths(settings, 'anno1800')
     CONFIG = settings
-    ROOT = settings.output
-    GAME = settings.path('game_data')
-    LIB = settings.path('stamps')
-    OUT = settings.stamp_output / 'library'
-    CACHE = settings.stamp_cache
 
 
 def run(settings, *, rescan=False):
@@ -314,7 +298,7 @@ def _generate(*, settings=None):
         identity=a.findtext('Values/Standard/ID','')+' '+a.findtext('Values/Standard/Name','')
         for kind,n in re.findall(r'(c?dlc)0*(\d+)',identity,re.I):packnames.setdefault(kind.lower()+str(int(n)).zfill(2),labels[g])
     inventoryfile=stamp_metadata(CONFIG, 'inventory.json');old=json.loads(inventoryfile.read_text(encoding='utf-8')) if inventoryfile.exists() else [];by_path={e['png']:e for e in old}
-    renderhash=sha(Path(__file__))+sha(Path(__file__).with_name('anno_stamp_blueprint.py'));manifest=[];thumbs=OUT/'_thumbnails';thumbs.mkdir(exist_ok=True);used=set();rendered=0
+    renderhash=sha(Path(__file__))+renderer_signature();manifest=[];thumbs=OUT/'_thumbnails';thumbs.mkdir(exist_ok=True);used=set();rendered=0
     report_progress('stamps', 0, len(entries))
     for i,e in enumerate(entries):
         checkpoint()
@@ -335,7 +319,7 @@ def _generate(*, settings=None):
         rel=path.relative_to((CONFIG.stamp_output)).as_posix();fingerprint=hashlib.sha256((e['stamp_hash']+renderhash+json.dumps(signature)).encode()).hexdigest();previous=by_path.get(rel)
         if previous and previous.get('fingerprint')==fingerprint and path.exists() and previous.get('png_hash')==sha(path):meta={k:previous[k] for k in ['width','height','buildings','reserve']}
         else:
-            meta=render(e,path,simple,texts);rendered+=1
+            meta=render('anno1800',e,path,simple,texts);rendered+=1
             if e['unknown_shapes']:
                 from PIL import ImageDraw,ImageFont
                 with Image.open(path) as im:
@@ -350,7 +334,7 @@ def _generate(*, settings=None):
     report_progress('reports')
     assert {p:sha(p) for p in LIB.rglob('*') if p.is_file()}==snapshot,'Stempelbibliothek wurde waehrend des Lesens geaendert.'
     checkpoint()
-    remove_obsolete(old,manifest);write_gallery(manifest)
+    remove_obsolete(old,manifest,OUT);write_gallery(manifest)
     inventoryfile.write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
     (CACHE/'source-checksums.json').write_text(json.dumps({str(p.relative_to(LIB)):v for p,v in snapshot.items()},ensure_ascii=False,indent=2),encoding='utf-8')
     for p in used:

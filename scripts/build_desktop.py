@@ -33,8 +33,7 @@ def payload_files(root, tracked):
             allowed |= len(parts) == 3 and parts[1] == 'tools' and path.suffix in ('.py', '.json')
             allowed |= len(parts) >= 3 and parts[1] == 'demo'
             allowed |= (len(parts) == 4 and parts[1:3] == ('docs', 'images')
-                        and (path.name == 'game-logo.png'
-                             or re.fullmatch(r'(?:map|stamp)-gallery(?:-en)?\.jpg', path.name) is not None))
+                        and path.name == 'game-logo.png')
             allowed |= len(parts) == 2 and parts[1] == 'settings.example.json'
         if not allowed:
             continue

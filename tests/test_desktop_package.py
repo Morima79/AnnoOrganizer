@@ -50,6 +50,9 @@ class DesktopPackageTests(unittest.TestCase):
                          'game_settings.json', 'locales/de.json', 'locales/en.json'):
             self.assertIn('templates/' + resource, names)
         for game in ('anno117', 'anno1800', 'anno1404'):
+            self.assertIn(game + '/docs/images/game-logo.png', names)
+            self.assertFalse(any(name.startswith(game + '/docs/images/') and name.endswith('.jpg')
+                                 for name in names))
             obsolete = [game + suffix for suffix in (
                 '/tools/gallery_templates/map_gallery.html',
                 '/tools/assets/annoorganizer.ico', '/docs/save-manager-guide.html',

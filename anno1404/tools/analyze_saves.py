@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from shared.anno_settings import settings_for, protect_output, output_cache_directory
 from shared.anno_execution import checkpoint, report_progress
 from shared.anno_output_lock import reserve_paths
-from shared.anno_output_transaction import temporary_directory, cached_report_file, publish_report_files, MapImageNames
+from shared.anno_output_transaction import temporary_directory, cached_report_file, publish_map_report, MapImageNames
 import shared.anno_game_settings as game_labels
 from shared.anno_map_catalog import render_grid_page
 from shared.anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
@@ -634,12 +634,7 @@ def write_excel(stage, payload):
 
 def publish(stage, output):
     checkpoint()
-    images = output / 'map-images'
-    images.mkdir(exist_ok=True)
-    pairs = [(source, images / source.name) for source in (stage / 'map-images').glob('*.png')]
-    pairs.extend((stage / name, output / name) for name in
-                 (XLSX, HTML))
-    publish_report_files('anno1404', stage, output, pairs)
+    publish_map_report('anno1404', stage, output, output / XLSX)
 
 
 def configure(settings):

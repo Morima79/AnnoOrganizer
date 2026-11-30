@@ -5,6 +5,18 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+### English
+
+- Share stamp PNG drawing, worker path validation and generated-image cleanup between Anno 117 and 1800 while preserving game-specific rendering and including shared renderer changes in cache fingerprints.
+- Share map report publication across all three games, retaining Anno 1800's configurable workbook destination and transactional recovery.
+- Omit README gallery screenshots from the Organizer EXE package; retain runtime game logos.
+
+### Deutsch
+
+- Stempel-PNG-Zeichnung, Pfadprüfung und Bereinigung erzeugter Bilder für Anno 117 und 1800 gemeinsam verwenden; spielbezogene Darstellung erhalten und Änderungen am gemeinsamen Renderer in den Cache-Prüfwert aufnehmen.
+- Kartenberichte aller drei Spiele gemeinsam übernehmen und das einstellbare Excel-Ziel von Anno 1800 sowie die Wiederherstellung bei Fehlern erhalten.
+- README-Galerie-Screenshots aus dem Organizer-EXE-Paket entfernen; benötigte Spiellogos bleiben enthalten.
+
 ## [v0.1.29] - 2026-11-30
 
 ### English

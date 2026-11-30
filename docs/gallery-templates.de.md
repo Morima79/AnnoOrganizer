@@ -26,6 +26,8 @@ Beide Stempelgalerien verwenden gemeinsam `shared/anno_stamp_catalog.py`, `templ
 
 Beide Stempel-Header zeigen die ungefilterte Gesamtzahl der exportierten Stempel und die Anzahl Regionen, aus denen diese Stempel stammen. Der gemeinsame Renderer ermittelt die Zahlen aus den Karten; gemeinsame `stamp-totals`-Stile geben jeder Anzeige genau einen Rahmen. Übersetzungsfelder erhalten keine eigenen Rahmen.
 
+Stempel-PNGs verwenden für beide Spiele `shared/anno_stamp_blueprint.py`. Die explizite Spielkennung erhält die Bahn- und Feldfarben sowie Feldbeschriftungen von Anno 1800 und die jeweiligen Linienbreiten. Der Quell-Prüfwert des gemeinsamen Renderers gehört zu beiden Bildcache-Fingerprints. `shared/anno_stamp_export.py` prüft die Pfade der Stempelverarbeitung und entfernt veraltete registrierte Bilder nur innerhalb der erzeugten Bibliothek; Backups und fremde Dateien bleiben erhalten. Alle drei Kartenexporter verwenden `publish_map_report` in `shared/anno_output_transaction.py`; Anno 1800 behält sein separat einstellbares Excel-Ziel. Desktop-Pakete enthalten die Spiellogos, aber keine nur für die READMEs benötigten Galerie-Screenshots.
+
 ## Inselgrafiken
 
 Die Bildköpfe aller drei Spiele zeigen `Titel - Seed - Save-Dateiname` mit der tatsächlichen Geometriequelle, auch bei Rückgriff auf einen älteren Save. Lange Titel werden passend verkleinert; Besitzvarianten verwenden denselben Bildkopf. Eigene Firmenfarben in Anno 1800 gelten nur bei aktiviertem optionalem Save-Wert. Inaktive Null-Platzhalter erhalten die Profilstandardfarben; eine aktiv gewählte Farb-ID null bleibt gültig.
