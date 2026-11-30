@@ -5,6 +5,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+## [v0.1.29] - 2026-11-30
+
 ### English
 
 - Centralize stamp cards, filters, search and viewer controls; share map catalogue behavior and profile-ranking markup across all three games while retaining game-specific filters and layouts.
