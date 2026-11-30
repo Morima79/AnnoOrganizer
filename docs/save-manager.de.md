@@ -1,12 +1,12 @@
 # Anno – Spielstände verwalten (Testversion)
 
-**[Bebilderte Einsteigeranleitung](save-manager-guide.html?lang=de)** · [Online öffnen](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de)
+**[Bebilderte Website-Anleitung](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de)**
 
 Eigenständige Windows-Anwendung für Anno 117 und Anno 1800 zum Kopieren und Verschieben einzelner Spielstände, Umbenennen vollständiger Profilordner und optionalen Ändern des Prätor- oder Spielernamens. Anno-117-Saves verwenden `.a8s`, Anno-1800-Saves `.a7s`. Python und eine Spielinstallation sind zum Starten der EXE nicht erforderlich. Den vollständigen Programmordner einschliesslich `_internal/` behalten. Dieses Werkzeug gehört zu [AnnoOrganizer von Morima79](https://github.com/Morima79/AnnoOrganizer), MIT-Lizenz; Verwendung auf eigene Gefahr.
 
 ## Sprache
 
-Über **Anleitung** oben im Fenster öffnest du die mitgelieferte Anleitung in der gewählten Sprache, auch ohne Internet. Fehlt die lokale Datei, wird wie beim Organizer die Online-Anleitung verwendet.
+Über **Anleitung** oben im Fenster öffnest du die Website-Anleitung in der gewählten Sprache. Zum Lesen der Anleitung wird wie beim Organizer eine Internetverbindung benötigt.
 
 Versionen ab v0.1.22 bieten oben rechts **DE / EN** wie der Organizer. Beim ersten Start bestimmt die Windows-Anzeigesprache die Auswahl (Deutsch bei deutscher Anzeigesprache, sonst Englisch). Die gespeicherte Sprachwahl hat danach Vorrang. Beschriftungen, Auswahldialoge, Bestätigungen und Anwendungsmeldungen wechseln gemeinsam; eigene Namen, Pfade und gelesene Save-Werte bleiben erhalten. Die Umschaltung erhält Auswahl und Eingaben und ist während einer Bearbeitung gesperrt. Windows-eigene Dateidialog-Schaltflächen und Systemfehler folgen weiterhin der Windows-Sprache. Die veröffentlichten Pakete bis v0.1.21 haben noch die deutsche Oberfläche.
 
@@ -130,7 +130,7 @@ Am 28. November 2026 wurden folgende Schritte mit getrennten Kopien eines frühe
 
 ## Gemeinsame Quellen
 
-Die kanonischen Module liegen unter `shared/`. Anleitungen und deren Quellen liegen unter `docs/`, das Symbol unter `desktop/assets/annoorganizer.ico`. `python scripts/sync_gallery_templates.py` erzeugt die Online-/Offline-Anleitungen und kopiert Anleitungsbilder in die Website; `--check` prüft diese Ausgaben ohne Schreibzugriffe. Beide Spiele und der Windows-Build verwenden die zentralen Ressourcen direkt.
+Die kanonischen Module liegen unter `shared/`. Anleitungen und deren Quellen liegen unter `docs/`, das Symbol unter `desktop/assets/annoorganizer.ico`. `python scripts/sync_gallery_templates.py` erzeugt die Website-Anleitungen und kopiert Anleitungsbilder in die Website; `--check` prüft diese Ausgaben ohne Schreibzugriffe. Beide Spiele und der Windows-Build verwenden die zentralen Ressourcen direkt.
 
 ## Ergänzende lokale Prüfung für Anno 1800
 

@@ -8,7 +8,7 @@
 
 On the [download page](https://github.com/Morima79/AnnoOrganizer/releases/latest), download the file with **windows-x64.zip** in its name. In File Explorer, right-click the ZIP file and choose **Extract All…**. Open the extracted folder and double-click **AnnoOrganizer.exe**.
 
-Keep the whole application folder together. You do not need Python or another installation. Use **DE** and **EN** at the top right to choose your language. **User guide** on the left opens this help at any time, even without an internet connection.
+Keep the whole application folder together. You do not need Python or another installation. Use **DE** and **EN** at the top right to choose your language. **User guide** on the left opens this guide on the website in the selected language. An internet connection is required to view the guide.
 
 ## 2. Try the demo first
 

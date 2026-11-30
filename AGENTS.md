@@ -307,9 +307,9 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
   Auftrag nur «neuen Release erstellen» lautet. Alle fünf Demo-Galerien samt
   Startseite mit dem aktuellen Funktionsstand abgleichen; bei geänderten Inhalten
   die freigegebenen Demo-Eingaben erneut exportieren. READMEs, Fachanleitungen,
-  Galeriehinweise sowie Online- und Offline-Anleitungen in beiden vorhandenen
+  Galeriehinweise sowie Website-Anleitungen in beiden vorhandenen
   Sprachfassungen auf veraltete oder widersprüchliche Aussagen prüfen und korrigieren.
-  Online-/Offline-Anleitungen und Demo-Seiten aus zentralen Quellen erzeugen:
+  Website-Anleitungen und Demo-Seiten aus zentralen Quellen erzeugen:
   `scripts/sync_gallery_templates.py --refresh-site`, danach dasselbe Skript mit
   `--check` und anschliessend
   `scripts/validate_site.py` ausführen. Auch die sichtbaren HTML-Fallback-Texte prüfen.
@@ -383,7 +383,7 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
   lokalen Ordner nicht selbst; keine automatische Hintergrundaktualisierung behaupten.
 - Das veröffentlichte Windows-ZIP samt SHA-256-Datei herunterladen. In einem eigenen
   geprüften temporären Ordner ausserhalb OneDrive bereitstellen, Prüfsumme,
-  ZIP-Integrität, `BUILD.json` (Version, Commit, Ressourcen) und Offline-Anleitung
+  ZIP-Integrität, `BUILD.json` (Version, Commit, Ressourcen) und README mit Website-Anleitungslink
   prüfen. Den vorhandenen portablen Smoke-Test mit isolierten Testdaten ausführen.
 - Erst das geprüfte vollständige Programmpaket in den festen Ordner übernehmen,
   einschliesslich `_internal/`, Lizenz und Begleitdateien; keine alten und neuen

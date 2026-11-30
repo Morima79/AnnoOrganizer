@@ -24,11 +24,11 @@ def payload_files(root, tracked):
     for name in tracked:
         path = Path(name)
         parts = path.parts
-        allowed = name in ('LICENSE', 'CHANGELOG.md', 'README.md', 'README.de.md')
+        allowed = name in ('LICENSE', 'CHANGELOG.md')
         allowed |= len(parts) >= 2 and parts[0] == 'desktop' and path.suffix in ('.py', '.json', '.ico')
         allowed |= len(parts) == 2 and parts[0] == 'shared' and path.suffix == '.py'
-        allowed |= len(parts) >= 2 and parts[0] == 'templates' and path.suffix in ('.json', '.html', '.js', '.css')
-        allowed |= len(parts) >= 2 and parts[0] == 'docs' and path.suffix in ('.md', '.html', '.png', '.jpg', '.svg')
+        allowed |= (len(parts) >= 2 and parts[0] == 'templates' and path.suffix in ('.json', '.html', '.js', '.css')
+                    and path.name not in ('user_guide.html', 'user_guide.js', 'demo_index.html'))
         if parts and parts[0] in GAMES:
             allowed |= len(parts) == 3 and parts[1] == 'tools' and path.suffix in ('.py', '.json', '.html', '.js', '.css')
             allowed |= len(parts) >= 3 and parts[1] == 'demo'

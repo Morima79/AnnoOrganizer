@@ -1,4 +1,4 @@
-"""Render the illustrated Markdown guides as one portable bilingual HTML page."""
+"""Render the illustrated Markdown guides as a bilingual website page."""
 from html import escape, unescape
 from pathlib import Path
 import re
@@ -7,13 +7,13 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def guide_content(language, *, online=False, save_manager=False):
+def guide_content(language, *, save_manager=False):
     """Support the small, explicit Markdown subset used by our beginner guides."""
     stem = 'save-manager-guide' if save_manager else 'desktop'
     source = ROOT / 'docs' / (stem + ('.de' if language == 'de' else '') + '.md')
 
     def href(target):
-        if online and not urlsplit(target).scheme and not target.startswith(('images/', '#')):
+        if not urlsplit(target).scheme and not target.startswith(('images/', '#')):
             relative = (source.parent / target).resolve().relative_to(ROOT).as_posix()
             return 'https://github.com/Morima79/AnnoOrganizer/blob/main/' + relative
         return target
@@ -61,14 +61,14 @@ def guide_content(language, *, online=False, save_manager=False):
     return '\n'.join(result)
 
 
-def render_user_guide(render_page, *, online=False, save_manager=False):
+def render_user_guide(render_page, *, save_manager=False):
     sections = '\n'.join('<article class="guide-content" lang="' + language + '" data-guide-language="'
                          + language + '"' + (' hidden' if language == 'en' else '') + '>\n'
-                         + guide_content(language, online=online, save_manager=save_manager) + '\n</article>' for language in ('de', 'en'))
+                         + guide_content(language, save_manager=save_manager) + '\n</article>' for language in ('de', 'en'))
     return render_page('user_guide.html', {
         'GUIDE_CONTENT': sections,
         'GUIDE_RUNTIME': (ROOT / 'templates/user_guide.js').read_text(encoding='utf-8'),
-        'HOME_URL': '../' if online else 'https://morima79.github.io/AnnoOrganizer/',
+        'HOME_URL': '../',
         'GUIDE_PREFIX': 'saveGuide' if save_manager else 'guide',
         'GUIDE_TITLE': 'ANNO - Save Manager · Erste Schritte' if save_manager else 'ANNO - Organizer · Erste Schritte',
         'GUIDE_DESCRIPTION': ('Die bebilderte Einsteigeranleitung für ANNO - Save Manager: Saves verschieben, '

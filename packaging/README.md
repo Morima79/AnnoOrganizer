@@ -2,7 +2,9 @@
 
 [English](README.md) · [Deutsch](README.de.md)
 
-**Start here: [Step-by-step guide with pictures](_internal/docs/user-guide.html?lang=en).**
+**Start here: [Step-by-step guide with pictures](https://morima79.github.io/AnnoOrganizer/guide/?lang=en).**
+
+The **User guide** button opens the website in the selected language; an internet connection is required to view the guide.
 
 Extract the entire ZIP, then open **AnnoOrganizer.exe**. Keep `_internal/` beside the executable. No Python installation, installer, runtime pip or administrator access is required. Anno 117 and 1800 still require their installed game resources; the Anno 1404 demo needs no game installation.
 
@@ -20,6 +22,6 @@ The interface uses German for a German Windows display language, English otherwi
 
 This package is unsigned. Windows may show a SmartScreen reputation warning. Check the source and published SHA-256 checksum; signing is evaluated separately. No automatic updates are installed.
 
-[Illustrated beginner guide](_internal/docs/user-guide.html?lang=en) · [MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.txt)
+[Illustrated beginner guide](https://morima79.github.io/AnnoOrganizer/guide/?lang=en) · [MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.txt)
 
 Unofficial project by **Morima79**, unaffiliated with Ubisoft. Use at your own risk without warranty under the MIT license. Preserve author attribution and the [original repository](https://github.com/Morima79/AnnoOrganizer) when redistributing. The build identity and resource hashes are recorded in `BUILD.json`.

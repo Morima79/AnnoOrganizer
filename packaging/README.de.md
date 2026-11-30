@@ -2,7 +2,9 @@
 
 [English](README.md) · [Deutsch](README.de.md)
 
-**Zum Einstieg: [Schritt für Schritt mit Bildern](_internal/docs/user-guide.html?lang=de).**
+**Zum Einstieg: [Schritt für Schritt mit Bildern](https://morima79.github.io/AnnoOrganizer/guide/?lang=de).**
+
+**Anleitung** öffnet die Website in der gewählten Sprache; zum Lesen der Anleitung wird eine Internetverbindung benötigt.
 
 Das ganze ZIP entpacken und **AnnoOrganizer.exe** öffnen. `_internal/` muss neben der EXE bleiben. Keine Python-Installation, kein Installer, kein pip zur Laufzeit und keine Administratorrechte erforderlich. Anno 117 und 1800 benötigen weiterhin ihre installierten Spielressourcen; die Anno-1404-Demo braucht keine Spielinstallation.
 
@@ -20,6 +22,6 @@ Bei deutscher Windows-Anzeigesprache startet die Oberfläche auf Deutsch, sonst 
 
 Dieses Paket ist nicht signiert. Windows kann eine SmartScreen-Reputationswarnung anzeigen. Herkunft und veröffentlichte SHA-256-Prüfsumme prüfen; Signierung wird separat bewertet. Es werden keine automatischen Updates installiert.
 
-[Bebilderte Einsteigeranleitung](_internal/docs/user-guide.html?lang=de) · [MIT-Lizenz](LICENSE) · [Drittanbieter-Hinweise](THIRD-PARTY-NOTICES.txt)
+[Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/guide/?lang=de) · [MIT-Lizenz](LICENSE) · [Drittanbieter-Hinweise](THIRD-PARTY-NOTICES.txt)
 
 Inoffizielles Projekt von **Morima79**, ohne Verbindung zu Ubisoft. Nutzung auf eigene Gefahr ohne Gewähr gemäss MIT-Lizenz. Bei Weiterveröffentlichung Urheberhinweis und [Original-Repository](https://github.com/Morima79/AnnoOrganizer) erhalten. Build-Identität und Ressourcen-Prüfsummen stehen in `BUILD.json`.

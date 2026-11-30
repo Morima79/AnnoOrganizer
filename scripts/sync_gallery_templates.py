@@ -1,4 +1,4 @@
-"""Generate and verify central offline guides and public website resources."""
+"""Generate and verify public website guides and resources."""
 import argparse
 import importlib.util
 from pathlib import Path
@@ -13,8 +13,8 @@ guide_spec = importlib.util.spec_from_file_location('guide_renderer', ROOT / 'sc
 guide_renderer = importlib.util.module_from_spec(guide_spec)
 guide_spec.loader.exec_module(guide_renderer)
 render_user_guide = guide_renderer.render_user_guide
-GUIDES = ((False, 'guide', 'user-guide', 'user-guide-117-*.jpg'),
-          (True, 'save-manager-guide', 'save-manager-guide', 'save-manager-*.jpg'))
+GUIDES = ((False, 'guide', 'user-guide-117-*.jpg'),
+          (True, 'save-manager-guide', 'save-manager-*.jpg'))
 
 
 def render_page(name, extra=None):
@@ -41,10 +41,9 @@ def sync(check=False):
     mismatches = []
     pages = [(ROOT / 'site/index.html', render_landing_page())]
     images = []
-    for save_manager, online_folder, offline_stem, pattern in GUIDES:
-        for target, online in ((ROOT / 'site' / online_folder / 'index.html', True),
-                               (ROOT / 'docs' / (offline_stem + '.html'), False)):
-            pages.append((target, render_user_guide(render_page, online=online, save_manager=save_manager)))
+    for save_manager, online_folder, pattern in GUIDES:
+        target = ROOT / 'site' / online_folder / 'index.html'
+        pages.append((target, render_user_guide(render_page, save_manager=save_manager)))
         images.extend((source, ROOT / 'site' / online_folder / 'images' / source.name)
                       for source in (ROOT / 'docs/images').glob(pattern))
     for target, content in pages:

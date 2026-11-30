@@ -87,7 +87,7 @@ Anno 1404 markiert zusätzlich neutrale Gebäude mit türkisgrünen Nummern und 
 ## Vorlagen ändern
 
 1. HTML und CSS unter `templates/`, Python-Renderer und `THEMES` unter `shared/` bearbeiten.
-2. `python scripts/sync_gallery_templates.py --refresh-site` ausführen. Das erzeugt die Online-/Offline-Anleitungen samt Website-Bildern und aktualisiert die Demo-Startseite sowie den Seitenrahmen der fünf bestehenden Demo-Snapshots. Die Demo-Daten und Bildverweise bleiben erhalten; dafür sind keine Spieldaten nötig.
+2. `python scripts/sync_gallery_templates.py --refresh-site` ausführen. Das erzeugt die Website-Anleitungen samt Website-Bildern und aktualisiert die Demo-Startseite sowie den Seitenrahmen der fünf bestehenden Demo-Snapshots. Die Demo-Daten und Bildverweise bleiben erhalten; dafür sind keine Spieldaten nötig.
 3. `python scripts/sync_gallery_templates.py --check`, `python scripts/validate_site.py` und `python -m unittest discover -s tests -v` ausführen.
 4. Persönliche Galerien mit dem jeweiligen AnnoOrganizer-Starter aktualisieren. Bei geänderten Demo-Inhalten die Demos zusätzlich regulär neu erzeugen.
 
@@ -121,4 +121,4 @@ Karten- und Stempelexporte erzeugen Zwischenstände ausserhalb von OneDrive. Sta
 
 ## Bebilderte Benutzeranleitung
 
-Die Demo-Startseite verlinkt `site/guide/index.html`. Der Desktop-Button **Anleitung** öffnet `docs/user-guide.html` offline in der gewählten Sprache; das Windows-Paket enthält diese Seite und ihre Bilder. Beide HTML-Fassungen entstehen aus `docs/desktop.md` und `docs/desktop.de.md` mit `templates/user_guide.html`, `templates/user_guide.js` und den gemeinsamen Sprachressourcen. Die Markdown-Quellen bearbeiten und danach `scripts/sync_gallery_templates.py --refresh-site` ausführen; `--check` prüft auch beide erzeugten Seiten und die acht kopierten Anleitungsbilder. `scripts/validate_site.py` prüft alle acht öffentlichen Seiten. Befehlszeilen- und erweiterte Konfigurationshinweise bleiben in den separaten `desktop-reference`-Anleitungen.
+Die Demo-Startseite verlinkt `site/guide/index.html`. Der Desktop-Button **Anleitung** öffnet die Website in der gewählten Sprache. Beide EXE-Pakete enthalten keine lokalen Anleitungen oder Anleitungsbilder; eine kurze README mit Website-Links und Lizenzhinweise bleiben erhalten. Die zweisprachige Website-Seite entsteht aus `docs/desktop.md` und `docs/desktop.de.md` mit `templates/user_guide.html`, `templates/user_guide.js` und den gemeinsamen Sprachressourcen. Die Markdown-Quellen bearbeiten und danach `scripts/sync_gallery_templates.py --refresh-site` ausführen; `--check` prüft auch beide Website-Anleitungen und ihre kopierten Bilder. `scripts/validate_site.py` prüft alle acht öffentlichen Seiten. Befehlszeilen- und erweiterte Konfigurationshinweise bleiben in den separaten `desktop-reference`-Anleitungen.

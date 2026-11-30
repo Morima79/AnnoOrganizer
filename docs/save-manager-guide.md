@@ -6,11 +6,11 @@
 
 ## 1. Download and prepare
 
-On the [download page](https://github.com/Morima79/AnnoOrganizer/releases/latest), download **AnnoSaveManager-<Version>-windows-x64.zip**. In Explorer, right-click the ZIP and choose **Extract All…**. Keep the complete extracted folder, including **_internal**, and open **AnnoSaveManager.exe**. Python is not required. The **save-manager-guide.html** file in the application package opens this guide offline. If an older package does not include it, use the [online guide](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=en).
+On the [download page](https://github.com/Morima79/AnnoOrganizer/releases/latest), download **AnnoSaveManager-<Version>-windows-x64.zip**. In Explorer, right-click the ZIP and choose **Extract All…**. Keep the complete extracted folder, including **_internal**, and open **AnnoSaveManager.exe**. Python is not required. The package contains a short README with a link to the [website guide](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=en).
 
 Close the selected game and wait for any cloud synchronisation to finish before making changes. If the Save Manager detects a running game process, it displays a message and blocks editing. It does not detect cloud synchronisation, which may restore old files or folders.
 
-The **Guide** button at the top opens the bundled manual in the selected language, including offline. If the local file is missing, it opens the online guide, matching the Organizer.
+The **Guide** button at the top opens the website guide in the selected language. Viewing the guide requires an internet connection, matching the Organizer.
 
 ## 2. Select the game and source
 

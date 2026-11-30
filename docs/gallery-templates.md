@@ -87,7 +87,7 @@ Anno 1404 also marks neutral service buildings with teal numbers and the PNG typ
 ## Changing templates
 
 1. Edit HTML and CSS in `templates/`, and Python renderers and `THEMES` in `shared/`.
-2. Run `python scripts/sync_gallery_templates.py --refresh-site`. This generates the online/offline guides and their website images, updates the demo landing page and refreshes the frames of the five existing demo snapshots. Demo data and image references are preserved; game data is not needed for this operation.
+2. Run `python scripts/sync_gallery_templates.py --refresh-site`. This generates the website guides and their website images, updates the demo landing page and refreshes the frames of the five existing demo snapshots. Demo data and image references are preserved; game data is not needed for this operation.
 3. Run `python scripts/sync_gallery_templates.py --check`, `python scripts/validate_site.py` and `python -m unittest discover -s tests -v`.
 4. Refresh personal galleries using the relevant AnnoOrganizer launcher. If demo contents changed, regenerate the demos through the regular exporters as well.
 
@@ -121,4 +121,4 @@ Map and stamp exports stage intermediate files outside OneDrive. The user tempor
 
 ## Illustrated user guide
 
-The demo home page links to `site/guide/index.html`. The desktop **User guide** button opens `docs/user-guide.html` offline in the selected language; packaged builds include this page and its images. Both HTML versions are generated from `docs/desktop.md` and `docs/desktop.de.md` using `templates/user_guide.html`, `templates/user_guide.js` and the shared language resources. Edit the Markdown sources, then run `scripts/sync_gallery_templates.py --refresh-site`; `--check` also verifies both generated pages and the eight copied guide screenshots. `scripts/validate_site.py` checks all eight public pages. Keep command-line and advanced configuration instructions in the separate `desktop-reference` guides.
+The demo home page links to `site/guide/index.html`. The desktop **User guide** button opens the website in the selected language. Neither EXE package includes local manuals or guide images; both retain a short README with website links and licence notices. The bilingual website page is generated from `docs/desktop.md` and `docs/desktop.de.md` using `templates/user_guide.html`, `templates/user_guide.js` and the shared language resources. Edit the Markdown sources, then run `scripts/sync_gallery_templates.py --refresh-site`; `--check` also verifies both website guides and their copied screenshots. `scripts/validate_site.py` checks all eight public pages. Keep command-line and advanced configuration instructions in the separate `desktop-reference` guides.

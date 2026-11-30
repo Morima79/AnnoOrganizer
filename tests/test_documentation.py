@@ -50,7 +50,8 @@ class DocumentationTests(unittest.TestCase):
             for name in ('shared', 'templates', 'docs'):
                 shutil.copytree(ROOT / name, application / name,
                                 ignore=shutil.ignore_patterns('__pycache__'))
-            guide = application / 'docs/user-guide.html'
+            guide = application / 'site/guide/index.html'
+            guide.parent.mkdir(parents=True)
             guide.write_text('Outdated manual', encoding='utf-8')
             command = [sys.executable, '-B', str(application / 'scripts/sync_gallery_templates.py')]
             checked = subprocess.run([*command, '--check'], cwd=application,
@@ -58,16 +59,18 @@ class DocumentationTests(unittest.TestCase):
             self.assertNotEqual(checked.returncode, 0)
             self.assertIn('Generated guides or website resources differ', checked.stderr)
             self.assertEqual(guide.read_text(encoding='utf-8'), 'Outdated manual')
-            self.assertFalse((application / 'site').exists())
+            self.assertFalse((application / 'site/save-manager-guide').exists())
             generated = subprocess.run(command, cwd=application, capture_output=True,
                                        text=True, encoding='utf-8')
             self.assertEqual(generated.returncode, 0, generated.stdout + generated.stderr)
-            self.assertEqual(guide.read_bytes(), (ROOT / 'docs/user-guide.html').read_bytes())
+            self.assertEqual(guide.read_bytes(), (ROOT / 'site/guide/index.html').read_bytes())
             for source in (application / 'docs/images').glob('save-manager-*.jpg'):
                 target = application / 'site/save-manager-guide/images' / source.name
                 self.assertEqual(source.read_bytes(), target.read_bytes())
             verified = subprocess.run([*command, '--check'], cwd=application,
                                       capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
+            self.assertFalse((application / 'docs/user-guide.html').exists())
+            self.assertFalse((application / 'docs/save-manager-guide.html').exists())
             for game in GAMES:
                 self.assertFalse((application / game).exists())

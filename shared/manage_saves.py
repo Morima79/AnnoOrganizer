@@ -27,13 +27,6 @@ GAME_LABELS = {
 }
 
 
-def guide_path():
-    """Locate the offline manual beside the EXE or in the application docs."""
-    if getattr(sys, 'frozen', False):
-        return Path(sys.executable).resolve().parent / 'save-manager-guide.html'
-    return Path(__file__).resolve().parents[1] / 'docs/save-manager-guide.html'
-
-
 def read_preferences(path):
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
@@ -242,9 +235,7 @@ class SaveManager(tk.Tk):
         return text(self.language, key, **values)
 
     def open_guide(self):
-        page = guide_path()
-        url = page.resolve().as_uri() if page.is_file() else 'https://morima79.github.io/AnnoOrganizer/save-manager-guide/'
-        url += '?lang=' + self.language
+        url = 'https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=' + self.language
         try:
             if not webbrowser.open(url):
                 raise OSError(self.t('guide_open_failed', url=url))

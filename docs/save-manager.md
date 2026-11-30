@@ -1,12 +1,12 @@
 # Anno – Save Manager (development version)
 
-**[Illustrated beginner guide](save-manager-guide.html?lang=en)** · [Open online](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=en)
+**[Illustrated website guide](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=en)**
 
 Standalone Windows application for Anno 117 and Anno 1800 save transfers, complete profile-folder renaming and optional praetor/player-name changes. Anno 117 uses `.a8s`; Anno 1800 uses `.a7s`. Running the EXE does not require Python or an installed game. Keep the complete application folder, including `_internal/`. Part of [AnnoOrganizer by Morima79](https://github.com/Morima79/AnnoOrganizer), MIT licensed; use at your own risk. The interface offers a saved DE/EN language choice.
 
 ## Language
 
-The **Guide** button at the top opens the bundled manual in the selected language, including offline. If the local file is missing, it opens the online guide, matching the Organizer.
+The **Guide** button at the top opens the website guide in the selected language. Viewing the guide requires an internet connection, matching the Organizer.
 
 Versions from v0.1.22 provide **DE / EN** at the top right, matching the Organizer. On first launch, the Windows display language selects German for German Windows and English otherwise. A saved choice takes precedence afterwards. Labels, selection-dialog titles, confirmations and application messages switch together; personal names, paths and values read from saves remain unchanged. Switching preserves the selection and inputs and is blocked during editing. Native Windows file-dialog buttons and operating-system errors continue to follow the Windows language. Published packages through v0.1.21 still have the German interface.
 
@@ -130,7 +130,7 @@ On 28 November 2026 separate copies of an early manual save (about 0.4 MB) were 
 
 ## Shared sources
 
-Canonical modules live in `shared/`. Manuals and guide sources live in `docs/`, and the icon in `desktop/assets/annoorganizer.ico`. `python scripts/sync_gallery_templates.py` generates the online/offline guides and copies guide images to the website; `--check` verifies those outputs without writing. Both games and the Windows build use the central resources directly.
+Canonical modules live in `shared/`. Manuals and guide sources live in `docs/`, and the icon in `desktop/assets/annoorganizer.ico`. `python scripts/sync_gallery_templates.py` generates the website guides and copies guide images to the website; `--check` verifies those outputs without writing. Both games and the Windows build use the central resources directly.
 
 ## Additional local Anno 1800 validation
 

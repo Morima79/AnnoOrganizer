@@ -1025,9 +1025,7 @@ class DesktopApp:
             self.log_text.configure(state='disabled')
 
     def open_guide(self):
-        page = ROOT / 'docs/user-guide.html'
-        url = page.resolve().as_uri() if page.is_file() else 'https://morima79.github.io/AnnoOrganizer/guide/'
-        url += '?lang=' + self.language
+        url = 'https://morima79.github.io/AnnoOrganizer/guide/?lang=' + self.language
         try:
             if not webbrowser.open(url):
                 raise OSError(self.t('guide_open_failed', url=url))

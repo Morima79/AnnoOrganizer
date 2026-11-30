@@ -6,11 +6,11 @@
 
 ## 1. Herunterladen und vorbereiten
 
-Auf der [Downloadseite](https://github.com/Morima79/AnnoOrganizer/releases/latest) **AnnoSaveManager-<Version>-windows-x64.zip** herunterladen. Im Explorer mit der rechten Maustaste auf die ZIP-Datei klicken und **Alle extrahieren…** wählen. Den vollständigen entpackten Ordner einschliesslich **_internal** behalten und **AnnoSaveManager.exe** öffnen. Python ist nicht nötig. Die Datei **save-manager-guide.html** im Programmpaket öffnet diese Anleitung auch ohne Internet. Fehlt sie in einem älteren Paket, verwende die [Online-Anleitung](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de).
+Auf der [Downloadseite](https://github.com/Morima79/AnnoOrganizer/releases/latest) **AnnoSaveManager-<Version>-windows-x64.zip** herunterladen. Im Explorer mit der rechten Maustaste auf die ZIP-Datei klicken und **Alle extrahieren…** wählen. Den vollständigen entpackten Ordner einschliesslich **_internal** behalten und **AnnoSaveManager.exe** öffnen. Python ist nicht nötig. Das Paket enthält eine kurze README mit einem Link zur [Website-Anleitung](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de).
 
 Vor Änderungen das gewählte Spiel schliessen und eine laufende Cloud-Synchronisierung abwarten. Erkennt der Save Manager einen laufenden Spielprozess, zeigt er eine Meldung und lässt keine Bearbeitung zu. Die Cloud-Synchronisierung erkennt er nicht; sie kann alte Dateien oder Ordner wiederherstellen.
 
-Über **Anleitung** oben im Fenster öffnest du die mitgelieferte Anleitung in der gewählten Sprache, auch ohne Internet. Fehlt die lokale Datei, wird wie beim Organizer die Online-Anleitung verwendet.
+Über **Anleitung** oben im Fenster öffnest du die Website-Anleitung in der gewählten Sprache. Zum Lesen der Anleitung wird wie beim Organizer eine Internetverbindung benötigt.
 
 ## 2. Spiel und Quelle auswählen
 
