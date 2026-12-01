@@ -2,7 +2,7 @@
 
 [English](desktop-reference.md) · [Deutsch](desktop-reference.de.md) · [Illustrated beginner guide](desktop.md) · [README](../README.md)
 
-The desktop interface configures and runs the existing Anno 117, 1800 and 1404 tools. It can run as a portable Windows x64 package or from source with Python 3.11 or later including Tkinter. Existing console launchers and separately copied game folders remain functional.
+The desktop interface configures and runs the existing Anno 117, 1800 and 1404 tools. It can run as a portable Windows x64 package or from source with Python 3.11 or later including Tkinter. Console launchers remain available in the complete repository; game folders use the shared modules in its root.
 
 While a job is running, the application uses a wait cursor and restores the normal cursor after completion, cancellation or failure. During generation the status shows the current phase and its completed/total count, for example **Processing saves · 123 of 353**. The progress bar refers to that phase rather than the whole batch. Reading map data, creating map variants, reading statistics and processing stamps have separate counters; preparation and writing reports remain indeterminate when no useful total exists. Anno 1404 reads all save metadata but renders only the newest save per displayed map variant. Historical saves still contribute to filtering, campaign history and statistics. Compatible metadata from cache version 5 is reused; version 6 also permits historical entries without PNGs, and missing displayed images are regenerated.
 

@@ -46,6 +46,27 @@ Press **Save** to keep changed folders. Then choose **Maps and Excel** or **Stam
 
 **Bundled demo** is for trying the examples. Choose one of the other two actions for your own data. Saves and stamps are only read.
 
+## 5. Choose where results are saved
+
+Select the game on the left and open **Outputs and time zone**. Output folders determine where the Organizer saves its results. They are separate from the folders on **Inputs**, where it reads your saves and stamps.
+
+[<img src="images/user-guide-117-outputs-en.jpg" alt="Anno 117 on Outputs and time zone: a root output folder with an example path, blank optional Reports, Stamp output and Logs fields, and the Europe/Zurich time zone." width="900">](images/user-guide-117-outputs-en.jpg)
+
+| Field | Meaning |
+|---|---|
+| **Root output folder (required)** | The base folder for this game's results. Without separate destinations, it contains **reports** for maps and Excel and **stamps** for stamps. New GUI settings suggest **AnnoOrganizer/Anno 117**, or the selected game, inside your Documents folder. |
+| **Reports (optional)** | A separate destination for **map-gallery.html**, the Excel report and the **map-images** subfolder. Leave blank to use **reports** inside the root output folder. |
+| **Stamp output (optional)** | A separate destination for **stamp-gallery.html** and the blueprint images under **library**. Leave blank to use **stamps** inside the root output folder. Anno 1404 has no stamp gallery. |
+| **Logs (blank = AppData)** | A separate folder for logs from your normal runs. Leave blank to store them in local Windows AppData. Use **Logs** in the application to view them. |
+
+To get started, setting the **Root output folder** is enough; you can leave the three optional fields blank. For example, create **Anno-Ausgaben/Anno 117** inside Documents and select it as the root. Inside that folder, your map gallery is **reports/map-gallery.html** and your stamp gallery is **stamps/stamp-gallery.html**. If you enter a different **Reports** folder, that folder is used directly, without adding another **reports** subfolder.
+
+Use **Browse…** to choose a writable output folder, with a separate folder for each game. Do not choose the game installation, a save or stamp source folder, or the program folder as an output destination. Press **Save** to keep the paths, then generate **Maps and Excel** or **Stamp gallery**. Changing an output path does not move or delete existing results; the next run creates results at the new destination.
+
+Use **Output folder** to open the corresponding results folder in File Explorer. **Open galleries** and **Open Excel report** also find results when you use separate output destinations.
+
+**Bundled demo** always uses its own area in local AppData and ignores your personal report, stamp and log destinations. The notice before generation shows the exact demo path. Your normal galleries are preserved.
+
 ## Everyday use
 
 After saving a new game or stamp, click **Update all galleries**. This updates the configured galleries and skips missing games. Use **Cancel** to stop a running task cleanly.

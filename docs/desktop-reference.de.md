@@ -2,7 +2,7 @@
 
 [English](desktop-reference.md) · [Deutsch](desktop-reference.de.md) · [Bebilderte Einsteigeranleitung](desktop.de.md) · [README](../README.de.md)
 
-Die Desktop-Oberfläche konfiguriert und startet die vorhandenen Werkzeuge für Anno 117, 1800 und 1404. Sie lässt sich als portables Windows-x64-Paket oder aus dem Quellcode mit Python 3.11 oder neuer einschliesslich Tkinter starten. Die bestehenden Konsolenstarter und einzeln kopierten Spielordner funktionieren weiterhin.
+Die Desktop-Oberfläche konfiguriert und startet die vorhandenen Werkzeuge für Anno 117, 1800 und 1404. Sie lässt sich als portables Windows-x64-Paket oder aus dem Quellcode mit Python 3.11 oder neuer einschliesslich Tkinter starten. Die Konsolenstarter bleiben im vollständigen Repository verfügbar; die Spielordner verwenden dessen gemeinsame Module im Hauptordner.
 
 Während eines laufenden Auftrags zeigt die Anwendung einen Sanduhr-Mauszeiger. Nach Abschluss, Abbruch oder Fehler erscheint wieder der normale Zeiger. Während der Generierung zeigt der Status die aktuelle Phase mit erledigter und gesamter Anzahl, etwa **Spielstände verarbeiten · 123 von 353**. Der Balken bezieht sich auf diese Phase, nicht auf den gesamten Sammellauf. Kartendaten, Kartenvarianten, Kennzahlen und Stempel besitzen getrennte Zähler; Vorbereitung und Berichtsausgabe bleiben ohne sinnvolle Gesamtzahl unbestimmt. Anno 1404 liest die Metadaten aller Saves, rendert aber nur den neuesten Stand je angezeigter Kartenvariante. Historische Saves zählen weiterhin für Filter, Partieverlauf und Kennzahlen. Passende Metadaten aus Cache-Version 5 bleiben nutzbar; Version 6 erlaubt zusätzlich historische Einträge ohne PNG. Fehlende angezeigte Kartenbilder werden erneut erzeugt.
 

@@ -46,6 +46,27 @@ Geänderte Ordner mit **Speichern** behalten. Dann unten **Karten und Excel** od
 
 **Mitgelieferte Demo** ist nur zum Ausprobieren. Für deine eigenen Daten eine der beiden anderen Aktionen wählen. Spielstände und Stempel werden ausschliesslich gelesen.
 
+## 5. Festlegen, wo die Ergebnisse gespeichert werden
+
+Wähle links das gewünschte Spiel und öffne den Tab **Ausgaben und Zeitzone**. Die Ausgabeordner legen fest, wo der Organizer seine Ergebnisse ablegt. Sie sind von den Ordnern bei **Eingaben** getrennt: Dort liest er deine Spielstände und Stempel ein.
+
+[<img src="images/user-guide-117-outputs-de.jpg" alt="Anno 117 im Tab Ausgaben und Zeitzone: Root-Ausgabeordner mit Beispielpfad, leere optionale Felder für Berichte, Stempel-Ausgabe und Protokolle sowie die Zeitzone Europe/Zurich." width="900">](images/user-guide-117-outputs-de.jpg)
+
+| Feld | Bedeutung |
+|---|---|
+| **Root-Ausgabeordner (Pflicht)** | Der gemeinsame Basisordner für die Ergebnisse dieses Spiels. Ohne separate Ziele entstehen darunter die Unterordner **reports** für Karten und Excel sowie **stamps** für Stempel. Bei neuen GUI-Einstellungen wird der Dokumente-Ordner mit **AnnoOrganizer/Anno 117** beziehungsweise dem gewählten Spiel vorgeschlagen. |
+| **Berichte (optional)** | Ein eigener Zielordner für die Kartengalerie **map-gallery.html**, den Excel-Bericht und den Unterordner **map-images**. Leer lassen, um **reports** im Root-Ausgabeordner zu verwenden. |
+| **Stempel-Ausgabe (optional)** | Ein eigener Zielordner für **stamp-gallery.html** und die Bauplanbilder unter **library**. Leer lassen, um **stamps** im Root-Ausgabeordner zu verwenden. Anno 1404 hat keine Stempelgalerie. |
+| **Protokolle (leer = AppData)** | Ein eigener Ordner für die Protokolle deiner normalen Durchläufe. Leer lassen, um sie im lokalen Windows-AppData-Bereich abzulegen. Über **Protokolle** im Programm kannst du sie ansehen. |
+
+Für den Einstieg genügt der **Root-Ausgabeordner**; die drei optionalen Felder kannst du leer lassen. Beispiel: Lege in deinem Dokumente-Ordner **Anno-Ausgaben/Anno 117** an und wähle ihn als Root aus. Darin findest du deine Kartengalerie unter **reports/map-gallery.html** und die Stempelgalerie unter **stamps/stamp-gallery.html**. Wenn du unter **Berichte** einen anderen Ordner einträgst, wird dieser direkt verwendet, ohne einen zusätzlichen Unterordner **reports** anzuhängen.
+
+Über **Durchsuchen…** einen beschreibbaren Ausgabeordner wählen und für jedes Spiel einen eigenen Ordner verwenden. Keine Spielinstallation, Spielstand- oder Stempelquelle und keinen Programmordner als Ausgabeziel wählen. Mit **Speichern** die Pfade behalten und anschliessend **Karten und Excel** oder **Stempelgalerie** erzeugen. Ein geänderter Ausgabepfad verschiebt oder löscht keine bisherigen Ergebnisse; beim nächsten Durchlauf entstehen die Ergebnisse am neuen Ziel.
+
+Mit **Ausgabeordner** öffnest du den jeweiligen Ergebnisordner im Explorer. **Galerien öffnen** und **Excel-Bericht öffnen** finden die Ergebnisse auch dann, wenn du separate Ausgabeziele eingerichtet hast.
+
+Die **Mitgelieferte Demo** verwendet immer einen eigenen Bereich im lokalen AppData und ignoriert deine persönlichen Berichts-, Stempel- und Protokollziele. Den genauen Demo-Pfad zeigt der Hinweis vor dem Start. Deine normalen Galerien bleiben unverändert.
+
 ## Danach im Alltag
 
 Nach einem neuen Spielstand oder Stempel auf **Alle Galerien aktualisieren** klicken. Das aktualisiert die eingerichteten Galerien; fehlende Spiele werden übersprungen. Mit **Abbrechen** kannst du einen laufenden Auftrag geordnet stoppen.

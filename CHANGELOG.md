@@ -5,13 +5,19 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+## [v0.1.31] - 2026-12-01
+
 ### English
 
+- Explain Organizer output folders with German/English screenshots in the bilingual website guide, including optional destinations, default subfolders, logs and separate demo output.
+- Remove redundant per-game Git ignore files; retain the central exclusions for private data and exceptions for approved demos.
 - Reuse parsed and validated gallery language catalogues by content; edits are detected immediately and callers cannot mutate cached translations.
 - Index reserved map image names for direct lookup; repair duplicate cached names, avoid occupied fallback names and reject legacy paths outside the image directory.
 
 ### Deutsch
 
+- Ausgabeordner des Organizers mit deutschen und englischen Screenshots in der zweisprachigen Website-Anleitung erklären, einschliesslich optionaler Ziele, Standardunterordner, Protokolle und getrennter Demo-Ausgabe.
+- Redundante Git-Ignore-Dateien der Spielordner entfernen; zentrale Ausschlüsse für private Daten und Ausnahmen für freigegebene Demos erhalten.
 - Eingelesene und geprüfte Galerie-Sprachkataloge anhand ihres Inhalts wiederverwenden; Änderungen sofort erkennen und zwischengespeicherte Übersetzungen vor Änderungen durch Aufrufer schützen.
 - Reservierte Kartenbildnamen für direkte Abfragen indizieren; doppelte Cache-Zuordnungen korrigieren, belegte Ersatznamen vermeiden und alte Pfade ausserhalb des Bildordners ablehnen.
 
