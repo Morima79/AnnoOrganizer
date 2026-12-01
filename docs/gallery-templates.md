@@ -28,6 +28,8 @@ Map filenames are assigned to the logical map variant and region, with fixed suf
 
 Gallery outputs contain only HTML, Excel and the images they use. Scan/map/statistic state, stamp `inventory.json` and `footprints.json`, resource caches and locks live under `%LOCALAPPDATA%/AnnoOrganizer/cache/<game>/`, isolated by gallery kind and output target. Existing output-local metadata is migrated after successful generation; unknown user files are preserved. `ANNOORGANIZER_CACHE_DIR` can select an absolute cache root outside OneDrive for isolated tests.
 
+Gallery language catalogues are parsed and checked once per distinct pair of file contents in a bounded process cache. File edits are detected on the next load, even with unchanged timestamps; each caller receives separate dictionaries so it cannot change another export's translations.
+
 ## Colours
 
 Colours are inspired by each game's interface. Transparent logos blend into those surfaces. `THEMES` in the shared renderer defines the background and readable text, border and link colours:

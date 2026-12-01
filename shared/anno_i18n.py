@@ -6,6 +6,7 @@ New markup can use data-i18n keys directly, with German text as its offline fall
 """
 from html import escape, unescape
 from html.parser import HTMLParser
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -13,12 +14,23 @@ from string import Formatter
 
 
 def load_resources(folder):
-    resources = {lang: json.loads((Path(folder) / (lang + '.json')).read_text(encoding='utf-8'))
-                 for lang in ('de', 'en')}
+    """Reuse validation for unchanged catalogues while noticing every file edit."""
+    texts = [(Path(folder) / (lang + '.json')).read_text(encoding='utf-8')
+             for lang in ('de', 'en')]
+    resources = _validated_resources(*texts)
+    # Callers receive independent dictionaries, never mutable cached state.
+    return {lang: dict(messages) for lang, messages in resources.items()}
+
+
+@lru_cache(maxsize=8)
+def _validated_resources(german, english):
+    resources = {'de': json.loads(german), 'en': json.loads(english)}
     if resources['de'].keys() != resources['en'].keys():
         raise ValueError('Gallery language resources have different keys')
+    formatter = Formatter()
+    def fields(text):
+        return {name for _, name, _, _ in formatter.parse(text) if name}
     for key, source in resources['de'].items():
-        fields = lambda text: {name for _, name, _, _ in Formatter().parse(text) if name}
         if fields(source) != fields(resources['en'][key]):
             raise ValueError('Different translation placeholders: ' + key)
     return resources

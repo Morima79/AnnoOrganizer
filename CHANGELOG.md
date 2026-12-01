@@ -5,6 +5,14 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+### English
+
+- Reuse parsed and validated gallery language catalogues by content; edits are detected immediately and callers cannot mutate cached translations.
+
+### Deutsch
+
+- Eingelesene und geprüfte Galerie-Sprachkataloge anhand ihres Inhalts wiederverwenden; Änderungen sofort erkennen und zwischengespeicherte Übersetzungen vor Änderungen durch Aufrufer schützen.
+
 ## [v0.1.30] - 2026-11-30
 
 ### English

@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('i18n_tests', ROOT / 'shared/anno_i18n.py')
@@ -49,6 +50,33 @@ class GalleryLanguageTests(unittest.TestCase):
                     (Path(directory) / (language + '.json')).write_text(json.dumps(messages), encoding='utf-8')
                 with self.assertRaises(ValueError):
                     i18n.load_resources(directory)
+
+    def test_unchanged_catalogues_reuse_parsing_without_sharing_mutable_results(self):
+        i18n._validated_resources.cache_clear()
+        with patch.object(i18n.json, 'loads', wraps=json.loads) as parse:
+            first = i18n.load_resources(ROOT / 'templates/locales')
+            first['en']['stamp.count'] = 'Changed by a caller'
+            first['de'].clear()
+            second = i18n.load_resources(ROOT / 'templates/locales')
+            self.assertEqual(parse.call_count, 2)
+        self.assertEqual(second, self.resources)
+
+    def test_catalogue_edits_are_seen_even_when_file_size_and_timestamp_match(self):
+        import os
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / 'de.json').write_text('{"count":"{n} A"}', encoding='utf-8')
+            english = folder / 'en.json'
+            english.write_text('{"count":"{n} B"}', encoding='utf-8')
+            previous = english.stat()
+            self.assertEqual(i18n.load_resources(folder)['en']['count'], '{n} B')
+            english.write_text('{"count":"{n} C"}', encoding='utf-8')
+            os.utime(english, ns=(previous.st_atime_ns, previous.st_mtime_ns))
+            self.assertEqual(i18n.load_resources(folder)['en']['count'], '{n} C')
+            english.write_text('{"count":"{x} C"}', encoding='utf-8')
+            os.utime(english, ns=(previous.st_atime_ns, previous.st_mtime_ns))
+            with self.assertRaises(ValueError):
+                i18n.load_resources(folder)
 
     def test_named_identities_and_filter_values_are_not_translated(self):
         source = ('<article data-profiles="[&quot;Klein&quot;]" data-folder="Alle Ordner">'
