@@ -165,10 +165,17 @@ class DesktopSettingsTests(unittest.TestCase):
     @unittest.skipUnless(os.name == 'nt', 'Windows edit lock')
     def test_settings_backups_keep_ten_per_configuration(self):
         doc = self.document()
+        folder = settings_backup_directory(doc.path)
         for number in range(12):
+            before = set(folder.glob('*.bak'))
             doc.data['counter'] = number
             doc.save()
-        backups = sorted(settings_backup_directory(doc.path).glob('*.bak'),
+            created = set(folder.glob('*.bak')) - before
+            self.assertEqual(len(created), 1)
+            # Give fixtures distinct ages without relying on filesystem clock granularity.
+            timestamp = 1_700_000_000_000_000_000 + number * 1_000_000_000
+            os.utime(created.pop(), ns=(timestamp, timestamp))
+        backups = sorted(folder.glob('*.bak'),
                          key=lambda path: path.stat().st_mtime_ns)
         self.assertEqual(len(backups), 10)
         self.assertEqual([json.loads(path.read_bytes())['counter'] for path in backups],

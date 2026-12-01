@@ -38,16 +38,32 @@ class MapImageNames:
                 self.names = {}
         except (OSError, ValueError):
             self.names = {}
+        self._owners = {}
+        for key, name in self.names.items():
+            if self._valid_name(name):
+                self._owners.setdefault(os.path.normcase(name), key)
+
+    @staticmethod
+    def _valid_name(name):
+        return isinstance(name, str) and Path(name).name == name and name.endswith('.png')
 
     def name(self, identity, legacy):
         key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
         name = self.names.get(key)
-        if not isinstance(name, str) or Path(name).name != name or not name.endswith('.png'):
+        if (not self._valid_name(name)
+                or self._owners.get(os.path.normcase(name)) != key):
             # Adopt an existing image before allocating a new stable filename.
-            name = legacy if (self.output / 'map-images' / legacy).is_file() else f'Map-{key[:24]}.png'
-            if name in self.names.values():
+            if (self._valid_name(legacy) and os.path.normcase(legacy) not in self._owners
+                    and (self.output / 'map-images' / legacy).is_file()):
+                name = legacy
+            else:
                 name = f'Map-{key[:24]}.png'
+                suffix = 0
+                while os.path.normcase(name) in self._owners:
+                    suffix += 1
+                    name = f'Map-{key[:24]}-{suffix}.png'
             self.names[key] = name
+            self._owners[os.path.normcase(name)] = key
         return name
 
     def write(self, stage):

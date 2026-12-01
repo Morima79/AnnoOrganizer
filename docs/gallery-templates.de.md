@@ -8,6 +8,8 @@ Kartenbildnamen sind der logischen Kartenvariante und Region zugeordnet; Besitza
 
 Galerieausgaben enthalten nur HTML, Excel und die benötigten Bilder. Scan-, Karten- und Statistikbestände, `inventory.json`, `footprints.json`, Ressourcen-Caches und Sperrdateien liegen unter `%LOCALAPPDATA%/AnnoOrganizer/cache/<spiel>/`, getrennt nach Galerieart und Ausgabeziel. Bisherige interne Dateien werden nach erfolgreicher Erzeugung übernommen; fremde Benutzerdateien bleiben erhalten.
 
+Reservierte Kartenbildnamen verwenden einen Prozessindex statt bei jeder Vergabe sämtliche gespeicherten Namen zu durchsuchen. Doppelte Cache-Zuordnungen, einschliesslich unterschiedlicher Windows-Schreibweisen, und belegte Ersatznamen erhalten getrennte stabile Namen. Alte Bildnamen werden nur übernommen, wenn sie eine Datei direkt in `map-images/` bezeichnen.
+
 Die fünf Galerien verwenden zwei zentral gepflegte Seitenvorlagen:
 
 | Galerie | HTML | Farben und Layout |

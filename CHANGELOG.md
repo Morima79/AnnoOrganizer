@@ -8,10 +8,12 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 ### English
 
 - Reuse parsed and validated gallery language catalogues by content; edits are detected immediately and callers cannot mutate cached translations.
+- Index reserved map image names for direct lookup; repair duplicate cached names, avoid occupied fallback names and reject legacy paths outside the image directory.
 
 ### Deutsch
 
 - Eingelesene und geprüfte Galerie-Sprachkataloge anhand ihres Inhalts wiederverwenden; Änderungen sofort erkennen und zwischengespeicherte Übersetzungen vor Änderungen durch Aufrufer schützen.
+- Reservierte Kartenbildnamen für direkte Abfragen indizieren; doppelte Cache-Zuordnungen korrigieren, belegte Ersatznamen vermeiden und alte Pfade ausserhalb des Bildordners ablehnen.
 
 ## [v0.1.30] - 2026-11-30
 
