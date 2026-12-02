@@ -7,6 +7,16 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Match map-gallery setting order to installed Anno 117/1800 menu definitions and inspected Anno 1404 pages. Separate factions and emperor, correct diplomacy/world/general/start placement, retain supplemental metadata and the adjacent 1404 map-size pair.
+
+- Display the Anno 117 numeric map seed without a false enum warning. Map verified campaign/scenario switches and saved loss, disabled victory, and volcano enums; retain unverified enabled victory targets and unknown values.
+
+- Apply the shared grouped settings lists to Anno 117 and Anno 1404, with responsive columns and preserved mode filters. Keep Anno 1404 groups in one column without changing card width; display character and DLC names as compact comma-separated lists.
+
+- Group Anno 1800 gallery settings into responsive menu sections with up to five list columns. Resolve verified switches, region and AI identities, mod ID types, loss-condition enums and scenario presets while retaining unresolved values.
+
+- Resolve known Anno 1800 DLC IDs in setup details and show activation states for traders, reserving difficulty levels for pirates. Display the numeric map seed without an enum-mapping warning.
+- Correct Anno 1800 setup labels, influence and skyscraper upkeep IDs, trader/pirate difficulty and numeric victory targets; hide Dockworkers in gallery details while retaining raw metadata.
 - Hide the technical variant ID on Anno 1404 gallery cards while preserving internal grouping and the Excel variant column.
 - Display verified Anno 1404 scenario and preset titles in map cards and Excel, with original German/English names, preserved custom titles and conservative handling of unknown identifiers.
 - Resolve missing Anno 1404 AI profile names from matching runtime participants in the save, preserving explicit names and variant identities without requiring installed game data.
@@ -19,6 +29,16 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Einstellungsreihenfolge der Kartengalerien mit den installierten Anno-117-/1800-Menüdefinitionen und geprüften Anno-1404-Seiten abgleichen. Fraktionen und Kaiser trennen, Diplomatie/Spielwelt/Allgemein/Startbedingungen korrigieren sowie Zusatzangaben und das benachbarte 1404-Kartengrössenpaar erhalten.
+
+- Numerischen Anno-117-Kartenseed ohne falsche Enum-Warnung anzeigen. Bestätigte Kampagnen-/Szenarioschalter sowie gespeicherte Niederlagen-, deaktivierte Sieg- und Vulkanwerte zuordnen; ungeprüfte aktive Siegzielmengen und unbekannte Werte erhalten.
+
+- Gemeinsame gruppierte Einstellungslisten auch für Anno 117 und Anno 1404 verwenden, mit anpassbaren Spalten und erhaltenen Modusfiltern. Anno-1404-Gruppen einspaltig bei unveränderter Kartenbreite anzeigen; Charakter- und DLC-Namen kompakt kommagetrennt darstellen.
+
+- Anno-1800-Galerieeinstellungen nach Menüseiten mit bis zu fünf Listenspalten gruppieren. Bestätigte Schalter, Regionen, KI-Namen, Mod-ID-Typen, Niederlagen-Enums und Szenariovoreinstellungen zuordnen; ungeklärte Werte erhalten.
+
+- Bekannte Anno-1800-DLC-IDs auch in Einstellungsdetails auflösen; bei Händlern aktiv/inaktiv anzeigen und Abstufungen auf Piraten begrenzen. Numerischen Kartenseed ohne Enum-Zuordnungswarnung anzeigen.
+- Anno-1800-Einstellungsnamen, Einfluss, Wolkenkratzer-Unterhalt, Händler-/Piratenstufen und numerische Siegziele korrigieren; Hafenarbeiter in Galeriedetails ausblenden und Rohdaten erhalten.
 - Technische Variantenkennung auf Anno-1404-Galeriekarten ausblenden; interne Gruppierung und Excel-Variantenspalte bleiben erhalten.
 - Geprüfte Anno-1404-Szenario- und Vorlagennamen in Karten und Excel anzeigen, mit deutschen/englischen Originalnamen, unveränderten eigenen Titeln und vorsichtiger Behandlung unbekannter Kennungen.
 - Fehlende Namen von Anno-1404-KI-Profilen aus den passenden Laufzeitteilnehmern im Spielstand auflösen; vorhandene Namen und Variantenkennungen bleiben erhalten, eine Spielinstallation ist nicht erforderlich.

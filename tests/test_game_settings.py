@@ -41,11 +41,381 @@ class GameSettingTests(unittest.TestCase):
         self.assertEqual(labels.value('anno117', 'SetupResearchSpeed', [7]), 'Normal')
         self.assertEqual(labels.value('anno117', 'SetupRelocateBuildings', [2]), 'Gebührenpflichtig')
 
+    def test_117_seed_uses_integer_identity_rendering_without_weakening_unknown_checks(self):
+        self.assertEqual(labels.name('anno117', 'GameSeed'), 'Kartenseed')
+        for raw in (31031979, 6936, 0, '00117', -1):
+            self.assertEqual(labels.value('anno117', 'GameSeed', [raw]), str(raw))
+            self.assertNotIn('setting.unknownValue', labels.row('anno117', 'GameSeed', [raw]))
+        for raw in ('--1', '1.5', '<invalid>', '１２３'):
+            self.assertIn('setting.unknownValue', labels.value('anno117', 'GameSeed', [raw], html=True))
+        self.assertIn('stats.unavailable', labels.value('anno117', 'GameSeed', [], html=True))
+        self.assertIn('setting.unknownValue', labels.value('anno117', 'FutureOption', [6936], html=True))
+        self.assertEqual(self.messages['en']['gameSetting.anno117.GameSeed.label'], 'Map seed')
+
+    def test_117_remaining_file_verified_values_do_not_invent_active_victory_targets(self):
+        for key in ('EnableCampaign', 'EnableScenario'):
+            for raw, expected in [(0, 'Aus'), (1, 'Ein')]:
+                self.assertEqual(labels.value('anno117', key, [raw]), expected)
+            self.assertIn('unbekannte Zuordnung', labels.value('anno117', key, [2]))
+        expected = {
+            'SetupLossCondition': {0: 'Rettung mit langsamer Liquidation', 1: 'Rettung mit schneller Liquidation', 2: 'Bankrott'},
+            'SetupVictoryConditionAllOrOne': {2: 'Aus', 0: 'Eine', 1: 'Alle'},
+            'SetupVictoryConditionDiplomacy': {1: 'Aus', 2: 'Ein'},
+            'SetupVolcanoObsidianDeposits': {0: 'Reichlich', 1: 'Mittel', 2: 'Spärlich'},
+            'SetupVolcanoSchedulerIntervalDuration': {0: 'Lang', 1: 'Mittel', 2: 'Inferno'},
+            'SetupVolcanoSchedulerEruptionLength': {0: 'Kurz', 1: 'Mittel', 2: 'Lang'},
+        }
+        for key, values in expected.items():
+            for raw, text in values.items():
+                self.assertEqual(labels.value('anno117', key, [raw]), text)
+            self.assertIn('unbekannte Zuordnung', labels.value('anno117', key, [99]))
+        for suffix in ('Monuments', 'Investors', 'Population', 'Wealth', 'Income'):
+            key = 'SetupVictoryCondition' + suffix
+            self.assertEqual(labels.value('anno117', key, [0]), 'Aus')
+            for raw in (1, 2, 3, 99):
+                self.assertIn('unbekannte Zuordnung', labels.value('anno117', key, [raw]))
+
     def test_1800_island_sizes_are_not_world_size_labels(self):
         self.assertEqual(labels.value('anno1800', 'SetupStartSession', [0]), 'Klein')
         self.assertEqual(labels.value('anno1800', 'SetupStartSessionIslandSize', [0]), 'Mehrheitlich klein')
         self.assertEqual(labels.name('anno1800', 'SetupRawMaterial'), 'Erzvorkommen')
         self.assertEqual(labels.value('anno1800', 'SetupFertility', [0]), 'Spärlich')
+
+    def test_1800_confirmed_menu_names_and_nonsequential_influence_ids(self):
+        for raw, expected in [(0, 'Gering'), (1, 'Hoch'), (2, 'Mittel'), (3, 'Nicht festgelegt')]:
+            self.assertEqual(labels.value('anno1800', 'SetupInfluence', [raw]), expected)
+        for raw, expected in [(0, 'Normal'), (1, 'Fortgeschritten'), (2, 'Experte')]:
+            for key in ('GameSetupDifficulty', 'SelectedDifficultyPreset'):
+                self.assertEqual(labels.value('anno1800', key, [raw]), expected)
+        for raw, expected in [(0, 'Gering'), (1, 'Mittel'), (2, 'Hoch')]:
+            self.assertEqual(labels.value('anno1800', 'SetupSkyscraperMaintenance', [raw]), expected)
+        for raw, expected in [(0, 'Mittel'), (1, 'Schwer'), (2, 'Aus')]:
+            self.assertEqual(labels.value('anno1800', 'ThirdPartyDifficulty', [raw]), expected)
+        for key, raw in [('GameSetupDifficulty', 12), ('SelectedDifficultyPreset', 99),
+                         ('SetupInfluence', 4), ('SetupLossCondition', 99)]:
+            self.assertIn('setting.unknownValue', labels.value('anno1800', key, [raw], html=True))
+        self.assertEqual(self.messages['en']['gameSetting.anno1800.SetupLossCondition.label'], 'Loss condition')
+        self.assertEqual(self.messages['en']['gameSetting.anno1800.SelectedDifficultyPreset.value.1'],
+                         'Advanced')
+
+    def test_1800_victory_targets_are_amounts_in_both_languages(self):
+        targets = {'Monuments': (1, 2, 3), 'Investors': (1, 2500, 5000),
+                   'Population': (5000, 10000, 25000), 'Wealth': (250000, 500000, 1000000),
+                   'Income': (5000, 10000, 25000)}
+        for suffix, amounts in targets.items():
+            key = 'SetupVictoryCondition' + suffix
+            self.assertEqual(labels.value('anno1800', key, [0]), 'Aus')
+            for raw, amount in enumerate(amounts, 1):
+                with self.subTest(setting=key, raw=raw):
+                    self.assertEqual(labels.value('anno1800', key, [raw]), str(amount))
+                    message = self.catalog['games']['anno1800'][key]['values'][str(raw)]['key']
+                    self.assertEqual(self.messages['en'][message], str(amount))
+                    self.assertIn(message, labels.value('anno1800', key, [raw], html=True))
+            self.assertIn('setting.unknownValue', labels.value('anno1800', key, [4], html=True))
+
+    def test_1800_setup_details_hide_dockworkers_and_preserve_raw_paths(self):
+        import copy
+        from anno1800.tools import analyze_saves as maps
+        setup = [(('SetupDistributionWorkforce',), 2),
+                 (('SetupDistributionWorkforce', 'value', 'id'), 1),
+                 (('SetupInfluence', 'value', 'id'), 1),
+                 (('SetupSkyscraperMaintenance', 'value', 'id'), 2),
+                 (('ThirdParties', 'Profile'), 73),
+                 (('ThirdParties', 'Difficulty', 'value', 'id'), 2),
+                 (('SelectedDifficultyPreset', 'value', 'id'), 1),
+                 (('SetupVictoryConditionPopulation',), 1),
+                 (('UnknownField',), '<raw>')]
+        original = copy.deepcopy(setup)
+        html = maps.render_setup_settings(setup)
+        self.assertNotIn('SetupDistributionWorkforce', html)
+        self.assertNotIn('Hafenarbeiter', html)
+        for key in ('SetupInfluence', 'SetupSkyscraperMaintenance', 'ThirdPartyDifficulty',
+                    'SelectedDifficultyPreset', 'SetupVictoryConditionPopulation'):
+            self.assertIn('gameSetting.anno1800.' + key, html)
+        self.assertIn('Anne Harlow', html)
+        self.assertNotIn('>73</code>', html)
+        self.assertIn('&lt;raw&gt;', html)
+        self.assertEqual(setup, original)
+
+    def test_1800_traders_have_activation_states_and_pirates_have_difficulty(self):
+        from anno1800.tools import analyze_saves as maps
+        setup = []
+        for profile, raw in [(73, 1), (76, 0), (29, 0), (46, 2), (78, 0)]:
+            setup.extend([(('ThirdParties', 'Profile'), profile),
+                          (('ThirdParties', 'Difficulty', 'value', 'id'), raw)])
+        expected = ['Anne Harlow (Schwer)', 'Jean La Fortune (Mittel)',
+                    'Isabel Sarmento (Aktiv)', 'Eli Bleakworth (Inaktiv)', 'Madame Kahina (Aktiv)']
+        self.assertEqual(maps.third_party_labels(setup), expected)
+        html = maps.render_setup_settings(setup)
+        self.assertIn('ThirdPartyDifficulty.value.1', html)
+        self.assertIn('ThirdPartyActivation.value.2', html)
+        self.assertNotIn('ThirdParties/Difficulty/value/id', html)
+        self.assertIn('ThirdPartyActivation.value.0', maps.third_party_labels(setup, html=True)[2])
+        # A missing state belongs to its own profile, not to the following entry.
+        missing = [(('ThirdParties', 'Profile'), 29),
+                   (('ThirdParties', 'Profile'), 73),
+                   (('ThirdParties', 'Difficulty', 'value', 'id'), 1)]
+        self.assertEqual(maps.third_party_entries(missing), [[29, None], [73, 1]])
+        self.assertIn('nicht verfügbar', next(label for label in maps.third_party_labels(missing)
+                                             if label.startswith('Isabel Sarmento')))
+        shuffled = []
+        for profile, raw in [(78, 0), (73, 1), (46, 2)]:
+            shuffled.extend([(('ThirdParties', 'Profile'), profile),
+                             (('ThirdParties', 'Difficulty', 'value', 'id'), raw)])
+        self.assertEqual(maps.third_party_labels(shuffled),
+                         ['Anne Harlow (Schwer)', 'Eli Bleakworth (Inaktiv)', 'Madame Kahina (Aktiv)'])
+        for profile, raw in [(29, 1), (999999, 0), (73, 9)]:
+            unknown = [(('ThirdParties', 'Profile'), profile),
+                       (('ThirdParties', 'Difficulty', 'value', 'id'), raw)]
+            self.assertIn('setting.unknownValue', maps.third_party_labels(unknown, html=True)[0])
+        self.assertEqual(self.messages['en']['gameSetting.anno1800.ThirdPartyActivation.value.0'], 'Active')
+        self.assertEqual(self.messages['en']['gameSetting.anno1800.ThirdPartyActivation.value.2'], 'Inactive')
+
+    def test_1800_catalog_summary_keeps_profile_states_after_variant_grouping(self):
+        from datetime import datetime, timezone
+        from anno1800.tools import analyze_saves as maps
+        setup = [(('GameSeed',), 4321), (('SecondParties', 'Participant', 'value', 'id'), 24),
+                 (('ThirdParties', 'Profile'), 73),
+                 (('ThirdParties', 'Difficulty', 'value', 'id'), 1),
+                 (('ThirdParties', 'Profile'), 29),
+                 (('ThirdParties', 'Difficulty', 'value', 'id'), 0),
+                 (('ActiveDLCs', 'DLC'), 410085)]
+        row = dict(setup=setup, source='Spielkonto', path='Demo/example.a7s',
+                   stamp=1760000000, time=0, play_ms=1000, campaign_id=123)
+        groups = maps.bucket([row])
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(maps, 'ACCOUNT', Path(directory)/'accounts'), \
+                patch.object(maps, 'index_game', return_value={}), \
+                patch.object(maps, 'map_marker_data', return_value={}), \
+                patch.object(maps, 'MapImageNames'):
+            result = maps.render_catalog([row], groups, [], Path(directory),
+                                         datetime.now(timezone.utc), '0:00:01', [])
+            text = (Path(directory)/'map-gallery.html').read_text(encoding='utf-8')
+        self.assertTrue(any('Anne Harlow (Schwer)' in str(value) for value in result[0]['settings']))
+        # Workbook summary cells contain a combined list rather than separate fields.
+        summary = '\n'.join(str(value) for value in result[0]['settings'])
+        self.assertIn('Isabel Sarmento (Aktiv)', summary)
+        self.assertIn('Dächer der Stadt', summary)
+        self.assertIn('Prinzessin Qing', summary)
+        self.assertIn('ThirdPartyActivation.value.0', text)
+        self.assertIn('setting.anno1800Group.world', text)
+        self.assertNotIn('Sarmento (Mittel)', summary)
+
+    def test_1800_seed_is_an_integer_identifier_not_an_unmapped_enum(self):
+        from anno1800.tools import analyze_saves as maps
+        for raw in (170310379, 0, '00117', -1):
+            self.assertEqual(labels.value('anno1800', 'GameSeed', [raw]), str(raw))
+            html = maps.render_setup_settings([(('GameSeed',), raw)])
+            self.assertIn('gameSetting.anno1800.GameSeed.label', html)
+            self.assertIn(f'>{raw}</span>', html)
+            self.assertNotIn('setting.unknownValue', html)
+        self.assertIn('setting.unknownValue', labels.value('anno1800', 'GameSeed', ['<invalid>'], html=True))
+        self.assertIn('&lt;invalid&gt;', labels.value('anno1800', 'GameSeed', ['<invalid>'], html=True))
+        self.assertIn('stats.unavailable', labels.value('anno1800', 'GameSeed', [], html=True))
+        self.assertEqual(self.messages['en']['gameSetting.anno1800.GameSeed.label'], 'Map seed')
+
+    def test_1800_detail_dlc_names_reuse_summary_mapping_and_preserve_unknown_ids(self):
+        from anno1800.tools import analyze_saves as maps
+        setup = [(('ActiveDLCs', 'DLC'), raw) for raw in (*maps.DLC, 999999999)]
+        original = list(setup)
+        html = maps.render_setup_settings(setup)
+        for raw, name in maps.DLC.items():
+            self.assertIn(name, html)
+            self.assertEqual(maps.dlc_labels([raw]), [name])
+            self.assertNotIn(f'>{raw}</code>', html)
+        self.assertIn('>999999999</code>', html)
+        self.assertIn('setting.unknownValue', html)
+        self.assertIn('setting.dlcs', html)
+        self.assertNotIn('ActiveDLCs/DLC', html)
+        self.assertEqual(setup, original)
+
+    def test_1800_confirmed_internal_types_and_enums_preserve_unknown_values(self):
+        for key in ('EnableCampaign', 'EnableScenario', 'CreativeMode', 'Customizable',
+                    'SetupLoseConditionIslandHealth'):
+            self.assertEqual(labels.value('anno1800', key, [0]), 'Aus')
+            self.assertEqual(labels.value('anno1800', key, [1]), 'Ein')
+            self.assertIn('unbekannte Zuordnung', labels.value('anno1800', key, [2]))
+        for raw, expected in [(0, 'Rettung mit langsamer Liquidation'),
+                              (1, 'Rettung mit schneller Liquidation'), (2, 'Bankrott')]:
+            self.assertEqual(labels.value('anno1800', 'SetupLossCondition', [raw]), expected)
+        for key in ('GameSetupDifficulty', 'SelectedDifficultyPreset'):
+            for raw, enum in [(11, 'ScenarioGGJ'), (13, 'Scenario02'), (15, 'Scenario03')]:
+                self.assertEqual(labels.value('anno1800', key, [raw]), f'Szenariovoreinstellung ({enum})')
+            self.assertIn('unbekannte Zuordnung', labels.value('anno1800', key, [12]))
+        self.assertEqual(labels.value('anno1800', 'ActiveMods', [4908997]), '4908997')
+        self.assertEqual(labels.value('anno1800', 'ActiveLocalMods', ['My <mod>']), 'My <mod>')
+        self.assertIn('My &lt;mod&gt;', labels.value('anno1800', 'ActiveLocalMods', ['My <mod>'], html=True))
+        for raw in ('--1', '1.5', '<invalid>'):
+            self.assertIn('unbekannte Zuordnung', labels.value('anno1800', 'ActiveMods', [raw]))
+        self.assertIn('unbekannte Zuordnung', labels.value('anno1800', 'PeerCount', [16]))
+
+    def test_1800_region_and_participant_references_use_separate_identity_namespaces(self):
+        from anno1800.tools import analyze_saves as maps
+        setup = [(('Maps', 'Asset'), 180023), (('Maps', 'Asset'), 999999),
+                 (('SecondParties', 'Participant', 'value', 'id'), 29),
+                 (('SecondParties', 'Participant', 'value', 'id'), 72),
+                 (('SecondParties', 'Participant', 'value', 'id'), 999999)]
+        html = maps.render_setup_settings(setup)
+        self.assertIn('Alte Welt', html)
+        self.assertIn('Artur Gasparov', html)
+        self.assertIn('Dr. Hugo Mercier', html)
+        self.assertNotIn('Isabel Sarmento', html)
+        self.assertEqual(html.count('data-i18n="setting.unknownValue"'), 2)
+        self.assertIn('<span data-i18n-ignore>Artur Gasparov</span>', html)
+
+    def test_1800_identity_lists_use_commas_and_keep_localised_states(self):
+        from html.parser import HTMLParser
+        from anno1800.tools import analyze_saves as maps
+
+        class Text(HTMLParser):
+            def __init__(self, source):
+                super().__init__()
+                self.parts = []
+                self.feed(source)
+
+            def handle_data(self, data):
+                self.parts.append(data)
+
+        setup = [(('ThirdParties', 'Profile'), 73),
+                 (('ThirdParties', 'Difficulty', 'value', 'id'), 2),
+                 (('ThirdParties', 'Profile'), 29),
+                 (('ThirdParties', 'Difficulty', 'value', 'id'), 0)]
+        result = maps.setting_list(maps.third_party_labels(setup, html=True))
+        self.assertEqual(''.join(Text(result).parts), 'Anne Harlow (Aus), Isabel Sarmento (Aktiv)')
+        self.assertIn('ThirdPartyDifficulty.value.2', result)
+        self.assertIn('ThirdPartyActivation.value.0', result)
+        self.assertNotIn('<ul', result)
+        self.assertEqual(maps.setting_list([]), '')
+
+    def test_1800_setup_groups_follow_menu_sections_without_losing_unknown_leaves(self):
+        from anno1800.tools import analyze_saves as maps
+        setup = [(('PeerCount',), 16), (('SetupVictoryConditionPopulation',), 1),
+                 (('SetupStartShips',), 1), (('SetupRevenue',), 0),
+                 (('GameSeed',), 170310379), (('EnableCampaign',), 1),
+                 (('SecondParties', 'Participant', 'value', 'id'), 23),
+                 (('SetupDistributionWorkforce',), 1), (('FutureOption',), '<raw>')]
+        original = list(setup)
+        html = maps.render_setup_settings(setup)
+        order = [html.index('setting.anno1800Group.' + name) for name in
+                 ('world', 'characters', 'features', 'start', 'victory', 'general', 'additional')]
+        self.assertEqual(order, sorted(order))
+        self.assertEqual(html.count('<section class="setup-group">'), 7)
+        self.assertEqual(html.count('<dt>'), 8)
+        additional = html[html.index('setting.anno1800Group.additional'):]
+        self.assertIn('PeerCount', additional)
+        self.assertIn('&lt;raw&gt;', additional)
+        self.assertEqual(additional.count('data-i18n="setting.unknownValue"'), 2)
+        self.assertNotIn('SetupDistributionWorkforce', html)
+        self.assertEqual(setup, original)
+
+    def test_menu_groups_preserve_rows_and_unknown_values_for_each_game(self):
+        from html.parser import HTMLParser
+        from shared import anno_game_settings as settings
+
+        class Groups(HTMLParser):
+            def __init__(self, page):
+                super().__init__()
+                self.groups = {}
+                self.current = None
+                self.feed(page)
+
+            def handle_starttag(self, tag, attrs):
+                key = dict(attrs).get('data-i18n', '')
+                if 'Group.' in key:
+                    self.current = key.rsplit('.', 1)[-1]
+                    self.groups[self.current] = []
+
+            def handle_data(self, data):
+                if self.current:
+                    self.groups[self.current].append(data)
+
+        cases = {
+            'anno117': [('SetupTaxes', 'balance'), ('SetupDistributionWorkforce', 'start'),
+                        ('SetupVolcanoIncidents', 'world'), ('SetupStartEmperor', 'emperor'),
+                        ('FutureOption', 'additional')],
+            'anno1404': [('WorldSize', 'world'), ('InitialTreaty', 'players'),
+                         ('StartSituation', 'start'), ('Espionage', 'start'),
+                         ('FutureOption', 'additional')],
+        }
+        for game, pairs in cases.items():
+            rows = [(key, f'<div><dt>{key}</dt><dd>&lt;raw-{key}&gt;</dd></div>') for key, _ in reversed(pairs)]
+            result = settings.grouped_rows(game, rows)
+            parsed = Groups(result)
+            for key, group in pairs:
+                self.assertIn(key, parsed.groups[group])
+                self.assertIn(f'<raw-{key}>', parsed.groups[group])
+                self.assertEqual(result.count(f'<dt>{key}</dt>'), 1)
+            self.assertEqual(result.count('<section class="setup-group">'), len(parsed.groups))
+
+    def test_grouped_settings_follow_verified_menu_sources_for_all_games(self):
+        from html.parser import HTMLParser
+        from shared import anno_game_settings as settings
+
+        class Menu(HTMLParser):
+            def __init__(self, source):
+                super().__init__()
+                self.groups = []
+                self.rows = []
+                self.feed(source)
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if 'Group.' in attrs.get('data-i18n', ''):
+                    self.groups.append([attrs['data-i18n'].rsplit('.', 1)[-1], []])
+                if 'data-setting' in attrs:
+                    self.groups[-1][1].append(attrs['data-setting'])
+
+        fixtures = json.loads((ROOT/'tests/fixtures/setup_menu_order.json').read_text(encoding='utf-8'))
+        for game, fixture in fixtures.items():
+            expected = fixture['groups']
+            keys = [key for _, group in expected for key in group]
+            rows = [(key, f'<div data-setting="{key}"><dt>{key}</dt><dd>value</dd></div>') for key in reversed(keys)]
+            rows.insert(0, ('FutureOption', '<div data-setting="FutureOption"><dt>Future</dt><dd>raw</dd></div>'))
+            page = settings.grouped_rows(game, rows)
+            with self.subTest(game=game, source=fixture['source']):
+                self.assertEqual(Menu(page).groups, expected + [['additional', ['FutureOption']]])
+                self.assertEqual(page.count('data-setting='), len(keys) + 1)
+
+    def test_117_export_groups_generated_and_saved_settings_without_repeating_identical_leaves(self):
+        from datetime import datetime, timezone
+        from anno117.tools import analyze_saves as maps
+        row = dict(identity=[7, 1, 'Sandkasten'], source='source', links=[],
+                   generated=[dict(guid=3245, generation=dict(mapSize=1, islandSize=0))],
+                   display_setup=dict(SetupFertility=(0,), SetupStartSessionIslandSize=(2,)),
+                   sizes=[('Latium', 100, 200)], raw=dict(SetupFertility=[0], SetupStartSessionIslandSize=[2],
+                   SetupTaxes=[0], SetupStartGoods=[0], FutureOption=['<raw>']),
+                   profile_names=['Example'], profiles='Example', sort=dict(first=1, latest=2, totalTime=0),
+                   settings=[1])
+        with tempfile.TemporaryDirectory() as directory:
+            maps.write_html([row], 1, Path(directory), datetime.now(timezone.utc), '0:00:00', [])
+            page = (Path(directory)/'map-gallery.html').read_text(encoding='utf-8').split('<script')[0]
+        for group in ('balance', 'start', 'world', 'additional'):
+            self.assertIn('setting.anno117Group.' + group, page)
+        self.assertEqual(page.count('<dt><span data-i18n="gameSetting.anno117.SetupFertility.label"'), 1)
+        self.assertIn('gameSetting.anno117.GeneratedIslandSize.label', page)
+        self.assertIn('gameSetting.anno117.SetupStartSessionIslandSize.label', page)
+        self.assertIn('&lt;raw&gt;', page)
+
+    def test_1404_grouping_preserves_mode_filters_and_map_information(self):
+        from shared.anno_map_catalog import render_grid_page
+        values = [None] * 19
+        values[0], values[2], values[3], values[5], values[6], values[7] = 7, 'Endlosspiel', 'History', 1, 'Example', 'Bente'
+        values[17], values[18] = '100 × 200', 12
+        raw = dict(StartCredit='1', MissionDifficulty='2', EnableTraderQuests='1', RandomMap='1')
+        for mode in (0, 4, 1):
+            row = dict(values=values, raw_settings=raw, mode=mode, editions=['History'], profiles=['Example'],
+                       timestamp=2, oldest=1, totals=dict(play_ms=1000, campaigns=1), image='map.png')
+            payload = dict(rows=[row], ranking=[], editions={'History': 1}, updated='now', total='0:00:01', note='', sources=[])
+            page = render_grid_page(payload, str).split('<script')[0]
+            self.assertIn('class="map-settings"', page)
+            self.assertIn('setting.anno1404Group.world', page)
+            self.assertIn('setting.anno1404Group.players', page)
+            self.assertIn('100 × 200', page)
+            self.assertIn('>12</dd>', page)
+            self.assertNotIn('gameSetting.anno1404.EnableTraderQuests.label', page)
+            self.assertNotIn('gameSetting.anno1404.RandomMap.label', page)
+            self.assertEqual('gameSetting.anno1404.StartCredit.label' in page, mode == 0)
+            self.assertEqual('gameSetting.anno1404.MissionDifficulty.label' in page, mode == 4)
 
     def test_1404_choices_use_declared_zero_based_order_and_keep_unknown_masks_raw(self):
         self.assertEqual(labels.value('anno1404', 'WorldSize', ['3']), 'riesig')

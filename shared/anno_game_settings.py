@@ -1,4 +1,5 @@
 """Render setting-specific game texts without translating raw values or identities."""
+from collections import defaultdict
 from functools import lru_cache
 from html import escape
 import json
@@ -33,7 +34,13 @@ def value(game, key, values, html=False):
     entry = resources()[0][game].get(key, {})
     result = []
     for raw in values:
-        translation = entry.get('values', {}).get(str(raw))
+        text = str(raw)
+        digits = text.removeprefix('-')
+        if (entry.get('value_type') == 'text' or
+                entry.get('value_type') == 'integer' and digits.isascii() and digits.isdigit()):
+            result.append('<span data-i18n-ignore>' + escape(text) + '</span>' if html else text)
+            continue
+        translation = entry.get('values', {}).get(text)
         if translation:
             result.append(binding(translation['key']) if html else resources()[1][translation['key']])
         else:
@@ -64,3 +71,73 @@ def applicable_1404_settings(settings, mode):
     internal = {'RandomMap', 'MissionDifficulty', 'EnableTraderQuests',
                 'InitialPeaceTreaty', 'StartWithWarehouse', 'StartShips'}
     return {key: raw for key, raw in settings.items() if key not in internal}
+
+
+# Menu order is verified from installed setup scenes and the 1404 menu inspection.
+# Supplemental metadata follows the menu groups; it does not imply a menu option.
+SETUP_GROUPS = {
+    'anno1800': (
+        ('world', ('SelectedDifficultyPreset', 'GameSeed', 'SetupStartSession',
+                   'SetupStartSessionIslandSize', 'SetupStartSessionIslandDifficulty',
+                   'SetupFertility', 'SetupRawMaterial', 'SetupMapType')),
+        ('characters', ('SecondParties',)),
+        ('factions', ('ThirdParties',)),
+        ('features', ('SetupRevenue', 'SetupInactiveCosts', 'SetupConstructionCostRefund',
+                      'SetupRelocateBuildings', 'SetupTraderRefillRate', 'SetupIncidents',
+                      'SetupOptionalQuestFrequency', 'SetupInfluence', 'SetupSkyscraperMaintenance')),
+        ('start', ('SetupStartShips', 'SetupStartWithKontor', 'SetupStartCredits', 'SetupRevealedMap')),
+        ('victory', ('SetupVictoryConditionAllOrOne', 'SetupVictoryConditionMonuments',
+                     'SetupVictoryConditionInvestors', 'SetupVictoryConditionPopulation',
+                     'SetupVictoryConditionWealth', 'SetupVictoryConditionIncome', 'SetupVictoryConditionDiplomacy')),
+        ('general', ('GameSetupDifficulty', 'EnableCampaign', 'EnableScenario', 'CreativeMode',
+                     'Customizable', 'ActiveDLCs', 'ActiveMods', 'ActiveLocalMods', 'Maps')),
+        ('additional', ()),
+    ),
+    'anno117': (
+        ('balance', ('SetupNeedConsumption', 'SetupSettlementCost', 'SetupTaxes', 'SetupMaintenance',
+                     'SetupInactiveCosts', 'SetupConstructionCostRefund', 'SetupRelocateBuildings',
+                     'SetupIncidents', 'SetupIncidentPrevention', 'SetupNegativeCityStatusAttributes',
+                     'SetupResearchSpeed', 'SetupTraderRefillRate', 'SetupTraderPassiveTradeStock',
+                     'SetupTraderPassiveTradeBudget', 'SetupTraderTraderPrices', 'SetupContractCooldown',
+                     'SetupMoneyBailout', 'SetupIncludeShipsForAnnihilation', 'SetupMetaInventoryAccess',
+                     'SetupContinetnalIslandSettlementCosts', 'SetupContinentalIslandAllowRivalSettling')),
+        ('start', ('SetupStartShips', 'SetupStartWithKontor', 'SetupStartGoods',
+                   'SetupStartCredits', 'SetupDistributionWorkforce', 'SetupRevealedMap',
+                   'SetupContinentalIslandStart')),
+        ('world', ('SetupMapTemplateType', 'SetupStartSessionIslandSize', 'SetupFertility',
+                   'SetupStartForestSize', 'SetupRawMaterial', 'GameSeed', 'SetupVolcanoEruptionActive',
+                   'SetupVolcanoIncidents', 'SetupVolcanoObsidianDrops')),
+        ('content', ()),
+        ('emperor', ('SetupStartEmperor',)),
+        ('dlcs', ('ActiveDLCs',)),
+        ('characters', ('DefaultSecondParties',)),
+        ('general', ('EnableCampaign', 'EnableScenario', 'CreativeMode', 'DefaultStartProvince',
+                     'ActiveMods', 'ActiveLocalMods')),
+        ('additional', ('GeneratedWorldSize', 'GeneratedIslandSize', 'SetupStartSession',
+                        'SetupStartSessionIslandDifficulty', 'MapDimensions')),
+    ),
+    'anno1404': (
+        ('general', ('Difficulty', 'MissionDifficulty')),
+        ('players', ('Participants', 'CorsairStrength', 'InitialTreaty')),
+        ('world', ('WorldSize', 'MapDimensions', 'IslandSize', 'Fertilities',
+                   'IslandDifficulty', 'Resources', 'NeutralBuildingAmount')),
+        ('features', ('DemolitionReturn', 'QuestFrequency', 'Disasters')),
+        ('start', ('StartSituation', 'StartHonour', 'StartCredit', 'StartItems',
+                   'DiscoveredMap', 'Espionage', 'TownAcquisition')),
+        ('additional', ()),
+    ),
+}
+
+
+def grouped_rows(game, rows):
+    """Group pre-rendered leaves by game menu without interpreting their values."""
+    groups = defaultdict(list)
+    definitions = SETUP_GROUPS[game]
+    for key, row in rows:
+        group = next((group for group, keys in definitions if key in keys), 'additional')
+        groups[group].append((key, row))
+    return '<div class="setup-groups">' + ''.join(
+        '<section class="setup-group"><h4>' + binding('setting.' + game + 'Group.' + group)
+        + '</h4><dl>' + ''.join(row for _, row in sorted(groups[group],
+            key=lambda item: keys.index(item[0]) if item[0] in keys else len(keys))) + '</dl></section>'
+        for group, keys in definitions if groups[group]) + '</div>'

@@ -76,8 +76,16 @@ def render_grid_page(payload, duration_label):
         heading = esc(anchor) if v[0] is not None else mode_label
         settings = game_labels.applicable_1404_settings(
             row.get('display_settings', row['raw_settings']), row.get('mode'))
-        details = ''.join(game_labels.row('anno1404', k, [value] if value else [])
-                          for k, value in settings.items())
+        settings_rows = [(k, game_labels.row('anno1404', k, [value] if value else []))
+                         for k, value in settings.items()]
+        settings_rows += [('Participants', '<div class="setup-wide"><dt>' + label('setting.aiParticipants')
+                          + '</dt><dd data-i18n-ignore>' + esc(v[7]) + '</dd></div>'),
+                         ('MapDimensions', '<div><dt>' + label('setting.mapDimensions')
+                          + '</dt><dd>' + esc(v[17]) + '</dd></div>')]
+        if v[18] is not None:
+            settings_rows.append(('IslandCount', '<div><dt>' + label('setting.islandCount')
+                                  + '</dt><dd>' + esc(v[18]) + '</dd></div>'))
+        details = game_labels.grouped_rows('anno1404', settings_rows)
         variants = ''.join(f' data-{key}="{esc(name)}"' for key,name in row.get('map_variants', {}).items())
         cards.append(f'''<article data-editions="{esc(json.dumps(row['editions']))}"
           data-profiles="{esc(json.dumps(row['profiles']))}" data-seed="{v[0] if v[0] is not None else 99999999}"
@@ -86,9 +94,8 @@ def render_grid_page(payload, duration_label):
           <div class="body"><h2>{heading}</h2><p>{mode_label} · {esc(v[3])}</p>
           {totals_html(row.get('statistics', []), v[5])}
           {'' if row.get('statistics') else '<p class="profiles">'+esc(v[6])+'</p>'}{render_statistics(row.get('statistics', []))}
-          <details><summary>{label('stats.settings')}</summary>
-          <p><span data-i18n="map.ai">KI:</span> {esc(v[7])}</p>
-          <p>{esc(v[17])} Felder · {f'{v[18]} Inseln' if v[18] is not None else ''}</p><dl>{details}</dl></details>
+          <details class="map-settings"><summary>{label('stats.settings')}</summary>
+          {details}</details>
           </div>
           </article>''')
     data = {'UPDATED': esc(payload['updated']), 'TOTAL': esc(payload['total']), 'NOTE': esc(payload['note']),

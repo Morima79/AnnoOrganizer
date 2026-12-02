@@ -733,7 +733,8 @@ def write_html(rows, total, stage, updated_at, total_playtime, profiles):
                                if link.get(key))
             maps.append(f'<figure><a href="{path}"{variants}><img src="{path}" loading="lazy" alt="{name}"></a>'
                         f'<figcaption>{name}</figcaption></figure>')
-        settings = '<dl>'
+        settings = []
+        displayed = set()
         descriptions = []
         for key, display_key, fallback in zip(GEO_SETTINGS, DISPLAY_KEYS, SETTINGS, strict=True):
             name = game_labels.name('anno117', display_key, fallback, html=True)
@@ -751,20 +752,25 @@ def write_html(rows, total, stage, updated_at, total_playtime, profiles):
                 value = '<span data-i18n-ignore>' + escape(setting_value(key, row['display_setup'].get(key, []))) + '</span>'
             else:
                 value = game_labels.value('anno117', key, row['display_setup'].get(key, []), html=True)
-            settings += '<div><dt>' + name + '</dt><dd>' + value + '</dd></div>'
+            settings.append((display_key, '<div><dt>' + name + '</dt><dd>' + value + '</dd></div>'))
+            if display_key == key:
+                displayed.add(key)
             if key != 'ActiveDLCs':
                 descriptions.append(name + ': ' + value)
         for name, x, y in row['sizes']:
-            settings += f'<div><dt>{escape(name)} · Kartengrösse</dt><dd>{x} × {y}</dd></div>'
+            settings.append(('MapDimensions', f'<div><dt>{escape(name)} · Kartengrösse</dt><dd>{x} × {y}</dd></div>'))
         for key, values in sorted(row['raw'].items()):
+            if key in displayed and tuple(values) == tuple(row['display_setup'].get(key, [])):
+                continue
             if key in ('ActiveDLCs', 'DefaultStartProvince', 'DefaultSecondParties', 'SetupStartEmperor'):
                 name = game_labels.name('anno117', key, DETAIL_LABELS.get(key, GEO_SETTINGS.get(key, key)), html=True)
-                settings += '<div><dt>' + name + '</dt><dd data-i18n-ignore>' + escape(setting_value(key, values)) + '</dd></div>'
+                detail = '<div><dt>' + name + '</dt><dd data-i18n-ignore>' + escape(setting_value(key, values)) + '</dd></div>'
             else:
-                settings += game_labels.row('anno117', key, values)
+                detail = game_labels.row('anno117', key, values)
+            settings.append((key, detail))
         cards.append(render_card(seed, index, mode, row['profile_names'], row['profiles'], row['sort'],
                                  row.get('statistics', []), row['settings'][0], save_details,
-                                 ''.join(maps), settings + '</dl>',
+                                 ''.join(maps), game_labels.grouped_rows('anno117', settings),
                                  ' · '.join(descriptions)))
     page = render_catalog_page('anno117', cards, [row['identity'][0] for row in rows], total,
                                updated_at, total_playtime, ranking_html(profiles, clock))

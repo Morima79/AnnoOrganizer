@@ -894,6 +894,292 @@
             "text_id": null
           }
         }
+      },
+      "GameSeed": {
+        "label": "gameSetting.anno117.GameSeed.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {},
+        "value_type": "integer",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted."
+      },
+      "EnableCampaign": {
+        "label": "gameSetting.anno117.EnableCampaign.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno117.EnableCampaign.value.0",
+            "enum": "False",
+            "text_id": null,
+            "value_source": "properties-meta.xml Boolean"
+          },
+          "1": {
+            "key": "gameSetting.anno117.EnableCampaign.value.1",
+            "enum": "True",
+            "text_id": null,
+            "value_source": "properties-meta.xml Boolean"
+          }
+        },
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted."
+      },
+      "EnableScenario": {
+        "label": "gameSetting.anno117.EnableScenario.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno117.EnableScenario.value.0",
+            "enum": "False",
+            "text_id": null,
+            "value_source": "properties-meta.xml Boolean"
+          },
+          "1": {
+            "key": "gameSetting.anno117.EnableScenario.value.1",
+            "enum": "True",
+            "text_id": null,
+            "value_source": "properties-meta.xml Boolean"
+          }
+        },
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted."
+      },
+      "SetupLossCondition": {
+        "label": "gameSetting.anno117.SetupLossCondition.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno117.SetupLossCondition.value.0",
+            "enum": "BailoutWithSlowLiquidation",
+            "text_id": null,
+            "value_source": "DCLossCondition"
+          },
+          "1": {
+            "key": "gameSetting.anno117.SetupLossCondition.value.1",
+            "enum": "BailoutWithFastLiquidation",
+            "text_id": null,
+            "value_source": "DCLossCondition"
+          },
+          "2": {
+            "key": "gameSetting.anno117.SetupLossCondition.value.2",
+            "enum": "Bankrupt",
+            "text_id": null,
+            "value_source": "DCLossCondition"
+          }
+        },
+        "dataset": "DCLossCondition",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted."
+      },
+      "SetupVictoryConditionAllOrOne": {
+        "label": "gameSetting.anno117.SetupVictoryConditionAllOrOne.label",
+        "label_id": "-6902499948055777719",
+        "label_origin": "game",
+        "values": {
+          "2": {
+            "key": "gameSetting.anno117.SetupVictoryConditionAllOrOne.value.2",
+            "enum": "Off",
+            "text_id": null,
+            "value_source": "DCVictoryConditionAllOrOne"
+          },
+          "0": {
+            "key": "gameSetting.anno117.SetupVictoryConditionAllOrOne.value.0",
+            "enum": "One",
+            "text_id": null,
+            "value_source": "DCVictoryConditionAllOrOne"
+          },
+          "1": {
+            "key": "gameSetting.anno117.SetupVictoryConditionAllOrOne.value.1",
+            "enum": "All",
+            "text_id": null,
+            "value_source": "DCVictoryConditionAllOrOne"
+          }
+        },
+        "dataset": "DCVictoryConditionAllOrOne",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted."
+      },
+      "SetupVictoryConditionDiplomacy": {
+        "label": "gameSetting.anno117.SetupVictoryConditionDiplomacy.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "1": {
+            "key": "gameSetting.anno117.SetupVictoryConditionDiplomacy.value.1",
+            "enum": "Off",
+            "text_id": null,
+            "value_source": "DCVictoryConditionDiplomacy"
+          },
+          "2": {
+            "key": "gameSetting.anno117.SetupVictoryConditionDiplomacy.value.2",
+            "enum": "On",
+            "text_id": null,
+            "value_source": "DCVictoryConditionDiplomacy"
+          }
+        },
+        "dataset": "DCVictoryConditionDiplomacy",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted."
+      },
+      "SetupVictoryConditionMonuments": {
+        "label": "gameSetting.anno117.SetupVictoryConditionMonuments.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno117.SetupVictoryConditionMonuments.value.0",
+            "enum": "None",
+            "text_id": null,
+            "value_source": "DCVictoryConditionMonuments"
+          }
+        },
+        "dataset": "DCVictoryConditionMonuments",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted. Only None/0 is displayed as off. Enabled values 1/2/3 have no verified Anno 117 target amounts and remain unmapped; do not copy Anno 1800 targets."
+      },
+      "SetupVictoryConditionInvestors": {
+        "label": "gameSetting.anno117.SetupVictoryConditionInvestors.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno117.SetupVictoryConditionInvestors.value.0",
+            "enum": "None",
+            "text_id": null,
+            "value_source": "DCVictoryConditionInvestors"
+          }
+        },
+        "dataset": "DCVictoryConditionInvestors",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted. Only None/0 is displayed as off. Enabled values 1/2/3 have no verified Anno 117 target amounts and remain unmapped; do not copy Anno 1800 targets."
+      },
+      "SetupVictoryConditionPopulation": {
+        "label": "gameSetting.anno117.SetupVictoryConditionPopulation.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno117.SetupVictoryConditionPopulation.value.0",
+            "enum": "None",
+            "text_id": null,
+            "value_source": "DCVictoryConditionPopulation"
+          }
+        },
+        "dataset": "DCVictoryConditionPopulation",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted. Only None/0 is displayed as off. Enabled values 1/2/3 have no verified Anno 117 target amounts and remain unmapped; do not copy Anno 1800 targets."
+      },
+      "SetupVictoryConditionWealth": {
+        "label": "gameSetting.anno117.SetupVictoryConditionWealth.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno117.SetupVictoryConditionWealth.value.0",
+            "enum": "None",
+            "text_id": null,
+            "value_source": "DCVictoryConditionWealth"
+          }
+        },
+        "dataset": "DCVictoryConditionWealth",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted. Only None/0 is displayed as off. Enabled values 1/2/3 have no verified Anno 117 target amounts and remain unmapped; do not copy Anno 1800 targets."
+      },
+      "SetupVictoryConditionIncome": {
+        "label": "gameSetting.anno117.SetupVictoryConditionIncome.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno117.SetupVictoryConditionIncome.value.0",
+            "enum": "None",
+            "text_id": null,
+            "value_source": "DCVictoryConditionIncome"
+          }
+        },
+        "dataset": "DCVictoryConditionIncome",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted. Only None/0 is displayed as off. Enabled values 1/2/3 have no verified Anno 117 target amounts and remain unmapped; do not copy Anno 1800 targets."
+      },
+      "SetupVolcanoObsidianDeposits": {
+        "label": "gameSetting.anno117.SetupVolcanoObsidianDeposits.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno117.SetupVolcanoObsidianDeposits.value.0",
+            "enum": "Plenty",
+            "text_id": null,
+            "value_source": "DCVolcanoObsidianDeposits"
+          },
+          "1": {
+            "key": "gameSetting.anno117.SetupVolcanoObsidianDeposits.value.1",
+            "enum": "Medium",
+            "text_id": null,
+            "value_source": "DCVolcanoObsidianDeposits"
+          },
+          "2": {
+            "key": "gameSetting.anno117.SetupVolcanoObsidianDeposits.value.2",
+            "enum": "Sparse",
+            "text_id": null,
+            "value_source": "DCVolcanoObsidianDeposits"
+          }
+        },
+        "dataset": "DCVolcanoObsidianDeposits",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted."
+      },
+      "SetupVolcanoSchedulerIntervalDuration": {
+        "label": "gameSetting.anno117.SetupVolcanoSchedulerIntervalDuration.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno117.SetupVolcanoSchedulerIntervalDuration.value.0",
+            "enum": "Long",
+            "text_id": null,
+            "value_source": "DCVolcanoSchedulerIntervalDuration"
+          },
+          "1": {
+            "key": "gameSetting.anno117.SetupVolcanoSchedulerIntervalDuration.value.1",
+            "enum": "Medium",
+            "text_id": null,
+            "value_source": "DCVolcanoSchedulerIntervalDuration"
+          },
+          "2": {
+            "key": "gameSetting.anno117.SetupVolcanoSchedulerIntervalDuration.value.2",
+            "enum": "Inferno",
+            "text_id": null,
+            "value_source": "DCVolcanoSchedulerIntervalDuration"
+          }
+        },
+        "dataset": "DCVolcanoSchedulerIntervalDuration",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted."
+      },
+      "SetupVolcanoSchedulerEruptionLength": {
+        "label": "gameSetting.anno117.SetupVolcanoSchedulerEruptionLength.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno117.SetupVolcanoSchedulerEruptionLength.value.0",
+            "enum": "Short",
+            "text_id": null,
+            "value_source": "DCVolcanoSchedulerEruptionLength"
+          },
+          "1": {
+            "key": "gameSetting.anno117.SetupVolcanoSchedulerEruptionLength.value.1",
+            "enum": "Medium",
+            "text_id": null,
+            "value_source": "DCVolcanoSchedulerEruptionLength"
+          },
+          "2": {
+            "key": "gameSetting.anno117.SetupVolcanoSchedulerEruptionLength.value.2",
+            "enum": "Long",
+            "text_id": null,
+            "value_source": "DCVolcanoSchedulerEruptionLength"
+          }
+        },
+        "dataset": "DCVolcanoSchedulerEruptionLength",
+        "label_note": "Verified against installed Anno 117 property/dataset definitions. Descriptive tool text; menu availability and runtime effects are not asserted."
+      },
+      "DefaultSecondParties": {
+        "label": "gameSetting.anno117.DefaultSecondParties.label",
+        "label_id": "-6904217591304411211",
+        "label_origin": "game",
+        "values": {},
+        "label_note": "GovernorsSetup navigation tab in UiConfigGameSetup asset 153992; names remain protected profile identities."
       }
     },
     "anno1800": {
@@ -1032,10 +1318,31 @@
       },
       "SetupLossCondition": {
         "label": "gameSetting.anno1800.SetupLossCondition.label",
-        "label_id": "11020",
-        "label_origin": "game",
-        "values": {},
-        "dataset": "DCLossCondition"
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.SetupLossCondition.value.0",
+            "enum": "BailoutWithSlowLiquidation",
+            "text_id": null,
+            "value_source": "DCLossCondition; descriptive translation of enum, not original menu text"
+          },
+          "1": {
+            "key": "gameSetting.anno1800.SetupLossCondition.value.1",
+            "enum": "BailoutWithFastLiquidation",
+            "text_id": null,
+            "value_source": "DCLossCondition; descriptive translation of enum, not original menu text"
+          },
+          "2": {
+            "key": "gameSetting.anno1800.SetupLossCondition.value.2",
+            "enum": "Bankrupt",
+            "text_id": null,
+            "value_source": "DCLossCondition; descriptive translation of enum, not original menu text"
+          }
+        },
+        "dataset": "DCLossCondition",
+        "original_label_id": "11020",
+        "label_note": "Values use descriptive translations of the installed DCLossCondition enums; menu exposure and runtime effects remain untested."
       },
       "SetupMapType": {
         "label": "gameSetting.anno1800.SetupMapType.label",
@@ -1456,17 +1763,26 @@
           "1": {
             "key": "gameSetting.anno1800.SetupVictoryConditionIncome.value.1",
             "enum": "Easy",
-            "text_id": "11034"
+            "text_id": null,
+            "amount": 5000,
+            "value_name_text_id": "11034",
+            "value_source": "DifficultySettings/VictoryConditionIncome/Easy/Amount"
           },
           "2": {
             "key": "gameSetting.anno1800.SetupVictoryConditionIncome.value.2",
             "enum": "Medium",
-            "text_id": "11035"
+            "text_id": null,
+            "amount": 10000,
+            "value_name_text_id": "11035",
+            "value_source": "DifficultySettings/VictoryConditionIncome/Medium/Amount"
           },
           "3": {
             "key": "gameSetting.anno1800.SetupVictoryConditionIncome.value.3",
             "enum": "Hard",
-            "text_id": "11036"
+            "text_id": null,
+            "amount": 25000,
+            "value_name_text_id": "11036",
+            "value_source": "DifficultySettings/VictoryConditionIncome/Hard/Amount"
           }
         },
         "dataset": "DCVictoryConditionIncome"
@@ -1484,17 +1800,26 @@
           "1": {
             "key": "gameSetting.anno1800.SetupVictoryConditionInvestors.value.1",
             "enum": "Easy",
-            "text_id": "11034"
+            "text_id": null,
+            "amount": 1,
+            "value_name_text_id": "11034",
+            "value_source": "DifficultySettings/VictoryConditionInvestors/Easy/Amount"
           },
           "2": {
             "key": "gameSetting.anno1800.SetupVictoryConditionInvestors.value.2",
             "enum": "Medium",
-            "text_id": "11035"
+            "text_id": null,
+            "amount": 2500,
+            "value_name_text_id": "11035",
+            "value_source": "DifficultySettings/VictoryConditionInvestors/Medium/Amount"
           },
           "3": {
             "key": "gameSetting.anno1800.SetupVictoryConditionInvestors.value.3",
             "enum": "Hard",
-            "text_id": "11036"
+            "text_id": null,
+            "amount": 5000,
+            "value_name_text_id": "11036",
+            "value_source": "DifficultySettings/VictoryConditionInvestors/Hard/Amount"
           }
         },
         "dataset": "DCVictoryConditionInvestors"
@@ -1512,17 +1837,26 @@
           "1": {
             "key": "gameSetting.anno1800.SetupVictoryConditionMonuments.value.1",
             "enum": "Easy",
-            "text_id": "11034"
+            "text_id": null,
+            "amount": 1,
+            "value_name_text_id": "11034",
+            "value_source": "DifficultySettings/VictoryConditionMonuments/Easy/Amount"
           },
           "2": {
             "key": "gameSetting.anno1800.SetupVictoryConditionMonuments.value.2",
             "enum": "Medium",
-            "text_id": "11035"
+            "text_id": null,
+            "amount": 2,
+            "value_name_text_id": "11035",
+            "value_source": "DifficultySettings/VictoryConditionMonuments/Medium/Amount"
           },
           "3": {
             "key": "gameSetting.anno1800.SetupVictoryConditionMonuments.value.3",
             "enum": "Hard",
-            "text_id": "11036"
+            "text_id": null,
+            "amount": 3,
+            "value_name_text_id": "11036",
+            "value_source": "DifficultySettings/VictoryConditionMonuments/Hard/Amount"
           }
         },
         "dataset": "DCVictoryConditionMonuments"
@@ -1540,17 +1874,26 @@
           "1": {
             "key": "gameSetting.anno1800.SetupVictoryConditionPopulation.value.1",
             "enum": "Easy",
-            "text_id": "11034"
+            "text_id": null,
+            "amount": 5000,
+            "value_name_text_id": "11034",
+            "value_source": "DifficultySettings/VictoryConditionPopulation/Easy/Amount"
           },
           "2": {
             "key": "gameSetting.anno1800.SetupVictoryConditionPopulation.value.2",
             "enum": "Medium",
-            "text_id": "11035"
+            "text_id": null,
+            "amount": 10000,
+            "value_name_text_id": "11035",
+            "value_source": "DifficultySettings/VictoryConditionPopulation/Medium/Amount"
           },
           "3": {
             "key": "gameSetting.anno1800.SetupVictoryConditionPopulation.value.3",
             "enum": "Hard",
-            "text_id": "11036"
+            "text_id": null,
+            "amount": 25000,
+            "value_name_text_id": "11036",
+            "value_source": "DifficultySettings/VictoryConditionPopulation/Hard/Amount"
           }
         },
         "dataset": "DCVictoryConditionPopulation"
@@ -1568,20 +1911,350 @@
           "1": {
             "key": "gameSetting.anno1800.SetupVictoryConditionWealth.value.1",
             "enum": "Easy",
-            "text_id": "11034"
+            "text_id": null,
+            "amount": 250000,
+            "value_name_text_id": "11034",
+            "value_source": "DifficultySettings/VictoryConditionWealth/Easy/Amount"
           },
           "2": {
             "key": "gameSetting.anno1800.SetupVictoryConditionWealth.value.2",
             "enum": "Medium",
-            "text_id": "11035"
+            "text_id": null,
+            "amount": 500000,
+            "value_name_text_id": "11035",
+            "value_source": "DifficultySettings/VictoryConditionWealth/Medium/Amount"
           },
           "3": {
             "key": "gameSetting.anno1800.SetupVictoryConditionWealth.value.3",
             "enum": "Hard",
-            "text_id": "11036"
+            "text_id": null,
+            "amount": 1000000,
+            "value_name_text_id": "11036",
+            "value_source": "DifficultySettings/VictoryConditionWealth/Hard/Amount"
           }
         },
         "dataset": "DCVictoryConditionWealth"
+      },
+      "SetupInfluence": {
+        "label": "gameSetting.anno1800.SetupInfluence.label",
+        "label_id": "1010190",
+        "label_origin": "game",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.SetupInfluence.value.0",
+            "enum": "Sparse",
+            "text_id": "16120"
+          },
+          "1": {
+            "key": "gameSetting.anno1800.SetupInfluence.value.1",
+            "enum": "Plenty",
+            "text_id": "16119"
+          },
+          "2": {
+            "key": "gameSetting.anno1800.SetupInfluence.value.2",
+            "enum": "Medium",
+            "text_id": "11035"
+          },
+          "3": {
+            "key": "gameSetting.anno1800.SetupInfluence.value.3",
+            "enum": "Unspecified",
+            "text_id": null
+          }
+        },
+        "dataset": "DCInfluence"
+      },
+      "SetupSkyscraperMaintenance": {
+        "label": "gameSetting.anno1800.SetupSkyscraperMaintenance.label",
+        "label_id": "137756",
+        "label_origin": "game",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.SetupSkyscraperMaintenance.value.0",
+            "enum": "Low",
+            "text_id": "16120"
+          },
+          "1": {
+            "key": "gameSetting.anno1800.SetupSkyscraperMaintenance.value.1",
+            "enum": "Medium",
+            "text_id": "11035"
+          },
+          "2": {
+            "key": "gameSetting.anno1800.SetupSkyscraperMaintenance.value.2",
+            "enum": "High",
+            "text_id": "16119"
+          },
+          "3": {
+            "key": "gameSetting.anno1800.SetupSkyscraperMaintenance.value.3",
+            "enum": "Unspecified",
+            "text_id": null
+          }
+        },
+        "dataset": "DCSkyscraperMaintenance"
+      },
+      "GameSetupDifficulty": {
+        "label": "gameSetting.anno1800.GameSetupDifficulty.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.GameSetupDifficulty.value.0",
+            "enum": "Easy",
+            "text_id": "11968"
+          },
+          "1": {
+            "key": "gameSetting.anno1800.GameSetupDifficulty.value.1",
+            "enum": "Normal",
+            "text_id": "11969"
+          },
+          "2": {
+            "key": "gameSetting.anno1800.GameSetupDifficulty.value.2",
+            "enum": "Hard",
+            "text_id": "11970"
+          },
+          "17": {
+            "key": "gameSetting.anno1800.GameSetupDifficulty.value.17",
+            "enum": "CreativeMode",
+            "text_id": "15314"
+          },
+          "11": {
+            "key": "gameSetting.anno1800.GameSetupDifficulty.value.11",
+            "enum": "ScenarioGGJ",
+            "text_id": null,
+            "value_source": "CorporationDifficulty; descriptive scenario preset label"
+          },
+          "13": {
+            "key": "gameSetting.anno1800.GameSetupDifficulty.value.13",
+            "enum": "Scenario02",
+            "text_id": null,
+            "value_source": "CorporationDifficulty; descriptive scenario preset label"
+          },
+          "15": {
+            "key": "gameSetting.anno1800.GameSetupDifficulty.value.15",
+            "enum": "Scenario03",
+            "text_id": null,
+            "value_source": "CorporationDifficulty; descriptive scenario preset label"
+          }
+        },
+        "dataset": "CorporationDifficulty"
+      },
+      "SelectedDifficultyPreset": {
+        "label": "gameSetting.anno1800.SelectedDifficultyPreset.label",
+        "label_id": "19827",
+        "label_origin": "game",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.SelectedDifficultyPreset.value.0",
+            "enum": "Easy",
+            "text_id": "11968"
+          },
+          "1": {
+            "key": "gameSetting.anno1800.SelectedDifficultyPreset.value.1",
+            "enum": "Normal",
+            "text_id": "11969"
+          },
+          "2": {
+            "key": "gameSetting.anno1800.SelectedDifficultyPreset.value.2",
+            "enum": "Hard",
+            "text_id": "11970"
+          },
+          "17": {
+            "key": "gameSetting.anno1800.SelectedDifficultyPreset.value.17",
+            "enum": "CreativeMode",
+            "text_id": "15314"
+          },
+          "11": {
+            "key": "gameSetting.anno1800.SelectedDifficultyPreset.value.11",
+            "enum": "ScenarioGGJ",
+            "text_id": null,
+            "value_source": "CorporationDifficulty; descriptive scenario preset label"
+          },
+          "13": {
+            "key": "gameSetting.anno1800.SelectedDifficultyPreset.value.13",
+            "enum": "Scenario02",
+            "text_id": null,
+            "value_source": "CorporationDifficulty; descriptive scenario preset label"
+          },
+          "15": {
+            "key": "gameSetting.anno1800.SelectedDifficultyPreset.value.15",
+            "enum": "Scenario03",
+            "text_id": null,
+            "value_source": "CorporationDifficulty; descriptive scenario preset label"
+          }
+        },
+        "dataset": "CorporationDifficulty"
+      },
+      "ThirdPartyDifficulty": {
+        "label": "gameSetting.anno1800.ThirdPartyDifficulty.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.ThirdPartyDifficulty.value.0",
+            "enum": "Normal",
+            "text_id": "11798"
+          },
+          "1": {
+            "key": "gameSetting.anno1800.ThirdPartyDifficulty.value.1",
+            "enum": "Hard",
+            "text_id": "11799"
+          },
+          "2": {
+            "key": "gameSetting.anno1800.ThirdPartyDifficulty.value.2",
+            "enum": "Off",
+            "text_id": "11055"
+          }
+        },
+        "dataset": "DCThirdParty",
+        "label_note": "Only profiles with HasDifficulty use graded difficulty labels; trader profiles use activation states."
+      },
+      "ThirdPartyActivation": {
+        "label": "gameSetting.anno1800.ThirdPartyActivation.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "dataset": "DCThirdParty",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.ThirdPartyActivation.value.0",
+            "enum": "Normal",
+            "text_id": null
+          },
+          "2": {
+            "key": "gameSetting.anno1800.ThirdPartyActivation.value.2",
+            "enum": "Off",
+            "text_id": null
+          }
+        },
+        "note": "Known trader profiles 29, 46 and 78 have no HasDifficulty flag. Normal/0 is active, Off/2 is inactive. Hard/1 is not a verified trader menu choice and remains unmapped."
+      },
+      "GameSeed": {
+        "label": "gameSetting.anno1800.GameSeed.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "value_type": "integer",
+        "values": {},
+        "note": "Numeric map identifier, not an enum. Preserve its exact raw representation without an unmapped-value warning."
+      },
+      "EnableCampaign": {
+        "label": "gameSetting.anno1800.EnableCampaign.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.EnableCampaign.value.0",
+            "enum": "False",
+            "text_id": null
+          },
+          "1": {
+            "key": "gameSetting.anno1800.EnableCampaign.value.1",
+            "enum": "True",
+            "text_id": null
+          }
+        },
+        "label_note": "Boolean in installed properties-toolone.xml; descriptive tool label."
+      },
+      "EnableScenario": {
+        "label": "gameSetting.anno1800.EnableScenario.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.EnableScenario.value.0",
+            "enum": "False",
+            "text_id": null
+          },
+          "1": {
+            "key": "gameSetting.anno1800.EnableScenario.value.1",
+            "enum": "True",
+            "text_id": null
+          }
+        },
+        "label_note": "Boolean in installed properties-toolone.xml; descriptive tool label."
+      },
+      "CreativeMode": {
+        "label": "gameSetting.anno1800.CreativeMode.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.CreativeMode.value.0",
+            "enum": "False",
+            "text_id": null
+          },
+          "1": {
+            "key": "gameSetting.anno1800.CreativeMode.value.1",
+            "enum": "True",
+            "text_id": null
+          }
+        },
+        "label_note": "Boolean in installed properties-toolone.xml; descriptive tool label."
+      },
+      "Customizable": {
+        "label": "gameSetting.anno1800.Customizable.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.Customizable.value.0",
+            "enum": "False",
+            "text_id": null
+          },
+          "1": {
+            "key": "gameSetting.anno1800.Customizable.value.1",
+            "enum": "True",
+            "text_id": null
+          }
+        },
+        "label_note": "Boolean in installed properties-toolone.xml; descriptive tool label."
+      },
+      "Maps": {
+        "label": "gameSetting.anno1800.Maps.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {},
+        "label_note": "Session asset references; names reuse the region identities in the exporter."
+      },
+      "SecondParties": {
+        "label": "gameSetting.anno1800.SecondParties.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {},
+        "dataset": "ParticipantID",
+        "label_note": "ParticipantID enum, not profile asset GUIDs; known identities come from profile text references."
+      },
+      "ActiveMods": {
+        "label": "gameSetting.anno1800.ActiveMods.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {},
+        "value_type": "integer",
+        "label_note": "ActiveMods/ModId is an Integer identity, not a choice."
+      },
+      "ActiveLocalMods": {
+        "label": "gameSetting.anno1800.ActiveLocalMods.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {},
+        "value_type": "text",
+        "label_note": "ActiveLocalMods/ModId is a String identity, not a choice."
+      },
+      "SetupLoseConditionIslandHealth": {
+        "label": "gameSetting.anno1800.SetupLoseConditionIslandHealth.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1800.SetupLoseConditionIslandHealth.value.0",
+            "enum": "Off",
+            "text_id": null
+          },
+          "1": {
+            "key": "gameSetting.anno1800.SetupLoseConditionIslandHealth.value.1",
+            "enum": "On",
+            "text_id": null
+          }
+        },
+        "dataset": "DCLoseConditionIslandHealth",
+        "label_note": "Descriptive label; enum states are file-verified, menu exposure and runtime effects are untested."
       }
     },
     "anno1404": {
@@ -2345,12 +3018,68 @@
     "anno117": {
       "dataset_sha256": "004e60e19d2bee10aba8dab5082aaa5d98c1e16a7ca77f6c6e5a1779eb26a30c",
       "metadata_file": "data/base/config/export/properties-meta.xml",
-      "balancing_asset": "2002450"
+      "balancing_asset": "2002450",
+      "additional_file_checks": {
+        "date": "2026-12-02",
+        "files_sha256": {
+          "data/base/config/export/properties-meta.xml": "7c99fd445100b7e1a7808fb8c49e0c5e230fcb942e85d64a9df63f792b0d56df",
+          "data/base/config/game/datasets.xml": "004e60e19d2bee10aba8dab5082aaa5d98c1e16a7ca77f6c6e5a1779eb26a30c",
+          "data/base/config/export/assets.xml": "f78f2241f819f2e120347492e3a6feb2c2c5cae9e8b5857897191cc25c90c9e4",
+          "data/base/config/gui/texts_german.xml": "0f4c787ff804925d2cb0c5439db6e779a6a6769bceae7037219c136e0bf7c4a8",
+          "data/base/config/gui/texts_english.xml": "5eaf968db6158e273acf945b9430e00b572f96e5d853dfc61b10b4a0f822a88f"
+        },
+        "method": "Audited all remaining warnings in 1174 cached saves and the private gallery. Integer seed, Boolean campaign/scenario flags and explicitly declared enum meanings are mapped. No balancing values or original menu captions exist for several saved legacy fields; enabled numerical victory targets remain unmapped."
+      },
+      "menu_order": {
+        "date": "2026-12-02",
+        "navigation_asset": "153992",
+        "advanced_scene": "51045",
+        "settings_menus": [
+          "150498",
+          "50976",
+          "51051",
+          "51052",
+          "51053"
+        ],
+        "rule": "Render saved menu entries in the declared category/element order, followed by Content and Governors tabs. Empty categories are omitted. Supplemental metadata is kept separate."
+      }
     },
     "anno1800": {
       "dataset_sha256": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48",
       "metadata_file": "data/config/export/main/asset/properties-toolone.xml",
-      "balancing_asset": "2002450"
+      "balancing_asset": "2002450",
+      "verified_on": "2026-12-02",
+      "in_game_checks": [
+        {
+          "date": "2026-12-02",
+          "mode": "German single-player sandbox setup",
+          "method": "Inspected all six advanced setup pages without starting a game. Cycled influence and skyscraper upkeep through all three menu choices; checked the first enabled numeric target for each of five victory conditions. Numeric IDs come from installed datasets, not menu order.",
+          "display_rules": {
+            "difficulty": "Easy/Normal/Hard use the menu titles Normal/Advanced/Expert. Other unlisted preset IDs stay unmapped.",
+            "victory_conditions": "Display Amount from DifficultySettings instead of generic ValueName quantities. Only the first enabled target per condition was inspected in-game; the remaining amounts are file-verified.",
+            "DistributionWorkforce": "Omit from gallery settings and saved-preset details while retaining raw scan metadata. No active gameplay effect asserted.",
+            "Unspecified": "Internal dataset value; descriptive tool text, not a fourth selectable menu choice."
+          }
+        }
+      ],
+      "additional_file_checks": {
+        "date": "2026-12-02",
+        "files": {
+          "data/config/export/main/asset/datasets.xml": {
+            "sha256": "814e866f3bd38b271e0aa4fa91a1080e9e64121d54431d98c74d916739c30a48"
+          },
+          "data/config/export/main/asset/properties-toolone.xml": {
+            "sha256": "bf8b81d19a54ab1e7086bc7d47e0239857335422cec6e299b527ef77d462593b"
+          }
+        },
+        "method": "Installed types, datasets and profile text identities checked against remaining gallery warnings. ParticipantID values are distinct from profile GUIDs. Boolean states, mod ID types, loss-condition enums and scenario presets 11/13/15 are file-verified; their runtime effects were not tested. PeerCount remains unresolved."
+      },
+      "menu_order": {
+        "date": "2026-12-02",
+        "scene": "500679",
+        "property": "DifficultySettingsScene/AdvancedPages",
+        "rule": "World, Characters, Faction Customisation, Features, Starting Conditions, Victory Conditions. Non-menu fields stay supplemental."
+      }
     },
     "anno1404": {
       "dataset_sha256": "627b5b5b0857797d7b522bc56fcb7ea419e88eec279853dafd689ed83ea12cb7",
@@ -2581,6 +3310,21 @@
           "addondata/levels/scenarios/scenario_21_assets.xml": "63b21d0dfc29ef4c827f8589c35bcfb041cabdf3796088adac6c09dd2520221e",
           "addondata/config/texteditor/scenario_21.xml": "1b6de36e61f85409833ec65fbc741a446e78913ef4bbf284e127f20120e1d609"
         }
+      },
+      "menu_order": {
+        "date": "2026-12-02",
+        "method": "German Venice History Edition menu inspection, all five continuous-game setup pages, version 4.00.4253/1.5231.951665. Read top to bottom, left to right within rows.",
+        "pages": [
+          "Diplomacy",
+          "Game world",
+          "General",
+          "Starting Conditions",
+          "Victory Conditions"
+        ],
+        "exceptions": [
+          "Map dimensions follow the selected WorldSize directly at the user request.",
+          "Only existing displayed fields are ordered; absent victory-condition decoding is not added."
+        ]
       }
     }
   }

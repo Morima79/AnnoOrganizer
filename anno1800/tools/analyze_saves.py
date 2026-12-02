@@ -298,7 +298,11 @@ def collect_maps(groups, previous):
 
 REGIONS = {655:'Szenario · Eden Burning',24734:'Szenario · Seasons of Silver',100811:'Szenario · Pride and Peddlers',180023:'Alte Welt',180025:'Neue Welt',110934:'Kap Trelawney',
            180045:'Arktis',112132:'Enbesa',180014:'Kampagnenprolog'}
-PARTIES={73:'Anne Harlow',76:'Jean La Fortune',29:'Isabel Sarmento',46:'Eli Bleakworth',78:'Madame Kahina'}
+PARTIES={73:'Anne Harlow',76:'Jean La Fortune',29:'Isabel Sarmento',46:'Eli Bleakworth',78:'Madame Kahina',102916:'Jean La Fortune'}
+PARTICIPANTS = {23: 'Bente Jorgensen', 24: 'Prinzessin Qing', 25: 'Willie Wibblesock',
+                26: 'George Smith', 27: "Beryl O'Mara", 28: 'Carl Leonard von Malching',
+                29: 'Artur Gasparov', 30: 'Alonso Graves', 31: 'Admiral Vicente Silva',
+                32: 'Lady Margaret Hunt', 72: 'Dr. Hugo Mercier'}
 DLC={410040:'Versunkene Schätze',410041:'Botanika',410042:'Die Passage',
      410083:'Speicherstadt',24963:'Aufstieg der Neuen Welt',24961:'Keim der Hoffnung',
      410059:'Paläste der Macht',410070:'Reiche Ernte',410071:'Land der Löwen',
@@ -309,7 +313,8 @@ STANDARD_REGIONS = (180023, 180025, 110934, 180045, 112132)
 MAP_SETTING_KEYS = ['SetupMapType', 'SetupStartSession', 'SetupStartSessionIslandSize',
                     'SetupStartSessionIslandDifficulty', 'SetupFertility', 'SetupRawMaterial']
 GAME_SETTINGS = [*(game_labels.name('anno1800', key) for key in MAP_SETTING_KEYS),
-                 'KI-Slots (IDs)', 'Händler und Piraten (Stufe als ID)', 'Aktive DLCs']
+                 'KI-Mitspieler', 'Händler und Piraten', 'Aktive DLCs']
+
 
 TIME_COLUMNS = [
     'Ältester Save des Seeds', 'Neuester Save des Seeds',
@@ -420,6 +425,78 @@ def island_map_view(guid, size, terrain_bounds):
     if right <= left or top <= bottom:
         return full
     return left, bottom, right, top
+
+
+def third_party_entries(setup):
+    """Keep each profile paired with its own saved state, including missing states."""
+    entries = []
+    for path, raw in setup:
+        if tuple(path) == ('ThirdParties', 'Profile'):
+            entries.append([raw, None])
+        elif tuple(path) == ('ThirdParties', 'Difficulty', 'value', 'id'):
+            if entries and entries[-1][1] is None:
+                entries[-1][1] = raw
+            else:
+                entries.append([None, raw])
+    return entries
+
+
+def third_party_labels(setup, html=False):
+    """Only pirates have difficulty levels; known traders use activation states."""
+    from html import escape
+    labels = []
+    menu_order = {73: 0, 76: 1, 102916: 1, 29: 2, 46: 3, 78: 4}
+    for profile, raw in sorted(third_party_entries(setup), key=lambda entry: menu_order.get(entry[0], 5)):
+        name = PARTIES.get(profile, f'ID {profile}')
+        key = ('ThirdPartyActivation' if profile in (29, 46, 78) else
+               'ThirdPartyDifficulty' if profile in (73, 76, 102916) else 'UnknownThirdPartyState')
+        state = game_labels.value('anno1800', key, [] if raw is None else [raw], html=html)
+        shown = f'<span data-i18n-ignore>{escape(name)}</span>' if html else name
+        labels.append(f'{shown} ({state})')
+    return labels
+
+
+def identity_labels(values, names, unknown_key, html=False):
+    """Keep game identities unchanged and warn only about unknown references."""
+    from html import escape
+    return [(f'<span data-i18n-ignore>{escape(names[raw])}</span>' if html else names[raw])
+            if raw in names else game_labels.value('anno1800', unknown_key, [raw], html=html)
+            for raw in values]
+
+
+def dlc_labels(values, html=False):
+    """Reuse known DLC identities in both the summary and saved setup details."""
+    return identity_labels(values, DLC, 'UnknownDLC', html=html)
+
+
+def setting_list(labels):
+    """Keep identity names together in a compact comma-separated list."""
+    return ', '.join(labels)
+
+
+def render_setup_settings(setup):
+    """Label saved setup leaves without changing raw metadata or variant grouping."""
+    values = defaultdict(list)
+    for path, raw in setup:
+        if path[0] != 'SetupDistributionWorkforce':
+            values['/'.join(path)].append(raw)
+    rows = []
+    for path, raw in values.items():
+        if path == 'ActiveDLCs/DLC':
+            row = '<div class="setup-wide"><dt>' + game_labels.binding('setting.dlcs') + '</dt><dd>' + setting_list(dlc_labels(raw, html=True)) + '</dd></div>'
+        elif path == 'ThirdParties/Profile':
+            row = '<div class="setup-wide"><dt>' + game_labels.binding('setting.anno1800Traders') + '</dt><dd>' + setting_list(third_party_labels(setup, html=True)) + '</dd></div>'
+        elif path in ('Maps/Asset', 'SecondParties/Participant/value/id'):
+            names = REGIONS if path == 'Maps/Asset' else PARTICIPANTS
+            key = path.split('/')[0]
+            row = '<div class="setup-wide"><dt>' + game_labels.name('anno1800', key, html=True) + '</dt><dd>' + setting_list(identity_labels(raw, names, key, html=True)) + '</dd></div>'
+        elif path == 'ThirdParties/Difficulty/value/id' and 'ThirdParties/Profile' in values:
+            continue
+        else:
+            # Unpaired difficulty leaves cannot be classified as trader or pirate states.
+            row = game_labels.row('anno1800', path.split('/')[0], raw, path)
+        rows.append((path.split('/')[0], row))
+    return game_labels.grouped_rows('anno1800', rows)
 
 
 def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profile_totals, statistics=None, output=None):
@@ -593,11 +670,6 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         return str(Path(r['path']).parent)
     def show_values(data):
         return ', '.join(map(str,data)) or '—'
-    def details(setup):
-        d=defaultdict(list)
-        for k,v in setup:
-            d['/'.join(k)].append(v)
-        return '<dl>'+''.join(game_labels.row('anno1800', k.split('/')[0], v, k) for k,v in d.items())+'</dl>'
     def preset_details():
         chunks=[]
         played={one(k,'GameSeed') for k,_ in groups}
@@ -608,7 +680,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                 seed=one(setup,'GameSeed')
                 if seed is None: raise ValueError()
                 label='Seed in Spielständen gefunden' if seed in played else 'Seed nur in Vorlage gefunden'
-                chunks.append(f'<details><summary>{esc(p.stem)} · {seed} · {label}</summary>{details(setup)}</details>')
+                chunks.append(f'<details><summary>{esc(p.stem)} · {seed} · {label}</summary>{render_setup_settings(setup)}</details>')
             except Exception:
                 chunks.append(f'<p>{esc(p.stem)}: nicht auslesbar</p>')
         return ''.join(chunks)
@@ -643,18 +715,24 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         source=f"{card.get('source','')}: {card.get('path','')}" if pics else card.get('error','Noch keine Karte exportiert')
         profiles = [f'{p} ({n})'+(' [Archiv]' if s=='Archiv' else '') for (s,p),n in sorted(prof.items())]
         variants=Counter(groupset(r) for r in rs)
-        third=get(k,'ThirdParties')
-        traders=[f'{PARTIES.get(p, f"ID {p}")} ({("0","1","2")[d] if d in (0,1,2) else d})' for p,d in zip(third[::2],third[1::2])]
+        party_setup = next((row['setup'] for row in sorted(rs, key=save_order, reverse=True)
+                            if third_party_entries(row['setup'])), ())
+        traders = third_party_labels(party_setup)
         values = [*(game_labels.value('anno1800', key, get(k, key)) for key in MAP_SETTING_KEYS),
-                  show_values(get(k, 'SecondParties')), show_values(traders),
-                  show_values([DLC.get(n, f'ID {n}') for n in get(k, 'ActiveDLCs')])]
+                  show_values(identity_labels(get(k, 'SecondParties'), PARTICIPANTS, 'SecondParties')), show_values(traders),
+                  show_values(dlc_labels(get(k, 'ActiveDLCs')))]
         times = time_values(rs, seed_bounds[seed], updated_at.tzinfo)
-        table = ''.join(game_labels.row('anno1800', key, get(k, key)) for key in MAP_SETTING_KEYS)
-        table += ''.join(f'<div><small>{esc(h)}</small><span data-i18n-ignore>{esc(v)}</span></div>'
-                         for h,v in zip(GAME_SETTINGS[6:], values[6:], strict=True))
+        table_rows = [(key, game_labels.row('anno1800', key, get(k, key))) for key in MAP_SETTING_KEYS]
+        for key, header, shown in (
+                ('SecondParties', game_labels.name('anno1800', 'SecondParties', html=True),
+                 identity_labels(get(k, 'SecondParties'), PARTICIPANTS, 'SecondParties', html=True)),
+                ('ThirdParties', game_labels.binding('setting.anno1800Traders'), third_party_labels(party_setup, html=True)),
+                ('ActiveDLCs', game_labels.binding('setting.dlcs'), dlc_labels(get(k, 'ActiveDLCs'), html=True))):
+            table_rows.append((key, f'<div class="setup-wide"><dt>{header}</dt><dd>{setting_list(shown) if shown else "—"}</dd></div>'))
+        table = game_labels.grouped_rows('anno1800', table_rows)
         campaign_statistics = [statistics[key] for key in sorted({f"{seed}:{r['campaign_id']}" for r in rs})
                                if statistics and key in statistics]
-        raw=''.join(f'<details><summary>Einstellungen · {n} Datei(en)</summary>{details(v)}</details>' for v,n in variants.most_common())
+        raw=''.join(f'<details><summary>Einstellungen · {n} Datei(en)</summary>{render_setup_settings(v)}</details>' for v,n in variants.most_common())
         profile_names = sorted({profile_name(r['source'], r['path']) for r in rs})
         totals = variant_totals(campaign_statistics, len(rs))
         sort_values = dict(first=times['sort']['first'], latest=times['sort']['latest'],
