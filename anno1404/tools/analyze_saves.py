@@ -39,7 +39,7 @@ HERE = Path(__file__).resolve().parent
 HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
-CACHE_VERSION = 6
+CACHE_VERSION = 9
 MAP_RENDER_VERSION = 12
 WATER_COLOR = (54, 109, 124)
 # Verified against the installed base/Venice assets and German guids.txt.
@@ -60,6 +60,13 @@ SETTINGS = {
     'EnableTraderQuests': 'Händleraufträge', 'InitialPeaceTreaty': 'Friedensvertrag zu Beginn',
 }
 SETTINGS = {key: game_labels.name('anno1404', key, name) for key, name in SETTINGS.items()}
+DISPLAY_SETTINGS = {
+    ('StartSituation' if key == 'StartWithWarehouse' else
+     'InitialTreaty' if key == 'InitialPeaceTreaty' else key):
+    game_labels.name('anno1404', 'StartSituation' if key == 'StartWithWarehouse' else
+                     'InitialTreaty' if key == 'InitialPeaceTreaty' else key)
+    for key in SETTINGS if key not in {'StartShips', 'RandomMap', 'EnableTraderQuests'}
+}
 MODES = {0: 'Endlosspiel', 1: 'Szenario', 4: 'Kampagne', 5: 'Szenario'}
 DATE_COLUMNS = (8, 10, 14)
 TIME_COLUMNS = (12, 13, 16)
@@ -67,7 +74,7 @@ HEADERS = [
     'Seed', 'Variante', 'Spielmodus', 'Editionen im Archiv', 'Kartenbild', 'Saves', 'Profile', 'KI-Gegner',
     'Ältester Save am', 'Ältester Save', 'Neuester Save am', 'Neuester Save', 'Spielzeit im neuesten Save',
     'Längste Spielzeit', 'Längste Spielzeit am', 'Save mit längster Spielzeit', 'Mehr Spielzeit im älteren Save',
-    'Weltgrösse (Felder)', 'Inseln', *SETTINGS.values(),
+    'Weltgrösse (Felder)', 'Inseln', *DISPLAY_SETTINGS.values(),
 ]
 WIDTHS = [80, 120, 145, 215, 115, 70, 155, 265, 155, 190, 155, 190, 140, 120, 155, 190, 145, 135, 80]
 
@@ -437,6 +444,28 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+def read_settings(game):
+    """Read setup values, preserving the literal nested disaster bitset."""
+    settings = {key: game.findtext(f'.//{key}', '').strip() for key in SETTINGS}
+    bitset = game.find('.//Disasters/bitsetString')
+    if bitset is not None:
+        settings['Disasters'] = (bitset.text or '').strip()
+    return settings
+
+
+def display_settings(game, settings):
+    """Resolve menu groups while retaining original fields for variant identity."""
+    result = {key: settings.get(key, '') for key in DISPLAY_SETTINGS}
+    warehouse, ships = settings.get('StartWithWarehouse', ''), settings.get('StartShips', '')
+    result['StartSituation'] = f'{warehouse}:{ships}' if warehouse or ships else ''
+    # The legacy peace-duration field does not encode the selected treaty.
+    result['InitialTreaty'] = game.findtext('.//m_InitialTreaty', '').strip()
+    disasters = game.find('.//Disasters')
+    if disasters is not None and not len(disasters) and not (disasters.text or '').strip():
+        result['Disasters'] = '0'
+    return game_labels.applicable_1404_settings(result, game.findtext('.//GameType', ''))
+
+
 def read_save(path, stage, output, *, redraw=False, render=True, image_names=None):
     files = read_archive(path)
     game = metadata_tree(files['game2.xml'])
@@ -459,7 +488,7 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
         if role in ('2', 'Computer') and (profile or name):
             computer_names[profile or name] = name or f'Profil {profile}'
     computers = sorted(computer_names.values())
-    settings = {k: game.findtext(f'.//{k}', '').strip() for k in SETTINGS}
+    settings = read_settings(game)
     difference = game.findtext('.//GameTypeVariation', '')
     scenario = game.findtext('.//ScenarioID', '')
     raw = unpack(files['save.sww'])
@@ -483,7 +512,8 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
                       else MODES.get(mode, f'Spielmodus {mode}')),
         'edition': ('History Edition' if major is not None and major >= 3 else
                     'Venedig' if major == 2 else 'Anno 1404' if major == 1 else (version or 'Unbekannt')),
-        'settings': settings, 'world': f'{width} × {height}', 'islands': len(islands) if isinstance(islands[0], tuple) else None,
+        'settings': settings, 'display_settings': display_settings(game, settings),
+        'world': f'{width} × {height}', 'islands': len(islands) if isinstance(islands[0], tuple) else None,
         'duration': duration, 'profiles': list(dict.fromkeys(profiles)) or ['Unbekannt'], 'computers': computers,
         'game': game.findtext('.//gameId', '') or '0', 'chapter': difference,
     }
@@ -495,8 +525,8 @@ def collect(sources, stage, output, refresh):
         cache = json.loads(cached_report_file('anno1404', output, CACHE).read_text(encoding='utf-8'))
     except (OSError, ValueError):
         cache = {}
-    # Version 5 already has complete metadata; version 6 can omit historical PNGs.
-    redraw = refresh or cache.get('version') not in (5, CACHE_VERSION)
+    # Re-read mode-dependent display metadata; raw variant inputs stay unchanged.
+    redraw = refresh or cache.get('version') != CACHE_VERSION
     redraw_images = redraw or cache.get('renderer') != MAP_RENDER_VERSION or cache.get('stable_images') != 1
     old = {} if redraw else cache.get('files', {})
     current = {}
@@ -586,20 +616,24 @@ def report(saves, file_count, sources, statistics=None):
         editions = sorted({save['edition'] for save in members})
         seed = last['seed'] if last['seed'] or last['mode'] == 0 else None
         diff = max(0, longest['duration']-last['duration'])
+        shown_settings = game_labels.applicable_1404_settings(
+            last.get('display_settings', last['settings']), last['mode'])
         values = [
             seed, 'V-' + key[:8].upper(), last['modeLabel'], ', '.join(editions), 'Inselkarte öffnen',
             len(members), ', '.join(profiles), ', '.join(last['computers']),
             date(first['timestamp']), first['name'], date(last['timestamp']), last['name'],
             last['duration']/86400000, longest['duration']/86400000, date(longest['timestamp']),
             longest['name'], diff/86400000 if diff else None, last['world'], last['islands'],
-            *(game_labels.value('anno1404', k, [v]) if v else None for k, v in last['settings'].items()),
+            *(game_labels.value('anno1404', k, [shown_settings[k]]) if shown_settings.get(k) else None
+              for k in DISPLAY_SETTINGS),
         ]
         campaign_statistics = [statistics[campaign] for campaign in sorted({campaign_key(save) for save in members})
                                if statistics and campaign in statistics]
         totals_row = variant_totals(campaign_statistics, len(members))
-        rows.append({'values': values, 'image': last['map'], 'map_variants': last.get('map_variants', {}), 'editions': editions, 'profiles': profiles,
+        rows.append({'values': values, 'mode': last['mode'], 'image': last['map'], 'map_variants': last.get('map_variants', {}), 'editions': editions, 'profiles': profiles,
                      'timestamp': last['timestamp'], 'oldest': first['timestamp'], 'longest': longest['duration'],
-                     'settings': dict(zip(SETTINGS.values(), values[19:])), 'raw_settings': last['settings'],
+                     'settings': dict(zip(DISPLAY_SETTINGS.values(), values[19:])), 'raw_settings': last['settings'],
+                     'display_settings': shown_settings,
                      'paths': [first['path'], last['path'], longest['path']],
                      'statistics': campaign_statistics, 'totals': totals_row})
     rows.sort(key=lambda row: (-row['timestamp'], row['values'][1]))

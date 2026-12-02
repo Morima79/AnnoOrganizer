@@ -5,6 +5,24 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+### English
+
+- Complete the observed Anno 1404 disaster, sabotage, council and hard-difficulty mappings. Show campaign starting difficulty separately; omit internal source flags and scripted scenario setup defaults, retaining raw metadata and variant identity. Add mode, cache and report regression coverage.
+- Confirm three more Anno 1404 starting situations and the base game's tornado-only, sandstorm-only and thunderstorm-only bitsets through controlled saves Basis_03 to Basis_05; preserve unobserved disaster patterns as unmapped.
+- Omit the unresolved Anno 1404 trader-quests field from gallery rows while retaining raw metadata; verify easy difficulty and 50,000 starting gold against controlled base-game saves.
+- Add the third verified Anno 1404 setup: full warehouse, alliance, plentiful neutral forces, 30,000 starting gold, 200 honour and plague-only disasters; retain conservative handling of packed council values and the unresolved trader-quests field.
+- Extend verified Anno 1404 mappings with a second controlled save; read nested disaster bitsets without losing leading zeros and distinguish fire-only setups in map variants.
+- Compare Anno 1404 settings with an in-game Venice History Edition save: resolve observed values, show exact starting gold/honour, distinguish combined starting situations and actual starting treaties, and recognise explicitly disabled disasters while retaining raw variant identity and unknown masks.
+
+### Deutsch
+
+- Beobachtete Anno-1404-Zuordnungen für Katastrophen, Sabotage, Ratsversammlung und schwere Schwierigkeit vervollständigen. Kampagnenstartbedingungen getrennt anzeigen; interne Quellenflags und allgemeine Setup-Standardwerte geskripteter Szenarien ausblenden, Rohdaten und Variantenkennung erhalten. Regressionstests für Spielmodi, Caches und Berichte ergänzen.
+- Drei weitere Anno-1404-Startsituationen und die Grundspiel-Bitfolgen für ausschliesslich Wirbelsturm, Sandsturm und Gewitter anhand der Vergleichsspielstände Basis_03 bis Basis_05 bestätigen; ungeprüfte Katastrophenmuster bleiben unbekannt.
+- Ungeklärtes Anno-1404-Händlerauftragsfeld in der Galerie ausblenden und Rohdaten erhalten; leichte Schwierigkeit und 50.000 Startgold anhand kontrollierter Grundspiel-Spielstände bestätigen.
+- Dritte geprüfte Anno-1404-Konfiguration ergänzen: volles Kontor, Bündnis, viele neutrale Kräfte, 30.000 Startgold, 200 Ruhm und ausschliesslich Pest; gepackte Ratsversammlungswerte und das ungeklärte Händlerauftragsfeld weiterhin vorsichtig behandeln.
+- Geprüfte Anno-1404-Zuordnungen mit einem zweiten Vergleichsspielstand erweitern; verschachtelte Katastrophen-Bitfolgen mit führenden Nullen lesen und reine Feuereinstellungen bei Kartenvarianten unterscheiden.
+- Anno-1404-Einstellungen mit einem im Spiel geprüften Venedig-History-Spielstand abgleichen: belegte Werte zuordnen, Startgold und Startruhm konkret anzeigen, zusammengesetzte Startsituationen und tatsächliche Startverträge unterscheiden sowie ausdrücklich deaktivierte Katastrophen erkennen; rohe Variantenkennung und ungeprüfte Bitmasken erhalten.
+
 ## [v0.1.31] - 2026-12-01
 
 ### English

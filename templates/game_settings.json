@@ -1649,7 +1649,8 @@
           "1": {
             "key": "gameSetting.anno1404.Fertilities.value.1",
             "enum": "Medium",
-            "text_id": "100025"
+            "text_id": "100025",
+            "menu_text_evidence": "venice_history_menu_save_2026_12_01"
           },
           "2": {
             "key": "gameSetting.anno1404.Fertilities.value.2",
@@ -1672,7 +1673,8 @@
           "1": {
             "key": "gameSetting.anno1404.Resources.value.1",
             "enum": "Medium",
-            "text_id": "100025"
+            "text_id": "100025",
+            "menu_text_evidence": "venice_history_menu_save_2026_12_01"
           },
           "2": {
             "key": "gameSetting.anno1404.Resources.value.2",
@@ -1718,7 +1720,8 @@
           "1": {
             "key": "gameSetting.anno1404.CorsairStrength.value.1",
             "enum": "Easy",
-            "text_id": "100024"
+            "text_id": "100024",
+            "menu_text_evidence": "venice_history_menu_save_2026_12_01"
           },
           "2": {
             "key": "gameSetting.anno1404.CorsairStrength.value.2",
@@ -1728,7 +1731,8 @@
           "3": {
             "key": "gameSetting.anno1404.CorsairStrength.value.3",
             "enum": "Hard",
-            "text_id": "100026"
+            "text_id": "100026",
+            "menu_text_evidence": "venice_history_menu_save_2026_12_01"
           }
         },
         "dataset": "CG_CorsairStrength"
@@ -1737,7 +1741,23 @@
         "label": "gameSetting.anno1404.NeutralBuildingAmount.label",
         "label_id": "100049",
         "label_origin": "game",
-        "values": {},
+        "values": {
+          "1": {
+            "key": "gameSetting.anno1404.NeutralBuildingAmount.value.1",
+            "enum": "Standard",
+            "evidence": "venice_history_menu_save_2026_12_01"
+          },
+          "0": {
+            "key": "gameSetting.anno1404.NeutralBuildingAmount.value.0",
+            "enum": "Off",
+            "evidence": "venice_history_menu_save_02_2026_12_01"
+          },
+          "2": {
+            "key": "gameSetting.anno1404.NeutralBuildingAmount.value.2",
+            "enum": "Plenty",
+            "evidence": "venice_history_menu_save_03_2026_12_01"
+          }
+        },
         "dataset": "CG_NeutralBuildingAmount"
       },
       "DemolitionReturn": {
@@ -1794,22 +1814,26 @@
           "0": {
             "key": "gameSetting.anno1404.StartCredit.value.0",
             "enum": "Spare",
-            "text_id": "100029"
+            "text_id": "100029",
+            "menu_text_evidence": "venice_history_menu_save_02_2026_12_01"
           },
           "1": {
             "key": "gameSetting.anno1404.StartCredit.value.1",
             "enum": "Medium",
-            "text_id": "100025"
+            "text_id": "100025",
+            "menu_text_evidence": "venice_history_menu_save_03_2026_12_01"
           },
           "2": {
             "key": "gameSetting.anno1404.StartCredit.value.2",
             "enum": "Plenty",
-            "text_id": "100030"
+            "text_id": "100030",
+            "menu_text_evidence": "base_history_menu_save_2026_12_01"
           },
           "3": {
             "key": "gameSetting.anno1404.StartCredit.value.3",
             "enum": "VeryMuch",
-            "text_id": "100070"
+            "text_id": "100070",
+            "menu_text_evidence": "venice_history_menu_save_2026_12_01"
           }
         },
         "dataset": "CG_StartCredit"
@@ -1827,17 +1851,20 @@
           "1": {
             "key": "gameSetting.anno1404.StartHonour.value.1",
             "enum": "Spare",
-            "text_id": "100029"
+            "text_id": "100029",
+            "menu_text_evidence": "venice_history_menu_save_2026_12_01"
           },
           "2": {
             "key": "gameSetting.anno1404.StartHonour.value.2",
             "enum": "Medium",
-            "text_id": "100025"
+            "text_id": "100025",
+            "menu_text_evidence": "venice_history_menu_save_03_2026_12_01"
           },
           "3": {
             "key": "gameSetting.anno1404.StartHonour.value.3",
             "enum": "Plenty",
-            "text_id": "100030"
+            "text_id": "100030",
+            "menu_text_evidence": "venice_history_menu_save_02_2026_12_01"
           }
         },
         "dataset": "CG_StartHonour"
@@ -1886,14 +1913,91 @@
         "label": "gameSetting.anno1404.Disasters.label",
         "label_id": "100092",
         "label_origin": "game",
-        "values": {},
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1404.Disasters.value.0",
+            "enum": "None",
+            "evidence": "venice_history_menu_save_2026_12_01"
+          },
+          "000001": {
+            "key": "gameSetting.anno1404.Disasters.value.000001",
+            "enum": "FireOnly",
+            "evidence": "venice_history_menu_save_02_2026_12_01"
+          },
+          "000010": {
+            "key": "gameSetting.anno1404.Disasters.value.000010",
+            "enum": "PlagueOnly",
+            "evidence": "venice_history_menu_save_03_2026_12_01"
+          },
+          "00100": {
+            "key": "gameSetting.anno1404.Disasters.value.00100",
+            "enum": "TornadoOnly",
+            "evidence": "base_history_menu_save_03_2026_12_01"
+          },
+          "01000": {
+            "key": "gameSetting.anno1404.Disasters.value.01000",
+            "enum": "SandstormOnly",
+            "evidence": "base_history_menu_save_04_2026_12_01"
+          },
+          "10000": {
+            "key": "gameSetting.anno1404.Disasters.value.10000",
+            "enum": "ThunderstormOnly",
+            "evidence": "base_history_menu_save_05_2026_12_01"
+          },
+          "000100": {
+            "key": "gameSetting.anno1404.Disasters.value.000100",
+            "enum": "TornadoOnly",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "001000": {
+            "key": "gameSetting.anno1404.Disasters.value.001000",
+            "enum": "SandstormOnly",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "010000": {
+            "key": "gameSetting.anno1404.Disasters.value.010000",
+            "enum": "ThunderstormOnly",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "100000": {
+            "key": "gameSetting.anno1404.Disasters.value.100000",
+            "enum": "VolcanoOnly",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "11011": {
+            "key": "gameSetting.anno1404.Disasters.value.11011",
+            "enum": "FirePlagueSandstormThunderstorm",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "011011": {
+            "key": "gameSetting.anno1404.Disasters.value.011011",
+            "enum": "FirePlagueSandstormThunderstorm",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "11111": {
+            "key": "gameSetting.anno1404.Disasters.value.11111",
+            "enum": "AllBaseDisasters",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "111111": {
+            "key": "gameSetting.anno1404.Disasters.value.111111",
+            "enum": "AllVeniceDisasters",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          }
+        },
         "dataset": "CG_Disasters"
       },
       "StartWithWarehouse": {
         "label": "gameSetting.anno1404.StartWithWarehouse.label",
         "label_id": null,
         "label_origin": "tool",
-        "values": {}
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1404.StartWithWarehouse.value.0",
+            "enum": "Disabled",
+            "evidence": "venice_history_menu_save_2026_12_01"
+          }
+        }
       },
       "StartShips": {
         "label": "gameSetting.anno1404.StartShips.label",
@@ -1911,25 +2015,119 @@
         "label": "gameSetting.anno1404.Difficulty.label",
         "label_id": null,
         "label_origin": "tool",
-        "values": {}
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1404.Difficulty.value.0",
+            "enum": "Easy",
+            "evidence": "base_history_menu_save_2026_12_01"
+          },
+          "1": {
+            "key": "gameSetting.anno1404.Difficulty.value.1",
+            "enum": "Medium",
+            "evidence": "venice_history_menu_save_2026_12_01"
+          },
+          "2": {
+            "key": "gameSetting.anno1404.Difficulty.value.2",
+            "enum": "Hard",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          }
+        }
       },
       "MissionDifficulty": {
         "label": "gameSetting.anno1404.MissionDifficulty.label",
         "label_id": null,
         "label_origin": "tool",
-        "values": {}
+        "values": {
+          "0": {
+            "key": "gameSetting.anno1404.MissionDifficulty.value.0",
+            "enum": "Easy",
+            "evidence": "base_campaign_start_conditions_2026_12_01"
+          },
+          "1": {
+            "key": "gameSetting.anno1404.MissionDifficulty.value.1",
+            "enum": "Medium",
+            "evidence": "base_campaign_start_conditions_2026_12_01"
+          },
+          "2": {
+            "key": "gameSetting.anno1404.MissionDifficulty.value.2",
+            "enum": "Hard",
+            "evidence": "base_campaign_start_conditions_2026_12_01"
+          }
+        }
       },
       "Espionage": {
         "label": "gameSetting.anno1404.Espionage.label",
         "label_id": null,
         "label_origin": "tool",
-        "values": {}
+        "values": {
+          "256": {
+            "key": "gameSetting.anno1404.Espionage.value.256",
+            "enum": "Disabled",
+            "evidence": "venice_history_menu_save_2026_12_01"
+          },
+          "1": {
+            "key": "gameSetting.anno1404.Espionage.value.1",
+            "enum": "Enabled",
+            "evidence": "venice_history_menu_save_02_2026_12_01"
+          },
+          "0": {
+            "key": "gameSetting.anno1404.Espionage.value.0",
+            "enum": "Disabled",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "257": {
+            "key": "gameSetting.anno1404.Espionage.value.257",
+            "enum": "Enabled",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          }
+        }
       },
       "TownAcquisition": {
         "label": "gameSetting.anno1404.TownAcquisition.label",
         "label_id": null,
         "label_origin": "tool",
-        "values": {}
+        "values": {
+          "1": {
+            "key": "gameSetting.anno1404.TownAcquisition.value.1",
+            "enum": "Enabled",
+            "evidence": "venice_history_menu_save_2026_12_01"
+          },
+          "16777216": {
+            "key": "gameSetting.anno1404.TownAcquisition.value.16777216",
+            "enum": "Disabled",
+            "evidence": "venice_history_menu_save_02_2026_12_01"
+          },
+          "33554432": {
+            "key": "gameSetting.anno1404.TownAcquisition.value.33554432",
+            "enum": "Disabled",
+            "evidence": "venice_history_menu_save_03_2026_12_01"
+          },
+          "0": {
+            "key": "gameSetting.anno1404.TownAcquisition.value.0",
+            "enum": "Disabled",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "16777217": {
+            "key": "gameSetting.anno1404.TownAcquisition.value.16777217",
+            "enum": "Enabled",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "33554433": {
+            "key": "gameSetting.anno1404.TownAcquisition.value.33554433",
+            "enum": "Enabled",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "50331648": {
+            "key": "gameSetting.anno1404.TownAcquisition.value.50331648",
+            "enum": "Disabled",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          },
+          "50331649": {
+            "key": "gameSetting.anno1404.TownAcquisition.value.50331649",
+            "enum": "Enabled",
+            "evidence": "history_comparison_matrix_2026_12_01"
+          }
+        }
       },
       "EnableTraderQuests": {
         "label": "gameSetting.anno1404.EnableTraderQuests.label",
@@ -1942,6 +2140,77 @@
         "label_id": null,
         "label_origin": "tool",
         "values": {}
+      },
+      "StartSituation": {
+        "label": "gameSetting.anno1404.StartSituation.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "0:1": {
+            "key": "gameSetting.anno1404.StartSituation.value.0:1",
+            "enum": "Flagship",
+            "evidence": "venice_history_menu_save_2026_12_01"
+          },
+          "1:0": {
+            "key": "gameSetting.anno1404.StartSituation.value.1:0",
+            "enum": "Warehouse",
+            "evidence": "venice_history_menu_save_02_2026_12_01"
+          },
+          "2:0": {
+            "key": "gameSetting.anno1404.StartSituation.value.2:0",
+            "enum": "FullWarehouse",
+            "evidence": "venice_history_menu_save_03_2026_12_01"
+          },
+          "3:0": {
+            "key": "gameSetting.anno1404.StartSituation.value.3:0",
+            "enum": "OverflowingWarehouse",
+            "evidence": "base_history_menu_save_03_2026_12_01"
+          },
+          "0:2": {
+            "key": "gameSetting.anno1404.StartSituation.value.0:2",
+            "enum": "FlagshipWithEscort",
+            "evidence": "base_history_menu_save_04_2026_12_01"
+          },
+          "0:3": {
+            "key": "gameSetting.anno1404.StartSituation.value.0:3",
+            "enum": "FlagshipWithArmada",
+            "evidence": "base_history_menu_save_05_2026_12_01"
+          }
+        },
+        "saved_fields": [
+          "StartWithWarehouse",
+          "StartShips"
+        ]
+      },
+      "InitialTreaty": {
+        "label": "gameSetting.anno1404.InitialTreaty.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "1": {
+            "key": "gameSetting.anno1404.InitialTreaty.value.1",
+            "enum": "Peace",
+            "evidence": "venice_history_menu_save_2026_12_01"
+          },
+          "2": {
+            "key": "gameSetting.anno1404.InitialTreaty.value.2",
+            "enum": "Trade",
+            "evidence": "venice_history_menu_save_02_2026_12_01"
+          },
+          "3": {
+            "key": "gameSetting.anno1404.InitialTreaty.value.3",
+            "enum": "Alliance",
+            "evidence": "venice_history_menu_save_03_2026_12_01"
+          },
+          "0": {
+            "key": "gameSetting.anno1404.InitialTreaty.value.0",
+            "enum": "War",
+            "evidence": "installed_initial_treaty_dataset_2026_12_02"
+          }
+        },
+        "saved_fields": [
+          "m_InitialTreaty"
+        ]
       }
     }
   },
@@ -1963,7 +2232,188 @@
         "data/loca/ger/txt/interface.txt",
         "data/loca/eng/txt/interface.txt"
       ],
-      "numeric_encoding": "zero-based Choice item order; only listed enum/text matches are translated"
+      "numeric_encoding": "zero-based Choice item order; only listed enum/text matches are translated",
+      "in_game_checks": [
+        {
+          "id": "base_history_menu_save_2026_12_01",
+          "date": "2026-12-01",
+          "edition": "Base game History Edition",
+          "method": "Two continuous games created in the base executable with identical setup and seed 55316, changing only quest frequency from off to often.",
+          "observed_settings": {
+            "Difficulty": "0",
+            "StartCredit": "2",
+            "QuestFrequency": [
+              "0",
+              "2"
+            ],
+            "EnableTraderQuests": "1",
+            "VCQuestsFinished": "0"
+          },
+          "display_rules": {
+            "Difficulty": "0 accompanies the easy preset.",
+            "StartCredit": "2 accompanies the selected 50,000 gold option and the initial in-game balance.",
+            "EnableTraderQuests": "Remains 1 in both base-game comparisons. Omitted from gallery rows at the user's request; raw metadata is retained without asserting that the field is obsolete."
+          }
+        },
+        {
+          "id": "venice_history_menu_save_2026_12_01",
+          "date": "2026-12-01",
+          "edition": "Venice History Edition",
+          "method": "All five new continuous-game setup pages compared with saved game2.xml metadata. Only observed raw values are mapped; menu order does not establish additional numeric IDs.",
+          "observed_settings": {
+            "NeutralBuildingAmount": "1",
+            "RandomMap": "1",
+            "Difficulty": "1",
+            "Espionage": "256",
+            "TownAcquisition": "1",
+            "StartWithWarehouse": "0"
+          },
+          "display_rules": {
+            "StartSituation": "Combine StartWithWarehouse and StartShips as warehouse:ships; only 0:1 is verified as Flagship.",
+            "InitialTreaty": "Read m_InitialTreaty rather than the legacy InitialPeaceTreaty field. Only 1=Peace is verified.",
+            "Disasters": "An explicitly present, empty leaf element means all disasters off; a missing element remains unavailable. Nonempty masks remain unmapped."
+          }
+        },
+        {
+          "id": "venice_history_menu_save_02_2026_12_01",
+          "date": "2026-12-01",
+          "edition": "Venice History Edition",
+          "method": "Second controlled continuous-game setup compared with the first saved game; user confirmed enabling fire before saving.",
+          "observed_settings": {
+            "NeutralBuildingAmount": "0",
+            "StartWithWarehouse": "1",
+            "StartShips": "0",
+            "StartCredit": "0",
+            "StartHonour": "3",
+            "Espionage": "1",
+            "TownAcquisition": "16777216",
+            "QuestFrequency": "0",
+            "EnableTraderQuests": "1",
+            "m_InitialTreaty": "2",
+            "Disasters/bitsetString": "000001"
+          },
+          "display_rules": {
+            "Disasters": "Read nested bitsetString literally, retaining leading zeros; only 000001 is verified as fire on with all other disasters off. Do not decode other bits by menu order.",
+            "EnableTraderQuests": "Remains 1 with QuestFrequency=0 as well as 1; no menu-value mapping inferred."
+          }
+        },
+        {
+          "id": "venice_history_menu_save_03_2026_12_01",
+          "date": "2026-12-01",
+          "edition": "Venice History Edition",
+          "method": "Third continuous-game configuration set and inspected in-game, saved separately, and compared with the two prior controlled saves.",
+          "observed_settings": {
+            "NeutralBuildingAmount": "2",
+            "StartWithWarehouse": "2",
+            "StartShips": "0",
+            "StartCredit": "1",
+            "StartHonour": "2",
+            "StartItems": "1",
+            "TownAcquisition": "33554432",
+            "QuestFrequency": "2",
+            "EnableTraderQuests": "1",
+            "m_InitialTreaty": "3",
+            "Disasters/bitsetString": "000010"
+          },
+          "display_rules": {
+            "Disasters": "Only 000010 is verified as plague on with all other disasters off. Other unobserved patterns remain unmapped.",
+            "TownAcquisition": "33554432 also accompanies the disabled menu option. Do not infer a general boolean or mask decoder from the observed integers.",
+            "EnableTraderQuests": "Remains 1 at quest frequencies 0, 1 and 2 with all victory conditions off. An additional 336 local saves contain 292 without active victory conditions and 44 with active victory conditions, all with value 1. None uses VCQuestsFinished. This does not establish a causal link to victory conditions or prove the field has no effect."
+          }
+        },
+        {
+          "id": "base_history_menu_save_03_2026_12_01",
+          "date": "2026-12-01",
+          "edition": "Base game History Edition",
+          "method": "Controlled comparison Basis_03, configured and inspected in-game, saved separately and compared with Basis_02. Only the starting situation and a single disaster were changed; seed 55316 and all victory conditions off were retained.",
+          "observed_settings": {
+            "StartWithWarehouse": "3",
+            "StartShips": "0",
+            "Disasters/bitsetString": "00100",
+            "DifficultyPoints": "375",
+            "QuestFrequency": "2",
+            "EnableTraderQuests": "1"
+          },
+          "display_rules": {
+            "StartSituation": "3:0 accompanies OverflowingWarehouse.",
+            "Disasters": "Only 00100 is verified as TornadoOnly. The base game stores five bits, whereas the prior Venice comparisons store six. Preserve the exact string; do not infer unobserved masks or combinations."
+          }
+        },
+        {
+          "id": "base_history_menu_save_04_2026_12_01",
+          "date": "2026-12-01",
+          "edition": "Base game History Edition",
+          "method": "Controlled comparison Basis_04, configured and inspected in-game, saved separately and compared with Basis_02. Only the starting situation and a single disaster were changed; seed 55316 and all victory conditions off were retained.",
+          "observed_settings": {
+            "StartWithWarehouse": "0",
+            "StartShips": "2",
+            "Disasters/bitsetString": "01000",
+            "DifficultyPoints": "330",
+            "QuestFrequency": "2",
+            "EnableTraderQuests": "1"
+          },
+          "display_rules": {
+            "StartSituation": "0:2 accompanies FlagshipWithEscort.",
+            "Disasters": "Only 01000 is verified as SandstormOnly. The base game stores five bits, whereas the prior Venice comparisons store six. Preserve the exact string; do not infer unobserved masks or combinations."
+          }
+        },
+        {
+          "id": "base_history_menu_save_05_2026_12_01",
+          "date": "2026-12-01",
+          "edition": "Base game History Edition",
+          "method": "Controlled comparison Basis_05, configured and inspected in-game, saved separately and compared with Basis_02. Only the starting situation and a single disaster were changed; seed 55316 and all victory conditions off were retained.",
+          "observed_settings": {
+            "StartWithWarehouse": "0",
+            "StartShips": "3",
+            "Disasters/bitsetString": "10000",
+            "DifficultyPoints": "325",
+            "QuestFrequency": "2",
+            "EnableTraderQuests": "1"
+          },
+          "display_rules": {
+            "StartSituation": "0:3 accompanies FlagshipWithArmada.",
+            "Disasters": "Only 10000 is verified as ThunderstormOnly. The base game stores five bits, whereas the prior Venice comparisons store six. Preserve the exact string; do not infer unobserved masks or combinations."
+          }
+        },
+        {
+          "id": "history_comparison_matrix_2026_12_01",
+          "date": "2026-12-01",
+          "edition": "Base game and Venice History Edition",
+          "method": "Eleven controlled saves: base comparisons 06-07 and Venice comparisons 05-13. Observed setup matrices for disasters, sabotage, council and starting situations; hard difficulty checked in the menu.",
+          "display_rules": {
+            "Espionage": "0/256 off, 1/257 on; 256 also contains the council flag.",
+            "TownAcquisition": "0/16777216/33554432/50331648 off; 1/16777217/33554433/50331649 on. Only these observed values are mapped.",
+            "Disasters": "Preserve leading zeros and edition-specific five/six-bit strings. Only observed masks are mapped."
+          }
+        },
+        {
+          "id": "base_campaign_start_conditions_2026_12_01",
+          "date": "2026-12-01",
+          "edition": "Base game History Edition",
+          "method": "Chapter I started separately with easy, medium and hard starting conditions. MissionDifficulty 0/1/2; Difficulty stays 0. Actual gold 12000/6000/2000 while StartCredit stays 1.",
+          "display_rules": {
+            "campaign": "Show MissionDifficulty only; generic sandbox setup parameters do not establish actual scripted starting conditions."
+          }
+        },
+        {
+          "id": "installed_initial_treaty_dataset_2026_12_02",
+          "date": "2026-12-02",
+          "edition": "Base game and Venice History Edition",
+          "method": "Installed CG_InitialTreaty defines War/Peace/Trade/Alliance at indices 0/1/2/3. Venice scenario 15 trigger 62 sets AllianceTreaty between slots 0/1; trigger 119 sets and locks it. The fresh save retains m_InitialTreaty=0 and reciprocal AllianceTreaty.",
+          "display_rules": {
+            "scenario": "Do not label general setup defaults as actual scenario conditions or diplomacy. Trigger action values 6/4 belong to a different enum."
+          }
+        },
+        {
+          "id": "venice_reload_source_flag_2026_12_01",
+          "date": "2026-12-01",
+          "edition": "Venice History Edition",
+          "method": "Loaded comparison 13 and saved separately without setup changes. RandomMap changes 1 to 0 while LevelFilename changes from a generator expression to the loaded save path.",
+          "display_rules": {
+            "RandomMap": "Retain raw source flag for analysis; omit from setup display. Zero does not mean a nonrandom map."
+          }
+        }
+      ]
     }
   }
 }

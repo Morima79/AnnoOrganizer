@@ -68,8 +68,10 @@ def render_grid_page(payload, duration_label):
     for row in payload['rows']:
         v = row['values']
         anchor = f'Seed {v[0]}' if v[0] is not None else v[2]
+        settings = game_labels.applicable_1404_settings(
+            row.get('display_settings', row['raw_settings']), row.get('mode'))
         details = ''.join(game_labels.row('anno1404', k, [value] if value else [])
-                          for k, value in row['raw_settings'].items())
+                          for k, value in settings.items())
         variants = ''.join(f' data-{key}="{esc(name)}"' for key,name in row.get('map_variants', {}).items())
         cards.append(f'''<article data-editions="{esc(json.dumps(row['editions']))}"
           data-profiles="{esc(json.dumps(row['profiles']))}" data-seed="{v[0] if v[0] is not None else 99999999}"

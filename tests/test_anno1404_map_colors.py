@@ -107,7 +107,7 @@ class MapColourTests(unittest.TestCase):
                 for image in (stage/'map-images').glob('*.png'):
                     (output/'map-images'/image.name).write_bytes(image.read_bytes())
                 cache = json.loads((stage/maps.CACHE).read_text(encoding='utf-8'))
-                cache['version'] = 5
+                cache['version'] = maps.CACHE_VERSION
                 cache['files'][str((inputs/'a.sww').resolve())]['data']['map'] = 'map-images/a.png'
                 (output/maps.CACHE).write_text(json.dumps(cache), encoding='utf-8')
                 renders.clear()

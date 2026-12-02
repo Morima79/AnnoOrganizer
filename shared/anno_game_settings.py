@@ -52,3 +52,15 @@ def row(game, key, values, fallback=None):
 def description(game, pairs):
     return ' · '.join(name(game, key, html=True) + ': ' + value(game, key, values, html=True)
                       for key, values in pairs)
+
+
+def applicable_1404_settings(settings, mode):
+    """Limit setup labels to modes where the saved parameters describe the menu."""
+    if str(mode) == '4':
+        return {'MissionDifficulty': settings['MissionDifficulty']} if 'MissionDifficulty' in settings else {}
+    if str(mode) != '0':
+        # Scenario scripts can replace setup defaults with per-player state.
+        return {}
+    internal = {'RandomMap', 'MissionDifficulty', 'EnableTraderQuests',
+                'InitialPeaceTreaty', 'StartWithWarehouse', 'StartShips'}
+    return {key: raw for key, raw in settings.items() if key not in internal}
