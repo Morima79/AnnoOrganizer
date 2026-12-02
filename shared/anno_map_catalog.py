@@ -68,6 +68,12 @@ def render_grid_page(payload, duration_label):
     for row in payload['rows']:
         v = row['values']
         anchor = f'Seed {v[0]}' if v[0] is not None else v[2]
+        mode_label = esc(v[2])
+        if row.get('scenario_name'):
+            title = (game_labels.value('anno1404', 'ScenarioName', [row['scenario_key']], html=True)
+                     if row.get('scenario_key') else '<span data-i18n-ignore>' + esc(row['scenario_name']) + '</span>')
+            mode_label = game_labels.binding('mode.scenario') + ' · ' + title
+        heading = esc(anchor) if v[0] is not None else mode_label
         settings = game_labels.applicable_1404_settings(
             row.get('display_settings', row['raw_settings']), row.get('mode'))
         details = ''.join(game_labels.row('anno1404', k, [value] if value else [])
@@ -77,7 +83,7 @@ def render_grid_page(payload, duration_label):
           data-profiles="{esc(json.dumps(row['profiles']))}" data-seed="{v[0] if v[0] is not None else 99999999}"
           data-timestamp="{row['timestamp']}" data-oldest="{row['oldest']}" data-time="{row['totals']['play_ms'] or 0}">
           <a href="{row['image']}"{variants}><img loading="lazy" src="{row['image']}" alt="Inselkarte – {esc(anchor)}"></a>
-          <div class="body"><h2>{esc(anchor)}</h2><p>{esc(v[1])} · {esc(v[2])} · {esc(v[3])}</p>
+          <div class="body"><h2>{heading}</h2><p>{esc(v[1])} · {mode_label} · {esc(v[3])}</p>
           {totals_html(row.get('statistics', []), v[5])}
           {'' if row.get('statistics') else '<p class="profiles">'+esc(v[6])+'</p>'}{render_statistics(row.get('statistics', []))}
           <details><summary>{label('stats.settings')}</summary>

@@ -2211,6 +2211,133 @@
         "saved_fields": [
           "m_InitialTreaty"
         ]
+      },
+      "ScenarioName": {
+        "label": "gameSetting.anno1404.ScenarioName.label",
+        "label_id": null,
+        "label_origin": "tool",
+        "values": {
+          "5:0": {
+            "key": "gameSetting.anno1404.ScenarioName.value.5:0",
+            "enum": "Preset1",
+            "text_id": "100006"
+          },
+          "5:1": {
+            "key": "gameSetting.anno1404.ScenarioName.value.5:1",
+            "enum": "Preset2",
+            "text_id": "100002"
+          },
+          "5:2": {
+            "key": "gameSetting.anno1404.ScenarioName.value.5:2",
+            "enum": "Preset3",
+            "text_id": "100003"
+          },
+          "5:3": {
+            "key": "gameSetting.anno1404.ScenarioName.value.5:3",
+            "enum": "Preset4",
+            "text_id": "100001"
+          },
+          "5:4": {
+            "key": "gameSetting.anno1404.ScenarioName.value.5:4",
+            "enum": "Preset5",
+            "text_id": "100004"
+          },
+          "5:5": {
+            "key": "gameSetting.anno1404.ScenarioName.value.5:5",
+            "enum": "Preset6",
+            "text_id": "100005"
+          },
+          "1:41301000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41301000",
+            "enum": "scenario_01",
+            "text_id": "41301000",
+            "level_filename": "addondata/levels/scenarios/scenario_01.www"
+          },
+          "1:41302000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41302000",
+            "enum": "scenario_02",
+            "text_id": "41302000",
+            "level_filename": "addondata/levels/scenarios/scenario_02.www"
+          },
+          "1:41303000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41303000",
+            "enum": "scenario_03",
+            "text_id": "41303000",
+            "level_filename": "addondata/levels/scenarios/scenario_03.www"
+          },
+          "1:41304000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41304000",
+            "enum": "scenario_04",
+            "text_id": "41304000",
+            "level_filename": "addondata/levels/scenarios/scenario_04.www"
+          },
+          "1:41305000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41305000",
+            "enum": "scenario_05",
+            "text_id": "41305000",
+            "level_filename": "addondata/levels/scenarios/scenario_05.www"
+          },
+          "1:41306000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41306000",
+            "enum": "scenario_06",
+            "text_id": "41306000",
+            "level_filename": "addondata/levels/scenarios/scenario_06.www"
+          },
+          "1:41308000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41308000",
+            "enum": "scenario_08",
+            "text_id": "41308000",
+            "level_filename": "addondata/levels/scenarios/scenario_08.www"
+          },
+          "1:41310000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41310000",
+            "enum": "scenario_10",
+            "text_id": "41310000",
+            "level_filename": "addondata/levels/scenarios/scenario_10.www"
+          },
+          "1:41311000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41311000",
+            "enum": "scenario_11",
+            "text_id": "41311000",
+            "level_filename": "addondata/levels/scenarios/scenario_11.www"
+          },
+          "1:41313000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41313000",
+            "enum": "scenario_13",
+            "text_id": "41313000",
+            "level_filename": "addondata/levels/scenarios/scenario_13.www"
+          },
+          "1:41314000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41314000",
+            "enum": "scenario_14",
+            "text_id": "41314000",
+            "level_filename": "addondata/levels/scenarios/scenario_14.www"
+          },
+          "1:41315000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41315000",
+            "enum": "scenario_15",
+            "text_id": "41315000",
+            "level_filename": "addondata/levels/scenarios/scenario_15.www"
+          },
+          "1:41316000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41316000",
+            "enum": "scenario_16",
+            "text_id": "41316000",
+            "level_filename": "addondata/levels/scenarios/scenario_16.www"
+          },
+          "1:41320000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41320000",
+            "enum": "scenario_20",
+            "text_id": "41320000",
+            "level_filename": "addondata/levels/scenarios/scenario_20.www"
+          },
+          "1:41300000": {
+            "key": "gameSetting.anno1404.ScenarioName.value.1:41300000",
+            "enum": "scenario_21",
+            "text_id": "41300000",
+            "level_filename": "addondata/levels/scenarios/scenario_21.www"
+          }
+        }
       }
     }
   },
@@ -2413,7 +2540,48 @@
             "RandomMap": "Retain raw source flag for analysis; omit from setup display. Zero does not mean a nonrandom map."
           }
         }
-      ]
+      ],
+      "scenario_names": {
+        "verified_on": "2026-12-02",
+        "method": "Preset names use the zero-based Preset1-Preset6 order for GameType 5. Built-in Venice scenarios use the Custom preset Name text ID stored in GameTypeVariation for GameType 1, or the exact installed level filename. ScenarioID alone is not used because menu and physical scenario numbers differ. Titles come from the original German and English TextEditor resources; icon markup is omitted.",
+        "files": {
+          "data/config/game/properties.xml": "bd9cc4cf87cc21555ea06c367da54fdc45c88568cee8e1a7e4ce9ab75638ab3f",
+          "data/config/texteditor/mainmenu.xml": "fa288a403a995ae320787b9c7c5a2b623347e8d7227136274b6d62881c9de130",
+          "addondata/levels/scenarios/scenario_01_assets.xml": "d957c53c017d82e37ea07f04e1d70c42a83df0cea76f629e0b16e6b1e84b2be2",
+          "addondata/config/texteditor/scenario_01.xml": "c7ee977af32a4e35e286430c754010eb45485a4dbd45894a9a05b4cf7f0a23b8",
+          "addondata/levels/scenarios/scenario_02_assets.xml": "5fd6b75b4ceac3f4b09fb192a29255409da841bd5f310dfd1dc8d093d77e2dc2",
+          "addondata/config/texteditor/scenario_02.xml": "59bf26034de367e8c82ab394a7403d793112f1f2d28d12122193c22aeb4a6ab8",
+          "addondata/levels/scenarios/scenario_03_assets.xml": "46e396777066e8b61bdaad431dfd9d0c42e3ae599eb4fb7ad22ead11bf0ac971",
+          "addondata/config/texteditor/scenario_03.xml": "10c3f4bfdb239e81c4d6068a447a06f59d51a284e4ac4ed885326a5a2a40c3e2",
+          "addondata/levels/scenarios/scenario_04_assets.xml": "4fd1de7d9f176b00345593475e0abc41f279a1f8a147b9690f184c06116a63a5",
+          "addondata/config/texteditor/scenario_04.xml": "3c4d07faa584c557e315f4b7eb56e87c358901163237f2bde47bdcfa8688e46e",
+          "addondata/levels/scenarios/scenario_05_assets.xml": "9acc1096996a12c7a0ae8d4368f33f1afd9fbae592bd7abe795ab0a95c95f1cf",
+          "addondata/config/texteditor/scenario_05.xml": "1bd4d437f49701f373d827eba5ad59df9a578703d538a416756d12829be3ddc5",
+          "addondata/levels/scenarios/scenario_06_assets.xml": "061209362554bbb6ebce4f0299685d1df090f3235c63c9eb5ca08846a937d379",
+          "addondata/config/texteditor/scenario_06.xml": "d1ec0963508bf48554cd8990e9d5f4561998b2f4a207bfafa68bb6172c3d7545",
+          "addondata/levels/scenarios/scenario_08_assets.xml": "b32a82bb0640862abb507f33ef9cedc70a5dd6762fca7693fee9274ffb9a0051",
+          "addondata/config/texteditor/scenario_08.xml": "34e2b41736834d7d2fcf059f863126588b284834ebcab2fae47c0521a2b943e7",
+          "addondata/levels/scenarios/scenario_10_assets.xml": "795dba35d5f0c939870f09963cdcffb05d61f91029a5d980fc456a34afdc587b",
+          "addondata/config/texteditor/scenario_10.xml": "630cec3bae50ac88afcc80461bda0bcc9f48bfd3cb487f3b4e32e2dd319140f4",
+          "addondata/levels/scenarios/scenario_11_assets.xml": "aefd9e5b6ad9f0f3151c8047c4132c70f7d3d1f961b333aa9f48750e71cb2e58",
+          "addondata/config/texteditor/scenario_11.xml": "485bba0ea489309d00cb2e6afdf52e3e510597423ca93a60200f57c9a84e0d9e",
+          "addondata/levels/scenarios/scenario_13_assets.xml": "aeda45e3da0583ca4116293645e02dcc567a92d9391fa5f2d8ee2949574ce690",
+          "addondata/config/texteditor/scenario_13.xml": "d85d3c2f2d2d7f52494758b7ca8565138370b339433bc54631c91181d920ebea",
+          "addondata/levels/scenarios/scenario_14_assets.xml": "9cf8bb62097fdc134172781546af162e23412a2b176081c4a729901cccbb2d17",
+          "addondata/config/texteditor/scenario_14.xml": "15f8bea8c69c14ca0fa24cefbdfb18326d7d1d277bcc099bb5b311b004122f52",
+          "addondata/levels/scenarios/scenario_15_assets.xml": "b1f2eca95c59fedcac3f54e292659f75071da6331314e26ec4db0756adfde3ab",
+          "addondata/config/texteditor/scenario_15.xml": "dafc93cc88d1abcae81a41aa507644906ee51ec2b29142235b9bd36e6d0d89ff",
+          "addondata/levels/scenarios/scenario_16_assets.xml": "2926ca4b64c7131a8fbf5bd9d2a21a660c96d45a77173dfdf2539ca6acdab8a4",
+          "addondata/config/texteditor/scenario_16.xml": "b8d5a935dc56eb2d65e6b817de83a261114b453651d635e30db98ea3cc64a009",
+          "addondata/levels/scenarios/scenario_17_assets.xml": "39df9de4fe80a3446275a5b2bd04fa828a44c8f6f1336aca020974c180c772d9",
+          "addondata/levels/scenarios/scenario_18_assets.xml": "74c0f949618b3d6f6b1d83f5d70b353a2f90e35a263636972fe7b2693b961674",
+          "addondata/levels/scenarios/scenario_19_assets.xml": "40e26f4a3c88b8a0a9762d550fbd29c8b45e6ac8bc6a70728f9c299b15cf4e71",
+          "addondata/levels/scenarios/scenario_20_assets.xml": "284a2e17126c476e8881f74d6eabf7944cfeffbcf79fc3eb7ffc056012e0b836",
+          "addondata/config/texteditor/scenario_20.xml": "7d639211562839c1a9efb790b663596121aeb395631e8b15157a8c75636b68f0",
+          "addondata/levels/scenarios/scenario_21_assets.xml": "63b21d0dfc29ef4c827f8589c35bcfb041cabdf3796088adac6c09dd2520221e",
+          "addondata/config/texteditor/scenario_21.xml": "1b6de36e61f85409833ec65fbc741a446e78913ef4bbf284e127f20120e1d609"
+        }
+      }
     }
   }
 }

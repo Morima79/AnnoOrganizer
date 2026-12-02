@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Display verified Anno 1404 scenario and preset titles in map cards and Excel, with original German/English names, preserved custom titles and conservative handling of unknown identifiers.
+- Resolve missing Anno 1404 AI profile names from matching runtime participants in the save, preserving explicit names and variant identities without requiring installed game data.
 - Complete the observed Anno 1404 disaster, sabotage, council and hard-difficulty mappings. Show campaign starting difficulty separately; omit internal source flags and scripted scenario setup defaults, retaining raw metadata and variant identity. Add mode, cache and report regression coverage.
 - Confirm three more Anno 1404 starting situations and the base game's tornado-only, sandstorm-only and thunderstorm-only bitsets through controlled saves Basis_03 to Basis_05; preserve unobserved disaster patterns as unmapped.
 - Omit the unresolved Anno 1404 trader-quests field from gallery rows while retaining raw metadata; verify easy difficulty and 50,000 starting gold against controlled base-game saves.
@@ -16,6 +18,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Geprüfte Anno-1404-Szenario- und Vorlagennamen in Karten und Excel anzeigen, mit deutschen/englischen Originalnamen, unveränderten eigenen Titeln und vorsichtiger Behandlung unbekannter Kennungen.
+- Fehlende Namen von Anno-1404-KI-Profilen aus den passenden Laufzeitteilnehmern im Spielstand auflösen; vorhandene Namen und Variantenkennungen bleiben erhalten, eine Spielinstallation ist nicht erforderlich.
 - Beobachtete Anno-1404-Zuordnungen für Katastrophen, Sabotage, Ratsversammlung und schwere Schwierigkeit vervollständigen. Kampagnenstartbedingungen getrennt anzeigen; interne Quellenflags und allgemeine Setup-Standardwerte geskripteter Szenarien ausblenden, Rohdaten und Variantenkennung erhalten. Regressionstests für Spielmodi, Caches und Berichte ergänzen.
 - Drei weitere Anno-1404-Startsituationen und die Grundspiel-Bitfolgen für ausschliesslich Wirbelsturm, Sandsturm und Gewitter anhand der Vergleichsspielstände Basis_03 bis Basis_05 bestätigen; ungeprüfte Katastrophenmuster bleiben unbekannt.
 - Ungeklärtes Anno-1404-Händlerauftragsfeld in der Galerie ausblenden und Rohdaten erhalten; leichte Schwierigkeit und 50.000 Startgold anhand kontrollierter Grundspiel-Spielstände bestätigen.

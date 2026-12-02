@@ -20,6 +20,8 @@ DLC-Hinweise beschreiben die erkannten Standardobjekte und zuordenbaren Skins. N
 
 Die Spielstandauswertung liest RDA-V2.0-Archive und die darin enthaltenen XML-/BIN-Daten. Karten werden aus dem im Save gespeicherten Gelände rekonstruiert. Identische Save-Kopien werden für die Auswertung zusammengefasst. Eine Stempelgalerie ist für Anno 1404 derzeit nicht implementiert.
 
+Fehlende KI-Namen in `PlayerInfos` oder `FactionInfos` werden aus `save.sww` anhand der Spieler-ID und Profil-GUID ergänzt. Bereits vorhandene Namen behalten Vorrang. Szenariospezifische und benutzerdefinierte Namen bleiben unverändert; eine installierte Profilnamensliste ist nicht erforderlich. Fehlt die Spieler-ID, wird nur ein eindeutig benannter Treffer zur Profil-GUID übernommen. Ohne eindeutigen gespeicherten Namen bleibt die Profilnummer sichtbar. Anzeigenamen verändern die Variantenkennung nicht.
+
 ## Referenzen
 
 Diese Projekte dienen als Dokumentations- und Formatreferenzen. Es werden weder deren vollständige Programme noch Spieldaten mitgeliefert.

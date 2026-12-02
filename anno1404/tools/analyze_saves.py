@@ -39,7 +39,7 @@ HERE = Path(__file__).resolve().parent
 HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
-CACHE_VERSION = 9
+CACHE_VERSION = 11
 MAP_RENDER_VERSION = 12
 WATER_COLOR = (54, 109, 124)
 # Verified against the installed base/Venice assets and German guids.txt.
@@ -466,6 +466,64 @@ def display_settings(game, settings):
     return game_labels.applicable_1404_settings(result, game.findtext('.//GameType', ''))
 
 
+def computer_profile_names(configured, data):
+    """Resolve unnamed metadata profiles against the saved runtime participants."""
+    names, unresolved = {}, []
+    for player in configured:
+        role = (player.findtext('Type/PlayerType') or player.findtext('Type', '')).strip()
+        profile = player.findtext('Profile', '').strip()
+        name = player.findtext('Name', '').strip()
+        if role not in ('2', 'Computer') or not (profile or name):
+            continue
+        key = profile or name
+        names[key] = name or f'Profil {profile}'
+        if not name:
+            unresolved.append((key, player.findtext('PlayerId', '').strip(), profile))
+    if not unresolved:
+        return names
+
+    player_path = ['WorldConfig', 'm_GameEngine', 'm_Players']
+    participants, current = [], None
+    for parents, field, raw, is_text in binary_fields(data):
+        if parents == player_path and field == 'i':
+            current = {}
+            participants.append(current)
+        elif current is not None and parents[:len(player_path)] != player_path:
+            break
+        elif current is not None and parents == player_path+['i']:
+            if field in ('m_PlayerID', 'm_ProfileGUID', 'm_Name'):
+                current[field] = bytes(raw).decode('utf-8' if is_text else 'utf-16le', 'replace').strip('\0').strip()
+
+    for key, identity, profile in unresolved:
+        candidates = [p for p in participants if p.get('m_ProfileGUID') == profile
+                      and (not identity or p.get('m_PlayerID') == identity)]
+        found = {p['m_Name'] for p in candidates if p.get('m_Name')}
+        if len(found) == 1:
+            names[key] = found.pop()
+    return names
+
+
+def scenario_title(game, mode):
+    """Resolve explicit or verified scenario titles without guessing from save names."""
+    if mode not in (1, 5):
+        return '', ''
+    explicit = game.findtext('.//LevelName', '').strip()
+    if explicit:
+        return explicit, ''
+    choices = game_labels.resources()[0]['anno1404']['ScenarioName']['values']
+    key = f"{mode}:{game.findtext('.//GameTypeVariation', '').strip()}"
+    level = game.findtext('.//LevelFilename', '').strip().replace('\\', '/').lower()
+    level_keys = [k for k, entry in choices.items() if entry.get('level_filename') == level]
+    if key in choices:
+        if level_keys and key not in level_keys:
+            return '', ''
+    elif mode == 1 and len(level_keys) == 1:
+        key = level_keys[0]
+    else:
+        return '', ''
+    return game_labels.value('anno1404', 'ScenarioName', [key]), key
+
+
 def read_save(path, stage, output, *, redraw=False, render=True, image_names=None):
     files = read_archive(path)
     game = metadata_tree(files['game2.xml'])
@@ -478,20 +536,18 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
     duration = int(stats.findtext('.//PlayingTimeMilliSec'))
     players = game.findall('.//PlayerInfos/i') or game.findall('.//FactionInfos/i')
     profiles = []
-    computer_names = {}
     for player in players:
         role = (player.findtext('Type/PlayerType') or player.findtext('Type', '')).strip()
         name = player.findtext('Name', '').strip()
-        profile = player.findtext('Profile', '').strip()
         if role in ('1', 'Human') and name:
             profiles.append(name)
-        if role in ('2', 'Computer') and (profile or name):
-            computer_names[profile or name] = name or f'Profil {profile}'
-    computers = sorted(computer_names.values())
     settings = read_settings(game)
     difference = game.findtext('.//GameTypeVariation', '')
     scenario = game.findtext('.//ScenarioID', '')
+    scenario_name, scenario_key = scenario_title(game, mode)
     raw = unpack(files['save.sww'])
+    computer_names = computer_profile_names(players, raw)
+    computers = sorted(computer_names.values())
     width, height, islands, elevations = read_land(raw)
     configured_players = {int(p.findtext('PlayerId')) for p in players if (p.findtext('PlayerId') or '').isdigit()}
     map_key = digest([width, height, islands])
@@ -509,7 +565,9 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
         'content': hashlib.sha256(files['save.sww']).hexdigest(),
         'variant': variant, 'map': image, 'map_variants': variants, 'seed': seed, 'mode': mode,
         'modeLabel': ('Kampagne · Kapitel ' + str(int(difference)+1) if mode == 4 and difference.isdigit()
+                      else f'Szenario · {scenario_name}' if scenario_name
                       else MODES.get(mode, f'Spielmodus {mode}')),
+        'scenario_name': scenario_name, 'scenario_key': scenario_key,
         'edition': ('History Edition' if major is not None and major >= 3 else
                     'Venedig' if major == 2 else 'Anno 1404' if major == 1 else (version or 'Unbekannt')),
         'settings': settings, 'display_settings': display_settings(game, settings),
@@ -630,7 +688,9 @@ def report(saves, file_count, sources, statistics=None):
         campaign_statistics = [statistics[campaign] for campaign in sorted({campaign_key(save) for save in members})
                                if statistics and campaign in statistics]
         totals_row = variant_totals(campaign_statistics, len(members))
-        rows.append({'values': values, 'mode': last['mode'], 'image': last['map'], 'map_variants': last.get('map_variants', {}), 'editions': editions, 'profiles': profiles,
+        rows.append({'values': values, 'mode': last['mode'],
+                     'scenario_name': last.get('scenario_name', ''), 'scenario_key': last.get('scenario_key', ''),
+                     'image': last['map'], 'map_variants': last.get('map_variants', {}), 'editions': editions, 'profiles': profiles,
                      'timestamp': last['timestamp'], 'oldest': first['timestamp'], 'longest': longest['duration'],
                      'settings': dict(zip(DISPLAY_SETTINGS.values(), values[19:])), 'raw_settings': last['settings'],
                      'display_settings': shown_settings,

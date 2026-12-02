@@ -339,7 +339,7 @@ class GameSettingTests(unittest.TestCase):
             stat = cached_source.stat()
             fresh = dict(fresh, map='map.png', map_variants={})
             (output/'map.png').write_bytes(b'existing image')
-            for version in (5, 8, maps.CACHE_VERSION):
+            for version in (5, 8, 9, 10, maps.CACHE_VERSION):
                 obsolete = dict(fresh, display_settings={'RandomMap': '0', 'StartCredit': '3'})
                 (output/maps.CACHE).write_text(json.dumps(dict(version=version,
                     renderer=maps.MAP_RENDER_VERSION, stable_images=1,
