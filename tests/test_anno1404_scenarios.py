@@ -63,6 +63,7 @@ class ScenarioTitleTests(unittest.TestCase):
             self.assertIn('data-i18n="mode.scenario"', html)
             self.assertIn('data-i18n="gameSetting.anno1404.ScenarioName.value.1:41315000"', html)
             self.assertNotIn('setting.unknownValue', html)
+            self.assertNotIn('V-001', html)
         self.assertEqual(labels.value('anno1404', 'ScenarioName', ['5:3']), 'Gildenmeister')
 
     def test_explicit_custom_title_is_escaped_and_not_translated(self):

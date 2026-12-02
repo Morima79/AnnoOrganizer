@@ -83,7 +83,7 @@ def render_grid_page(payload, duration_label):
           data-profiles="{esc(json.dumps(row['profiles']))}" data-seed="{v[0] if v[0] is not None else 99999999}"
           data-timestamp="{row['timestamp']}" data-oldest="{row['oldest']}" data-time="{row['totals']['play_ms'] or 0}">
           <a href="{row['image']}"{variants}><img loading="lazy" src="{row['image']}" alt="Inselkarte – {esc(anchor)}"></a>
-          <div class="body"><h2>{heading}</h2><p>{esc(v[1])} · {mode_label} · {esc(v[3])}</p>
+          <div class="body"><h2>{heading}</h2><p>{mode_label} · {esc(v[3])}</p>
           {totals_html(row.get('statistics', []), v[5])}
           {'' if row.get('statistics') else '<p class="profiles">'+esc(v[6])+'</p>'}{render_statistics(row.get('statistics', []))}
           <details><summary>{label('stats.settings')}</summary>

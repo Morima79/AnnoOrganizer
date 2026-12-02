@@ -7,6 +7,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Hide the technical variant ID on Anno 1404 gallery cards while preserving internal grouping and the Excel variant column.
 - Display verified Anno 1404 scenario and preset titles in map cards and Excel, with original German/English names, preserved custom titles and conservative handling of unknown identifiers.
 - Resolve missing Anno 1404 AI profile names from matching runtime participants in the save, preserving explicit names and variant identities without requiring installed game data.
 - Complete the observed Anno 1404 disaster, sabotage, council and hard-difficulty mappings. Show campaign starting difficulty separately; omit internal source flags and scripted scenario setup defaults, retaining raw metadata and variant identity. Add mode, cache and report regression coverage.
@@ -18,6 +19,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
+- Technische Variantenkennung auf Anno-1404-Galeriekarten ausblenden; interne Gruppierung und Excel-Variantenspalte bleiben erhalten.
 - Geprüfte Anno-1404-Szenario- und Vorlagennamen in Karten und Excel anzeigen, mit deutschen/englischen Originalnamen, unveränderten eigenen Titeln und vorsichtiger Behandlung unbekannter Kennungen.
 - Fehlende Namen von Anno-1404-KI-Profilen aus den passenden Laufzeitteilnehmern im Spielstand auflösen; vorhandene Namen und Variantenkennungen bleiben erhalten, eine Spielinstallation ist nicht erforderlich.
 - Beobachtete Anno-1404-Zuordnungen für Katastrophen, Sabotage, Ratsversammlung und schwere Schwierigkeit vervollständigen. Kampagnenstartbedingungen getrennt anzeigen; interne Quellenflags und allgemeine Setup-Standardwerte geskripteter Szenarien ausblenden, Rohdaten und Variantenkennung erhalten. Regressionstests für Spielmodi, Caches und Berichte ergänzen.
