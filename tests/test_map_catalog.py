@@ -116,6 +116,8 @@ with tempfile.TemporaryDirectory() as directory:
         data.append(dict(seed=7, campaign_id=campaign, stamp=stamp, time=stamp,
                          play=stamp*1000, play_ms=stamp*1000, active=True, source='Spielkonto',
                          path=f'Player {campaign}/{stamp}.sav', signature=[1, 2, 3, 4], setup=setup))
+    if game == 'anno1800':
+        summaries = {module.campaign_key(7, next(r for r in data if r['campaign_id'] == int(key.split(':')[1]))): value for key, value in summaries.items()}
     if game == 'anno117':
         module.maps_for = lambda path: []
         rows, _ = module.prepare({r['path']: r for r in data}, stage, SimpleNamespace(), timezone.utc, {}, summaries)

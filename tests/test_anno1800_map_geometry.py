@@ -19,6 +19,125 @@ class IslandImageBoundsTests(unittest.TestCase):
         with patch.object(sys, 'path', sys.path.copy()):
             spec.loader.exec_module(cls.exporter)
 
+    def test_newest_save_wins_even_when_older_save_has_more_regions(self):
+        m = self.exporter
+        rows = [dict(source='Spielkonto', path=f'P/{n}.a7s', stamp=n, time=100-n,
+                     signature=[n], setup=[]) for n in (1, 2)]
+        region = dict(guid=180023, size=[100, 100], islands=[dict(file='i', pos=[0, 0])])
+        with patch.object(m, 'map_marker_data', return_value={}), \
+             patch.object(m, 'save_path', side_effect=lambda r: Path(r['path'])), \
+             patch.object(m, 'maps_for', side_effect=lambda p, _: [region] if p.name == '2.a7s' else [region, dict(region, guid=180025)]) as reader:
+            result = m.collect_maps([(None, rows)], [])
+            self.assertEqual(result[0]['path'], 'P/2.a7s')
+            self.assertEqual([r['guid'] for r in result[0]['maps']], [180023])
+            self.assertEqual(reader.call_count, 1)
+            reader.reset_mock()
+            self.assertEqual(m.collect_maps([(None, rows)], result), result)
+            reader.assert_not_called()
+
+    def test_readable_empty_save_never_falls_back_to_older_maps(self):
+        m = self.exporter
+        rows = [dict(source='Spielkonto', path=f'P/{n}.a7s', stamp=n, time=n, signature=[n]) for n in (2, 1)]
+        with patch.object(m, 'map_marker_data', return_value={}), \
+             patch.object(m, 'save_path', side_effect=lambda r: Path(r['path'])), \
+             patch.object(m, 'maps_for', return_value=[]) as reader:
+            result = m.collect_maps([(None, rows)], [])
+            self.assertEqual(result[0]['maps'], [])
+            self.assertEqual(result[0]['path'], 'P/2.a7s')
+            self.assertEqual(reader.call_count, 1)
+            reader.reset_mock()
+            m.collect_maps([(None, rows)], result)
+            reader.assert_not_called()
+
+    def test_unreadable_newest_save_falls_back_and_changed_fingerprint_is_reread(self):
+        m = self.exporter
+        rows = [dict(source='Spielkonto', path=f'P/{n}.a7s', stamp=n, time=n, signature=[n]) for n in (2, 1)]
+        region = dict(guid=180023, size=[100, 100], islands=[dict(file='i', pos=[0, 0])])
+        def read(path, _):
+            if path.name == '2.a7s': raise ValueError('Unreadable')
+            return [region]
+        with patch.object(m, 'map_marker_data', return_value={}), \
+             patch.object(m, 'save_path', side_effect=lambda r: Path(r['path'])), \
+             patch.object(m, 'maps_for', side_effect=read):
+            result = m.collect_maps([(None, rows)], [])
+        self.assertEqual(result[0]['path'], 'P/1.a7s')
+        rows[0]['signature'] = [9]
+        with patch.object(m, 'map_marker_data', return_value={}), \
+             patch.object(m, 'save_path', side_effect=lambda r: Path(r['path'])), \
+             patch.object(m, 'maps_for', return_value=[region]) as reader:
+            result = m.collect_maps([(None, rows)], result)
+        self.assertEqual(result[0]['path'], 'P/2.a7s')
+        self.assertEqual(reader.call_count, 1)
+
+    def test_geometry_signature_uses_only_dimensions_islands_positions_and_rotations(self):
+        m = self.exporter
+        region = dict(guid=180023, size=[100, 200], islands=[
+            dict(file=r'Data\Islands\A.a7m', pos=[1, 2], rotation=1),
+            dict(file='data/islands/b.a7m', pos=[3, 4])], ownership=dict(own_id=0, areas=[1]),
+            save_source=dict(path='Old/save.a7s'), service_objects=[1])
+        import copy
+        changed = copy.deepcopy(region)
+        changed.update(ownership=dict(own_id=3, areas=[2]), save_source=dict(path='New/save.a7s'), service_objects=[2])
+        changed['islands'].reverse()
+        changed['islands'][1].update(file='data/islands/a.a7m', rotation=5)
+        self.assertEqual(m.geometry_signature([region]), m.geometry_signature([changed]))
+        for field, value in [('pos', [2, 2]), ('rotation', 2), ('file', 'different.a7m')]:
+            altered = copy.deepcopy(region); altered['islands'][0][field] = value
+            self.assertNotEqual(m.geometry_signature([region]), m.geometry_signature([altered]))
+        changed['size'] = [101, 200]
+        self.assertNotEqual(m.geometry_signature([region]), m.geometry_signature([changed]))
+
+    def test_geometry_grouping_keeps_latest_save_as_the_only_image_source(self):
+        m = self.exporter
+        rows = [dict(source='Spielkonto', path=f'P/{name}.a7s', stamp=stamp, time=stamp,
+                     signature=[stamp], campaign_id=campaign,
+                     setup=[(('GameSeed',), 7), (('SetupMapType',), 1)])
+                for name, stamp, campaign in [('old', 1, 1), ('latest', 3, 1), ('other', 2, 2)]]
+        old = dict(guid=180023, size=[100, 100], islands=[dict(file='i', pos=[0, 0])])
+        other = dict(guid=180025, size=[100, 100], islands=[dict(file='j', pos=[1, 2])])
+        def read(path, _):
+            return [old] if path.stem == 'latest' else [old, other]
+        geometries = {(r['source'], r['path']): dict(source=r['source'], path=r['path'], signature=r['signature'],
+                       geometry=m.geometry_signature(read(Path(r['path']), None))) for r in rows}
+        with patch.object(m, 'map_marker_data', return_value={}), \
+             patch.object(m, 'collect_geometries', return_value=geometries), \
+             patch.object(m, 'save_path', side_effect=lambda r: Path(r['path'])), \
+             patch.object(m, 'maps_for', side_effect=read) as reader:
+            groups, maps = m.geometry_variants(rows, [])
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(maps[0]['path'], 'P/latest.a7s')
+        self.assertEqual([r['guid'] for r in maps[0]['maps']], [180023])
+        self.assertEqual(set(maps[0]['variant_geometry']), {'180023', '180025'})
+        self.assertEqual(reader.call_count, 1)
+        self.assertEqual(len(maps[0]['geometry_files']), 3)
+
+    def test_geometry_only_reader_matches_full_reader_without_ownership_data(self):
+        path = ROOT/'anno1800/demo/saves/Demo-01/demo-01.a7s'
+        full = list(self.exporter.maps_for(path))
+        terrain = list(self.exporter.maps_for(path, geometry_only=True))
+        self.assertEqual(self.exporter.geometry_signature(full), self.exporter.geometry_signature(terrain))
+        self.assertTrue(all('ownership' not in r and 'service_objects' not in r for r in terrain))
+
+    def test_geometry_cache_reuses_unchanged_files_and_invalidates_changed_files(self):
+        import tempfile
+        m = self.exporter
+        region = dict(guid=180023, size=[100, 100], islands=[dict(file='i', pos=[0, 0])])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'save.a7s'; path.write_bytes(b'first')
+            def row():
+                st = path.stat()
+                return dict(source='Spielkonto', path='P/save.a7s',
+                            signature=[st.st_size, st.st_mtime_ns, st.st_ino, st.st_ctime_ns])
+            with patch.object(m, 'save_path', return_value=path), patch.object(m, 'maps_for', return_value=[region]) as reader:
+                initial = m.collect_geometries([row()], [])
+                previous = [dict(geometry_files=list(initial.values()))]
+                reader.reset_mock()
+                self.assertEqual(m.collect_geometries([row()], previous), initial)
+                reader.assert_not_called()
+                path.write_bytes(b'changed and longer')
+                m.collect_geometries([row()], previous)
+                self.assertEqual(reader.call_count, 1)
+
     def test_saved_participants_keep_zero_colour_and_ignore_non_profile_objects(self):
         base = ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]')
         header = [(('CorporationProfile', 'ParticipantID', 'id'), struct.pack('<H', 0))]

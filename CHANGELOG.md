@@ -7,6 +7,10 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Compare every Anno 1800 save's actual regional geometry when recognising folder-scoped variants. Separate conflicting layouts while handling unambiguous partial maps conservatively, cache file fingerprints and retain previews exclusively from the newest readable save.
+
+- Separate Anno 1800 variants, histories and statistics by current save folder. Use only the newest readable save for regional previews, preserving absent regions without borrowing data from other saves.
+
 - Match map-gallery setting order to installed Anno 117/1800 menu definitions and inspected Anno 1404 pages. Separate factions and emperor, correct diplomacy/world/general/start placement, retain supplemental metadata and the adjacent 1404 map-size pair.
 
 - Display the Anno 117 numeric map seed without a false enum warning. Map verified campaign/scenario switches and saved loss, disabled victory, and volcano enums; retain unverified enabled victory targets and unknown values.
@@ -28,6 +32,10 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Compare Anno 1404 settings with an in-game Venice History Edition save: resolve observed values, show exact starting gold/honour, distinguish combined starting situations and actual starting treaties, and recognise explicitly disabled disasters while retaining raw variant identity and unknown masks.
 
 ### Deutsch
+
+- Tatsächliche regionale Kartengeometrie jedes Anno-1800-Saves in die ordnergebundene Variantenerkennung aufnehmen. Widersprüchliche Layouts trennen, eindeutige Teilkarten vorsichtig zuordnen, Dateifingerabdrücke zwischenspeichern und Vorschauen weiterhin ausschliesslich aus dem neuesten lesbaren Save erzeugen.
+
+- Anno-1800-Varianten, Verläufe und Kennzahlen nach aktuellem Save-Ordner trennen. Regionsvorschauen ausschliesslich aus dem neuesten lesbaren Save erzeugen; fehlende Regionen bleiben ohne Ergänzung aus anderen Saves.
 
 - Einstellungsreihenfolge der Kartengalerien mit den installierten Anno-117-/1800-Menüdefinitionen und geprüften Anno-1404-Seiten abgleichen. Fraktionen und Kaiser trennen, Diplomatie/Spielwelt/Allgemein/Startbedingungen korrigieren sowie Zusatzangaben und das benachbarte 1404-Kartengrössenpaar erhalten.
 

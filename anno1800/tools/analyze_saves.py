@@ -9,7 +9,7 @@ import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from shared.anno_file_formats import members, inflate, legacy_fields, fields, val, rda_index, read_asset
 from shared.anno_settings import settings_for, protect_output, output_cache_directory
@@ -136,20 +136,108 @@ WORLD_KEYS = {'GameSeed','SetupMapType','SetupStartSession','SetupStartSessionIs
               'EnableCampaign','EnableScenario','CreativeMode','Maps','ThirdParties',
               'SecondParties','ActiveDLCs','ActiveMods','ActiveLocalMods','SetupStartWithKontor'}
 
-def bucket(rows):
+def save_folder(row):
+    """Keep source roots and full current relative folders distinct on Windows."""
+    return row['source'], str(PureWindowsPath(row['path']).parent).casefold()
+
+
+def campaign_key(seed, row):
+    """Statistics and histories use the same folder boundary as map variants."""
+    return json.dumps([seed, *save_folder(row), row['campaign_id'], row.get('geometry_group', '')], ensure_ascii=False)
+
+
+def bucket(rows, geometries=None):
     entries = []
     for row in rows:
         if 'setup' not in row:
             continue
         seed = next(value for path, value in row['setup'] if path == ['GameSeed'] or path == ('GameSeed',))
-        entries.append(dict(seed=seed, campaign=row['campaign_id'], order=save_order(row),
+        entries.append(dict(seed=seed, campaign=row['campaign_id'], scope=save_folder(row), order=save_order(row),
                             setup=row['setup'], item=row))
+        if geometries is not None:
+            entries[-1]['geometry'] = geometries[row['source'], row['path']]['geometry']
     groups = []
     for _, saves in campaign_variants('anno1800', entries):
         known = latest_known_values(row['setup'] for row in sorted(saves, key=save_order, reverse=True))
         setup = tuple(((key,), value) for key, values in known.items() if key in WORLD_KEYS for value in values)
         groups.append((setup, saves))
     return groups
+
+
+def geometry_signature(regions):
+    """Hash saved terrain only; ownership, buildings and source names are not geometry."""
+    result = {}
+    for region in regions:
+        if not valid_region(region):
+            continue
+        islands = sorted((str(PureWindowsPath(e['file'])).replace('\\', '/').casefold(),
+                          tuple(e['pos']), e.get('rotation', 0) % 4)
+                         for e in region['islands'] if e.get('file') and 'pos' in e)
+        payload = json.dumps([region['size'], islands], separators=(',', ':'), ensure_ascii=False)
+        result[str(region['guid'])] = hashlib.sha256(payload.encode('utf-8')).hexdigest()
+    return result
+
+
+def geometry_variants(rows, previous):
+    """Compare every save's terrain, then select one current image source per variant."""
+    for row in rows:
+        row.pop('geometry_group', None)
+    files = collect_geometries(rows, previous)
+    groups = bucket(rows, files)
+    maps = collect_maps(groups, previous)
+    for (setup, saves), record in zip(groups, maps):
+        geometry = {}
+        for row in saves:
+            for region, fingerprint in files[row['source'], row['path']]['geometry'].items():
+                if region in geometry and geometry[region] != fingerprint:
+                    raise ValueError('Widersprüchliche Kartengeometrie in einer Variante')
+                geometry[region] = fingerprint
+        record['variant_geometry'] = geometry or {'unknown': str(saves[0]['campaign_id'])}
+        identity = hashlib.sha256(json.dumps(record['variant_geometry'], sort_keys=True).encode()).hexdigest()
+        for row in saves:
+            row['geometry_group'] = identity
+        record['geometry_files'] = [files[row['source'], row['path']] for row in saves]
+    return groups, maps
+
+
+def collect_geometries(rows, previous):
+    """Read immutable map-template data in parallel and cache it by file fingerprint."""
+    cached = {(r['source'], r['path'], tuple(r['signature'])): r
+              for record in previous for r in record.get('geometry_files', [])
+              if not r.get('error') and r.get('geometry_version') == 1}
+    def read(row):
+        checkpoint()
+        identity = row['source'], row['path'], tuple(row['signature'])
+        if identity in cached:
+            return cached[identity]
+        record = dict(source=row['source'], path=row['path'], signature=row['signature'], geometry={}, geometry_version=1)
+        path = save_path(row)
+        try:
+            before = path.stat()
+            expected = [before.st_size, before.st_mtime_ns, before.st_ino, before.st_ctime_ns]
+            if expected != row['signature']:
+                raise ValueError('Spielstand wurde seit dem Scan geändert')
+            record['geometry'] = geometry_signature(maps_for(path, geometry_only=True))
+            after = path.stat()
+            if expected != [after.st_size, after.st_mtime_ns, after.st_ino, after.st_ctime_ns]:
+                raise ValueError('Spielstand wurde während der Geometrieprüfung geändert')
+        except Exception as exc:
+            record.update(geometry={}, error=str(exc) or type(exc).__name__)
+        return record
+    result = {}
+    report_progress('geometry', 0, len(rows))
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for index, record in enumerate(pool.map(read, rows), 1):
+            checkpoint()
+            result[record['source'], record['path']] = record
+            if index % 250 == 0 or index == len(rows):
+                print(f'Kartengeometrie geprüft: {index}/{len(rows)}', flush=True)
+            report_progress('geometry', index, len(rows))
+    failures = [r for r in result.values() if r.get('error')]
+    if failures:
+        for failure in failures[:10]:
+            print(f"Kartengeometrie nicht verfügbar: {failure['path']}: {failure['error']}", file=sys.stderr)
+    return result
 
 
 def saved_participants(header, data):
@@ -223,23 +311,31 @@ def settled_areas(data):
     return session_sites(data)[0]
 
 
-def maps_for(path, crafting_buildings=()):
-    parts = dict(members(path, {'data.a7s', 'header.a7s'}))
+def maps_for(path, crafting_buildings=(), *, geometry_only=False):
+    parts = dict(members(path, {'data.a7s'} if geometry_only else {'data.a7s', 'header.a7s'}))
     data = parts['data.a7s']
-    ownership = saved_participants(parts.get('header.a7s', b''), data)
+    ownership = None if geometry_only else saved_participants(parts.get('header.a7s', b''), data)
     guid=None
-    for key,b in fields(data):
+    sessions_seen = False
+    for key,b in fields(data, prefix=('MetaGameManager', 'GameSessions')) if geometry_only else fields(data):
         if key[:2]!=('MetaGameManager','GameSessions'):
+            if geometry_only and sessions_seen:
+                break
             continue
+        sessions_seen = True
         if key[-2:]==('SessionDesc','SessionGUID'):
             guid=val(b)
         if key[-2:]==('SessionData','BinaryData'):
             details={'guid':guid,'islands':[]}
             item={}
             item_type=None
-            for k,v in fields(bytes(b)):
+            template_seen = False
+            for k,v in fields(bytes(b), prefix=('GameSessionManager', 'MapTemplate')) if geometry_only else fields(bytes(b)):
                 if k[:2]!=('GameSessionManager','MapTemplate'):
+                    if geometry_only and template_seen:
+                        break
                     continue
+                template_seen = True
                 if k[2:]==('Size',) and len(v)==8: details['size']=st.unpack('<ii',v)
                 elif k[2:]==('Filename',): details['template']=v.tobytes().decode('utf-16le','replace').rstrip('\0')
                 elif k[2:]==('TemplateElement','ElementType'):
@@ -254,42 +350,46 @@ def maps_for(path, crafting_buildings=()):
                         item['file']=v.tobytes().decode('utf-16le','replace').rstrip('\0')
                     if k[-1] in ('ProfileGUID','Asset','ThirdPartyGUID'): item[k[-1]]=val(v)
             if details['islands']:
-                areas, services = session_sites(bytes(b), crafting_buildings)
-                details['ownership'] = dict(ownership, areas=areas)
-                details['service_objects'] = services
+                if not geometry_only:
+                    areas, services = session_sites(bytes(b), crafting_buildings)
+                    details['ownership'] = dict(ownership, areas=areas)
+                    details['service_objects'] = services
                 yield details
 
+def valid_region(region):
+    return (region.get('size') and all(0 < size <= 15000 for size in region['size'])
+            and any(e.get('file') and 'pos' in e for e in region['islands']))
+
+
 def collect_maps(groups, previous):
-    # A variant number can change when a new seed is added. Reuse geometry only for the same save.
-    cached = {(r['source'], r['path'], tuple(r['signature'])): r['maps']
-              for r in previous if r.get('maps') and 'signature' in r and r.get('format') == 3}
+    """Use exactly one newest readable save per folder variant, including empty maps."""
+    cached = {}
+    for record in previous:
+        sources = record.get('sources', []) if record.get('format') == 4 else [record] if record.get('format') in (3, 5) else []
+        sources = [*sources, *record.get('campaign_sources', [])]
+        for source in sources:
+            if 'maps' in source and 'signature' in source:
+                cached[source['source'], source['path'], tuple(source['signature'])] = source['maps']
     result = []
     report_progress('assets')
     crafting_buildings = set(map_marker_data().get('crafting_buildings', []))
     report_progress('geometry', 0, len(groups))
     for i, (_, rows) in enumerate(groups, 1):
-        checkpoint()
-        profiles = defaultdict(list)
-        for row in rows:
-            profiles[row['source'], Path(row['path']).parent].append(row)
-        def map_recency(row):
-            return row['time'], row['source'] == 'Spielkonto', row['path']
-
-        choices = sorted((max(profile, key=map_recency) for profile in profiles.values()),
-                         key=map_recency, reverse=True)
-        error = ''
-        for row in choices[:3]:
-            maps = []
+        errors, regions = [], []
+        for row in sorted(rows, key=save_order, reverse=True):
+            checkpoint()
+            source = dict(source=row['source'], path=row['path'], signature=row['signature'])
+            identity = row['source'], row['path'], tuple(row['signature'])
             try:
-                identity = (row['source'], row['path'], tuple(row['signature']))
-                maps = cached[identity] if identity in cached else list(maps_for(save_path(row), crafting_buildings))
-                if maps:
-                    break
-                error = 'Keine generierte Karte gespeichert'
+                available = cached[identity] if identity in cached else list(maps_for(save_path(row), crafting_buildings))
+                cached[identity] = available
+                regions = [dict(region, save_source=source) for region in available if valid_region(region)]
+                # A readable save without a region must never borrow it from an older save.
+                break
             except Exception as exc:
-                error = str(exc) or type(exc).__name__
-        result.append({'id':i, 'source':row['source'], 'path':row['path'],
-                       'signature':row['signature'], 'maps':maps, 'format':3, 'error':error if not maps else ''})
+                errors.append(f"{row['path']}: {exc}")
+        result.append(dict(id=i, **source, maps=regions, format=5,
+                           error=('; '.join(errors) or 'Keine generierte Karte gespeichert') if not regions else ''))
         if i % 20 == 0 or i == len(groups):
             print(f'Karten geprüft: {i}/{len(groups)}', flush=True)
         report_progress('geometry', i, len(groups))
@@ -701,18 +801,30 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         prof=Counter((r['source'],folder(r)) for r in rs)
         card=maps.get(i,{})
         known = latest_known_values(row['setup'] for row in sorted(rs, key=save_order, reverse=True))
-        variant_identity = map_variant_identity('anno1800', seed, known, rs[0]['campaign_id'])
-        ims=[image(s,seed,i,Path(card.get('path','')).name,variant_identity) for s in sorted(card.get('maps',[]),key=lambda s:([180023,180025,110934,180045,112132].index(s['guid']) if s['guid'] in [180023,180025,110934,180045,112132] else 10))]
-        pics=[]
-        links=[]
-        for im in filter(None,ims):
-            fn,region,num,miss,variants=im
-            url='map-images/'+quote(fn)
-            tip=f'{num} Inseln' + (f' · {len(miss)} ohne Grafik' if miss else '')
-            attrs = ''.join(f' data-{key}="map-images/{quote(name)}"' for key,name in variants.items())
-            pics.append(f'<figure><a href="{url}"{attrs}><img src="{url}" loading="lazy" alt="{esc(region)}"></a><figcaption>{esc(region)} · {tip}</figcaption></figure>')
-            links.append({'path':f'map-images/{fn}', 'label':region})
-        source=f"{card.get('source','')}: {card.get('path','')}" if pics else card.get('error','Noch keine Karte exportiert')
+        variant_identity = (map_variant_identity('anno1800', seed, known, rs[0]['campaign_id'])
+                            + (save_folder(rs[0]), tuple(sorted(card.get('variant_geometry', {}).items()))))
+        rendered_regions = {}
+        def regional_view(regions):
+            pictures_html, links, sources = [], [], []
+            for s in sorted(regions, key=lambda s: STANDARD_REGIONS.index(s['guid']) if s['guid'] in STANDARD_REGIONS else 10):
+                origin = s.get('save_source', card)
+                region_key = s['guid'], origin.get('source'), origin.get('path'), tuple(origin.get('signature', []))
+                if region_key not in rendered_regions:
+                    rendered_regions[region_key] = image(s, seed, i, Path(origin.get('path', '')).name, variant_identity)
+                im = rendered_regions[region_key]
+                if im is None:
+                    continue
+                fn, region, num, miss, variants = im
+                url = 'map-images/' + quote(fn)
+                tip = f'{num} Inseln' + (f' · {len(miss)} ohne Grafik' if miss else '')
+                attrs = ''.join(f' data-{key}="map-images/{quote(name)}"' for key, name in variants.items())
+                pictures_html.append(f'<figure><a href="{url}"{attrs}><img src="{url}" loading="lazy" alt="{esc(region)}"></a><figcaption>{esc(region)} · {tip}</figcaption></figure>')
+                links.append(dict(path=f'map-images/{fn}', label=region))
+                sources.append(f"{origin.get('source', '')}: {origin.get('path', '')}")
+            source = '\n'.join(dict.fromkeys(sources)) or card.get('error') or 'Noch keine Karte exportiert'
+            source_html = '<p class="source" data-i18n-ignore>' + esc(source).replace('\n', '<br>') + '</p>'
+            return ''.join(pictures_html), links, source, source_html
+        pics, links, source, source_html = regional_view(card.get('maps', []))
         profiles = [f'{p} ({n})'+(' [Archiv]' if s=='Archiv' else '') for (s,p),n in sorted(prof.items())]
         variants=Counter(groupset(r) for r in rs)
         party_setup = next((row['setup'] for row in sorted(rs, key=save_order, reverse=True)
@@ -730,7 +842,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                 ('ActiveDLCs', game_labels.binding('setting.dlcs'), dlc_labels(get(k, 'ActiveDLCs'), html=True))):
             table_rows.append((key, f'<div class="setup-wide"><dt>{header}</dt><dd>{setting_list(shown) if shown else "—"}</dd></div>'))
         table = game_labels.grouped_rows('anno1800', table_rows)
-        campaign_statistics = [statistics[key] for key in sorted({f"{seed}:{r['campaign_id']}" for r in rs})
+        campaign_statistics = [statistics[key] for key in sorted({campaign_key(seed, r) for r in rs})
                                if statistics and key in statistics]
         raw=''.join(f'<details><summary>Einstellungen · {n} Datei(en)</summary>{render_setup_settings(v)}</details>' for v,n in variants.most_common())
         profile_names = sorted({profile_name(r['source'], r['path']) for r in rs})
@@ -739,8 +851,8 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                            totalTime=totals['play_ms']//1000 if totals['play_ms'] is not None else 0)
         parts.append(render_card(seed, i, mode(k), profile_names, '\n'.join(profiles),
                                  sort_values, campaign_statistics, len(rs),
-                                 f'<p class="source">{esc(source)}</p>',
-                                 ''.join(pics), f'<div class="settings">{table}</div>{raw}',
+                                 source_html,
+                                 pics, f'<div class="settings">{table}</div>{raw}',
                                  game_labels.description('anno1800', ((key, get(k, key)) for key in MAP_SETTING_KEYS))))
         excel_rows.append({'identity':[seed, i, mode(k)], 'links':links,
                            'settings':[len(rs), '\n'.join(profiles), *values, source, totals['campaigns'],
@@ -916,8 +1028,7 @@ def main(argv=None, *, settings=None):
                     raise ValueError('Zwischendaten fehlen oder sind veraltet. Ohne --render-only starten.')
             else:
                 rows = scan(scan_path, opts.rescan)
-            groups = bucket(rows)
-            maps = collect_maps(groups, old_maps)
+            groups, maps = geometry_variants(rows, old_maps)
             with temporary_directory(prefix='.anno-export-') as temp:
                 stage = Path(temp)
                 updated_at = datetime.now(zone)
@@ -926,15 +1037,18 @@ def main(argv=None, *, settings=None):
                     for settings, saves in groups for row in saves
                 )
                 total_playtime = duration(sum(ms for _, _, ms in profiles) // 1000)
-                statistics, statistics_cache = collect_statistics(
-                    [dict(campaign=f"{dict(settings)[('GameSeed',)]}:{row['campaign_id']}", path=save_path(row),
+                candidates = [dict(campaign=campaign_key(dict(settings)[('GameSeed',)], row), path=save_path(row),
+                          campaign_label=str(row['campaign_id']),
                           source=f"{row['source']}: {row['path']}", profile=profile_name(row['source'], row['path']),
                           seed=dict(settings)[('GameSeed',)], stamp=row['stamp'], play_ms=row['play_ms'], live=row['source']=='Spielkonto')
-                     for settings, saves in groups for row in saves],
+                     for settings, saves in groups for row in saves]
+                statistics, statistics_cache = collect_statistics(
+                    candidates,
                     FileDBStatistics('anno1800', GAME, index_game), cached_report_file('anno1800', output, 'anno1800-statistics.json'), zone, opts.rescan,
                     cache_only=opts.render_only)
                 (stage/'anno1800-statistics.json').write_text(json.dumps(statistics_cache,ensure_ascii=False),encoding='utf-8')
-                excel_rows = render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profiles, statistics, output=output)
+                excel_rows = render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profiles, statistics,
+                                            output=output)
                 write_excel(excel_rows, stage, target, output, updated_at, total_playtime, profiles)
                 (stage/'anno-scan.json').write_text(json.dumps(rows, ensure_ascii=False), encoding='utf-8')
                 (stage/'anno-maps.jsonl').write_text(

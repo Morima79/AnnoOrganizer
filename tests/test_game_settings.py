@@ -214,6 +214,26 @@ class GameSettingTests(unittest.TestCase):
         self.assertIn('stats.unavailable', labels.value('anno1800', 'GameSeed', [], html=True))
         self.assertEqual(self.messages['en']['gameSetting.anno1800.GameSeed.label'], 'Map seed')
 
+    def test_1800_folder_boundaries_apply_before_campaign_options_and_statistics(self):
+        from anno1800.tools import analyze_saves as maps
+        def save(folder, stamp, option=None, source='Spielkonto'):
+            setup = [(('GameSeed',), 7351)]
+            if option is not None: setup.append((('SetupMapType',), option))
+            return dict(source=source, path=f'{folder}/{stamp}.a7s', stamp=stamp,
+                        time=stamp, campaign_id=1, setup=setup)
+        rows = [save('Kartensuche', 1, 1), save('Diverse', 2, 2), save('Kartensuche', 3)]
+        groups = maps.bucket(rows)
+        self.assertEqual(len(groups), 2)
+        self.assertTrue(all(len({maps.save_folder(r) for r in saves}) == 1 for _, saves in groups))
+        search = next((setup, saves) for setup, saves in groups if saves[0]['path'].startswith('Kartensuche'))
+        self.assertEqual(dict(search[0])[('SetupMapType',)], 1)
+        self.assertNotEqual(maps.campaign_key(7351, rows[0]), maps.campaign_key(7351, rows[1]))
+        self.assertEqual(maps.save_folder(save('SUB/Folder', 1)), maps.save_folder(save('sub/folder', 2)))
+        self.assertNotEqual(maps.save_folder(save('A/Folder', 1)), maps.save_folder(save('B/Folder', 1)))
+        self.assertNotEqual(maps.save_folder(save('A/Folder', 1)), maps.save_folder(save('A/Folder', 1, source='Archiv')))
+        moved = dict(rows[0], path='Diverse/moved.a7s')
+        self.assertEqual(len(maps.bucket([rows[0], moved])), 2)
+
     def test_1800_detail_dlc_names_reuse_summary_mapping_and_preserve_unknown_ids(self):
         from anno1800.tools import analyze_saves as maps
         setup = [(('ActiveDLCs', 'DLC'), raw) for raw in (*maps.DLC, 999999999)]

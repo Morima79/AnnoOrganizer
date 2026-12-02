@@ -88,10 +88,17 @@ def legacy_fields(data):
             stack.append(names.get(code,str(code)))
 
 
-def fields(data, keep=None):
+def fields(data, keep=None, prefix=None):
+    """Read leaves, optionally restricting traversal to the first matching subtree."""
     _,tags,attrs,_,magic = st.unpack_from('<5I',data,len(data)-20)
     if magic not in (0xfffffffd,0xfffffffe):
-        yield from legacy_fields(data)
+        found = False
+        for path, raw in legacy_fields(data):
+            if prefix is None or path[:len(prefix)] == prefix:
+                found = True
+                yield path, raw
+            elif prefix is not None and found:
+                return
         return
     names = {1:'[]',0x8000:'[]'}
     for pos in (tags,attrs):
@@ -105,6 +112,39 @@ def fields(data, keep=None):
     stack = []
     p = 0
     view = memoryview(data)
+    if prefix is not None:
+        # Outside the requested subtree, retain integer tag IDs only. Avoid
+        # constructing hundreds of thousands of unused paths for large saves.
+        wanted = tuple({code for code, name in names.items() if code < 0x8000 and name == part}
+                       for part in prefix)
+        if any(not codes for codes in wanted):
+            return
+        matched = 0
+        unpack = st.unpack_from
+        while p+8 <= tags:
+            size, code = unpack('<IH', data, p)
+            p += 8
+            if code == 0:
+                if not stack:
+                    break
+                depth = len(stack)
+                stack.pop()
+                if matched == depth:
+                    if matched == len(wanted):
+                        return
+                    matched -= 1
+            elif code & 0x8000:
+                if matched == len(wanted):
+                    name = names.get(code, str(code))
+                    path = tuple(names.get(tag, str(tag)) for tag in stack) + (name,)
+                    if keep is None or name in keep or any(tag in keep for tag in path[:-1]):
+                        yield path, view[p:p+size]
+                p += (size+7)&~7
+            else:
+                if matched == len(stack) and matched < len(wanted) and code in wanted[matched]:
+                    matched += 1
+                stack.append(code)
+        return
     while p+8 <= tags:
         size,code = st.unpack_from('<IH',data,p)
         p += 8

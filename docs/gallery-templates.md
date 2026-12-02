@@ -4,6 +4,12 @@
 
 The five galleries use two centrally maintained page templates:
 
+Anno 1800 variants are separated by the current source root and full relative save folder, before campaign histories and map options are grouped. Identical seeds or campaign IDs in different folders remain separate. Moving a save can create or remove variants and change their displayed running numbers. Statistics and save histories use the same folder boundary.
+
+Each Anno 1800 variant uses only its newest readable save for all map previews, ordered by the saved modification timestamp. A newer readable save wins even if it has fewer regions or no map data. Missing regions are never borrowed from older saves, other campaigns or other folders. Only an unreadable file permits trying the next older save. Geometry caches are tied to each actual file fingerprint; map-image identities include the folder boundary.
+
+Anno 1800 also compares the saved geometry of every individual save: regional dimensions and the island-file references, positions and quarter-turn rotations, normalised for Windows paths and element order. Ownership, buildings, colours, population and source filenames do not affect this comparison. Conflicting geometry in any shared region creates separate variants, including within one campaign. Later unlocked regions alone do not split a layout when the known geometry identifies exactly one compatible alternative. Partial layouts that match several conflicting alternatives, and unavailable geometry, remain separate rather than being guessed. This comparison does not add maps to the preview: its single newest readable source remains authoritative. Per-file fingerprints are cached internally; statistics and map-image identities include the resulting geometry group.
+
 | Gallery | HTML | Colours and layout |
 |---|---|---|
 | Maps | [map_gallery.html](../templates/map_gallery.html) | [map_gallery.css](../templates/map_gallery.css) |

@@ -62,6 +62,31 @@ class MapVariantTests(unittest.TestCase):
     def test_missing_options_are_not_assumed_to_be_equal_between_unrelated_campaigns(self):
         self.assertEqual(len(variants.campaign_variants('anno117', [entry('a', 1, {}), entry('b', 2, {})])), 2)
 
+    def test_1800_geometry_separates_conflicting_layouts_and_retains_folder_boundaries(self):
+        entries = []
+        for campaign, folder, geometry in [('a', 'P', {'old': 'A'}), ('b', 'P', {'old': 'B'}),
+                                           ('c', 'Other', {'old': 'A'})]:
+            entries.append(dict(entry(campaign, 1, filed_rows(SetupMapType=1)), scope=folder, geometry=geometry))
+        self.assertEqual(len(variants.campaign_variants('anno1800', entries)), 3)
+        changed_campaign = [dict(entry('same', stamp, filed_rows(SetupMapType=1)), scope='P', geometry={'old': geo})
+                            for stamp, geo in ((1, 'A'), (2, 'B'))]
+        self.assertEqual(len(variants.campaign_variants('anno1800', changed_campaign)), 2)
+
+    def test_1800_partial_regions_merge_only_with_one_unambiguous_layout(self):
+        def candidate(campaign, geometry):
+            return dict(entry(campaign, 1, filed_rows(SetupMapType=1)), scope='P', geometry=geometry)
+        full = candidate('full', {'old': 'A', 'new': 'X'})
+        partial = candidate('partial', {'old': 'A'})
+        self.assertEqual(len(variants.campaign_variants('anno1800', [partial, full])), 1)
+        alternative = candidate('alternative', {'old': 'A', 'new': 'Y'})
+        expected = variants.campaign_variants('anno1800', [partial, full, alternative])
+        self.assertEqual(len(expected), 3)
+        self.assertEqual(variants.campaign_variants('anno1800', [alternative, full, partial]), expected)
+        # A third region cannot assign a partial layout to one of two conflicting new worlds.
+        cape_only = candidate('cape', {'old': 'A', 'cape': 'C'})
+        self.assertEqual(len(variants.campaign_variants('anno1800', [cape_only, full, alternative])), 3)
+        self.assertEqual(len(variants.campaign_variants('anno1800', [candidate('a', {}), candidate('b', {})])), 2)
+
 
 if __name__ == '__main__':
     unittest.main()

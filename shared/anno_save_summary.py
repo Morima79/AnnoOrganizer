@@ -201,7 +201,7 @@ def collect_statistics(candidates, reader, cache_path, zone, refresh=False, cach
             print(f'Kennzahlen nicht verfügbar: {path.name}: {error}')
             values = empty_statistics()
         entries[campaign] = {'profile': item['profile'], 'source': item['source'],
-                             'seed': item.get('seed'), 'campaign': str(campaign),
+                             'seed': item.get('seed'), 'campaign': str(item.get('campaign_label', campaign)),
                              'date': datetime.fromtimestamp(item['stamp'], zone).strftime('%d.%m.%Y %H:%M:%S'),
                              'values': values, 'history': campaign_history(histories[campaign], item, zone)}
         report_progress('statistics', index, len(latest))
