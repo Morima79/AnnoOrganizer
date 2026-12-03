@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Reuse verified Anno 1800 folder partitions without terrain extraction or comparison when all save fingerprints and historical evidence match. Recheck affected folders after additions, changes, moves or deletions, preserving strict newest-save previews.
+
 - Join verified Anno 1800 partial histories using saved build evidence and New World Rising activation within the same campaign and folder. Preserve conflicting geometry, avoid DLC-only splits of existing layouts and keep previews tied to one newest readable save.
 
 - Hide Anno 117's saved victory-condition fields from map gallery settings after checking the current setup menu; preserve raw metadata and variant grouping.
@@ -36,6 +38,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Compare Anno 1404 settings with an in-game Venice History Edition save: resolve observed values, show exact starting gold/honour, distinguish combined starting situations and actual starting treaties, and recognise explicitly disabled disasters while retaining raw variant identity and unknown masks.
 
 ### Deutsch
+
+- Geprüfte Anno-1800-Ordnerzuordnungen bei unveränderten Dateifingerabdrücken und historischen Angaben ohne Geometrieauslesung oder -vergleich übernehmen. Betroffene Ordner nach neuen, geänderten, verschobenen oder entfernten Saves erneut prüfen; Vorschauen bleiben beim neuesten lesbaren Save.
 
 - Bestätigte Anno-1800-Teilstände anhand historischer Builds und der Aktivierung von Aufstieg der Neuen Welt innerhalb derselben Partie und desselben Ordners zusammenführen. Widersprüchliche Geometrie getrennt halten, bestehende Layouts nicht allein wegen DLC-Aktivierungen aufteilen und Vorschauen weiterhin aus genau einem neuesten lesbaren Save erzeugen.
 

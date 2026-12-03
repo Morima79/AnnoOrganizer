@@ -248,25 +248,100 @@ def merge_campaign_partials(groups, files):
     return [replacements.get(index, group) for index, group in enumerate(groups) if index not in removed]
 
 
+PARTITION_VERSION = 1  # Bump when grouping rules or parsed grouping inputs change.
+
+
+def partition_context():
+    """Bind verified partitions to the rules and resolved source directories."""
+    return [PARTITION_VERSION, *[os.path.normcase(str(root.resolve())) if root is not None else None
+                                 for root in (ACCOUNT, ARCHIVE)]]
+
+
+def partition_seal(rows):
+    """Bind membership and history evidence to fingerprint-validated scan metadata."""
+    payload = sorted((row['source'], row['path'], row['signature'], row['campaign_id'],
+                      row.get('history_builds'), row['stamp'], row['time']) for row in rows)
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False,
+                                     separators=(',', ':')).encode('utf-8')).hexdigest()
+
+
+def verified_partitions(rows, previous):
+    """Restore complete unchanged folders; invalidate a whole folder on any change."""
+    folders, cached = defaultdict(list), defaultdict(list)
+    for row in rows:
+        folders[save_folder(row)].append(row)
+    for index, record in enumerate(previous):
+        if record.get('geometry_files'):
+            cached[save_folder(record['geometry_files'][0])].append((index, record))
+    seals = {folder: partition_seal(saves) for folder, saves in folders.items()}
+    context = partition_context()
+    restored, fallback = [], []
+    for folder, saves in folders.items():
+        lookup = {(row['source'], row['path']): row for row in saves}
+        seen, candidates = set(), []
+        try:
+            for index, record in cached[folder]:
+                proof = record['partition']
+                if (proof['context'] != context or proof['seal'] != seals[folder]
+                        or record.get('format') != 5 or not record.get('variant_geometry')):
+                    raise ValueError('Stale partition')
+                members = []
+                for file in record['geometry_files']:
+                    key = file['source'], file['path']
+                    row = lookup[key]
+                    if (key in seen or file.get('error') or file.get('geometry_version') != 1
+                            or file['signature'] != row['signature']):
+                        raise ValueError('Incomplete partition')
+                    seen.add(key)
+                    members.append(row)
+                setup = tuple((tuple(path), value) for path, value in proof['setup'])
+                candidates.append((index, (setup, members), record))
+            if seen != set(lookup):
+                raise ValueError('Changed folder membership')
+        except (KeyError, TypeError, ValueError):
+            fallback.extend(saves)
+        else:
+            restored.extend(candidates)
+    return restored, fallback, seals, context
+
+
 def geometry_variants(rows, previous):
-    """Compare every save's terrain, then select one current image source per variant."""
+    """Reuse verified folders, compare changed folders, then select current previews."""
     for row in rows:
         row.pop('geometry_group', None)
-    files = collect_geometries(rows, previous)
-    groups = merge_campaign_partials(bucket(rows, files), files)
+    restored, fallback, seals, context = verified_partitions(rows, previous)
+    files = collect_geometries(fallback, previous) if fallback else {}
+    recomputed = merge_campaign_partials(bucket(fallback, files), files) if fallback else []
+    # Keep existing catalogue IDs stable when possible; new groups follow old ones.
+    old_order = {(file['source'], file['path']): index for index, record in enumerate(previous)
+                 for file in record.get('geometry_files', [])}
+    combined = [*restored, *[(min((old_order.get((r['source'], r['path']), len(previous)) for r in saves)),
+                             (setup, saves), None) for setup, saves in recomputed]]
+    combined.sort(key=lambda item: item[0])
+    groups = [group for _, group, _ in combined]
+    print(f"Varianten wiederverwendet: {len(restored)}; Saves erneut gruppieren: {len(fallback)}", flush=True)
     maps = collect_maps(groups, previous)
-    for (setup, saves), record in zip(groups, maps):
-        geometry = {}
-        for row in saves:
-            for region, fingerprint in files[row['source'], row['path']]['geometry'].items():
-                if region in geometry and geometry[region] != fingerprint:
-                    raise ValueError('Widersprüchliche Kartengeometrie in einer Variante')
-                geometry[region] = fingerprint
-        record['variant_geometry'] = geometry or {'unknown': str(saves[0]['campaign_id'])}
+    failed_folders = {save_folder(row) for row in fallback if files[row['source'], row['path']].get('error')}
+    for (_, (setup, saves), cached), record in zip(combined, maps):
+        if cached is not None:
+            record['variant_geometry'] = cached['variant_geometry']
+            record['geometry_files'] = cached['geometry_files']
+        else:
+            geometry = {}
+            for row in saves:
+                for region, fingerprint in files[row['source'], row['path']]['geometry'].items():
+                    if region in geometry and geometry[region] != fingerprint:
+                        raise ValueError('Widersprüchliche Kartengeometrie in einer Variante')
+                    geometry[region] = fingerprint
+            record['variant_geometry'] = geometry or {'unknown': str(saves[0]['campaign_id'])}
+            record['geometry_files'] = [files[row['source'], row['path']] for row in saves]
         identity = hashlib.sha256(json.dumps(record['variant_geometry'], sort_keys=True).encode()).hexdigest()
         for row in saves:
             row['geometry_group'] = identity
-        record['geometry_files'] = [files[row['source'], row['path']] for row in saves]
+        folder = save_folder(saves[0])
+        if folder not in failed_folders:
+            record['partition'] = dict(context=context, seal=seals[folder],
+                                       setup=[[list(path), value] for path, value in setup])
     return groups, maps
 
 

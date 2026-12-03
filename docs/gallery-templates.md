@@ -131,6 +131,10 @@ The shared `anno_map_variants.py` groups full campaign histories by player-facin
 
 Game-specific setting labels are rendered by `anno_game_settings.py` from `game_settings.json` and explicit `gameSetting.*` locale bindings. They are excluded from generic text matching to avoid ambiguous translations such as Normal/Regular/Medium. [Setting sources and enum mappings](game-settings.md).
 
+## Verified folder partitions
+
+Anno 1800 caches verified variant partitions for each current source folder. When the complete save membership, file fingerprints, historical build evidence and save ordering remain unchanged, the exporter restores that partition without reading or comparing terrain. The cache is bound to resolved source roots and an explicit grouping-rule version (`PARTITION_VERSION` in the exporter; increment it when grouping rules or parsed grouping inputs change). New, changed, moved or deleted saves invalidate the affected folders; these folders use the regular geometry comparison. Legacy or incomplete partitions and failed geometry reads also require that comparison. Preview selection still uses exactly one newest readable save per variant, without supplementing missing regions.
+
 ## Temporary working files
 
 Map and stamp exports stage intermediate files outside OneDrive. The user temporary directory is the default. Set the optional `ANNOORGANIZER_TEMP_DIR` environment variable to an existing writable absolute directory to override it locally. Missing, unusable or OneDrive-based overrides fall back to user temp. No machine-specific path is bundled. Restart the application after changing its environment. Configured or recognisable OneDrive locations are rejected. Final galleries, caches and logs retain their configured destinations. Publication supports separate temporary/output volumes and restores existing files if copying fails. If restoration fails, the working directory and its rollback files are retained; the error names their location and `RECOVERY.json` records unresolved files when writable. Do not delete these recovery files before restoring the output.
