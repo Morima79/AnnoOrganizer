@@ -3,6 +3,7 @@ body.gallery-map { margin: 0; padding: 0; max-width: none; min-height: 100vh; ba
 .gallery-map .gallery-shell { box-sizing: border-box; max-width: 1320px; margin: 0 auto; padding: 32px 24px 60px; }
 .gallery-map .gallery-header { padding: 0 0 22px; margin: 0 0 24px; border-bottom: 1px solid var(--gallery-border); background: transparent; color: var(--gallery-ink); }
 .gallery-map .game-logo { display: block; width: min(100%, 270px); height: auto; max-height: 150px; object-fit: contain; object-position: left center; margin: 0 0 18px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.gallery-map .gallery-edition-logos { display: flex; align-items: flex-start; gap: clamp(8px, 2vw, 20px); flex: 0 1 700px; min-width: 0; }
 .gallery-map h1 { font: 700 clamp(2rem, 5vw, 3.4rem)/1.15 system-ui, sans-serif; margin: 0 0 10px; color: var(--gallery-heading); }
 .gallery-map h2 { font: 700 1.5rem/1.55 system-ui, sans-serif; }
 .gallery-map h2, .gallery-map .delta { color: var(--gallery-heading); }

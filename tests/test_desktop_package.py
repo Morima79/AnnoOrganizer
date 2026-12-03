@@ -58,6 +58,8 @@ class DesktopPackageTests(unittest.TestCase):
                 '/tools/assets/annoorganizer.ico', '/docs/save-manager-guide.html',
                 '/docs/images/save-manager-names.jpg')]
             self.assertEqual(payload_files(ROOT, [*tracked, *obsolete]), names)
+        for edition in ('base', 'venice', 'history'):
+            self.assertIn('anno1404/docs/images/game-logo-' + edition + '.png', names)
         self.assertFalse(any('local-data' in name or name.endswith('/settings.json') for name in names))
         with self.assertRaisesRegex(ValueError, 'Private or generated'):
             payload_files(ROOT, [*tracked, 'anno117/tools/settings.json'])

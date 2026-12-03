@@ -98,7 +98,8 @@ class GalleryTemplateTests(unittest.TestCase):
                 text = page.read_text(encoding='utf-8')
                 with self.subTest(page=page):
                     self.assertEqual(text, module.render_gallery(text, game, kind))
-                    self.assertEqual(len(re.findall('class="game-logo"', text)), 1)
+                    self.assertEqual(len(re.findall('class="game-logo"', text)),
+                                     3 if game == 'anno1404' else 1)
                     self.assertNotIn('class="game-logo" style=', text)
 
 

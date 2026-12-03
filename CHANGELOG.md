@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Show the original base-game, Venice and compact History Edition logos in the Anno 1404 gallery header, in that order, with a responsive layout and embedded PNGs.
+
 - Reuse verified Anno 1800 folder partitions without terrain extraction or comparison when all save fingerprints and historical evidence match. Recheck affected folders after additions, changes, moves or deletions, preserving strict newest-save previews.
 
 - Join verified Anno 1800 partial histories using saved build evidence and New World Rising activation within the same campaign and folder. Preserve conflicting geometry, avoid DLC-only splits of existing layouts and keep previews tied to one newest readable save.
@@ -38,6 +40,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Compare Anno 1404 settings with an in-game Venice History Edition save: resolve observed values, show exact starting gold/honour, distinguish combined starting situations and actual starting treaties, and recognise explicitly disabled disasters while retaining raw variant identity and unknown masks.
 
 ### Deutsch
+
+- Im Kopf der Anno-1404-Galerie die Logos von Grundspiel, Venedig und kompakter History Edition in dieser Reihenfolge anzeigen, mit responsivem Layout und eingebetteten PNGs.
 
 - Geprüfte Anno-1800-Ordnerzuordnungen bei unveränderten Dateifingerabdrücken und historischen Angaben ohne Geometrieauslesung oder -vergleich übernehmen. Betroffene Ordner nach neuen, geänderten, verschobenen oder entfernten Saves erneut prüfen; Vorschauen bleiben beim neuesten lesbaren Save.
 

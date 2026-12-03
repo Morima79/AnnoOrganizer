@@ -29,7 +29,7 @@ def marker(page, name):
     return match[1]
 
 
-def logo_markup(image, label):
+def logo_markup(image, label, *, display_height=None):
     """Hide transparent margins in layout while retaining the original PNG bytes."""
     from PIL import Image
 
@@ -38,6 +38,8 @@ def logo_markup(image, label):
         left, top, right, bottom = bitmap.convert('RGBA').getchannel('A').getbbox() or (0, 0, width, height)
     visible_width, visible_height = right - left, bottom - top
     scale = min(270 / width, 150 / height)
+    if display_height is not None:
+        scale = display_height / visible_height
     geometry = (f'--logo-width:{visible_width * scale:.6f}px;'
                 f'--logo-aspect:{visible_width}/{visible_height};'
                 f'--logo-image-width:{100 * width / visible_width:.6f}%;'
@@ -136,8 +138,16 @@ def render_gallery(page, game, kind):
     content = re.sub(r'<dialog\b[^>]*id="viewer"[^>]*>.*?</dialog>', '', content, flags=re.DOTALL).strip()
     if kind == 'stamp':
         header += '\n<p class="gallery-updated">' + footer + '</p>'
-    image = HERE.parent / game / 'docs/images/game-logo.png'
-    logo = logo_markup(image, theme['label'])
+    images = HERE.parent / game / 'docs/images'
+    if game == 'anno1404':
+        editions = [('base', 'Anno 1404'), ('venice', 'Anno 1404: Venedig'),
+                    ('history', 'Anno 1404 History Edition')]
+        logo = '<div class="gallery-edition-logos">' + ''.join(
+            logo_markup(images / ('game-logo-' + edition + '.png'), label,
+                        display_height=120)
+            for edition, label in editions) + '</div>'
+    else:
+        logo = logo_markup(images / 'game-logo.png', theme['label'])
     theme_css = ':root{' + ';'.join('--gallery-' + name + ':' + value for name, value in theme.items() if name != 'label') + '}'
     scripts += '\n<script id="gallery-catalog">' + (folder / 'gallery_catalog.js').read_text(encoding='utf-8') + '</script>'
     if catalogue:

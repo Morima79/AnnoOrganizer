@@ -48,13 +48,19 @@ class BrandingTests(unittest.TestCase):
     def assert_logo(self, page, game):
         parser = Images()
         parser.feed(page)
-        self.assertEqual(len(parser.logos), 1)
-        image = parser.logos[0]
-        self.assertIn('Anno ', image['alt'])
-        self.assertTrue(image['src'].startswith('data:image/png;base64,'))
-        data = base64.b64decode(image['src'].split(',', 1)[1], validate=True)
-        self.assertEqual(data, (ROOT / game / 'docs/images/game-logo.png').read_bytes())
-        self.assertTrue(data.startswith(b'\x89PNG\r\n\x1a\n'))
+        files = (['game-logo-base.png', 'game-logo-venice.png', 'game-logo-history.png']
+                 if game == 'anno1404' else ['game-logo.png'])
+        self.assertEqual(len(parser.logos), len(files))
+        if game == 'anno1404':
+            self.assertEqual([image['alt'] for image in parser.logos],
+                             ['Anno 1404', 'Anno 1404: Venedig', 'Anno 1404 History Edition'])
+            self.assertIn('class="gallery-edition-logos"', page)
+        for image, filename in zip(parser.logos, files):
+            self.assertIn('Anno ', image['alt'])
+            self.assertTrue(image['src'].startswith('data:image/png;base64,'))
+            data = base64.b64decode(image['src'].split(',', 1)[1], validate=True)
+            self.assertEqual(data, (ROOT / game / 'docs/images' / filename).read_bytes())
+            self.assertTrue(data.startswith(b'\x89PNG\r\n\x1a\n'))
 
     def test_each_game_embeds_its_logo(self):
         for game in ('anno117', 'anno1800', 'anno1404'):
