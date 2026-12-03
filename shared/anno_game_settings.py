@@ -134,6 +134,9 @@ def grouped_rows(game, rows):
     groups = defaultdict(list)
     definitions = SETUP_GROUPS[game]
     for key, row in rows:
+        # Anno 117 exposes no configurable victory conditions in its setup menu.
+        if game == 'anno117' and key.startswith('SetupVictoryCondition'):
+            continue
         group = next((group for group, keys in definitions if key in keys), 'additional')
         groups[group].append((key, row))
     return '<div class="setup-groups">' + ''.join(

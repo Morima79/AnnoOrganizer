@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Hide Anno 117's saved victory-condition fields from map gallery settings after checking the current setup menu; preserve raw metadata and variant grouping.
+
 - Compare every Anno 1800 save's actual regional geometry when recognising folder-scoped variants. Separate conflicting layouts while handling unambiguous partial maps conservatively, cache file fingerprints and retain previews exclusively from the newest readable save.
 
 - Separate Anno 1800 variants, histories and statistics by current save folder. Use only the newest readable save for regional previews, preserving absent regions without borrowing data from other saves.
@@ -32,6 +34,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Compare Anno 1404 settings with an in-game Venice History Edition save: resolve observed values, show exact starting gold/honour, distinguish combined starting situations and actual starting treaties, and recognise explicitly disabled disasters while retaining raw variant identity and unknown masks.
 
 ### Deutsch
+
+- Gespeicherte Anno-117-Siegbedingungsfelder nach Prüfung des aktuellen Spielmenüs in den Kartengalerie-Einstellungen ausblenden; Rohdaten und Variantengruppierung erhalten.
 
 - Tatsächliche regionale Kartengeometrie jedes Anno-1800-Saves in die ordnergebundene Variantenerkennung aufnehmen. Widersprüchliche Layouts trennen, eindeutige Teilkarten vorsichtig zuordnen, Dateifingerabdrücke zwischenspeichern und Vorschauen weiterhin ausschliesslich aus dem neuesten lesbaren Save erzeugen.
 

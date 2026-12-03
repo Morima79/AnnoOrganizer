@@ -397,6 +397,7 @@ class GameSettingTests(unittest.TestCase):
                 self.assertEqual(page.count('data-setting='), len(keys) + 1)
 
     def test_117_export_groups_generated_and_saved_settings_without_repeating_identical_leaves(self):
+        import copy
         from datetime import datetime, timezone
         from anno117.tools import analyze_saves as maps
         row = dict(identity=[7, 1, 'Sandkasten'], source='source', links=[],
@@ -406,6 +407,11 @@ class GameSettingTests(unittest.TestCase):
                    SetupTaxes=[0], SetupStartGoods=[0], FutureOption=['<raw>']),
                    profile_names=['Example'], profiles='Example', sort=dict(first=1, latest=2, totalTime=0),
                    settings=[1])
+        victory = {'SetupVictoryCondition' + suffix: [number % 4]
+                   for number, suffix in enumerate(('Monuments', 'Investors', 'Population',
+                                                    'Wealth', 'Income', 'AllOrOne', 'Diplomacy'))}
+        row['raw'].update(victory)
+        original = copy.deepcopy(row)
         with tempfile.TemporaryDirectory() as directory:
             maps.write_html([row], 1, Path(directory), datetime.now(timezone.utc), '0:00:00', [])
             page = (Path(directory)/'map-gallery.html').read_text(encoding='utf-8').split('<script')[0]
@@ -415,6 +421,22 @@ class GameSettingTests(unittest.TestCase):
         self.assertIn('gameSetting.anno117.GeneratedIslandSize.label', page)
         self.assertIn('gameSetting.anno117.SetupStartSessionIslandSize.label', page)
         self.assertIn('&lt;raw&gt;', page)
+        self.assertNotIn('gameSetting.anno117.SetupVictoryCondition', page)
+        self.assertEqual(row, original)
+
+    def test_victory_settings_are_hidden_only_for_117_and_do_not_leave_empty_groups(self):
+        from shared import anno_game_settings as settings
+        rows = [('SetupVictoryCondition' + suffix, settings.row('anno117', 'SetupVictoryCondition' + suffix, [99]))
+                for suffix in ('Monuments', 'Investors', 'Population', 'Wealth', 'Income', 'AllOrOne', 'Diplomacy')]
+        original = list(rows)
+        page = settings.grouped_rows('anno117', rows)
+        self.assertNotIn('SetupVictoryCondition', page)
+        self.assertNotIn('<section', page)
+        self.assertEqual(rows, original)
+        for game in ('anno1800', 'anno1404'):
+            page = settings.grouped_rows(game, rows)
+            for _, row in rows:
+                self.assertIn(row, page)
 
     def test_1404_grouping_preserves_mode_filters_and_map_information(self):
         from shared.anno_map_catalog import render_grid_page
