@@ -19,7 +19,7 @@ from shared.anno_output_transaction import temporary_directory, cached_report_fi
 import shared.anno_game_settings as game_labels
 from shared.anno_map_catalog import render_card, render_catalog_page
 from shared.anno_map_markers import special_island_data, draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
-from shared.anno_map_variants import campaign_variants, latest_known_values, map_variant_identity
+from shared.anno_map_variants import campaign_variants, latest_known_values, map_variant_identity, setup_values
 from shared.anno_save_summary import collect_statistics, variant_totals
 from shared.anno_save_statistics import FileDBStatistics
 from functools import lru_cache
@@ -46,6 +46,12 @@ def load_cache(path, default):
         return default
 
 
+def saved_builds(header):
+    """Keep historical build evidence without claiming it is the original build."""
+    return sorted({value for key, raw in fields(header, prefix=('CorporationProfile', 'SavegameHistory'))
+                   if key[-1] == 'Changelist' and type(value := val(raw)) is int and value > 0})
+
+
 def scan(cache_path, refresh=False):
     previous = {} if refresh else {
         (row['source'], row['path']): row
@@ -64,7 +70,13 @@ def scan(cache_path, refresh=False):
             signature = [stat.st_size, stat.st_mtime_ns, stat.st_ino, stat.st_ctime_ns]
             cached = previous.get((source, relative))
             if cached and cached['signature'] == signature:
-                return cached
+                if 'history_builds' in cached:
+                    return cached
+                header = dict(members(path, {'header.a7s'}))['header.a7s']
+                after = path.stat()
+                if [after.st_size, after.st_mtime_ns, after.st_ino, after.st_ctime_ns] != signature:
+                    raise ValueError('Datei wurde während der Auswertung geändert')
+                return dict(cached, history_builds=saved_builds(header))
             parts = dict(members(path, {'gamesetup.a7s', 'header.a7s', 'meta.a7s'}))
             pairs = [(key[1:],val(value)) for key,value in fields(parts['gamesetup.a7s'])
                      if key[0]=='GameSetupManager' and len(key)>1 and key[1] not in
@@ -85,7 +97,7 @@ def scan(cache_path, refresh=False):
                 raise ValueError('Datei wurde während der Auswertung geändert')
             return {'source':source, 'path':relative, 'time':stat.st_mtime,
                     'signature':signature, 'setup':pairs, 'stamp':stamp, 'play_ms':play_ms,
-                    'campaign_id':campaign_id}
+                    'campaign_id':campaign_id, 'history_builds':saved_builds(parts['header.a7s'])}
         except Exception as e:
             return {'source':source, 'path':relative, 'error':str(e) or type(e).__name__}
 
@@ -178,12 +190,70 @@ def geometry_signature(regions):
     return result
 
 
+def merge_campaign_partials(groups, files):
+    """Resolve compatible partial histories; metadata never overrides a conflict.
+
+    Existing geometry groups remain atomic, so a DLC toggle without a saved new
+    layout cannot split them. Only one campaign inside one folder may supply
+    historical build evidence to its partial saves.
+    """
+    builds = defaultdict(set)
+    for _, saves in groups:
+        for row in saves:
+            builds[save_folder(row), row['campaign_id']].update(row.get('history_builds', []))
+    candidates = defaultdict(list)
+    for index, (_, saves) in enumerate(groups):
+        campaigns = {row['campaign_id'] for row in saves}
+        dlc_states = {24963 in setup_values(row['setup']).get('ActiveDLCs', ()) for row in saves}
+        if len(campaigns) != 1 or len(dlc_states) != 1:
+            continue
+        evidence = builds[save_folder(saves[0]), saves[0]['campaign_id']]
+        if not evidence or any(not files[row['source'], row['path']]['geometry'] for row in saves):
+            continue
+        known = latest_known_values(row['setup'] for row in sorted(saves, key=save_order, reverse=True))
+        identity = map_variant_identity('anno1800', known['GameSeed'][0], known, saves[0]['campaign_id'])
+        key = identity, save_folder(saves[0]), saves[0]['campaign_id'], min(evidence), next(iter(dlc_states))
+        candidates[key].append(index)
+    replacements, removed = {}, set()
+    for indices in candidates.values():
+        if len(indices) < 2:
+            continue
+        layouts, combined, conflict = [], {}, False
+        for index in indices:
+            layout = {}
+            for row in groups[index][1]:
+                for region, fingerprint in files[row['source'], row['path']]['geometry'].items():
+                    if region in combined and combined[region] != fingerprint:
+                        conflict = True
+                    combined[region] = layout[region] = fingerprint
+            layouts.append(layout)
+        if conflict:
+            continue
+        # Every component must overlap the connected set; disjoint maps prove nothing.
+        connected, pending = set(layouts[0]), list(layouts[1:])
+        while pending:
+            matches = [layout for layout in pending if connected.intersection(layout)]
+            if not matches:
+                break
+            for layout in matches:
+                connected.update(layout)
+                pending.remove(layout)
+        if pending:
+            continue
+        saves = [row for index in indices for row in groups[index][1]]
+        known = latest_known_values(row['setup'] for row in sorted(saves, key=save_order, reverse=True))
+        setup = tuple(((key,), value) for key, values in known.items() if key in WORLD_KEYS for value in values)
+        replacements[indices[0]] = setup, saves
+        removed.update(indices[1:])
+    return [replacements.get(index, group) for index, group in enumerate(groups) if index not in removed]
+
+
 def geometry_variants(rows, previous):
     """Compare every save's terrain, then select one current image source per variant."""
     for row in rows:
         row.pop('geometry_group', None)
     files = collect_geometries(rows, previous)
-    groups = bucket(rows, files)
+    groups = merge_campaign_partials(bucket(rows, files), files)
     maps = collect_maps(groups, previous)
     for (setup, saves), record in zip(groups, maps):
         geometry = {}

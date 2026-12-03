@@ -24,11 +24,12 @@ class AccountSaveScanTests(unittest.TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b'fixture')
-            def fields(part):
-                return {'setup': [(('GameSetupManager', 'GameSeed'), 123)],
+            def fields(part, prefix=None):
+                rows = {'setup': [(('GameSetupManager', 'GameSeed'), 123)],
                         'meta': [(('LastModTime',), 123456)],
                         'header': [(('CorporationProfile', 'ID'), 11),
                                    (('CorporationProfile', 'CorporationTime'), 1000)]}[part]
+                return [row for row in rows if prefix is None or row[0][:len(prefix)] == prefix]
             with patch.object(module, 'members', return_value={
                     'gamesetup.a7s': 'setup', 'meta.a7s': 'meta', 'header.a7s': 'header'}) as members, \
                     patch.object(module, 'fields', side_effect=fields), \
