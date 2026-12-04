@@ -5,7 +5,13 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+## [v0.1.32] - 2026-12-04
+
 ### English
+
+- Refresh all five public demos, workbook downloads and ten DE/EN README screenshots for v0.1.32; update download links and correct folder/geometry grouping and cache documentation.
+
+- Check conflicting Anno 1800 partial layouts by accumulating regional fingerprints instead of comparing every candidate pair; preserve grouping and ambiguity rules. Omit the superseded single Anno 1404 logo from desktop packages while retaining the original source asset.
 
 - Show the original base-game, Venice and compact History Edition logos in the Anno 1404 gallery header, in that order, with a responsive layout and embedded PNGs.
 
@@ -40,6 +46,10 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Compare Anno 1404 settings with an in-game Venice History Edition save: resolve observed values, show exact starting gold/honour, distinguish combined starting situations and actual starting treaties, and recognise explicitly disabled disasters while retaining raw variant identity and unknown masks.
 
 ### Deutsch
+
+- Alle fünf öffentlichen Demos, Excel-Downloads und zehn DE/EN-README-Aufnahmen für v0.1.32 erneuern; Downloadlinks aktualisieren sowie Ordner-/Geometriegruppierung und Cache-Dokumentation korrigieren.
+
+- Widersprüche zwischen Anno-1800-Teilkarten durch Sammeln regionaler Fingerabdrücke statt durch Vergleich aller Kandidatenpaare prüfen; Gruppierung und Mehrdeutigkeitsregeln erhalten. Das abgelöste einzelne Anno-1404-Logo aus Desktop-Paketen ausschliessen und als Originalasset im Quellrepository erhalten.
 
 - Im Kopf der Anno-1404-Galerie die Logos von Grundspiel, Venedig und kompakter History Edition in dieser Reihenfolge anzeigen, mit responsivem Layout und eingebetteten PNGs.
 

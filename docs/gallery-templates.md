@@ -4,6 +4,8 @@
 
 The five galleries use two centrally maintained page templates:
 
+Desktop packages include only the three active Anno 1404 edition logos. The former single `anno1404/docs/images/game-logo.png` remains in the source repository as an original asset.
+
 Anno 1800 variants are separated by the current source root and full relative save folder, before campaign histories and map options are grouped. Identical seeds or campaign IDs in different folders remain separate. Moving a save can create or remove variants and change their displayed running numbers. Statistics and save histories use the same folder boundary.
 
 Each Anno 1800 variant uses only its newest readable save for all map previews, ordered by the saved modification timestamp. A newer readable save wins even if it has fewer regions or no map data. Missing regions are never borrowed from older saves, other campaigns or other folders. Only an unreadable file permits trying the next older save. Geometry caches are tied to each actual file fingerprint; map-image identities include the folder boundary.
@@ -127,7 +129,7 @@ Anno 1404 likewise restores search, edition, sorting and profile selection on it
 
 117 and 1800 use the same profile ranking, collapsed seed list, search, mode filter, sorting, result count and two return buttons. The seed list counts distinct seeds in the export. Profile links select an exact profile and scroll to the filters; returning clears the profile/search/mode filters and restores focus to the selected ranking link. Search uses `data-profiles`, independent of visible statistic groups, and numeric queries match an exact seed. The controls align along their bottom edge and wrap on narrow screens. Sorting and DE/EN changes move existing cards and preserve their open groups. Finances precede population, residences and ships in all three games, keeping population and residences adjacent. Regression tests execute the shared runtime, including cards without the optional `.profiles` paragraph.
 
-The shared `anno_map_variants.py` groups full campaign histories by player-facing map options, excluding patch drift. Each campaign appears in one variant only. Exports and the initial sort control use newest save first. All five galleries share one horizontally centred fixed return-to-top link that appears after scrolling 300 pixels and disappears again at the top. It targets the native `gallery-top` anchor and follows the selected language.
+The shared `anno_map_variants.py` groups full campaign histories by player-facing map options, excluding patch drift. Anno 117 keeps each campaign in one variant. Anno 1800 additionally separates current source folders and conflicting saved geometry, including within one campaign. Exports and the initial sort control use newest save first. All five galleries share one horizontally centred fixed return-to-top link that appears after scrolling 300 pixels and disappears again at the top. It targets the native `gallery-top` anchor and follows the selected language.
 
 Game-specific setting labels are rendered by `anno_game_settings.py` from `game_settings.json` and explicit `gameSetting.*` locale bindings. They are excluded from generic text matching to avoid ambiguous translations such as Normal/Regular/Medium. [Setting sources and enum mappings](game-settings.md).
 

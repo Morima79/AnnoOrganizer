@@ -33,7 +33,7 @@ def payload_files(root, tracked):
             allowed |= len(parts) == 3 and parts[1] == 'tools' and path.suffix in ('.py', '.json')
             allowed |= len(parts) >= 3 and parts[1] == 'demo'
             allowed |= (len(parts) == 4 and parts[1:3] == ('docs', 'images')
-                        and (path.name == 'game-logo.png' or
+                        and ((parts[0] != 'anno1404' and path.name == 'game-logo.png') or
                              (parts[0] == 'anno1404' and path.name in (
                                  'game-logo-base.png', 'game-logo-venice.png', 'game-logo-history.png'))))
             allowed |= len(parts) == 2 and parts[1] == 'settings.example.json'

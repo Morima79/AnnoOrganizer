@@ -50,7 +50,8 @@ class DesktopPackageTests(unittest.TestCase):
                          'game_settings.json', 'locales/de.json', 'locales/en.json'):
             self.assertIn('templates/' + resource, names)
         for game in ('anno117', 'anno1800', 'anno1404'):
-            self.assertIn(game + '/docs/images/game-logo.png', names)
+            if game != 'anno1404':
+                self.assertIn(game + '/docs/images/game-logo.png', names)
             self.assertFalse(any(name.startswith(game + '/docs/images/') and name.endswith('.jpg')
                                  for name in names))
             obsolete = [game + suffix for suffix in (
@@ -60,6 +61,7 @@ class DesktopPackageTests(unittest.TestCase):
             self.assertEqual(payload_files(ROOT, [*tracked, *obsolete]), names)
         for edition in ('base', 'venice', 'history'):
             self.assertIn('anno1404/docs/images/game-logo-' + edition + '.png', names)
+        self.assertNotIn('anno1404/docs/images/game-logo.png', names)
         self.assertFalse(any('local-data' in name or name.endswith('/settings.json') for name in names))
         with self.assertRaisesRegex(ValueError, 'Private or generated'):
             payload_files(ROOT, [*tracked, 'anno117/tools/settings.json'])

@@ -41,6 +41,17 @@ def map_variant_identity(game, seed, values, campaign=''):
     return seed, mode, options, scenario, str(campaign) if not options else ''
 
 
+def conflicting_geometries(layouts):
+    """Detect regional disagreements in one pass without comparing every pair."""
+    known = {}
+    for layout in layouts:
+        for region, fingerprint in layout.items():
+            if region in known and known[region] != fingerprint:
+                return True
+            known[region] = fingerprint
+    return False
+
+
 def campaign_variants(game, entries):
     """Keep campaign options stable while splitting conflicting saved layouts.
 
@@ -82,9 +93,9 @@ def campaign_variants(game, entries):
         for layout in sorted(layouts.values(), key=lambda c: (-len(c['geometry']), repr(sorted(c['geometry'].items())), c['campaign'])):
             geometry, campaign, items = layout['geometry'], layout['campaign'], layout['items']
             alternatives = [other for other in known if compatible(geometry, other)]
-            ambiguous = any(conflicts(a, b) for i, a in enumerate(alternatives) for b in alternatives[i+1:])
+            ambiguous = conflicting_geometries(alternatives)
             matches = [v for v in variants if not v['isolated'] and compatible(geometry, v['geometry'])]
-            ambiguous = ambiguous or any(conflicts(a['geometry'], b['geometry']) for i, a in enumerate(matches) for b in matches[i+1:])
+            ambiguous = ambiguous or conflicting_geometries(v['geometry'] for v in matches)
             if matches and not ambiguous:
                 target = matches[0]
                 target['geometry'].update(geometry)

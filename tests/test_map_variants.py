@@ -1,5 +1,6 @@
 """Regressions for patch-stable variants and unique current-campaign placement."""
 import importlib.util
+from itertools import combinations_with_replacement, product
 from pathlib import Path
 import unittest
 
@@ -18,6 +19,22 @@ def filed_rows(**values):
 
 
 class MapVariantTests(unittest.TestCase):
+    def test_regional_conflict_scan_matches_pairwise_comparison(self):
+        layouts = [{str(region): value for region, value in enumerate(values) if value is not None}
+                   for values in product((None, 'A', 'B'), repeat=3)]
+        for candidates in combinations_with_replacement(layouts, 3):
+            expected = any(a[r] != b[r] for i, a in enumerate(candidates)
+                           for b in candidates[i + 1:] for r in a.keys() & b.keys())
+            self.assertEqual(variants.conflicting_geometries(iter(candidates)), expected, candidates)
+        self.assertFalse(variants.conflicting_geometries(iter(())))
+
+    def test_many_compatible_partial_layouts_keep_every_save_in_one_group(self):
+        entries = [dict(entry(str(i), i, filed_rows(SetupMapType=1)), scope='P',
+                        geometry={'old': 'A', 'extra' + str(i): 'X'}) for i in range(120)]
+        groups = variants.campaign_variants('anno1800', entries)
+        self.assertEqual(len(groups), 1)
+        self.assertCountEqual(groups[0][1], [e['item'] for e in entries])
+
     def test_patch_flags_dlc_lists_and_option_changes_never_split_one_campaign(self):
         entries = [
             entry('a', 1, dict(SetupMapTemplateType=[1], SetupStartSessionIslandSize=[0])),
