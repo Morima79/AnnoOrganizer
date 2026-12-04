@@ -688,7 +688,7 @@ def report(saves, file_count, sources, statistics=None):
         campaign_statistics = [statistics[campaign] for campaign in sorted({campaign_key(save) for save in members})
                                if statistics and campaign in statistics]
         totals_row = variant_totals(campaign_statistics, len(members))
-        rows.append({'values': values, 'mode': last['mode'],
+        rows.append({'values': values, 'mode': last['mode'], 'source': last['path'],
                      'scenario_name': last.get('scenario_name', ''), 'scenario_key': last.get('scenario_key', ''),
                      'image': last['map'], 'map_variants': last.get('map_variants', {}), 'editions': editions, 'profiles': profiles,
                      'timestamp': last['timestamp'], 'oldest': first['timestamp'], 'longest': longest['duration'],

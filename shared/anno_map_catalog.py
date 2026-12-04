@@ -2,6 +2,7 @@
 from collections import Counter
 from html import escape
 import json
+from pathlib import PureWindowsPath
 import re
 
 from shared.anno_gallery import render_gallery
@@ -17,8 +18,14 @@ def describe_options(options):
                       for name, value in options)
 
 
+def save_title(source):
+    """Show the preview's source filename without translating personal names."""
+    name = PureWindowsPath(source).name if source else ''
+    return ' · <span class="map-save-name" data-i18n-ignore>' + escape(name) + '</span>' if name else ''
+
+
 def render_card(seed, variant, mode, profiles, profile_text, sort, statistics,
-                save_count, save_details, maps, settings, description=''):
+                save_count, save_details, maps, settings, description='', source=''):
     """Exporters supply domain-specific detail markup; card layout is shared."""
     data = dict(seed=seed, variant=variant, mode=mode, profiles=json.dumps(profiles, ensure_ascii=False))
     for key, value in sort.items():
@@ -26,7 +33,7 @@ def render_card(seed, variant, mode, profiles, profile_text, sort, statistics,
     attrs = ' '.join(f'data-{key}="{escape(str(value), quote=True)}"' for key, value in data.items())
     fallback = '' if statistics else '<p class="profiles" data-i18n-ignore>' + escape(profile_text).replace('\n', '<br>') + '</p>'
     return (f'<article {attrs}><h2>' + text('map.seedVariant', seed=seed, variant=f'{variant:03d}')
-            + '</h2><p>' + escape(mode) + '</p>'
+            + save_title(source) + '</h2><p>' + escape(mode) + '</p>'
             + ('<p class="variant-description">' + description + '</p>' if description else '')
             + totals_html(statistics, save_count) + fallback + render_statistics(statistics)
             + '<details class="map-source"><summary>' + label('history.mapSource') + '</summary>'
@@ -74,6 +81,7 @@ def render_grid_page(payload, duration_label):
                      if row.get('scenario_key') else '<span data-i18n-ignore>' + esc(row['scenario_name']) + '</span>')
             mode_label = game_labels.binding('mode.scenario') + ' · ' + title
         heading = esc(anchor) if v[0] is not None else mode_label
+        heading += save_title(row.get('source', ''))
         settings = game_labels.applicable_1404_settings(
             row.get('display_settings', row['raw_settings']), row.get('mode'))
         settings_rows = [(k, game_labels.row('anno1404', k, [value] if value else []))

@@ -771,7 +771,7 @@ def write_html(rows, total, stage, updated_at, total_playtime, profiles):
         cards.append(render_card(seed, index, mode, row['profile_names'], row['profiles'], row['sort'],
                                  row.get('statistics', []), row['settings'][0], save_details,
                                  ''.join(maps), game_labels.grouped_rows('anno117', settings),
-                                 ' · '.join(descriptions)))
+                                 ' · '.join(descriptions), source=row['source']))
     page = render_catalog_page('anno117', cards, [row['identity'][0] for row in rows], total,
                                updated_at, total_playtime, ranking_html(profiles, clock))
     (stage/'map-gallery.html').write_text(page, encoding='utf-8')

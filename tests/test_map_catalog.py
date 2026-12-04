@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 
+from shared.anno_map_catalog import render_card, save_title
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -49,6 +51,17 @@ class Catalog(HTMLParser):
 
 
 class MapCatalogTests(unittest.TestCase):
+    def test_card_title_shows_escaped_source_basename_outside_translation(self):
+        source = r'Account\Profile\My <Save> & "Test".a8s'
+        page = render_card(7, 2, 'Sandbox', [], '', {}, [], 1, '', '', '', source=source)
+        heading = page.split('<h2>', 1)[1].split('</h2>', 1)[0]
+        self.assertIn('Seed 7 · Variante 002', heading)
+        self.assertIn(' · <span class="map-save-name" data-i18n-ignore>My &lt;Save&gt; &amp; &quot;Test&quot;.a8s</span>', heading)
+        self.assertNotIn('Account', heading)
+        self.assertEqual(save_title('/account/profile/Save.sww'),
+                         ' · <span class="map-save-name" data-i18n-ignore>Save.sww</span>')
+        self.assertEqual(save_title(''), '')
+
     def test_exported_cards_keep_profile_and_sort_data_with_statistics(self):
         for game in ('anno117', 'anno1800'):
             with self.subTest(game=game):
@@ -130,6 +143,8 @@ with tempfile.TemporaryDirectory() as directory:
     assert len(rows) == 2
     assert {tuple(e['campaign'] for e in r['statistics']) for r in rows} == {('7:1',), ('7:2',)}
     page = (stage/'map-gallery.html').read_text(encoding='utf-8')
+    assert 'class="map-save-name" data-i18n-ignore>20.sav</span></h2>' in page
+    assert 'class="map-save-name" data-i18n-ignore>30.sav</span></h2>' in page
     for campaign in ('7:1', '7:2'):
         assert page.count('data-campaign="' + campaign + '"') == 1
     assert '01.01.1970 00:00:20' in page

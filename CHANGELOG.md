@@ -5,6 +5,14 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+### English
+
+- Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
+
+### Deutsch
+
+- Den Save-Dateinamen der Kartenvorschau in allen drei Kartengalerien direkt im Kartentitel anzeigen; eigene Namen bleiben beim Sprachwechsel erhalten, lange Dateinamen werden umgebrochen.
+
 ## [v0.1.32] - 2026-12-04
 
 ### English

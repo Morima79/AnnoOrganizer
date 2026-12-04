@@ -44,6 +44,8 @@ Gallery language catalogues are parsed and checked once per distinct pair of fil
 
 ## Colours
 
+Map card headings show the preview source's save filename directly after the seed and variant (or the Anno 1404 seed/scenario title). Only the filename is shown, including its extension; personal names remain unchanged when switching languages. Long filenames wrap within the card. Refresh existing galleries to apply this change.
+
 Colours are inspired by each game's interface. Transparent logos blend into those surfaces. `THEMES` in the shared renderer defines the background and readable text, border and link colours:
 
 - Anno 117: beige (`#f1e5cc`).

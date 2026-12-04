@@ -62,6 +62,8 @@ Anno 117 bietet zudem den unabhängigen Schalter **Andere Spieler markieren**, d
 
 ## Farben
 
+Kartentitel zeigen den Save-Dateinamen der Kartenvorschau direkt hinter Seed und Variante (bei Anno 1404 hinter Seed bzw. Szenariotitel). Angezeigt wird nur der Dateiname einschliesslich Endung; eigene Namen bleiben beim Sprachwechsel unverändert. Lange Dateinamen werden innerhalb der Karte umgebrochen. Bestehende Galerien müssen für diese Änderung neu erzeugt werden.
+
 Die Farben orientieren sich an der jeweiligen Spieloberfläche. Die transparenten Logos fügen sich in diese Flächen ein. `THEMES` im gemeinsamen Renderer legt Hintergrund sowie lesbare Text-, Rahmen- und Linkfarben fest:
 
 - Anno 117: Beige (`#f1e5cc`).

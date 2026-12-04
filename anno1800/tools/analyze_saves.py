@@ -998,7 +998,8 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                                  sort_values, campaign_statistics, len(rs),
                                  source_html,
                                  pics, f'<div class="settings">{table}</div>{raw}',
-                                 game_labels.description('anno1800', ((key, get(k, key)) for key in MAP_SETTING_KEYS))))
+                                 game_labels.description('anno1800', ((key, get(k, key)) for key in MAP_SETTING_KEYS)),
+                                 source=card.get('path') or max(rs, key=save_order)['path']))
         excel_rows.append({'identity':[seed, i, mode(k)], 'links':links,
                            'settings':[len(rs), '\n'.join(profiles), *values, source, totals['campaigns'],
                                        totals['play_ms']/86400000 if totals['play_ms'] is not None else None],

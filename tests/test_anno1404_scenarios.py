@@ -49,6 +49,7 @@ class ScenarioTitleTests(unittest.TestCase):
         row = dict(mode=1, scenario_name=name, scenario_key=key,
                    values=[seed, 'V-001', 'Szenario · '+name, 'History', '', 1, '', '',
                            '', '', '', '', '', '', '', '', '', '1280 x 1280', 1],
+                   source=r'Profile\My <Save>.sww',
                    raw_settings={}, editions=[], profiles=[], timestamp=0, oldest=0,
                    totals={'play_ms': 0}, image='map.png')
         payload = dict(ranking=[], editions=[], rows=[row], updated='', total='', note='', sources=[])
@@ -60,6 +61,7 @@ class ScenarioTitleTests(unittest.TestCase):
     def test_official_titles_bind_both_languages_even_without_a_seed(self):
         for seed in (19412, None):
             html = self.render('Der Fall di Mercante', '1:41315000', seed)
+            self.assertIn(' · <span class="map-save-name" data-i18n-ignore>My &lt;Save&gt;.sww</span></h2>', html)
             self.assertIn('data-i18n="mode.scenario"', html)
             self.assertIn('data-i18n="gameSetting.anno1404.ScenarioName.value.1:41315000"', html)
             self.assertNotIn('setting.unknownValue', html)
@@ -89,6 +91,7 @@ class ScenarioTitleTests(unittest.TestCase):
         self.assertEqual(named['modeLabel'], 'Szenario · Der Fall di Mercante')
         named.update(path='fixture.sww', name='fixture.sww', timestamp=0, map='map.png')
         row = maps.report([named], 1, [])['rows'][0]
+        self.assertEqual(row['source'], 'fixture.sww')
         self.assertEqual(row['values'][2], named['modeLabel'])
         self.assertEqual(row['scenario_key'], '1:41315000')
         # Display titles are not additional variant inputs.
