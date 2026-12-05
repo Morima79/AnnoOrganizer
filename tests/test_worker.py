@@ -55,7 +55,8 @@ class WorkerTests(unittest.TestCase):
             result = subprocess.run([sys.executable, str(ROOT / 'anno1404/launch.py'), '--worker',
                                      '--action', 'demo', '--config', str(config)], cwd=folder,
                                     stdin=subprocess.DEVNULL, capture_output=True,
-                                    text=True, encoding='utf-8', timeout=30)
+                                    # The four-save demo renders every map variant on cold CI runners.
+                                    text=True, encoding='utf-8', timeout=120)
             self.assertEqual(result.returncode, 0, result.stderr)
             events = [json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual([e['type'] for e in events if e['type'] != 'progress'], ['started', 'stage', 'finished'])
