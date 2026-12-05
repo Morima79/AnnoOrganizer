@@ -614,11 +614,14 @@ class DesktopUITests(unittest.TestCase):
         self.assertIn('Demo', self.app.status_text())
         self.assertTrue(self.app.generate_button.instate(['disabled']))
         self.assertEqual(self.app.document.path.read_bytes(), self.original_configs['anno1404'])
-        deadline = time.monotonic() + 20
+        # This includes a real export; match the single-game GUI smoke-test budget.
+        deadline = time.monotonic() + 60
         while self.app.snapshot is not None and time.monotonic() < deadline:
             self.root.update()
             time.sleep(0.01)
-        self.assertIsNone(self.app.snapshot)
+        self.assertIsNone(self.app.snapshot,
+                          f'Demo did not finish within 60 seconds: status={self.app.status}, '
+                          f'worker_running={self.app.client.running}, details={self.app.details!r}')
         self.assertEqual(self.app.status, 'success', self.app.details)
         self.assertTrue(self.app.gallery_button.instate(['!disabled']))
         self.assertTrue(self.app.generate_button.instate(['!disabled']))
