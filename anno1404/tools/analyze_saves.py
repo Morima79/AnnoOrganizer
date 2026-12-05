@@ -16,6 +16,7 @@ from shared.anno_execution import checkpoint, report_progress
 from shared.anno_output_lock import reserve_paths
 from shared.anno_output_transaction import temporary_directory, cached_report_file, publish_map_report, MapImageNames
 import shared.anno_game_settings as game_labels
+from shared.anno_victory1404 import VICTORY_KEYS, read_victory_conditions
 from shared.anno_map_catalog import render_grid_page
 from shared.anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
 from shared.anno_save_summary import collect_statistics, variant_totals
@@ -39,7 +40,7 @@ HERE = Path(__file__).resolve().parent
 HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
-CACHE_VERSION = 17
+CACHE_VERSION = 18
 MAP_RENDER_VERSION = 16
 WATER_COLOR = (54, 109, 124)
 # Verified against the installed base/Venice assets and German guids.txt.
@@ -67,6 +68,7 @@ DISPLAY_SETTINGS = {
                      'InitialTreaty' if key == 'InitialPeaceTreaty' else key)
     for key in SETTINGS if key not in {'StartShips', 'RandomMap', 'EnableTraderQuests'}
 }
+DISPLAY_SETTINGS.update({key: game_labels.name('anno1404', key) for key in VICTORY_KEYS})
 MODES = {0: 'Endlosspiel', 1: 'Szenario', 4: 'Kampagne', 5: 'Szenario'}
 DATE_COLUMNS = (8, 10, 14)
 TIME_COLUMNS = (12, 13, 16)
@@ -459,6 +461,8 @@ def read_settings(game):
 def display_settings(game, settings):
     """Resolve menu groups while retaining original fields for variant identity."""
     result = {key: settings.get(key, '') for key in DISPLAY_SETTINGS}
+    result.update({key: value for key, value in settings.items()
+                   if key in {'VictoryEmperorQuests', 'VictorySultanQuests'}})
     warehouse, ships = settings.get('StartWithWarehouse', ''), settings.get('StartShips', '')
     result['StartSituation'] = f'{warehouse}:{ships}' if warehouse or ships else ''
     # The legacy peace-duration field does not encode the selected treaty.
@@ -549,6 +553,8 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
     scenario = game.findtext('.//ScenarioID', '')
     scenario_name, scenario_key = scenario_title(game, mode)
     raw = unpack(files['save.sww'])
+    if mode == 0:
+        settings.update(read_victory_conditions(raw, binary_fields))
     computer_names = computer_profile_names(players, raw)
     computers = sorted(computer_names.values())
     width, height, islands, elevations = read_land(raw)

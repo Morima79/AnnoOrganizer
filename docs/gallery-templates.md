@@ -2,6 +2,8 @@
 
 [English](gallery-templates.md) · [Deutsch](gallery-templates.de.md) · [README](../README.md)
 
+Anno 1404 endless games show a separate victory-conditions group in the saved settings. Selection is resolved from the active end quest (custom or preset) and its packed runtime subquest IDs, joined to verified quest GUIDs and target amounts. Merely present quest templates and incomplete legacy VC fields do not establish selection. Missing, conflicting or unsupported links remain unavailable. Campaign and scenario scripts do not inherit endless-game conditions. The History Edition demo includes all ten menu conditions, including 30 metropolis quests.
+
 ## Island counts and available resources
 
 All three map galleries retain the compact map image overview. A closed-by-default
@@ -31,7 +33,7 @@ Saved current names and owners appear beside the island number. Anno 1404 lists
 every settlement/player pair established by an extant main kontor. Current seed
 fertilities carry the original seed-sack item-type marker in all views. The question
 mark appears only while the current saved fertility is Wildcard (18), labelled
-"Seed slot"; native Wildcard alone does not establish a free slot. Anno 117 resolves
+"Seed slot"; native Wildcard alone does not establish a free slot. Free and planted seed slots always follow the natural fertilities in compact icons, expanded lists and map hover lists. Anno 117 resolves
 renamed islands through the native runtime-area text key and the saved user text
 table's DisplayText. Original city names remain the fallback. Text table order,
 region order and the displayed default name do not establish the join.

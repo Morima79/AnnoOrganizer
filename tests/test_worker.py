@@ -60,8 +60,10 @@ class WorkerTests(unittest.TestCase):
             events = [json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual([e['type'] for e in events if e['type'] != 'progress'], ['started', 'stage', 'finished'])
             progress = [e['payload'] for e in events if e['type'] == 'progress']
-            self.assertIn(dict(phase='scan', current=3, total=3), progress)
-            self.assertIn(dict(phase='maps', current=3, total=3), progress)
+            manifest = json.loads((ROOT / 'anno1404/demo/manifest.json').read_text(encoding='utf-8'))
+            total = len(manifest['saves'])
+            self.assertIn(dict(phase='scan', current=total, total=total), progress)
+            self.assertIn(dict(phase='maps', current=total, total=total), progress)
             self.assertTrue(all(0 <= p['current'] <= p['total'] for p in progress))
             self.assertEqual(len({e['run_id'] for e in events}), 1)
             self.assertTrue(all(e['protocol_version'] == 1 for e in events))

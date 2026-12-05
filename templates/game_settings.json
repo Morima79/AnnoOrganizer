@@ -3011,6 +3011,282 @@
             "level_filename": "addondata/levels/scenarios/scenario_21.www"
           }
         }
+      },
+      "VictoryGold": {
+        "label": "gameSetting.anno1404.VictoryGold.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "1000000": {
+            "key": "gameSetting.anno1404.VictoryGold.value.1000000",
+            "enum": "1000000"
+          },
+          "150000": {
+            "key": "gameSetting.anno1404.VictoryGold.value.150000",
+            "enum": "150000"
+          },
+          "500000": {
+            "key": "gameSetting.anno1404.VictoryGold.value.500000",
+            "enum": "500000"
+          },
+          "off": {
+            "key": "gameSetting.anno1404.VictoryGold.value.off",
+            "enum": "off"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
+      },
+      "VictoryPopulation": {
+        "label": "gameSetting.anno1404.VictoryPopulation.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "10000": {
+            "key": "gameSetting.anno1404.VictoryPopulation.value.10000",
+            "enum": "10000"
+          },
+          "30000": {
+            "key": "gameSetting.anno1404.VictoryPopulation.value.30000",
+            "enum": "30000"
+          },
+          "5000": {
+            "key": "gameSetting.anno1404.VictoryPopulation.value.5000",
+            "enum": "5000"
+          },
+          "off": {
+            "key": "gameSetting.anno1404.VictoryPopulation.value.off",
+            "enum": "off"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
+      },
+      "VictoryQuests": {
+        "label": "gameSetting.anno1404.VictoryQuests.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "100": {
+            "key": "gameSetting.anno1404.VictoryQuests.value.100",
+            "enum": "100"
+          },
+          "25": {
+            "key": "gameSetting.anno1404.VictoryQuests.value.25",
+            "enum": "25"
+          },
+          "50": {
+            "key": "gameSetting.anno1404.VictoryQuests.value.50",
+            "enum": "50"
+          },
+          "off": {
+            "key": "gameSetting.anno1404.VictoryQuests.value.off",
+            "enum": "off"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
+      },
+      "VictoryMonument": {
+        "label": "gameSetting.anno1404.VictoryMonument.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "both": {
+            "key": "gameSetting.anno1404.VictoryMonument.value.both",
+            "enum": "both"
+          },
+          "cathedral": {
+            "key": "gameSetting.anno1404.VictoryMonument.value.cathedral",
+            "enum": "cathedral"
+          },
+          "mosque": {
+            "key": "gameSetting.anno1404.VictoryMonument.value.mosque",
+            "enum": "mosque"
+          },
+          "off": {
+            "key": "gameSetting.anno1404.VictoryMonument.value.off",
+            "enum": "off"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
+      },
+      "VictoryDiplomacy": {
+        "label": "gameSetting.anno1404.VictoryDiplomacy.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "alliance": {
+            "key": "gameSetting.anno1404.VictoryDiplomacy.value.alliance",
+            "enum": "alliance"
+          },
+          "off": {
+            "key": "gameSetting.anno1404.VictoryDiplomacy.value.off",
+            "enum": "off"
+          },
+          "survivor": {
+            "key": "gameSetting.anno1404.VictoryDiplomacy.value.survivor",
+            "enum": "survivor"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
+      },
+      "VictoryShips": {
+        "label": "gameSetting.anno1404.VictoryShips.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "20": {
+            "key": "gameSetting.anno1404.VictoryShips.value.20",
+            "enum": "20"
+          },
+          "40": {
+            "key": "gameSetting.anno1404.VictoryShips.value.40",
+            "enum": "40"
+          },
+          "80": {
+            "key": "gameSetting.anno1404.VictoryShips.value.80",
+            "enum": "80"
+          },
+          "off": {
+            "key": "gameSetting.anno1404.VictoryShips.value.off",
+            "enum": "off"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
+      },
+      "VictoryEnvoys": {
+        "label": "gameSetting.anno1404.VictoryEnvoys.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "10000": {
+            "key": "gameSetting.anno1404.VictoryEnvoys.value.10000",
+            "enum": "10000"
+          },
+          "2000": {
+            "key": "gameSetting.anno1404.VictoryEnvoys.value.2000",
+            "enum": "2000"
+          },
+          "5000": {
+            "key": "gameSetting.anno1404.VictoryEnvoys.value.5000",
+            "enum": "5000"
+          },
+          "off": {
+            "key": "gameSetting.anno1404.VictoryEnvoys.value.off",
+            "enum": "off"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
+      },
+      "VictoryNoblemen": {
+        "label": "gameSetting.anno1404.VictoryNoblemen.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "10000": {
+            "key": "gameSetting.anno1404.VictoryNoblemen.value.10000",
+            "enum": "10000"
+          },
+          "2000": {
+            "key": "gameSetting.anno1404.VictoryNoblemen.value.2000",
+            "enum": "2000"
+          },
+          "5000": {
+            "key": "gameSetting.anno1404.VictoryNoblemen.value.5000",
+            "enum": "5000"
+          },
+          "off": {
+            "key": "gameSetting.anno1404.VictoryNoblemen.value.off",
+            "enum": "off"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
+      },
+      "VictoryAchievements": {
+        "label": "gameSetting.anno1404.VictoryAchievements.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "off": {
+            "key": "gameSetting.anno1404.VictoryAchievements.value.off",
+            "enum": "off"
+          },
+          "on": {
+            "key": "gameSetting.anno1404.VictoryAchievements.value.on",
+            "enum": "on"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
+      },
+      "VictoryMetropolisQuests": {
+        "label": "gameSetting.anno1404.VictoryMetropolisQuests.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "15": {
+            "key": "gameSetting.anno1404.VictoryMetropolisQuests.value.15",
+            "enum": "15"
+          },
+          "30": {
+            "key": "gameSetting.anno1404.VictoryMetropolisQuests.value.30",
+            "enum": "30"
+          },
+          "5": {
+            "key": "gameSetting.anno1404.VictoryMetropolisQuests.value.5",
+            "enum": "5"
+          },
+          "off": {
+            "key": "gameSetting.anno1404.VictoryMetropolisQuests.value.off",
+            "enum": "off"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
+      },
+      "VictoryEmperorQuests": {
+        "label": "gameSetting.anno1404.VictoryEmperorQuests.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "10": {
+            "key": "gameSetting.anno1404.VictoryEmperorQuests.value.10",
+            "enum": "10"
+          },
+          "20": {
+            "key": "gameSetting.anno1404.VictoryEmperorQuests.value.20",
+            "enum": "20"
+          },
+          "5": {
+            "key": "gameSetting.anno1404.VictoryEmperorQuests.value.5",
+            "enum": "5"
+          },
+          "off": {
+            "key": "gameSetting.anno1404.VictoryEmperorQuests.value.off",
+            "enum": "off"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
+      },
+      "VictorySultanQuests": {
+        "label": "gameSetting.anno1404.VictorySultanQuests.label",
+        "label_origin": "derived",
+        "label_id": null,
+        "values": {
+          "10": {
+            "key": "gameSetting.anno1404.VictorySultanQuests.value.10",
+            "enum": "10"
+          },
+          "20": {
+            "key": "gameSetting.anno1404.VictorySultanQuests.value.20",
+            "enum": "20"
+          },
+          "5": {
+            "key": "gameSetting.anno1404.VictorySultanQuests.value.5",
+            "enum": "5"
+          },
+          "off": {
+            "key": "gameSetting.anno1404.VictorySultanQuests.value.off",
+            "enum": "off"
+          }
+        },
+        "source": "Selected end-quest instance links; installed base/Venice quest definitions, verified 2026-12-05."
       }
     }
   },

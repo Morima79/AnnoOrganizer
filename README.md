@@ -68,9 +68,9 @@ Select **Bundled demo** explicitly, then press **Generate**. A startup notice id
 |---|---:|---:|
 | Anno 117 | 3 different seeds | 5 layouts, including customised cities and lavender variants |
 | Anno 1800 | 3 different seeds | 5 layouts across all four regions |
-| Anno 1404 | 3 saves: original, Venice, History Edition | Not implemented |
+| Anno 1404 | 4 saves: original, Venice, History Edition | Not implemented |
 
-The sample files total approximately **7.4 MB**. They are copies selected from the project owner's files. A demo run reads only the bundled examples and writes to a separate demo area in local AppData; it does not scan your personal game folders. See [117 examples](anno117/demo/README.md), [1800 examples](anno1800/demo/README.md), [1404 examples](anno1404/demo/README.md).
+The sample files total approximately **38.5 MB**. They are copies selected from the project owner's files. A demo run reads only the bundled examples and writes to a separate demo area in local AppData; it does not scan your personal game folders. See [117 examples](anno117/demo/README.md), [1800 examples](anno1800/demo/README.md), [1404 examples](anno1404/demo/README.md).
 
 ## Desktop interface
 

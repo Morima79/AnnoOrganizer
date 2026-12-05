@@ -11,6 +11,7 @@ Die Saves enthalten besiedelte Inseln mit gespeicherten Einwohner- und Wohnhausz
 - `saves/Demo-01/demo-01.sww` – Anno 1404
 - `saves/Demo-02/demo-02.sww` – Venedig
 - `saves/Demo-03/demo-03.sww` – History Edition, Endlosspiel mit Seed 75658, Hassan ben Sahid, Leif Jorgensen, Hildegard von Lewenstein und Willem van der Mark
+- `saves/Demo-04/demo-04.sww` – History Edition, Endlosspiel mit Seed 73101 und allen zehn eingeschalteten Siegbedingungen (30 Metropolen-Aufträge).
 
 ## Stempel
 

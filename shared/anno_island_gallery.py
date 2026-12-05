@@ -62,7 +62,12 @@ def render_inventory(inventory, game):
     for number, row in enumerate(rows, 1):
         groups = {'fertility': [], 'resource': []}
         seen = set()
-        for resource in row['resources']:
+        resources = row['resources']
+        if game == 'anno1404':
+            # Keep native fertility order; free and planted seed slots follow it.
+            resources = sorted(resources, key=lambda resource: bool(
+                resource.get('seeded') or resource.get('key') == 'islands.fertility.Wildcard'))
+        for resource in resources:
             markup = resource_markup(resource, game)
             if markup:
                 key = resource.get('guid') or resource.get('key')

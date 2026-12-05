@@ -7,6 +7,10 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Place free and planted Anno 1404 seed slots after natural fertilities in compact icons, expanded resources and map hover lists.
+
+- Resolve all Anno 1404 endless-game victory conditions through selected quest-instance links, including preset targets and metropolis quests. Refresh the History Edition demo with all ten conditions enabled.
+
 - Resolve renamed Anno 117 islands from saved DisplayText using the native area text key, retaining original names as a fallback and leaving raw/pending user input undisplayed.
 
 - Correct Anno 1404 Chapter 7 island roles, keeping its buildable player/native islands and excluding the fixed trader harbours. Read fur-animal caves without per-object overrides and label truly empty resource lists.
@@ -26,6 +30,10 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Freie und belegte Saatgutplätze in Anno 1404 nach den natürlichen Fruchtbarkeiten anzeigen, auch in der Icon-Zeile und der Karten-Mausover-Liste.
+
+- Alle Siegbedingungen in Anno-1404-Endlosspielen über die verknüpften ausgewählten Quest-Instanzen erkennen, einschliesslich Vorgaben und Metropolen-Aufträgen. History-Edition-Demo mit allen zehn eingeschalteten Bedingungen erneuern.
 
 - Umbenannte Anno-117-Inseln über den nativen Gebiets-Textschlüssel aus dem gespeicherten DisplayText auflösen. Ursprüngliche Namen als Rückfall erhalten; rohe oder ausstehende Texteingaben nicht anzeigen.
 

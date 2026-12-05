@@ -68,9 +68,9 @@ Neue Einstellungen entstehen automatisch unter `%LOCALAPPDATA%/AnnoOrganizer/<sp
 |---|---:|---:|
 | Anno 117 | 3 unterschiedliche Seeds | 5 Layouts, darunter angepasste Städte und Lavendelvarianten |
 | Anno 1800 | 3 unterschiedliche Seeds | 5 Layouts aus allen vier Regionen |
-| Anno 1404 | 3 Saves: Grundspiel, Venedig, History Edition | Nicht implementiert |
+| Anno 1404 | 4 Saves: Grundspiel, Venedig, History Edition | Nicht implementiert |
 
-Die Beispiele umfassen zusammen rund **7,4 MB** und wurden aus den Dateien des Projektinhabers kopiert. Ein Demo-Lauf liest nur diese Beispiele und schreibt in einen getrennten Demo-Bereich im lokalen AppData; persönliche Spielordner werden nicht ausgewertet. Details: [117](anno117/demo/README.de.md), [1800](anno1800/demo/README.de.md), [1404](anno1404/demo/README.de.md).
+Die Beispiele umfassen zusammen rund **38,5 MB** und wurden aus den Dateien des Projektinhabers kopiert. Ein Demo-Lauf liest nur diese Beispiele und schreibt in einen getrennten Demo-Bereich im lokalen AppData; persönliche Spielordner werden nicht ausgewertet. Details: [117](anno117/demo/README.de.md), [1800](anno1800/demo/README.de.md), [1404](anno1404/demo/README.de.md).
 
 ## Desktop-Oberfläche
 

@@ -1,5 +1,6 @@
 """Protect current seed slots, hidden engine data and linked map geometry."""
 import unittest
+import re
 from unittest.mock import patch
 
 from shared.anno_island_gallery import render_inventory
@@ -10,6 +11,21 @@ import struct
 
 
 class IslandResourceTests(unittest.TestCase):
+    def test_free_and_planted_seed_slots_follow_native_fertilities_in_all_views(self):
+        for slot in [dict(key='islands.fertility.Wildcard'),
+                     dict(key='islands.fertility.Coffee', seeded=True)]:
+            with self.subTest(slot=slot):
+                resources = [slot, dict(key='islands.resource.Iron'),
+                             dict(key='islands.fertility.Wheat'),
+                             dict(key='islands.fertility.Hemp')]
+                inventory = dict(islands=[dict(state='buildable', resources=resources)])
+                page = render_inventory(inventory, 'anno1404')
+                expected = ['islands.fertility.Wheat', 'islands.fertility.Hemp',
+                            slot['key'], 'islands.resource.Iron']
+                # Compact icons and expanded body share the order; hover clones the body.
+                self.assertEqual(re.findall(r'data-resource="([^"]+)"', page), expected * 2)
+                self.assertIs(resources[0], slot)
+
     def test_free_count_uses_saved_occupancy_instead_of_displayed_owner_name(self):
         result=summarize([dict(state='buildable',occupied=True,settlements=[dict(owner='')]),
                           dict(state='buildable',occupied=False),

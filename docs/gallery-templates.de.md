@@ -2,6 +2,8 @@
 
 [English](gallery-templates.md) · [Deutsch](gallery-templates.de.md) · [README](../README.de.md)
 
+Anno-1404-Endlosspiele zeigen eine eigene Gruppe für Siegbedingungen in den gespeicherten Einstellungen. Die Auswahl wird aus der aktiven Siegquest (benutzerdefiniert oder Vorgabe) und ihren gepackten Laufzeit-Unterquest-IDs ermittelt und mit geprüften Quest-GUIDs und Zielmengen verknüpft. Blosse Auftragsvorlagen und unvollständige alte VC-Felder belegen keine Auswahl. Fehlende, widersprüchliche oder unbekannte Verknüpfungen bleiben als nicht verfügbar erkennbar. Kampagnen und Szenarien übernehmen keine Endlosspiel-Bedingungen. Die History-Edition-Demo enthält alle zehn Menübedingungen, einschliesslich 30 Metropolen-Aufträgen.
+
 ## Inselzählung und verfügbare Ressourcen
 
 Alle drei Kartengalerien behalten die kompakte Kartenbilderübersicht. Darunter liegt
@@ -32,7 +34,9 @@ alle durch ein bestehendes Hauptkontor belegten Siedlungs-/Spielerpaare. Durch S
 ergänzte Fruchtbarkeiten tragen in allen Ansichten den originalen Saatgutsack als
 Itemtyp-Kennzeichen. Das Fragezeichen mit der Bezeichnung «Saatgutplatz» erscheint nur
 bei aktueller Wildcard-Fruchtbarkeit (18); die ursprüngliche Wildcard allein genügt
-nicht. Anno 117 ordnet umbenannte Inseln über den nativen Textschlüssel der
+nicht. Freie und belegte Saatgutplätze stehen in der Icon-Zeile, der aufgeklappten
+Liste und der Karten-Mausover-Liste immer nach den natürlichen Fruchtbarkeiten.
+Anno 117 ordnet umbenannte Inseln über den nativen Textschlüssel der
 Laufzeit-Gebiets-ID dem gespeicherten DisplayText zu. Ohne passenden Anzeigetext
 bleibt der ursprüngliche Inselname erhalten. Text- und Regionsreihenfolge sowie
 der angezeigte ursprüngliche Name werden nicht zur Zuordnung verwendet.

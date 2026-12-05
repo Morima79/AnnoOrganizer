@@ -76,7 +76,7 @@ class DemoTests(unittest.TestCase):
         for game in ('anno117', 'anno1800', 'anno1404'):
             folder = ROOT / game / 'demo'
             manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
-            self.assertEqual(len(manifest['saves']), 3)
+            self.assertEqual(len(manifest['saves']), 4 if game == 'anno1404' else 3)
             self.assertEqual(len(manifest['stamps']), 0 if game == 'anno1404' else 5)
             for item in manifest['saves'] + manifest['stamps']:
                 with self.subTest(game=game, file=item['file']):

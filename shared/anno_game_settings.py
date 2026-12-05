@@ -124,6 +124,10 @@ SETUP_GROUPS = {
         ('features', ('DemolitionReturn', 'QuestFrequency', 'Disasters')),
         ('start', ('StartSituation', 'StartHonour', 'StartCredit', 'StartItems',
                    'DiscoveredMap', 'Espionage', 'TownAcquisition')),
+        ('victory', ('VictoryGold', 'VictoryPopulation', 'VictoryQuests', 'VictoryMonument',
+                     'VictoryDiplomacy', 'VictoryShips', 'VictoryEnvoys', 'VictoryNoblemen',
+                     'VictoryAchievements', 'VictoryMetropolisQuests',
+                     'VictoryEmperorQuests', 'VictorySultanQuests')),
         ('additional', ()),
     ),
 }

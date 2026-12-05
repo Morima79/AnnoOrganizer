@@ -21,6 +21,13 @@
       "sha256": "f5db6d40f8923d9019f0ef50ad5dbdfb5120f53f67affe2b5e45a0b630870db4",
       "edition": "History Edition",
       "seed": 75658
+    },
+    {
+      "file": "saves/Demo-04/demo-04.sww",
+      "bytes": 7640722,
+      "sha256": "8a601c127dc66189854d3ce087ceb1875e8d5008d5f410ff2e0921b1e15fd722",
+      "edition": "History Edition",
+      "seed": 73101
     }
   ],
   "stamps": []
