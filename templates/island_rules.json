@@ -1,0 +1,6262 @@
+{
+  "version": 1,
+  "evidence_date": "2026-12-05",
+  "games": {
+    "anno117": {
+      "models": {
+        "data/base/provinces/celtic/islands/3rdparty/celtic_island_3rdparty_pirate_01/celtic_island_3rdparty_pirate_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "PirateIsland"
+          ],
+          "mountain": false
+        },
+        "data/base/provinces/celtic/islands/3rdparty/celtic_island_3rdparty_trader_01/celtic_island_3rdparty_trader_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": [
+            "ThirdParty"
+          ],
+          "mountain": false
+        },
+        "data/base/provinces/celtic/islands/3rdparty/celtic_island_3rdparty_trader_02/celtic_island_3rdparty_trader_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "ThirdParty"
+          ],
+          "mountain": false
+        },
+        "data/base/provinces/celtic/islands/campaign/celtic_island_campaign_deco_01/celtic_island_campaign_deco_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/campaign/celtic_island_campaign_deco_02/celtic_island_campaign_deco_02.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/campaign/celtic_island_campaign_deco_03/celtic_island_campaign_deco_03.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/campaign/celtic_island_campaign_legioneagle_01/celtic_island_campaign_legioneagle_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false,
+          "confirmed_state": "nonbuildable",
+          "name": "Albion: Legionsadler-Ereignisinsel"
+        },
+        "data/base/provinces/celtic/islands/campaign/celtic_island_campaign_pirateoutpost_01/celtic_island_campaign_pirateoutpost_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false,
+          "confirmed_state": "nonbuildable",
+          "name": "Albion: Piratenvorposten 1"
+        },
+        "data/base/provinces/celtic/islands/campaign/celtic_island_campaign_pirateoutpost_02/celtic_island_campaign_pirateoutpost_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false,
+          "confirmed_state": "nonbuildable",
+          "name": "Albion: Piratenvorposten 2"
+        },
+        "data/base/provinces/celtic/islands/campaign/celtic_island_campaign_pirateoutpost_03/celtic_island_campaign_pirateoutpost_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false,
+          "confirmed_state": "nonbuildable"
+        },
+        "data/base/provinces/celtic/islands/campaign/celtic_island_campaign_player_01/celtic_island_campaign_player_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true,
+          "confirmed_state": "buildable"
+        },
+        "data/base/provinces/celtic/islands/campaign/celtic_island_campaign_player_02/celtic_island_campaign_player_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true,
+          "confirmed_state": "buildable"
+        },
+        "data/base/provinces/celtic/islands/campaign/celtic_island_campaign_player_03/celtic_island_campaign_player_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/campaign/celtic_island_campaign_stonehenge_01/celtic_island_campaign_stonehenge_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/deco/celtic_island_deco_01/celtic_island_deco_01.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/deco/celtic_island_deco_02/celtic_island_deco_02.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/deco/celtic_island_deco_03/celtic_island_deco_03.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/deco/celtic_island_deco_04/celtic_island_deco_04.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/deco/celtic_island_deco_05/celtic_island_deco_05.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/deco/celtic_island_deco_06/celtic_island_deco_06.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/deco/celtic_island_deco_07/celtic_island_deco_07.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/deco/celtic_island_deco_08/celtic_island_deco_08.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/deco/celtic_island_deco_09/celtic_island_deco_09.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_large_01/celtic_island_large_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_large_02/celtic_island_large_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_large_03/celtic_island_large_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_large_04/celtic_island_large_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_large_05/celtic_island_large_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_large_06/celtic_island_large_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_large_07/celtic_island_large_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_large_08/celtic_island_large_08.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_medium_01/celtic_island_medium_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_medium_02/celtic_island_medium_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_medium_03/celtic_island_medium_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_medium_04/celtic_island_medium_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_medium_05/celtic_island_medium_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_medium_06/celtic_island_medium_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_medium_07/celtic_island_medium_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_small_01/celtic_island_small_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": false
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_small_02/celtic_island_small_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_small_03/celtic_island_small_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_small_04/celtic_island_small_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": false
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_small_05/celtic_island_small_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_small_06/celtic_island_small_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": false
+        },
+        "data/base/provinces/celtic/islands/pool/celtic_island_small_07/celtic_island_small_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/3rdparty/roman_island_3rdparty_pirate_01/roman_island_3rdparty_pirate_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "PirateIsland"
+          ],
+          "mountain": false
+        },
+        "data/base/provinces/roman/islands/3rdparty/roman_island_3rdparty_trader_01/roman_island_3rdparty_trader_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "ThirdParty"
+          ],
+          "mountain": false
+        },
+        "data/base/provinces/roman/islands/3rdparty/roman_island_3rdparty_trader_02/roman_island_3rdparty_trader_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "ThirdParty"
+          ],
+          "mountain": false
+        },
+        "data/base/provinces/roman/islands/campaign/roman_island_campaign_calidus_01/roman_island_campaign_calidus_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/base/provinces/roman/islands/campaign/roman_island_campaign_player_01/roman_island_campaign_player_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/deco/roman_island_deco_01/roman_island_deco_01.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/roman/islands/deco/roman_island_deco_02/roman_island_deco_02.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/roman/islands/deco/roman_island_deco_03/roman_island_deco_03.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/roman/islands/deco/roman_island_deco_04/roman_island_deco_04.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/roman/islands/deco/roman_island_deco_05/roman_island_deco_05.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/roman/islands/deco/roman_island_deco_06/roman_island_deco_06.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_extralarge_01/roman_island_extralarge_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_extralarge_02/roman_island_extralarge_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_extralarge_03/roman_island_extralarge_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_extralarge_04/roman_island_extralarge_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_large_01/roman_island_large_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_large_02/roman_island_large_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_large_03/roman_island_large_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_large_04/roman_island_large_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_large_05/roman_island_large_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_large_06/roman_island_large_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_large_07/roman_island_large_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_large_09/roman_island_large_09.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_medium_01/roman_island_medium_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_medium_02/roman_island_medium_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_medium_03/roman_island_medium_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_medium_04/roman_island_medium_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_medium_05/roman_island_medium_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_medium_06/roman_island_medium_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_medium_07/roman_island_medium_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_medium_08/roman_island_medium_08.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_small_01/roman_island_small_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_small_02/roman_island_small_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_small_03/roman_island_small_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_small_04/roman_island_small_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_small_05/roman_island_small_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_small_06/roman_island_small_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/base/provinces/roman/islands/pool/roman_island_small_07/roman_island_small_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ],
+          "mountain": true
+        },
+        "data/dlc01/provinces/roman/islands/pool/roman_dlc01_island_continental_01/roman_dlc01_island_continental_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 2,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc01/provinces/roman/islands/pool/roman_dlc01_island_medium_01/roman_dlc01_island_medium_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "VolcanicIsland"
+          ],
+          "mountain": true
+        },
+        "data/dlc01/provinces/roman/islands/pool/roman_dlc01_island_medium_02/roman_dlc01_island_medium_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "VolcanicIsland"
+          ],
+          "mountain": true
+        },
+        "data/dlc01/provinces/roman/islands/pool/roman_dlc01_island_medium_03/roman_dlc01_island_medium_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "VolcanicIsland"
+          ],
+          "mountain": true
+        },
+        "data/dlc01/provinces/roman/islands/pool/roman_dlc01_island_small_02/roman_dlc01_island_small_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "VolcanicIsland"
+          ],
+          "mountain": true
+        },
+        "data/dlc01/provinces/roman/islands/pool/roman_dlc_01_island_small_01/roman_dlc_01_island_small_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "VolcanicIsland"
+          ],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_deco_12/egypt_dlc_03_valley_deco_12.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_deco_13/egypt_dlc_03_valley_deco_13.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_deco_14/egypt_dlc_03_valley_deco_14.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_deco_15/egypt_dlc_03_valley_deco_15.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_large_08/egypt_dlc_03_valley_large_08.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_large_08/egypt_dlc_03_valley_large_08_layer01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_large_09/egypt_dlc_03_valley_large_09.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_large_10/egypt_dlc_03_valley_large_10.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_large_10/egypt_dlc_03_valley_large_10_layer01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_medium_04/egypt_dlc_03_valley_medium_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_medium_04/egypt_dlc_03_valley_medium_04_layer01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_pirate_01/egypt_dlc_03_valley_pirate_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_dlc_03_valley_vilage_03/egypt_dlc_03_valley_vilage_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y0/egypt_island_quadrant_01_x0_y0.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true,
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_deco_01/egypt_dlc_03_valley_deco_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_deco_02/egypt_dlc_03_valley_deco_02.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_deco_03/egypt_dlc_03_valley_deco_03.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_deco_04/egypt_dlc_03_valley_deco_04.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_large_01/egypt_dlc_03_valley_large_01.a7m": {
+          "areas": [
+            {
+              "index": 6,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_large_01/egypt_dlc_03_valley_large_01_layer01.a7m": {
+          "areas": [
+            {
+              "index": 3,
+              "state": "fragment",
+              "ordinary_geometry": false
+            },
+            {
+              "index": 6,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_large_02/egypt_dlc_03_valley_large_02.a7m": {
+          "areas": [
+            {
+              "index": 3,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_large_02/egypt_dlc_03_valley_large_02_layer01.a7m": {
+          "areas": [
+            {
+              "index": 3,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_medium_01/egypt_dlc_03_valley_medium_01.a7m": {
+          "areas": [
+            {
+              "index": 4,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_medium_01/egypt_dlc_03_valley_medium_01_layer01.a7m": {
+          "areas": [
+            {
+              "index": 4,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_sectorproject_01/egypt_dlc_03_valley_sectorproject_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_small_01/egypt_dlc_03_valley_small_01.a7m": {
+          "areas": [
+            {
+              "index": 5,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_dlc_03_valley_trader_02/egypt_dlc_03_valley_trader_02.a7m": {
+          "areas": [
+            {
+              "index": 2,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x0_y1/egypt_island_quadrant_01_x0_y1.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 2,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 3,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 4,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 5,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 6,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_deco_08/egypt_dlc_03_valley_deco_08.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_deco_09/egypt_dlc_03_valley_deco_09.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_deco_10/egypt_dlc_03_valley_deco_10.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_deco_11/egypt_dlc_03_valley_deco_11.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_large_06/egypt_dlc_03_valley_large_06.a7m": {
+          "areas": [
+            {
+              "index": 3,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_large_06/egypt_dlc_03_valley_large_06_layer01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "fragment",
+              "ordinary_geometry": false
+            },
+            {
+              "index": 3,
+              "state": "buildable",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 7,
+              "state": "fragment",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_large_07/egypt_dlc_03_valley_large_07.a7m": {
+          "areas": [
+            {
+              "index": 7,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_large_07/egypt_dlc_03_valley_large_07_layer01.a7m": {
+          "areas": [
+            {
+              "index": 7,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_medium_03/egypt_dlc_03_valley_medium_03.a7m": {
+          "areas": [
+            {
+              "index": 5,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_medium_03/egypt_dlc_03_valley_medium_03_layer01.a7m": {
+          "areas": [
+            {
+              "index": 5,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_small_03/egypt_dlc_03_valley_small_03.a7m": {
+          "areas": [
+            {
+              "index": 4,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_small_04/egypt_dlc_03_valley_small_04.a7m": {
+          "areas": [
+            {
+              "index": 6,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_small_04/egypt_dlc_03_valley_small_04_layer01.a7m": {
+          "areas": [
+            {
+              "index": 6,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_dlc_03_valley_village_02/egypt_dlc_03_valley_village_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y0/egypt_island_quadrant_01_x1_y0.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "fragment",
+              "ordinary_geometry": false
+            },
+            {
+              "index": 3,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 4,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 5,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 6,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 7,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_deco_05/egypt_dlc_03_valley_deco_05.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_deco_06/egypt_dlc_03_valley_deco_06.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_deco_07/egypt_dlc_03_valley_deco_07.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_large_03/egypt_dlc_03_valley_large_03.a7m": {
+          "areas": [
+            {
+              "index": 5,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_large_03/egypt_dlc_03_valley_large_03_layer01.a7m": {
+          "areas": [
+            {
+              "index": 5,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_large_04/egypt_dlc_03_valley_large_04.a7m": {
+          "areas": [
+            {
+              "index": 3,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_large_05/egypt_dlc_03_valley_large_05.a7m": {
+          "areas": [
+            {
+              "index": 2,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_large_05/egypt_dlc_03_valley_large_05_layer01.a7m": {
+          "areas": [
+            {
+              "index": 2,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_medium_02/egypt_dlc_03_valley_medium_02.a7m": {
+          "areas": [
+            {
+              "index": 4,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_medium_02/egypt_dlc_03_valley_medium_02_layer01.a7m": {
+          "areas": [
+            {
+              "index": 4,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_small_02/egypt_dlc_03_valley_small_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_dlc_03_valley_village_01/egypt_dlc_03_valley_village_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "mountain": false
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_island_quadrant_01_x1_y1.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 2,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 3,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 4,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 5,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "background": true
+        },
+        "data/dlc03/provinces/egypt/islands/pool/egypt_island_quadrant_01_x1_y1/egypt_island_quadrant_01_x1_y1_layer01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 2,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 3,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 4,
+              "state": "open",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 5,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "background": true
+        }
+      },
+      "resources": {
+        "2882": {
+          "name": "Bergzugang",
+          "kind": "resource",
+          "slot": "Mountain"
+        },
+        "2969": {
+          "name": "Flussbauplatz",
+          "kind": "resource",
+          "slot": "River"
+        },
+        "5281": {
+          "name": "Bergzugang",
+          "kind": "resource",
+          "slot": "Mountain"
+        },
+        "2203": {
+          "name": "Haferanbau",
+          "kind": "fertility"
+        },
+        "2204": {
+          "name": "Weizenanbau",
+          "kind": "fertility"
+        },
+        "4049": {
+          "name": "Eisenvorkommen",
+          "kind": "fertility"
+        },
+        "4050": {
+          "name": "Kohlevorkommen",
+          "kind": "fertility"
+        },
+        "51212": {
+          "name": "Harzvorkommen",
+          "kind": "fertility"
+        },
+        "2202": {
+          "name": "Flachsanbau",
+          "kind": "fertility"
+        },
+        "2201": {
+          "name": "Sardinenschwärme",
+          "kind": "fertility"
+        },
+        "32456": {
+          "name": "Lehmvorkommen",
+          "kind": "fertility"
+        },
+        "2206": {
+          "name": "Makrelenschwärme",
+          "kind": "fertility"
+        },
+        "2209": {
+          "name": "Lavandulaanbau",
+          "kind": "fertility"
+        },
+        "2210": {
+          "name": "Olivenanbau",
+          "kind": "fertility"
+        },
+        "2205": {
+          "name": "Traubenanbau",
+          "kind": "fertility"
+        },
+        "4051": {
+          "name": "Purpurschneckenpopulation",
+          "kind": "fertility"
+        },
+        "4062": {
+          "name": "Marmorvorkommen",
+          "kind": "fertility"
+        },
+        "4052": {
+          "name": "Sandarakanbau",
+          "kind": "fertility"
+        },
+        "4053": {
+          "name": "Mineralienvorkommen",
+          "kind": "fertility"
+        },
+        "2208": {
+          "name": "Austernbänke",
+          "kind": "fertility"
+        },
+        "8577": {
+          "name": "Störpopulation",
+          "kind": "fertility"
+        },
+        "32027": {
+          "name": "Golderzvorkommen",
+          "kind": "fertility"
+        },
+        "2212": {
+          "name": "Gerstenanbau",
+          "kind": "fertility"
+        },
+        "2214": {
+          "name": "Kräuteranbau",
+          "kind": "fertility"
+        },
+        "2217": {
+          "name": "Färberpflanzenanbau",
+          "kind": "fertility"
+        },
+        "4064": {
+          "name": "Zinnvorkommen",
+          "kind": "fertility"
+        },
+        "4063": {
+          "name": "Kupfervorkommen",
+          "kind": "fertility"
+        },
+        "8487": {
+          "name": "Silbervorkommen",
+          "kind": "fertility"
+        },
+        "4066": {
+          "name": "Granitvorkommen",
+          "kind": "fertility"
+        },
+        "2218": {
+          "name": "Salzkrautanbau",
+          "kind": "fertility"
+        },
+        "2219": {
+          "name": "Kleinvogelpopulation",
+          "kind": "fertility"
+        },
+        "4082": {
+          "name": "Biberpopulation",
+          "kind": "fertility"
+        },
+        "2211": {
+          "name": "Ponyherden",
+          "kind": "fertility"
+        },
+        "8432": {
+          "name": "Kammmuschelbänke",
+          "kind": "fertility"
+        },
+        "5282": {
+          "name": "Sumpfplatz",
+          "kind": "resource"
+        },
+        "145337": {
+          "name": "Obsidian-Vorkommen",
+          "kind": "fertility"
+        },
+        "149818": {
+          "name": "Sesamanbau",
+          "kind": "fertility"
+        },
+        "149819": {
+          "name": "Lotusanbau",
+          "kind": "fertility"
+        },
+        "149820": {
+          "name": "Flusspferdpopulation",
+          "kind": "fertility"
+        },
+        "150477": {
+          "name": "Granatapfelanbau",
+          "kind": "fertility"
+        },
+        "150506": {
+          "name": "Golderzvorkommen",
+          "kind": "fertility"
+        },
+        "150580": {
+          "name": "Bergzugang",
+          "kind": "resource",
+          "slot": "Mountain"
+        }
+      }
+    },
+    "anno1800": {
+      "models": {
+        "data/dlc01/sessions/islands/pool/moderate_3rdparty06_01/moderate_3rdparty06_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc01/sessions/islands/pool/moderate_battlesite_01/moderate_battlesite_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_battlesite_02/moderate_battlesite_02.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_battlesite_03/moderate_battlesite_03.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_c_01/moderate_c_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc01/sessions/islands/pool/moderate_dst_01/moderate_dst_01.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_dst_02/moderate_dst_02.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_dst_03/moderate_dst_03.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_dst_04/moderate_dst_04.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_dst_05/moderate_dst_05.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_dst_06/moderate_dst_06.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_dst_07/moderate_dst_07.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_dst_08/moderate_dst_08.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_dst_09/moderate_dst_09.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_dst_10/moderate_dst_10.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_dst_11/moderate_dst_11.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_encounter_01/moderate_encounter_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc01/sessions/islands/pool/moderate_strandedsailor_01/moderate_strandedsailor_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_3rdparty09_01/colony03_3rdparty09_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a01_01/colony03_a01_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Starter"
+          ]
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a01_02/colony03_a01_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Starter"
+          ]
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a01_02_mp/colony03_a01_02_mp.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Starter"
+          ]
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a01_03/colony03_a01_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Starter"
+          ]
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a01_04/colony03_a01_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Starter"
+          ]
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a01_05/colony03_a01_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a01_06/colony03_a01_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a01_07/colony03_a01_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a01_08/colony03_a01_08.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a02_01/colony03_a02_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a02_02/colony03_a02_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a02_03/colony03_a02_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a02_04/colony03_a02_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc03/sessions/islands/pool/colony03_a03_01/colony03_a03_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_area01_testisland/colony03_area01_testisland.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_area01_testisland_02/colony03_area01_testisland_02.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_area02_testisland/colony03_area02_testisland.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_01/colony03_d_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_02/colony03_d_02.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_03/colony03_d_03.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_04/colony03_d_04.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_05/colony03_d_05.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_06/colony03_d_06.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_07/colony03_d_07.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_08/colony03_d_08.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_09/colony03_d_09.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_10/colony03_d_10.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_11/colony03_d_11.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_12/colony03_d_12.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_13/colony03_d_13.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_14/colony03_d_14.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_15/colony03_d_15.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_16/colony03_d_16.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_17/colony03_d_17.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc03/sessions/islands/pool/colony03_d_18/colony03_d_18.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc06/sessions/islands/pool/colony02_3rdparty10_01/colony02_3rdparty10_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            },
+            {
+              "index": 2,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Starter"
+          ],
+          "slot_areas": {
+            "9235756940125011970": 2,
+            "9235756940125011971": 2,
+            "9241386439659225090": 2,
+            "9241386439659225089": 2,
+            "9235756940125011985": 2,
+            "9235756940125012012": 2,
+            "9241386439659225098": 2,
+            "9241386439659225112": 2
+          }
+        },
+        "data/dlc06/sessions/islands/pool/colony02_d_01/colony02_d_01.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc06/sessions/islands/pool/colony02_d_02/colony02_d_02.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc06/sessions/islands/pool/colony02_d_03/colony02_d_03.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc06/sessions/islands/pool/colony02_d_04/colony02_d_04.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc06/sessions/islands/pool/colony02_d_05/colony02_d_05.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc06/sessions/islands/pool/colony02_d_06/colony02_d_06.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc06/sessions/islands/pool/colony02_d_07/colony02_d_07.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc06/sessions/islands/pool/colony02_d_08/colony02_d_08.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc06/sessions/islands/pool/colony02_d_09/colony02_d_09.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc06/sessions/islands/pool/colony02_d_10/colony02_d_10.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/dlc06/sessions/islands/pool/colony02_l_01/colony02_l_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Starter"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_l_03/colony02_l_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Starter"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_l_05/colony02_l_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Starter"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_l_06/colony02_l_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Starter"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_m_02/colony02_m_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_m_04/colony02_m_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_m_05/colony02_m_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_m_09/colony02_m_09.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_s_01/colony02_s_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_s_02/colony02_s_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_s_03/colony02_s_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_s_05/colony02_s_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc06/sessions/islands/pool/colony02_settlement_01/colony02_settlement_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "confirmed_state": "buildable",
+          "name": "Archibalds Siedlung in Enbesa",
+          "condition": "afterStory"
+        },
+        "data/dlc06/sessions/islands/pool/colony02_storyisland_01/colony02_storyisland_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc06/sessions/islands/pool/colony02_storyisland_02/colony02_storyisland_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc06/sessions/islands/pool/colony02_storyisland_03/colony02_storyisland_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_blocker_01/scenario02_blocker_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_d_01/scenario02_d_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_d_02/scenario02_d_02.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_d_03/scenario02_d_03.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_d_05/scenario02_d_05.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_d_06/scenario02_d_06.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_d_07/scenario02_d_07.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_d_08/scenario02_d_08.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_d_09/scenario02_d_09.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_d_10/scenario02_d_10.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_d_11/scenario02_d_11.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_l_01/scenario02_l_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "confirmed_state": "buildable"
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_s_01/scenario02_s_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc10/scenario02/sessions/islands/pool/scenario02_s_02/scenario02_s_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_3rdparty04_01/scenario03_3rdparty04_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_01/scenario03_d_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_01_aa/scenario03_d_01_aa.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_02/scenario03_d_02.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_02_aa/scenario03_d_02_aa.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_03/scenario03_d_03.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_04/scenario03_d_04.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_04_aa/scenario03_d_04_aa.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_05/scenario03_d_05.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_07/scenario03_d_07.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_09/scenario03_d_09.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_10/scenario03_d_10.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_11/scenario03_d_11.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_12/scenario03_d_12.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_12_aa/scenario03_d_12_aa.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_13/scenario03_d_13.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_14/scenario03_d_14.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_15/scenario03_d_15.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_16/scenario03_d_16.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_17/scenario03_d_17.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_17_aa/scenario03_d_17_aa.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_18/scenario03_d_18.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_19/scenario03_d_19.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_20/scenario03_d_20.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_d_20_aa/scenario03_d_20_aa.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_l_04/scenario03_l_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "confirmed_state": "buildable"
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_m_01/scenario03_m_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_m_01/scenario03_m_01_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_s_01/scenario03_s_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_s_02/scenario03_s_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_s_03/scenario03_s_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_s_04/scenario03_s_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_storyisland_01/scenario03_storyisland_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_storyisland_02/scenario03_storyisland_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_storyisland_03/scenario03_storyisland_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_storyisland_04/scenario03_storyisland_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc11/scenario03/sessions/islands/pool/scenario03_storyisland_05/scenario03_storyisland_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc12/scenario04/sessions/islands/colony01/hub_island_01/hub_island_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc12/scenario04/sessions/islands/colony01/hub_island_02/hub_island_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc12/scenario04/sessions/islands/colony01/hub_island_03/hub_island_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc12/scenario04/sessions/islands/colony01/trader_island_01/trader_island_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc12/scenario04/sessions/islands/colony01/trader_island_02/trader_island_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_c_01/colony01_c_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "confirmed_state": "buildable",
+          "name": "Manola"
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_l_06/colony01_l_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_l_06/colony01_l_06_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_l_07/colony01_l_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_l_07/colony01_l_07_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_l_08/colony01_l_08.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_l_08/colony01_l_08_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_m_07/colony01_m_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_m_07/colony01_m_07_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_m_08/colony01_m_08.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_m_08/colony01_m_08_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_m_09/colony01_m_09.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_m_09/colony01_m_09_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_m_10/colony01_m_10.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_m_10/colony01_m_10_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_s_05/colony01_s_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_s_06/colony01_s_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/dlc12/sessions/islands/pool/colony01/colony01_s_07/colony01_s_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/eoy21/sessions/islands/pool/colony01_dggj_01/colony01_dggj_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/eoy21/sessions/islands/pool/colony01_dggj_02/colony01_dggj_02.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/eoy21/sessions/islands/pool/colony01_dggj_03/colony01_dggj_03.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/eoy21/sessions/islands/pool/colony01_dggj_04/colony01_dggj_04.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/eoy21/sessions/islands/pool/colony01_dggj_05/colony01_dggj_05.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/eoy21/sessions/islands/pool/colony01_dggj_06/colony01_dggj_06.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/eoy21/sessions/islands/pool/colony01_dggj_07/colony01_dggj_07.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/eoy21/sessions/islands/pool/colony01_dggj_08/colony01_dggj_08.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/eoy21/sessions/islands/pool/colony01_dggj_09/colony01_dggj_09.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/eoy21/sessions/islands/pool/colony01_dggj_10/colony01_dggj_10.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/eoy21/sessions/islands/pool/colony01_dggj_11/colony01_dggj_11.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/eoy21/sessions/islands/pool/ggj_l_01/ggj_l_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": false
+            },
+            {
+              "index": 2,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [],
+          "slot_areas": {
+            "9245890034991628319": 2,
+            "9245890039286595671": 2,
+            "9245890039286595670": 2,
+            "9245890039286595672": 2,
+            "9245890034991628323": 2,
+            "9245890034991628320": 2,
+            "9245890034991628318": 2,
+            "9245890034991628321": 2,
+            "9245890034991628322": 2,
+            "9245890034991628317": 2,
+            "9254897234246369283": 2,
+            "9240260539752382649": 2,
+            "9254897234246369285": 2,
+            "9253771338634493954": 2,
+            "9240260539752382641": 2,
+            "9240260539752382650": 2,
+            "9248141839100280834": 2,
+            "9245890039286595674": 2,
+            "9245890039286595673": 2,
+            "9252645438727651330": 2,
+            "9248141839100280833": 2,
+            "9254897234246369286": 2,
+            "9254897234246369284": 2,
+            "9247015939193438233": 2,
+            "9247015939193438210": 2,
+            "9254897234246369290": 2,
+            "9254897234246369282": 2,
+            "9254897238541336577": 2,
+            "9254897234246369288": 2,
+            "9254897234246369289": 2,
+            "9254897234246369287": 2
+          },
+          "confirmed_state": "buildable",
+          "name": "La Xultuna"
+        },
+        "data/sessions/_benchmark/islands/benchmark_island/benchmark_island.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/sessions/islands/campaign/colony01/chapter03/campaign_colony01_atoll_01/campaign_colony01_atoll_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/sessions/islands/campaign/colony01/chapter03/campaign_colony01_burnt_island_01/campaign_colony01_burnt_island_01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/sessions/islands/campaign/colony01/chapter03/campaign_colony01_la_isla_01/campaign_colony01_la_isla_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/sessions/islands/campaign/colony01/chapter03/campaign_colony01_prosperity_01/campaign_colony01_prosperity_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/sessions/islands/campaign/colony01/prologue/campaign_colony01_prologue/campaign_colony01_prologue.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/sessions/islands/campaign/colony01/prologue/campaign_colony01_prologue_deco/campaign_colony01_prologue_deco.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/sessions/islands/campaign/moderate/chapter01/campaign_moderate_enemy01_01/campaign_moderate_enemy01_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/sessions/islands/campaign/moderate/chapter01/campaign_moderate_player01_01/campaign_moderate_player01_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "open",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": []
+        },
+        "data/sessions/islands/campaign/moderate/chapter04/campaign_moderate_pyrphorians01/campaign_moderate_pyrphorians01.a7m": {
+          "areas": [],
+          "roles": [],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_3rdparty04_01/colony01_3rdparty04_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "PirateIsland"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_3rdparty05_01/colony01_3rdparty05_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "ThirdParty"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_01/colony01_d_01.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_02/colony01_d_02.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_03/colony01_d_03.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_04/colony01_d_04.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_05/colony01_d_05.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_06/colony01_d_06.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_07/colony01_d_07.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_08/colony01_d_08.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_09/colony01_d_09.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_10/colony01_d_10.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_11/colony01_d_11.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_12/colony01_d_12.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_13/colony01_d_13.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_14/colony01_d_14.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_15/colony01_d_15.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_16/colony01_d_16.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_17/colony01_d_17.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_18/colony01_d_18.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_19/colony01_d_19.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_d_20/colony01_d_20.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/colony01/colony01_l_01/colony01_l_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_l_01/colony01_l_01_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_l_02/colony01_l_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_l_02/colony01_l_02_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_l_03/colony01_l_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_l_03/colony01_l_03_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_l_04/colony01_l_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_l_04/colony01_l_04_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ],
+          "confirmed_state": "buildable"
+        },
+        "data/sessions/islands/pool/colony01/colony01_l_05/colony01_l_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_l_05/colony01_l_05_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_01/colony01_m_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_01/colony01_m_01_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_02/colony01_m_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_02/colony01_m_02_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_03/colony01_m_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_03/colony01_m_03_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_04/colony01_m_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_04/colony01_m_04_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_05/colony01_m_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_05/colony01_m_05_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_06/colony01_m_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_m_06/colony01_m_06_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_s_01/colony01_s_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_s_02/colony01_s_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_s_03/colony01_s_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/colony01/colony01_s_04/colony01_s_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/community_island/community_island.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/community_island/community_island_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_3rdparty02_01/moderate_3rdparty02_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "ThirdParty"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_3rdparty03_01/moderate_3rdparty03_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "PirateIsland"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_3rdparty07_01/moderate_3rdparty07_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": false
+            }
+          ],
+          "roles": [
+            "ThirdParty"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_3rdparty08_01/moderate_3rdparty08_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "nonbuildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "ThirdParty"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_01/moderate_d_01.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_02/moderate_d_02.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_03/moderate_d_03.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_04/moderate_d_04.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_05/moderate_d_05.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_06/moderate_d_06.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_07/moderate_d_07.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_08/moderate_d_08.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_09/moderate_d_09.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_10/moderate_d_10.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_11/moderate_d_11.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_12/moderate_d_12.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_13/moderate_d_13.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_14/moderate_d_14.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_d_15/moderate_d_15.a7m": {
+          "areas": [],
+          "roles": [
+            "Decoration"
+          ],
+          "background": false
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_01/moderate_l_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_01/moderate_l_01_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_02/moderate_l_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_02/moderate_l_02_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_03/moderate_l_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_03/moderate_l_03_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_04/moderate_l_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_04/moderate_l_04_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_05/moderate_l_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_05/moderate_l_05_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_06/moderate_l_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_06/moderate_l_06_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_07/moderate_l_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_07/moderate_l_07_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_08/moderate_l_08.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_08/moderate_l_08_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_09/moderate_l_09.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_09/moderate_l_09_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_10/moderate_l_10.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_10/moderate_l_10_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_11/moderate_l_11.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_11/moderate_l_11_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_12/moderate_l_12.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_12/moderate_l_12_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_13/moderate_l_13.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_13/moderate_l_13_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_14/moderate_l_14.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_l_14/moderate_l_14_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_01/moderate_m_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_01/moderate_m_01_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_02/moderate_m_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_02/moderate_m_02_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_03/moderate_m_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_03/moderate_m_03_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_04/moderate_m_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_04/moderate_m_04_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_05/moderate_m_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_05/moderate_m_05_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_06/moderate_m_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_06/moderate_m_06_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_07/moderate_m_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_07/moderate_m_07_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_08/moderate_m_08.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_08/moderate_m_08_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_09/moderate_m_09.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_m_09/moderate_m_09_river_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal",
+            "Starter"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_01/moderate_s_01.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_02/moderate_s_02.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_03/moderate_s_03.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_04/moderate_s_04.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_05/moderate_s_05.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_06/moderate_s_06.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_07/moderate_s_07.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_08/moderate_s_08.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_09/moderate_s_09.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_10/moderate_s_10.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_11/moderate_s_11.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        },
+        "data/sessions/islands/pool/moderate/moderate_s_12/moderate_s_12.a7m": {
+          "areas": [
+            {
+              "index": 1,
+              "state": "buildable",
+              "ordinary_geometry": true
+            }
+          ],
+          "roles": [
+            "Normal"
+          ]
+        }
+      },
+      "resources": {
+        "1010500": {
+          "name": "Steinkohlevorkommen",
+          "kind": "resource",
+          "slot": "Coal"
+        },
+        "1010501": {
+          "name": "Eisenvorkommen",
+          "kind": "resource",
+          "slot": "Iron"
+        },
+        "101061": {
+          "name": "Lehmvorkommen",
+          "kind": "resource",
+          "slot": "Clay"
+        },
+        "1010503": {
+          "name": "Zinkvorkommen",
+          "kind": "resource",
+          "slot": "Tin"
+        },
+        "1010504": {
+          "name": "Kupfervorkommen",
+          "kind": "resource",
+          "slot": "Copper"
+        },
+        "1010505": {
+          "name": "Zementvorkommen",
+          "kind": "resource",
+          "slot": "Cement"
+        },
+        "1010507": {
+          "name": "Goldvorkommen",
+          "kind": "resource",
+          "slot": "GoldOre"
+        },
+        "102498": {
+          "name": "Ölquelle",
+          "kind": "resource",
+          "slot": "Oil"
+        },
+        "101062": {
+          "name": "Ölquelle",
+          "kind": "resource",
+          "slot": "Oil"
+        },
+        "1000029": {
+          "name": "slot mining",
+          "kind": "resource",
+          "slot": "Random"
+        },
+        "100417": {
+          "name": "Clay Mine Slot",
+          "kind": "resource",
+          "slot": "Random"
+        },
+        "100849": {
+          "name": "oil pump slot",
+          "kind": "resource",
+          "slot": "Random"
+        },
+        "614": {
+          "name": "slot mining",
+          "kind": "resource",
+          "slot": "Random"
+        },
+        "120019": {
+          "name": "Fischzuchtgründe",
+          "kind": "fertility"
+        },
+        "1010569": {
+          "name": "Kartoffel-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "1010571": {
+          "name": "Getreide-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "1010572": {
+          "name": "Hopfen-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "120007": {
+          "name": "Quarzsandvorkommen",
+          "kind": "fertility"
+        },
+        "1010570": {
+          "name": "Paprika-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "1010573": {
+          "name": "Zuckerrohr-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "1010575": {
+          "name": "Kakao-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "1010574": {
+          "name": "Kautschuk-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "1010582": {
+          "name": "Ölquellen",
+          "kind": "fertility"
+        },
+        "120013": {
+          "name": "Trauben-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "1010581": {
+          "name": "Jagdgründe",
+          "kind": "fertility"
+        },
+        "1010576": {
+          "name": "Baumwoll-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "1010577": {
+          "name": "Tabak-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "120017": {
+          "name": "Salpetervorkommen",
+          "kind": "fertility"
+        },
+        "120018": {
+          "name": "Perlen-​Überfluss",
+          "kind": "fertility"
+        },
+        "120038": {
+          "name": "Mais-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "120039": {
+          "name": "Kaffee-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "120040": {
+          "name": "Bananen-​Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "112691": {
+          "name": "Gasvorkommen",
+          "kind": "resource",
+          "slot": "Gas"
+        },
+        "116038": {
+          "name": "Goldvorkommen",
+          "kind": "resource",
+          "slot": "GoldOre"
+        },
+        "113750": {
+          "name": "gas slot",
+          "kind": "resource",
+          "slot": "Random"
+        },
+        "116037": {
+          "name": "slot mining",
+          "kind": "resource",
+          "slot": "Random"
+        },
+        "112858": {
+          "name": "Rentiere im Überfluss",
+          "kind": "fertility"
+        },
+        "112859": {
+          "name": "Bären im Überfluss",
+          "kind": "fertility"
+        },
+        "112860": {
+          "name": "Robben im Überfluss",
+          "kind": "fertility"
+        },
+        "115264": {
+          "name": "Wale im Überfluss",
+          "kind": "fertility"
+        },
+        "114236": {
+          "name": "Baum-Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "129024": {
+          "name": "Flussgrundstück",
+          "kind": "resource",
+          "slot": "River"
+        },
+        "129025": {
+          "name": "Oasen-Flussgrundstück",
+          "kind": "resource",
+          "slot": "WorkAreaMountain"
+        },
+        "117741": {
+          "name": "Flussgrundstück",
+          "kind": "resource",
+          "slot": "River"
+        },
+        "117742": {
+          "name": "Flussgrundstück",
+          "kind": "resource",
+          "slot": "WorkAreaMountain"
+        },
+        "114343": {
+          "name": "Flachs-Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "114352": {
+          "name": "Hibiskus-Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "114345": {
+          "name": "Tef-Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "114347": {
+          "name": "Indigo-Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "114348": {
+          "name": "Gewürz-Fruchtbarkeit",
+          "kind": "fertility"
+        },
+        "118727": {
+          "name": "Hummer im Überfluss",
+          "kind": "fertility"
+        },
+        "114349": {
+          "name": "Bienen im Überfluss",
+          "kind": "fertility"
+        },
+        "1375": {
+          "name": "Heliumeinschluss",
+          "kind": "resource",
+          "slot": "SAGas"
+        },
+        "1372": {
+          "name": "Bauxitvorkommen",
+          "kind": "resource",
+          "slot": "Bauxite"
+        },
+        "1386": {
+          "name": "Iron deposit",
+          "kind": "resource",
+          "slot": "DLC12Ore1"
+        },
+        "1387": {
+          "name": "Erzvorkommen",
+          "kind": "resource",
+          "slot": "DLC12Ore2"
+        },
+        "6250": {
+          "name": "Fruchtbarkeit, Kräuter",
+          "kind": "fertility"
+        },
+        "6251": {
+          "name": "Fruchtbarkeit, Orchideen",
+          "kind": "fertility"
+        }
+      }
+    },
+    "anno1404": {
+      "models": {
+        "addondata/levels/islands/north/n_l01.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/north/n_l02.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/north/n_l03.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/north/n_l04.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/north/n_m01.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/north/n_shipspawnpoint.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/north/n_start01.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/north/n_start02.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/north/n_start03.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/north/n_ven01.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/north/n_ven02.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/north/n_ven03.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/north/n_volcano01.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/north/n_volcano02.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/north/n_volcano03.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/north/n_volcano04.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/north/n_volcano05.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/north/n_xm01.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/north/n_xm02.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/scenarios/scenario_02_n_l06.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_02_n_l12.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_02_n_start01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_02_n_ven03.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_02_s_m18.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_03_n_xm05.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_03_s_cor01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_03_s_xs01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_04_n_m09.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_04_n_m14.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_04_n_m16.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_04_n_start02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_04_n_volcano05.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_04_n_witch.isd": {
+          "state": "open",
+          "name": "Hexeninsel"
+        },
+        "addondata/levels/islands/scenarios/scenario_04_s_m04.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_n_m21.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_n_start02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_n_vs01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_n_vs02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_n_vs03.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_n_vs04.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_n_vs05.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_n_vs06.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_n_vs07.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_n_vs08.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_s_vs01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_s_vs02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_s_vs03.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_s_vs04.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_s_vs05.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_06_s_vs06.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_n_l08.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_n_m02_towersfort2.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_n_m17_towers.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_n_s10.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_n_s14.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_n_s15.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_n_volcano03_2.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_n_xm01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_n_xs02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_n_xs09.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_s_m09.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_s_m17.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_s_s01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_s_s09.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_s_s11.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_08_s_s14.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_10_s_m02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_10_s_s05.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_11_n_m02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_11_n_start01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_11_n_xl01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_12_n_l11.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_12_n_start01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_12_s_l05.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_12_s_start01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_13_n_l15.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_13_n_l18.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_13_n_start01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_13_n_ven03.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_13_s_l09.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_14_n_m04.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_14_n_s10.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_14_n_s14.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_14_n_start03.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_14_s_xm02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_15_n_l08.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_15_n_l23.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_15_n_m10.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_15_n_start02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_15_s_m10.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_15_s_s11.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_15_s_xs02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_16_n_l08.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_16_n_start02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_16_s_s14.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_17_n_start01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_17_s_start01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_18_n_l02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_18_n_l09.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_18_n_s01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_18_n_s12.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_18_n_s13.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_19_n_l12.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_19_n_m10_01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_19_n_m10_02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_i01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_i01_tower.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_i02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_l01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_l01_tower.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_opening01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_opening01_tower.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_shortend01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_shortend_pillar01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_shortend_pillar02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_skull02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_specialfog01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_specialship01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_specialstatue01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_t01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_t02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_20_s_xs01_start.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint01.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint03.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint04.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint05.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint06.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint07.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint08.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint09.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint10.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint11.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint12.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_checkpoint_end.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_n_l25.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_n_m01_helena.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_n_m07_guy.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_n_s01_beggars.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_n_s10.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_n_start03.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_s_cor03.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_s_start03.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_s_xm01_turm.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_s_xm02_turm.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_s_xs01_turm.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_s_xs02.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_s_xs03.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/scenarios/scenario_21_witches.isd": {
+          "state": "open",
+          "name": "Hexeninsel"
+        },
+        "addondata/levels/islands/scenarios/szenario_01_n_l18.isd": {
+          "state": "open"
+        },
+        "addondata/levels/islands/south/s_cor01.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/south/s_cor02.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/south/s_cor03.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/south/s_l01.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/south/s_l02.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/south/s_l03.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/south/s_l04.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/south/s_m01.isd": {
+          "state": "buildable"
+        },
+        "addondata/levels/islands/south/s_start01.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/south/s_start02.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/south/s_start03.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/south/s_xm01.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/south/s_xm02.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/south/s_xm03.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/south/s_xs01.isd": {
+          "state": "nonbuildable"
+        },
+        "addondata/levels/islands/south/s_xs02.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/campaign/mission_01_n_l06.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_01_n_m09.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_01_n_s07.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_01_n_xs_01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_01_n_xs_02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_02_bergkloster_neu.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_02_n_l06.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_02_n_m01a.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_02_n_m02_guy.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_02_n_m09.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_02_n_m10_marie.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_02_n_s07.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_02_n_xs_01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_02_n_xs_03.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_03_n_l06.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_03_n_m01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_03_n_m02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_03_n_m09.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_03_n_m10.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_03_n_s04.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_03_n_s07.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_03_n_xs_01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_03_n_xs_02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_03_n_xs_03.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_n_m07.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_n_s10.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_n_xm05.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_n_xs02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_n_xs08.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_s_cor01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_s_s05.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_s_s06.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_s_s11.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_s_start01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_s_sx01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_s_sx02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_04_s_sx03.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_n_m07.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_n_m08.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_n_m14.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_n_s09.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_s_m04.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_s_s03.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_s_s05.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_s_s07.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_s_s12.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_s_start01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_s_xs01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_05_s_xs02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_06_n_l08_marie.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_06_n_l28.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_06_n_m11.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_06_n_m22.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_06_n_s05.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_06_n_xm01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_06_n_xm05.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_06_s_l09.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_07_n_s01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_07_n_start02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_07_s_m08.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_07_s_m16.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_07_s_s01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_07_s_s10.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_07_s_start02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_07_scribble_358.isd": {
+          "state": "buildable",
+          "name": "Hexeninsel"
+        },
+        "data/levels/islands/campaign/mission_08_n_l06.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_m01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_m02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_m09.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_m10.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_m12.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_m15.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_m22.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_s03.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_s04.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_s07.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_xl01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_xs_01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_xs_02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_n_xs_04.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_s_l07.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_s_m04.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_s_m11.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_s_s08.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_s_s14.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_s_start01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_s_xs01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_s_xs01_wreck01.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_s_xs01_wreck03.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_s_xs02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/campaign/mission_08_s_xs02_wreck02.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/north/n_l01.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l02.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l03.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l04.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l05.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l06.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l07.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l08.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l09.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l10.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l11.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l12.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l13.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l14.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l15.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l16.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l17.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l18.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l19.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l20.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l21.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l22.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l23.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l24.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l25.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l26.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l27.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l28.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l29.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_l30.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m01.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m02.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m03.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m04.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m05.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m06.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m07.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m08.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m09.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m10.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m11.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m12.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m13.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m14.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m15.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m16.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m17.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m18.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m19.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m20.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m21.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_m22.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s01.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s02.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s03.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s04.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s05.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s06.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s07.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s08.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s09.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s10.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s11.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s12.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s13.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s14.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_s15.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/north/n_shipspawnpoint.isd": {
+          "state": "open"
+        },
+        "data/levels/islands/north/n_start01.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_start02.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_start03.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xl01.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xm01.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xm03.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xm05.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xm07.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xm08.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xs01.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xs02.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xs03.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xs04.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xs08.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xs09.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/north/n_xs10.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_cor01.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_cor02.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_cor03.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_l01.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_l02.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_l03.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_l04.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_l05.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_l06.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_l07.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_l08.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_l09.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_l10.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_l11.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m01.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m02.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m03.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m04.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m05.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m06.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m07.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m08.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m09.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m10.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m11.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m12.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m13.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m14.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m15.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m16.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m17.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_m18.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s01.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s02.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s03.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s04.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s05.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s06.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s07.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s08.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s09.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s10.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s11.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s12.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s13.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_s14.isd": {
+          "state": "buildable"
+        },
+        "data/levels/islands/south/s_start01.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_start02.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_start03.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_xl01.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_xl02.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_xm01.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_xm02.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_xs01.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_xs02.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_xs03.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_xs04.isd": {
+          "state": "nonbuildable"
+        },
+        "data/levels/islands/south/s_xs05.isd": {
+          "state": "nonbuildable"
+        }
+      },
+      "resources": {}
+    }
+  }
+}

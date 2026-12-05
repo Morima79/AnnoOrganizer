@@ -2,6 +2,38 @@
 
 [English](gallery-templates.md) · [Deutsch](gallery-templates.de.md) · [README](../README.de.md)
 
+## Inselzählung und verfügbare Ressourcen
+
+Alle drei Kartengalerien unterscheiden grundsätzlich bebaubare Inseln/Baugebiete,
+nicht bebaubare Gebiete und offene Fälle. Diese Kartenanzahlen ersetzen nicht die
+Statistik aktuell besiedelter Inseln. Die aufklappbare Übersicht je Region nennt
+gespeicherte Fruchtbarkeiten und Ressourcenarten, unabhängig von Belegung oder
+Produktionsfreischaltungen. Anno 1404 nennt zusätzlich gespeicherte Flussplatzobjekte
+und den wählbaren Fruchtbarkeitsplatz, ohne das eingesetzte Saatgut-Item zu verfolgen.
+Assetnamen behalten ihre Quellsprache; die Oberfläche schaltet offline zwischen DE/EN.
+
+`shared/anno_island_inventory.py` verbindet gespeicherte Zuweisungen mit den getrennten
+Modellbelegen in `templates/island_rules.json` (Belegstand 05.12.2026). Der Katalog
+enthält keine persönlichen Saves, Archivpfade oder Laufzeitbesitzer. Unbekannte Modelle
+und unvollständige Zuweisungen bleiben sichtbar offen. Er ersetzt weder die gesamte
+Engine-Platzierungsprüfung noch sichert er beliebige Mods ab.
+
+Anno 117 zählt in Aegyptus tatsächliche Baugebiete, ohne Geländecontainer, Hintergrund
+und die belegten verstreuten Restflächen. Das reine Lieferprojekt ist keine normale
+Siedlung. Bergzugänge besitzen keine feste Erzart; gespeicherte Gebietsvorkommen
+beschreiben die Ressourcenverfügbarkeit. Anno 1800 erhält Taborimes getrennte Spieler-
+und NPC-Flächen sowie die Sondererschliessung der Arktisplateaus; bekannte Storyfreigaben
+bleiben bezeichnet. Anno 1404 trennt exklusive NPC-Inseln von neutralen Orten auf
+Spielerinseln und berücksichtigt die Vulkan-Gründungsbelege. Die Hexeninsel in
+Szenario 21 bleibt offen; Mission 07 und Szenario 04 behalten ihre abweichenden Belege.
+
+Die modernen Leser verwenden den belegten Normal-/0-Default nur bei vorhandener
+Type-Hülle. Fehlende optionale Konfigurationen werden nicht pauschal ergänzt.
+Alte Vorschaumetadaten werden um die neuen Angaben erneuert; die Kartengeometrie
+bleibt erhalten. Ressourcen-GUIDs stammen aus den gespeicherten Ergebnissen, nicht
+aus Generatorpools. Unvollständige Mehrgebietszuordnungen bleiben offen, statt
+Ressourcen ungeprüft auf alle Gebiete zu kopieren.
+
 Desktop-Pakete enthalten nur die drei aktiven Anno-1404-Editionslogos. Das frühere einzelne `anno1404/docs/images/game-logo.png` bleibt als Originalasset im Quellrepository erhalten.
 
 Anno-1800-Varianten werden zuerst nach aktuellem Quellstamm und vollständigem relativem Save-Ordner getrennt; erst innerhalb dieses Ordners werden Partieverläufe und Kartenoptionen gruppiert. Gleiche Seeds oder Partie-IDs in unterschiedlichen Ordnern bleiben getrennt. Das Verschieben eines Saves kann Varianten erzeugen oder entfernen und ihre laufenden Galerienummern verändern. Kennzahlen und Save-Verläufe verwenden dieselbe Ordnergrenze.
@@ -54,7 +86,7 @@ Anno 1800 reduziert die Deckkraft halbtransparenter, rein schwarzer Inselschatte
 
 Anno 117 verwendet für alle Inseln die Laufzeit-DDS ohne Rückgriff auf PNG-Vorschauen. Latium, Albion und Aegyptus erhalten regional abgestimmte Helligkeitsbereiche der Mitteltöne und eine leicht verringerte Sättigung. Dunkle römische Inseln werden weniger aufgehellt; Albions Grüntöne und der ägyptische Sand behalten ihren regionalen Charakter. Die Farbanpassung erhält Alphakanal, Küstenlinien und neutrale Felsfarben. Aegyptus wird bis zu den Aussenkanten seiner vier Geländeteile beschnitten (1920 × 1920 Felder). Der leere Wasserbereich oben und rechts entfällt, das Gelände erscheint bei gleicher Bildbreite um ein Drittel grösser. Die gespeicherte Kartengrösse bleibt erhalten; die Bildfusszeile kennzeichnet den Ausschnitt. Alle dekodierten und farblich angeglichenen Inselgrafiken werden über mehrere Exporte aus `%LOCALAPPDATA%/AnnoOrganizer/cache/anno117/terrain-cache/` im Windows-Benutzerprofil wiederverwendet. Der Cache-Schlüssel berücksichtigt Renderer-Version, Archiveintrag, Archivgrösse und Änderungszeit; beschädigte Einträge werden neu erzeugt. Überlappungen des Aegyptus-Geländes werden nur über vorhandenem Gelände weich überblendet. Küstenlinien bleiben erhalten und schwarze Platzhalterflächen der Quadranten abgedeckt. Unterschiede der Originaltexturen können weiterhin sichtbar bleiben.
 
-Die Aegyptus-Markierungen verwenden die gespeicherten X/Z-Objektkoordinaten statt fest codierter Kartenpositionen. Die geprüften Hafenasset-/Profilpaare sind `153121/153067` (Heron), `155936/153068` (Valeria) und `153122/153069` (Kandis). Projektfigur `182192` liefert `SectorProject/SectorProjectBuildings/[]/ObjectID`; die passenden eigenen Objekte bestimmen die Pyramidenbaustelle. Die installierte Standardvorlage und zwei vorhandene lokale Karteneinträge verwenden dieselben drei Spezialinsel-Platzierungen. Demo und zwei lokale Saves stimmen auch bei den Hafen-/Projektpositionen überein. Die Prüfung belegt diese beobachteten Spielstände, nicht jede mögliche künftige Vorlage. Geometriecache-Format 5 liest ältere Einträge für Besitz- und Spezialortmarkierungen erneut ein.
+Die Aegyptus-Markierungen verwenden die gespeicherten X/Z-Objektkoordinaten statt fest codierter Kartenpositionen. Die geprüften Hafenasset-/Profilpaare sind `153121/153067` (Heron), `155936/153068` (Valeria) und `153122/153069` (Kandis). Projektfigur `182192` liefert `SectorProject/SectorProjectBuildings/[]/ObjectID`; die passenden eigenen Objekte bestimmen die Pyramidenbaustelle. Die installierte Standardvorlage und zwei vorhandene lokale Karteneinträge verwenden dieselben drei Spezialinsel-Platzierungen. Demo und zwei lokale Saves stimmen auch bei den Hafen-/Projektpositionen überein. Die Prüfung belegt diese beobachteten Spielstände, nicht jede mögliche künftige Vorlage. Geometriecache-Format 6 liest ältere Einträge für Besitz-, Spezialort- und Ressourcenangaben erneut ein.
 
 Anno 117 bietet zusätzlich **Eigene Inseln markieren** oberhalb des Katalogs und in der Grossansicht. Fahnen in der gespeicherten Spielerfarbe markieren je ein eigenes Gebäude nahe dem Siedlungszentrum auf jeder aktuell eigenen Insel beziehungsweise in jedem eigenen Aegyptus-Sektor. `AreaInfo/OwnerProfile` liefert den Gebietsbesitzer; der Objektbesitzer schliesst fremde Objekte aus. Das geprüfte Einzelspieler-Headerformat identifiziert Figur 41. Die aktuelle Farb-GUID wird über `ParticipantColor/ParticipantUIColor/None` aus den installierten Spieldaten aufgelöst. Uneindeutige Mehrspieleridentitäten oder fehlende Farben erhalten keine Besitzfahnen. Vorbereitete PNG-Varianten erhalten die bisherigen Spezialortmarkierungen. Der Schalter aktualisiert Vorschauen, Grossansicht und PNG-Download und bewahrt Zoom, Filter und Browsernavigation. Die Anzeige ist zunächst eingeschaltet und wird bei verfügbarem Browserspeicher gespeichert; gesperrter Speicher verhindert die Umschaltung nicht. PNG-Legendentexte bleiben Deutsch.
 
@@ -96,7 +128,7 @@ Neue oder geänderte Übersetzungen in beiden zentralen JSON-Dateien pflegen, da
 
 Anno 1800 verwendet dieselben unabhängigen Besitzschalter und grösseren, umrandeten Fahnen. Der Header identifiziert die menschliche Teilnehmer-ID; gespeicherte `MetaProfile`-Objekte ordnen Teilnehmer-IDs den Profil-GUIDs und aktuellen Firmenfarben zu. `AreaInfo/Owner/id` und Gebäudepositionen des Besitzers bestimmen die Fahnenanker. Spielpalette und Profilvorgaben lösen die Farben auf; gespeicherte Änderungen haben Vorrang, auch Farbindex null. Nur aufbauende KI-Profile erhalten weitere Besitzfahnen; Händler und Piraten behalten ihre Nummern. Besitzdaten gehören zum Bildcache-Schlüssel, ältere Geometrieeinträge werden erneut gelesen. Die mitgelieferten Saves enthalten bereits besiedelte KI-Inseln.
 
-Anno 1800 löst gespeicherte Farb-IDs über den installierten Datensatz `ParticipantColors` auf: Die IDs sind nicht fortlaufend (beispielsweise bedeutet ID 17 `Color14`). Laufzeit-Teilnehmerprofile identifizieren Händler; gespeicherte Kontore liefern ihre Positionen unabhängig vom Inselbesitz. Dies umfasst Ketema auf der bebaubaren Insel Taborime, Nate am Kap Trelawney und Qumaq in der Arktis. Arktis-Nate erhält den Standort seines gespeicherten Werkstattgebäudes, erkannt über vererbte `ItemCrafterBuilding`-Assets. Häfen haben Vorrang vor Werkstätten; bestehende nummerierte Inselmarkierungen werden nicht verdoppelt. Figurennamen stammen aus dem deutschen GUID-Textexport und vererbten Profilnamen. Geometriecache-Format 3 und Renderer-Version 13 erneuern ältere Ergebnisse automatisch. Die Enbesa-Questprofile von Kidusi, Angereb und Waha Desher deaktivieren `Trader/GoodsTrader` ausdrücklich und erhalten violette nummerierte Markierungen mit dem Legendentyp `Quest` anstelle von Händlermarkierungen. Profile mit `ItemCrafter`-Angeboten bleiben berücksichtigt, damit Arktis-Nate erhalten bleibt.
+Anno 1800 löst gespeicherte Farb-IDs über den installierten Datensatz `ParticipantColors` auf: Die IDs sind nicht fortlaufend (beispielsweise bedeutet ID 17 `Color14`). Laufzeit-Teilnehmerprofile identifizieren Händler; gespeicherte Kontore liefern ihre Positionen unabhängig vom Inselbesitz. Dies umfasst Ketema auf der bebaubaren Insel Taborime, Nate am Kap Trelawney und Qumaq in der Arktis. Arktis-Nate erhält den Standort seines gespeicherten Werkstattgebäudes, erkannt über vererbte `ItemCrafterBuilding`-Assets. Häfen haben Vorrang vor Werkstätten; bestehende nummerierte Inselmarkierungen werden nicht verdoppelt. Figurennamen stammen aus dem deutschen GUID-Textexport und vererbten Profilnamen. Geometriecache-Format 5 und Renderer-Version 14 erneuern ältere Ergebnisse automatisch. Die Enbesa-Questprofile von Kidusi, Angereb und Waha Desher deaktivieren `Trader/GoodsTrader` ausdrücklich und erhalten violette nummerierte Markierungen mit dem Legendentyp `Quest` anstelle von Händlermarkierungen. Profile mit `ItemCrafter`-Angeboten bleiben berücksichtigt, damit Arktis-Nate erhalten bleibt.
 
 Anno 1404 liest gesteuerten Spieler, aktive Spielertypen, ARGB-Farben und tatsächliche Figurennamen direkt aus dem Save; eine Spielinstallation ist dafür nicht nötig. Gestartete Kontormodule unter `Island_*/Warehouse*` bestimmen die besiedelten Besitzer-/Inselpaare. Ein eigenes Gebäude nahe dem Siedlungszentrum verankert jeweils die Fahne. Gespeicherte Positionen verwenden X/Y-Festkommawerte geteilt durch 4096 und liegen direkt auf dem Höhenraster. Konfigurierte menschliche und KI-Spieler erhalten schaltbare Fahnen; Neutrale und nicht konfigurierte Questteilnehmer erhalten keine Besitzfahnen. Aktive Drittparteien mit Nation-ID 1, 2 und 18 sind Händler, Nation 4 bezeichnet Korsaren. Sie erhalten dauerhafte goldene/rote Nummern und eine Legende rechts. Demo-03 ist ein History-Edition-Endlosspiel (Seed 75658) mit Hassan ben Sahid und besiedelten Inseln von Leif Jorgensen, Hildegard von Lewenstein und Willem van der Mark. Damit lassen sich Piraten- und Besitzmarkierungen direkt in der Demo prüfen. Die Kartenblätter im Querformat erhalten die quadratische Geländeansicht; alle vier Besitzansichten sind gleich gross. Besitz- und Spezialortpositionen gehören zum PNG-Schlüssel; die Partie-/Variantengruppierung richtet sich weiterhin nach Kartengeometrie und Einstellungen.
 

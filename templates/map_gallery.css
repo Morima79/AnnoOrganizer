@@ -1,4 +1,14 @@
 :root { color-scheme: var(--gallery-scheme); background: var(--gallery-background); }
+.gallery-map .island-inventory { min-width: 0; margin: 12px 0; font-size: 14px; }
+.gallery-map .island-counts { font-weight: 600; margin: 8px 0; }
+.gallery-map .island-list { list-style: none; padding: 0; margin: 8px 0; text-align: left; }
+.gallery-map .island-list li { padding: 10px 0; border-bottom: 1px solid var(--gallery-border); overflow-wrap: anywhere; }
+.gallery-map .island-entry-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.gallery-map .island-entry-heading strong { min-width: 0; }
+.gallery-map .island-status { flex-shrink: 0; }
+.gallery-map .island-list small { display: block; font-weight: 400; }
+.gallery-map .island-list p { margin: 5px 0 0; }
+.gallery-map .island-open .island-status { font-weight: 700; color: var(--gallery-link); }
 body.gallery-map { margin: 0; padding: 0; max-width: none; min-height: 100vh; background: var(--gallery-background); color: var(--gallery-ink); font: 16px/1.55 system-ui, sans-serif; }
 .gallery-map .gallery-shell { box-sizing: border-box; max-width: 1320px; margin: 0 auto; padding: 32px 24px 60px; }
 .gallery-map .gallery-header { padding: 0 0 22px; margin: 0 0 24px; border-bottom: 1px solid var(--gallery-border); background: transparent; color: var(--gallery-ink); }

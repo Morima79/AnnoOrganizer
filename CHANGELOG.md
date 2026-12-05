@@ -7,11 +7,15 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Separate buildable, non-buildable and unresolved islands/construction areas in all three map galleries; show saved fertilities and resource types per area, preserving Aegyptus, Taborime, plateau and scenario exceptions. Keep the Scenario 21 witch island unresolved.
+
 - Embed gallery logos at twice their display resolution with lossless PNG compression, reducing initial page downloads while retaining transparent edges and untouched high-resolution source assets.
 
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- In allen drei Kartengalerien bebaubare, nicht bebaubare und offene Inseln/Baugebiete trennen und gespeicherte Fruchtbarkeiten sowie Ressourcenarten je Gebiet anzeigen; Aegyptus-, Taborime-, Plateau- und Szenario-Sonderfälle erhalten. Die Hexeninsel in Szenario 21 bleibt offen.
 
 - Galerielogos mit doppelter Anzeigeauflösung und verlustfreier PNG-Kompression einbetten; kleinere erste Seitenabrufe bei erhaltenen transparenten Kanten und unveränderten hochauflösenden Quelldateien.
 

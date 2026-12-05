@@ -496,6 +496,8 @@ def maps_for(path, crafting_buildings=(), *, geometry_only=False):
                     if k[-1] in ('ProfileGUID','Asset','ThirdPartyGUID'): item[k[-1]]=val(v)
             if details['islands']:
                 if not geometry_only:
+                    from shared.anno_island_inventory import modern_inventory
+                    details['island_inventory'] = modern_inventory('anno1800', bytes(b))
                     areas, services = session_sites(bytes(b), crafting_buildings)
                     details['ownership'] = dict(ownership, areas=areas)
                     details['service_objects'] = services
@@ -526,7 +528,9 @@ def collect_maps(groups, previous):
             source = dict(source=row['source'], path=row['path'], signature=row['signature'])
             identity = row['source'], row['path'], tuple(row['signature'])
             try:
-                available = cached[identity] if identity in cached else list(maps_for(save_path(row), crafting_buildings))
+                available = cached.get(identity)
+                if available is None or any('island_inventory' not in region for region in available):
+                    available = list(maps_for(save_path(row), crafting_buildings))
                 cached[identity] = available
                 regions = [dict(region, save_source=source) for region in available if valid_region(region)]
                 # A readable save without a region must never borrow it from an older save.
@@ -601,7 +605,7 @@ def time_values(saves, seed_times, zone):
     }
 
 
-MAP_RENDER_VERSION = '13'
+MAP_RENDER_VERSION = '14'
 
 
 def service_markers(region, metadata):
@@ -858,7 +862,9 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         dimensions = f'{view_size[0]:g} × {view_size[1]:g}'
         if (view_left, view_bottom, view_right, view_top) != (0, 0, *s['size']):
             dimensions = f'Ausschnitt: {dimensions}'
-        subtitle=f"{len(ils)} Inseln  ·  {dimensions}"
+        counts = s.get('island_inventory', {}).get('counts')
+        subtitle = ((f'{counts["buildable"]} bebaubar · {counts["nonbuildable"]} nicht bebaubar · {counts["open"]} offen'
+                     if counts else f'{len(ils)} Kartenelemente') + f' · {dimensions}')
         if missing: subtitle+=f"  ·  {len(missing)} ohne Grafik"
         draw.text((30,h+77),subtitle,
                   font=font('segoeui',15),fill='#aac5d3')
@@ -950,6 +956,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                             + (save_folder(rs[0]), tuple(sorted(card.get('variant_geometry', {}).items()))))
         rendered_regions = {}
         def regional_view(regions):
+            from shared.anno_map_catalog import render_island_inventory
             pictures_html, links, sources = [], [], []
             for s in sorted(regions, key=lambda s: STANDARD_REGIONS.index(s['guid']) if s['guid'] in STANDARD_REGIONS else 10):
                 origin = s.get('save_source', card)
@@ -963,7 +970,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                 url = 'map-images/' + quote(fn)
                 tip = f'{num} Inseln' + (f' · {len(miss)} ohne Grafik' if miss else '')
                 attrs = ''.join(f' data-{key}="map-images/{quote(name)}"' for key, name in variants.items())
-                pictures_html.append(f'<figure><a href="{url}"{attrs}><img src="{url}" loading="lazy" alt="{esc(region)}"></a><figcaption>{esc(region)} · {tip}</figcaption></figure>')
+                pictures_html.append(f'<figure><a href="{url}"{attrs}><img src="{url}" loading="lazy" alt="{esc(region)}"></a><figcaption>{esc(region)} · {tip}</figcaption>{render_island_inventory(s.get("island_inventory"))}</figure>')
                 links.append(dict(path=f'map-images/{fn}', label=region))
                 sources.append(f"{origin.get('source', '')}: {origin.get('path', '')}")
             source = '\n'.join(dict.fromkeys(sources)) or card.get('error') or 'Noch keine Karte exportiert'

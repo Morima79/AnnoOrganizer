@@ -39,7 +39,7 @@ HERE = Path(__file__).resolve().parent
 HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
-CACHE_VERSION = 11
+CACHE_VERSION = 12
 MAP_RENDER_VERSION = 12
 WATER_COLOR = (54, 109, 124)
 # Verified against the installed base/Venice assets and German guids.txt.
@@ -74,7 +74,7 @@ HEADERS = [
     'Seed', 'Variante', 'Spielmodus', 'Editionen im Archiv', 'Kartenbild', 'Saves', 'Profile', 'KI-Gegner',
     'Ältester Save am', 'Ältester Save', 'Neuester Save am', 'Neuester Save', 'Spielzeit im neuesten Save',
     'Längste Spielzeit', 'Längste Spielzeit am', 'Save mit längster Spielzeit', 'Mehr Spielzeit im älteren Save',
-    'Weltgrösse (Felder)', 'Inseln', *DISPLAY_SETTINGS.values(),
+    'Weltgrösse (Felder)', 'Bebaubare Inseln', *DISPLAY_SETTINGS.values(),
 ]
 WIDTHS = [80, 120, 145, 215, 115, 70, 155, 265, 155, 190, 155, 190, 140, 120, 155, 190, 145, 135, 80]
 
@@ -549,6 +549,12 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
     computer_names = computer_profile_names(players, raw)
     computers = sorted(computer_names.values())
     width, height, islands, elevations = read_land(raw)
+    from shared.anno_island_inventory import legacy_inventory
+    try:
+        island_inventory = legacy_inventory(raw, binary_fields)
+    except (ValueError, KeyError, IndexError, struct.error):
+        # Preserve a readable map when its optional inventory cannot be decoded.
+        island_inventory = None
     configured_players = {int(p.findtext('PlayerId')) for p in players if (p.findtext('PlayerId') or '').isdigit()}
     map_key = digest([width, height, islands])
     # Identical settings and island placements can span several editions and several campaigns.
@@ -571,7 +577,8 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
         'edition': ('History Edition' if major is not None and major >= 3 else
                     'Venedig' if major == 2 else 'Anno 1404' if major == 1 else (version or 'Unbekannt')),
         'settings': settings, 'display_settings': display_settings(game, settings),
-        'world': f'{width} × {height}', 'islands': len(islands) if isinstance(islands[0], tuple) else None,
+        'world': f'{width} × {height}', 'islands': island_inventory['counts']['buildable'] if island_inventory else None,
+        'island_inventory': island_inventory,
         'duration': duration, 'profiles': list(dict.fromkeys(profiles)) or ['Unbekannt'], 'computers': computers,
         'game': game.findtext('.//gameId', '') or '0', 'chapter': difference,
     }
@@ -689,6 +696,7 @@ def report(saves, file_count, sources, statistics=None):
                                if statistics and campaign in statistics]
         totals_row = variant_totals(campaign_statistics, len(members))
         rows.append({'values': values, 'mode': last['mode'], 'source': last['path'],
+                     'island_inventory': last.get('island_inventory'),
                      'scenario_name': last.get('scenario_name', ''), 'scenario_key': last.get('scenario_key', ''),
                      'image': last['map'], 'map_variants': last.get('map_variants', {}), 'editions': editions, 'profiles': profiles,
                      'timestamp': last['timestamp'], 'oldest': first['timestamp'], 'longest': longest['duration'],

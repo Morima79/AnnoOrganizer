@@ -12,6 +12,40 @@ from shared.anno_profile_playtime import render_ranking
 from shared.anno_save_summary import label, message, render_statistics, totals_html
 
 
+def render_island_inventory(inventory):
+    """Keep map-wide buildability separate from currently settled statistics."""
+    if not inventory:
+        return '<p class="island-counts">' + label('islands.unavailable') + '</p>'
+    counts = inventory['counts']
+    summary = ' · '.join(text('islands.count.' + state, count=counts[state])
+                         for state in ('buildable', 'nonbuildable', 'open'))
+    rows = []
+    for number, island in enumerate(inventory['islands'], 1):
+        name = ('<span data-i18n-ignore>' + escape(island['name']) + '</span>' if island.get('name')
+                else text('islands.number', number=number))
+        if island.get('area') is not None:
+            name += ' · ' + text('islands.area', area=island['area'])
+        name += '<small data-i18n-ignore>' + escape(', '.join(map(str,island.get('position',[])))) + '</small>'
+        state = label('islands.state.' + island['state'])
+        if island.get('condition'):
+            state += '<small>' + label('islands.' + island['condition']) + '</small>'
+        resources = []
+        for resource in island['resources']:
+            resources.append(label(resource['key']) if resource.get('key') else
+                             '<span data-i18n-ignore>' + escape(resource['name']) + '</span>')
+        if island.get('rivers'):
+            resources.append(text('islands.rivers',count=island['rivers']))
+        if island.get('resources_open'):
+            resources.append(label('islands.resourcesOpen'))
+        rows.append('<li class="island-' + island['state'] + '"><div class="island-entry-heading"><strong>'
+                    + name + '</strong><span class="island-status">' + state + '</span></div><p>'
+                    + (', '.join(resources) or label('islands.none')) + '</p></li>')
+    return ('<section class="island-inventory"><p class="island-counts">' + summary
+            + '</p><details><summary>' + label('islands.details') + '</summary><p>'
+            + label('islands.scope') + '</p><ul class="island-list">' + ''.join(rows)
+            + '</ul></details></section>')
+
+
 def describe_options(options):
     """Keep labels and known menu values separately localisable by the binder."""
     return ' · '.join('<span>' + escape(name) + '</span>: <span>' + escape(value) + '</span>'
@@ -90,7 +124,7 @@ def render_grid_page(payload, duration_label):
                           + '</dt><dd data-i18n-ignore>' + esc(v[7]) + '</dd></div>'),
                          ('MapDimensions', '<div><dt>' + label('setting.mapDimensions')
                           + '</dt><dd>' + esc(v[17]) + '</dd></div>')]
-        if v[18] is not None:
+        if v[18] is not None and not row.get('island_inventory'):
             settings_rows.append(('IslandCount', '<div><dt>' + label('setting.islandCount')
                                   + '</dt><dd>' + esc(v[18]) + '</dd></div>'))
         details = game_labels.grouped_rows('anno1404', settings_rows)
@@ -101,6 +135,7 @@ def render_grid_page(payload, duration_label):
           <a href="{row['image']}"{variants}><img loading="lazy" src="{row['image']}" alt="Inselkarte – {esc(anchor)}"></a>
           <div class="body"><h2>{heading}</h2><p>{mode_label} · {esc(v[3])}</p>
           {totals_html(row.get('statistics', []), v[5])}
+          {render_island_inventory(row.get('island_inventory'))}
           {'' if row.get('statistics') else '<p class="profiles">'+esc(v[6])+'</p>'}{render_statistics(row.get('statistics', []))}
           <details class="map-settings"><summary>{label('stats.settings')}</summary>
           {details}</details>

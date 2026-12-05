@@ -48,7 +48,7 @@ def inflate(raw):
         out.extend(piece)
     raise ValueError('Fehlender zlib-Endmarker')
 
-def legacy_fields(data):
+def legacy_fields(data, containers=False):
     end, = st.unpack_from('<I',data,len(data)-4)
     if not 0 < end < len(data)-4:
         raise ValueError('Ungültiges FileDB-V1-Verzeichnis')
@@ -86,14 +86,16 @@ def legacy_fields(data):
             p+=size
         else:
             stack.append(names.get(code,str(code)))
+            if containers:
+                yield tuple(stack), view[0:0]
 
 
-def fields(data, keep=None, prefix=None):
-    """Read leaves, optionally restricting traversal to the first matching subtree."""
+def fields(data, keep=None, prefix=None, *, containers=False):
+    """Read leaves, optionally including empty container markers in one subtree."""
     _,tags,attrs,_,magic = st.unpack_from('<5I',data,len(data)-20)
     if magic not in (0xfffffffd,0xfffffffe):
         found = False
-        for path, raw in legacy_fields(data):
+        for path, raw in legacy_fields(data, containers=containers):
             if prefix is None or path[:len(prefix)] == prefix:
                 found = True
                 yield path, raw
@@ -144,6 +146,8 @@ def fields(data, keep=None, prefix=None):
                 if matched == len(stack) and matched < len(wanted) and code in wanted[matched]:
                     matched += 1
                 stack.append(code)
+                if containers and matched == len(wanted):
+                    yield tuple(names.get(tag, str(tag)) for tag in stack), view[0:0]
         return
     while p+8 <= tags:
         size,code = st.unpack_from('<IH',data,p)
@@ -159,6 +163,8 @@ def fields(data, keep=None, prefix=None):
             p += (size+7)&~7
         else:
             stack.append(names.get(code,str(code)))
+            if containers:
+                yield tuple(stack), view[0:0]
 
 def val(v):
     v = bytes(v)

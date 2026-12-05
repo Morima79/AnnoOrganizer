@@ -123,7 +123,7 @@ def scan(accounts, cache, refresh):
 EGYPT_HARBORS = {153121: (153067, 'trader'), 155936: (153068, 'trader'),
                  153122: (153069, 'pirate')}
 EGYPT_PROJECT_PROFILE = 182192
-MAP_GEOMETRY_VERSION = 5
+MAP_GEOMETRY_VERSION = 6
 
 
 def participant_color_guids(data):
@@ -272,6 +272,8 @@ def maps_for(file):
         if key[-2:]!=('SessionData','BinaryData'):
             continue
         region = {'guid':guid,'islands':[],'shift':(0,0),'generation':generation}
+        from shared.anno_island_inventory import modern_inventory
+        region['island_inventory'] = modern_inventory('anno117', bytes(raw))
         island = None
         for tag, value in fields(bytes(raw)):
             if tag[:2]!=('GameSessionManager','MapTemplate'):
@@ -304,7 +306,7 @@ def maps_for(file):
             yield region
 
 
-MAP_RENDER_VERSION = '16'
+MAP_RENDER_VERSION = '17'
 TERRAIN_TONES = {
     'roman': (155, 165, 0.8),
     'celtic': (145, 155, 0.8),
@@ -582,7 +584,9 @@ class Maps:
                                 getattr(self, 'participant_names', {}).get(str(item.get('profile')), 'Name unbekannt'))
                 markers.append((identity, x*scale, height-y*scale))
         image.alpha_composite(layer,(24,56))
-        detail = f'{len(region["islands"])} Kartenelemente'
+        counts = region.get('island_inventory', {}).get('counts')
+        detail = (f'{counts["buildable"]} bebaubar · {counts["nonbuildable"]} nicht bebaubar · {counts["open"]} offen'
+                  if counts else f'{len(region["islands"])} Kartenelemente')
         if missing:
             detail += f' · {missing} ohne Grafik'
         fonts = Path(os.environ.get('WINDIR',r'C:\Windows'))/'Fonts'
@@ -721,18 +725,19 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
 
 
 def write_html(rows, total, stage, updated_at, total_playtime, profiles):
+    from shared.anno_map_catalog import render_island_inventory
     cards = []
     for row in sorted(rows, key=lambda row: row['sort']['latest'], reverse=True):
         seed, index, mode = row['identity']
         save_details = f'<p>Kartenstand: {escape(row["source"])}</p>'
         maps = []
-        for link in row['links']:
+        for region, link in zip(row['generated'], row['links']):
             path, name = escape(link['path'], quote=True), escape(link['label'])
             variants = ''.join(' data-'+attr+'="'+escape(link[key], quote=True)+'"'
                                for key, attr in [('owned_path', 'owned-src'), ('others_path', 'others-src'), ('all_path', 'players-src')]
                                if link.get(key))
             maps.append(f'<figure><a href="{path}"{variants}><img src="{path}" loading="lazy" alt="{name}"></a>'
-                        f'<figcaption>{name}</figcaption></figure>')
+                        f'<figcaption>{name}</figcaption>{render_island_inventory(region.get("island_inventory"))}</figure>')
         settings = []
         displayed = set()
         descriptions = []

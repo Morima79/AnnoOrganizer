@@ -2,6 +2,37 @@
 
 [English](gallery-templates.md) · [Deutsch](gallery-templates.de.md) · [README](../README.md)
 
+## Island counts and available resources
+
+All three map galleries separate fundamentally buildable islands/construction areas,
+non-buildable areas and unresolved cases. These map-wide counts do not replace the
+statistics for currently settled islands. The expandable per-region inventory lists
+saved fertilities and resource types, independent of occupancy or production unlocks.
+Anno 1404 also reports saved river-site objects and preserves the selectable fertility
+slot without tracking the currently equipped seed item. Source asset names retain
+their original language; interface labels switch between German and English offline.
+
+`shared/anno_island_inventory.py` reads saved assignments and combines them with the
+derived, game-specific model facts in `templates/island_rules.json` (evidence date
+2026-12-05). The catalogue contains no personal saves, source archive paths or runtime
+ownership. Unknown models and incomplete assignments remain visibly unresolved.
+It is not a complete engine placement simulator or a promise for arbitrary mods.
+
+Anno 117 counts actual Aegyptus construction areas, excluding terrain containers,
+background and the verified fragmented remnants. The delivery-only project is not
+a normal settlement. Mountain entrances do not each have a fixed ore type; saved
+area deposits describe resource availability. Anno 1800 retains Taborime's separate
+player/NPC areas and Arctic plateau access; known story releases remain annotated.
+Anno 1404 distinguishes exclusive NPC islands from native sites on normal islands,
+and preserves volcanic settlement evidence. The witch island in Scenario 21 stays
+unresolved; Mission 07 and Scenario 04 retain their different evidence.
+
+Both modern readers accept the verified Normal/0 default only for a present Type
+wrapper. Missing optional configurations do not silently become Normal. New inventory
+data invalidates older preview metadata; map images keep their original geometry.
+Resource assignment GUIDs come from the saved result, not generator pools. Incomplete
+multi-area joins are marked unresolved rather than copying resources to every area.
+
 The five galleries use two centrally maintained page templates:
 
 Desktop packages include only the three active Anno 1404 edition logos. The former single `anno1404/docs/images/game-logo.png` remains in the source repository as an original asset.
@@ -88,7 +119,7 @@ Anno 1800 reduces the opacity of translucent pure-black island shadows by 75% be
 
 Anno 117 uses runtime DDS graphics for every island, without falling back to PNG previews. Latium, Albion and Aegyptus use region-specific midtone brightness ranges and gently reduced saturation. Dark Roman islands receive less brightening, while Albion greens and Egyptian sand retain their regional character. The colour adjustment preserves alpha, coastlines and neutral rock colours. Aegyptus is framed at the outer edges of its four terrain quadrants (1920 × 1920 tiles), removing the empty water above and to the right and enlarging the terrain by one third within the same image width. Saved map dimensions are preserved; the image footer identifies the cropped view. All decoded and colour-adjusted island graphics are reused across exports from `%LOCALAPPDATA%/AnnoOrganizer/cache/anno117/terrain-cache/` in the Windows user profile. The cache key includes the renderer version, archive entry, archive size and modification time; damaged entries are regenerated. Aegyptus terrain overlaps are feathered only over existing terrain, preserving coastlines and covering the quadrants' black placeholder areas. Differences in the source textures can still remain visible.
 
-Aegyptus marker positions use the saved objects' X/Z coordinates, not hard-coded map coordinates. The known harbour asset/profile pairs are `153121/153067` (Heron), `155936/153068` (Valeria) and `153122/153069` (Kandis). Project participant `182192` supplies `SectorProject/SectorProjectBuildings/[]/ObjectID`; the matching owned objects determine the pyramid site. The installed default template and two existing local map entries use the same three special-island placements; the demo and two local saves also agree on the harbour/project positions. This verification covers those observed saves, not every possible future template. Geometry cache format 5 rereads older entries to include ownership and special-place markers.
+Aegyptus marker positions use the saved objects' X/Z coordinates, not hard-coded map coordinates. The known harbour asset/profile pairs are `153121/153067` (Heron), `155936/153068` (Valeria) and `153122/153069` (Kandis). Project participant `182192` supplies `SectorProject/SectorProjectBuildings/[]/ObjectID`; the matching owned objects determine the pyramid site. The installed default template and two existing local map entries use the same three special-island placements; the demo and two local saves also agree on the harbour/project positions. This verification covers those observed saves, not every possible future template. Geometry cache format 6 rereads older entries to include ownership, special-place markers and the island inventory.
 
 Anno 117 additionally offers **Show my islands** above the catalogue and in the image viewer. Flags use the saved human player's UI colour and mark one owned building near the settlement centre in each currently owned island or Aegyptus sector. `AreaInfo/OwnerProfile` provides area ownership; object ownership excludes foreign objects. The verified single-human header format identifies participant 41. The current participant colour GUID is resolved through the installed `ParticipantColor/ParticipantUIColor/None` values. Ambiguous multiplayer identities or missing colours do not receive ownership flags. Prepared PNG variants keep the original special-place markers. Switching updates previews, the open viewer and PNG downloads without resetting zoom, filters or browser history. Visibility starts enabled and is saved when browser storage is available; blocked storage does not prevent switching. PNG legend labels remain German.
 
@@ -96,7 +127,7 @@ Anno 117 also offers an independent **Show other players** switch, initially off
 
 Anno 1800 uses the same independent ownership switches and larger outlined flags. The header identifies the human runtime participant; saved `MetaProfile` objects map runtime IDs to profile GUIDs and current company colours. `AreaInfo/Owner/id` and owned stationary building positions anchor the flags. The installed game palette and profile defaults resolve colours; saved overrides take precedence, including colour index zero. Only construction AI profiles receive rival flags; traders and pirates retain their numbered badges. Ownership is part of each image cache key, and older geometry entries are reread. The bundled saves already include settled rivals.
 
-Anno 1800 resolves saved colour IDs through the installed `ParticipantColors` dataset: IDs are sparse (for example, ID 17 means `Color14`). Runtime participant profiles identify traders; saved warehouses provide their positions independently of island ownership. This includes Ketema on the player-buildable island of Taborime, Nate at Cape Trelawney, and Qumaq in the Arctic. Arctic Nate is anchored at his saved crafting building, identified through inherited `ItemCrafterBuilding` assets. Harbour positions take precedence over workshops, and existing numbered island markers are not duplicated. Character names use the German GUID text export and inherited profile names. Geometry cache format 3 and renderer version 13 refresh older results automatically. Enbesa's Kidusi, Angereb and Waha Desher quest profiles explicitly disable `Trader/GoodsTrader` and receive violet numbered markers with the legend type `Quest` instead of trader badges. Profiles with `ItemCrafter` services remain eligible, preserving Arctic Nate.
+Anno 1800 resolves saved colour IDs through the installed `ParticipantColors` dataset: IDs are sparse (for example, ID 17 means `Color14`). Runtime participant profiles identify traders; saved warehouses provide their positions independently of island ownership. This includes Ketema on the player-buildable island of Taborime, Nate at Cape Trelawney, and Qumaq in the Arctic. Arctic Nate is anchored at his saved crafting building, identified through inherited `ItemCrafterBuilding` assets. Harbour positions take precedence over workshops, and existing numbered island markers are not duplicated. Character names use the German GUID text export and inherited profile names. Geometry cache format 5 and renderer version 14 refresh older results automatically. Enbesa's Kidusi, Angereb and Waha Desher quest profiles explicitly disable `Trader/GoodsTrader` and receive violet numbered markers with the legend type `Quest` instead of trader badges. Profiles with `ItemCrafter` services remain eligible, preserving Arctic Nate.
 
 Anno 1404 resolves the controlled player, active player types, ARGB colours and actual character names directly from the save, without requiring a game installation. Started `Island_*/Warehouse*` kontor modules identify each settled owner/island pair; the nearest owned stationary building to the settlement centre anchors its flag. Saved positions use X/Y fixed-point coordinates divided by 4096, aligned directly with the height raster. The configured human/AI participants receive switchable flags; neutral and unconfigured quest participants receive no ownership flags. Active third-party nation IDs 1, 2 and 18 identify traders, while nation 4 identifies corsairs. They receive permanent gold/red numbers and a right-hand legend. Bundled Demo-03 is a History Edition sandbox (seed 75658) with Hassan ben Sahid and settled islands belonging to Leif Jorgensen, Hildegard von Lewenstein and Willem van der Mark, allowing direct checks of pirate and ownership markers. Prepared landscape images retain the square terrain view; all four ownership modes share dimensions. Ownership and special-place positions affect PNG keys, while campaign/variant grouping remains based on map geometry and settings.
 
