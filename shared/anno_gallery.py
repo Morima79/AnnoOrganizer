@@ -1,5 +1,6 @@
 """Render shared gallery frames with game-specific colours and embedded logos."""
 import base64
+from io import BytesIO
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -30,12 +31,13 @@ def marker(page, name):
 
 
 def logo_markup(image, label, *, display_height=None):
-    """Hide transparent margins in layout while retaining the original PNG bytes."""
+    """Hide alpha margins and embed a PNG sized for a double-density display."""
     from PIL import Image
 
     with Image.open(image) as bitmap:
         width, height = bitmap.size
         left, top, right, bottom = bitmap.convert('RGBA').getchannel('A').getbbox() or (0, 0, width, height)
+        bitmap = bitmap.convert('RGBA')
     visible_width, visible_height = right - left, bottom - top
     scale = min(270 / width, 150 / height)
     if display_height is not None:
@@ -45,7 +47,15 @@ def logo_markup(image, label, *, display_height=None):
                 f'--logo-image-width:{100 * width / visible_width:.6f}%;'
                 f'--logo-left:{-100 * left / visible_width:.6f}%;'
                 f'--logo-top:{-100 * top / visible_height:.6f}%')
-    data = base64.b64encode(image.read_bytes()).decode('ascii')
+    pixel_scale = min(1, 2 * scale)
+    if pixel_scale < 1:
+        bitmap = bitmap.resize((max(1, round(width * pixel_scale)),
+                                max(1, round(height * pixel_scale))), Image.Resampling.LANCZOS)
+    encoded = BytesIO()
+    bitmap.save(encoded, format='PNG', optimize=True)
+    original = image.read_bytes()
+    payload = min((original, encoded.getvalue()), key=len)
+    data = base64.b64encode(payload).decode('ascii')
     return (f'<div class="gallery-logo" style="{geometry}">'
             f'<img class="game-logo" src="data:image/png;base64,{data}" alt="{escape(label)}"></div>')
 

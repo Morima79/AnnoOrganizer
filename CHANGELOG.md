@@ -7,9 +7,13 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Embed gallery logos at twice their display resolution with lossless PNG compression, reducing initial page downloads while retaining transparent edges and untouched high-resolution source assets.
+
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Galerielogos mit doppelter Anzeigeauflösung und verlustfreier PNG-Kompression einbetten; kleinere erste Seitenabrufe bei erhaltenen transparenten Kanten und unveränderten hochauflösenden Quelldateien.
 
 - Den Save-Dateinamen der Kartenvorschau in allen drei Kartengalerien direkt im Kartentitel anzeigen; eigene Namen bleiben beim Sprachwechsel erhalten, lange Dateinamen werden umgebrochen.
 

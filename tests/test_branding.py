@@ -3,8 +3,10 @@ import base64
 from html.parser import HTMLParser
 import importlib.util
 import json
+from io import BytesIO
 from pathlib import Path
 import unittest
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -59,8 +61,27 @@ class BrandingTests(unittest.TestCase):
             self.assertIn('Anno ', image['alt'])
             self.assertTrue(image['src'].startswith('data:image/png;base64,'))
             data = base64.b64decode(image['src'].split(',', 1)[1], validate=True)
-            self.assertEqual(data, (ROOT / game / 'docs/images' / filename).read_bytes())
             self.assertTrue(data.startswith(b'\x89PNG\r\n\x1a\n'))
+            with Image.open(BytesIO(data)) as bitmap, Image.open(ROOT / game / 'docs/images' / filename) as original:
+                self.assertLessEqual(bitmap.width, original.width)
+                if bitmap.height > 300:
+                    self.assertEqual(data, (ROOT / game / 'docs/images' / filename).read_bytes())
+                self.assertLess(len(data), 600_000)
+                self.assertEqual(bitmap.convert('RGBA').tobytes(), original.convert('RGBA').resize(
+                    bitmap.size, Image.Resampling.LANCZOS).tobytes())
+                self.assertEqual(bitmap.getchannel('A').getextrema(), (0, 255))
+
+    def test_1404_logo_payload_stays_small_without_modifying_source_assets(self):
+        from shared.anno_gallery import render_gallery
+        paths = [ROOT / 'anno1404/docs/images' / ('game-logo-' + edition + '.png')
+                 for edition in ('base', 'venice', 'history')]
+        originals = [path.read_bytes() for path in paths]
+        page = render_gallery('<header><h1>Demo</h1></header>', 'anno1404', 'map')
+        parser = Images()
+        parser.feed(page)
+        payloads = [base64.b64decode(image['src'].split(',', 1)[1]) for image in parser.logos]
+        self.assertLess(sum(map(len, payloads)), 600_000)
+        self.assertEqual([path.read_bytes() for path in paths], originals)
 
     def test_each_game_embeds_its_logo(self):
         for game in ('anno117', 'anno1800', 'anno1404'):
