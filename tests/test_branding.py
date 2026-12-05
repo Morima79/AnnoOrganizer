@@ -70,6 +70,16 @@ class BrandingTests(unittest.TestCase):
                 self.assertEqual(bitmap.convert('RGBA').tobytes(), original.convert('RGBA').resize(
                     bitmap.size, Image.Resampling.LANCZOS).tobytes())
                 self.assertEqual(bitmap.getchannel('A').getextrema(), (0, 255))
+                self.assertEqual(bitmap.info.get('icc_profile'), original.info.get('icc_profile'))
+            source = (ROOT / game / 'docs/images' / filename).read_bytes()
+            position = 8
+            while position + 12 <= len(source):
+                end = position + int.from_bytes(source[position:position + 4], 'big') + 12
+                if source[position + 4:position + 8] == b'iCCP':
+                    self.assertIn(source[position:end], data,
+                                  'The compressed colour profile must not depend on runtime zlib')
+                    break
+                position = end
 
     def test_1404_logo_payload_stays_small_without_modifying_source_assets(self):
         from shared.anno_gallery import render_gallery

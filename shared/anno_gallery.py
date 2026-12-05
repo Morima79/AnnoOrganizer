@@ -52,9 +52,20 @@ def logo_markup(image, label, *, display_height=None):
         bitmap = bitmap.resize((max(1, round(width * pixel_scale)),
                                 max(1, round(height * pixel_scale))), Image.Resampling.LANCZOS)
     encoded = BytesIO()
-    bitmap.save(encoded, format='PNG', optimize=True)
+    bitmap.save(encoded, format='PNG', optimize=True, icc_profile=None)
     original = image.read_bytes()
-    payload = min((original, encoded.getvalue()), key=len)
+    optimized = encoded.getvalue()
+    # Preserve the original compressed profile verbatim. Recompressing iCCP
+    # produces different snapshot bytes with different bundled zlib versions.
+    position = 8
+    while position + 12 <= len(original):
+        length = int.from_bytes(original[position:position + 4], 'big')
+        end = position + length + 12
+        if original[position + 4:position + 8] == b'iCCP':
+            optimized = optimized[:33] + original[position:end] + optimized[33:]
+            break
+        position = end
+    payload = min((original, optimized), key=len)
     data = base64.b64encode(payload).decode('ascii')
     return (f'<div class="gallery-logo" style="{geometry}">'
             f'<img class="game-logo" src="data:image/png;base64,{data}" alt="{escape(label)}"></div>')
