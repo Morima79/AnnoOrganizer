@@ -4,18 +4,28 @@
 
 ## Inselzählung und verfügbare Ressourcen
 
-Alle drei Kartengalerien unterscheiden grundsätzlich bebaubare Inseln/Baugebiete,
-nicht bebaubare Gebiete und offene Fälle. Diese Kartenanzahlen ersetzen nicht die
-Statistik aktuell besiedelter Inseln. Die aufklappbare Übersicht je Region nennt
-gespeicherte Fruchtbarkeiten und Ressourcenarten, unabhängig von Belegung oder
-Produktionsfreischaltungen. Anno 1404 nennt zusätzlich gespeicherte Flussplatzobjekte
-und den wählbaren Fruchtbarkeitsplatz, ohne das eingesetzte Saatgut-Item zu verfolgen.
-Assetnamen behalten ihre Quellsprache; die Oberfläche schaltet offline zwischen DE/EN.
+Alle drei Kartengalerien zeigen eine getrennte Ressourcenliste neben der Karte.
+Nur bestätigt bebaubare Inseln/Baugebiete erscheinen in Liste und Regionsübersicht;
+Deko-, nicht bebaubare und offene Flächen sind ausgeschlossen. Ganze Inselboxen und
+Kartenumrisse wählen einander aus. Eingeklappte Boxen zeigen links ausgerichtete
+Ressourcen-Icons unter dem Titel. Beim Überfahren einer Insel erscheint eine
+einspaltige Ressourcenliste neben dem Mauszeiger, mit Seitenwechsel am Kartenrand.
+Jeder Ressourcenname trägt ein Original-Icon. Technische Pfade, IDs und Koordinaten
+bleiben unsichtbar. Dies ersetzt keine Siedlungsstatistik oder Produktionsfreischaltung.
+
+Gespeicherte aktuelle Namen und Besitzer stehen bei der Inselnummer. Anno 1404 nennt
+alle durch ein bestehendes Hauptkontor belegten Siedlungs-/Spielerpaare. Durch Saatgut
+ergänzte Fruchtbarkeiten tragen in allen Ansichten den originalen Saatgutsack als
+Itemtyp-Kennzeichen. Das Fragezeichen mit der Bezeichnung «Saatgutplatz» erscheint nur
+bei aktueller Wildcard-Fruchtbarkeit (18); die ursprüngliche Wildcard allein genügt
+nicht. Anno 117 löst derzeit die ursprünglichen Inselnamen auf. Die allgemeine
+Verbindung der separaten benutzerdefinierten Texte zu umbenannten Inseln bleibt
+ungeprüft und wird nicht aus der Reihenfolge der Texte abgeleitet.
 
 `shared/anno_island_inventory.py` verbindet gespeicherte Zuweisungen mit den getrennten
 Modellbelegen in `templates/island_rules.json` (Belegstand 05.12.2026). Der Katalog
 enthält keine persönlichen Saves, Archivpfade oder Laufzeitbesitzer. Unbekannte Modelle
-und unvollständige Zuweisungen bleiben sichtbar offen. Er ersetzt weder die gesamte
+und unvollständige Zuweisungen bleiben intern offen. Er ersetzt weder die gesamte
 Engine-Platzierungsprüfung noch sichert er beliebige Mods ab.
 
 Anno 117 zählt in Aegyptus tatsächliche Baugebiete, ohne Geländecontainer, Hintergrund

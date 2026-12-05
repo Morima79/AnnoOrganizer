@@ -1,0 +1,679 @@
+{
+  "anno117": {
+    "2203": {
+      "name": "Hafer",
+      "kind": "fertility",
+      "icon": "anno117-2203.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_oats_goods_0.dds"
+    },
+    "2204": {
+      "name": "Weizen",
+      "kind": "fertility",
+      "icon": "anno117-2204.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_wheat_goods_0.dds"
+    },
+    "4049": {
+      "name": "Eisen",
+      "kind": "resource",
+      "icon": "anno117-4049.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_iron_ore_goods_0.dds"
+    },
+    "4050": {
+      "name": "Kohle",
+      "kind": "resource",
+      "icon": "anno117-4050.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_coal_ore_goods_0.dds"
+    },
+    "51212": {
+      "name": "Harz",
+      "kind": "resource",
+      "icon": "anno117-51212.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_resin_goods_0.dds"
+    },
+    "2202": {
+      "name": "Flachs",
+      "kind": "fertility",
+      "icon": "anno117-2202.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_flax_goods_0.dds"
+    },
+    "2201": {
+      "name": "Sardinen",
+      "kind": "fertility",
+      "icon": "anno117-2201.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_sardines_goods_0.dds"
+    },
+    "32456": {
+      "name": "Lehm",
+      "kind": "resource",
+      "icon": "anno117-32456.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_clay_goods_0.dds"
+    },
+    "2206": {
+      "name": "Makrelen",
+      "kind": "fertility",
+      "icon": "anno117-2206.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_mackerels_goods_0.dds"
+    },
+    "2209": {
+      "name": "Lavandula",
+      "kind": "fertility",
+      "icon": "anno117-2209.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_lavender_goods_0.dds"
+    },
+    "2210": {
+      "name": "Oliven",
+      "kind": "fertility",
+      "icon": "anno117-2210.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_olives_goods_0.dds"
+    },
+    "2205": {
+      "name": "Trauben",
+      "kind": "fertility",
+      "icon": "anno117-2205.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_grapes_goods_0.dds"
+    },
+    "4051": {
+      "name": "Purpurschnecken",
+      "kind": "fertility",
+      "icon": "anno117-4051.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_murex_snails_goods_0.dds"
+    },
+    "4062": {
+      "name": "Marmor",
+      "kind": "resource",
+      "icon": "anno117-4062.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_marble_goods_0.dds"
+    },
+    "4052": {
+      "name": "Sandarak",
+      "kind": "fertility",
+      "icon": "anno117-4052.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_cypress_wood_goods_0.dds"
+    },
+    "4053": {
+      "name": "Mineralien",
+      "kind": "resource",
+      "icon": "anno117-4053.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_minerals_goods_0.dds"
+    },
+    "2208": {
+      "name": "Austern",
+      "kind": "fertility",
+      "icon": "anno117-2208.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_oysters_goods_0.dds"
+    },
+    "8577": {
+      "name": "Stör",
+      "kind": "fertility",
+      "icon": "anno117-8577.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_sturgeons_goods_0.dds"
+    },
+    "32027": {
+      "name": "Gold",
+      "kind": "resource",
+      "icon": "anno117-32027.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_gold_ore_goods_0.dds"
+    },
+    "2212": {
+      "name": "Gerste",
+      "kind": "fertility",
+      "icon": "anno117-2212.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_barley_goods_0.dds"
+    },
+    "2214": {
+      "name": "Kräuter",
+      "kind": "fertility",
+      "icon": "anno117-2214.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_herbs_goods_0.dds"
+    },
+    "2217": {
+      "name": "Färberpflanzen",
+      "kind": "fertility",
+      "icon": "anno117-2217.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_dye_plants_goods_0.dds"
+    },
+    "4064": {
+      "name": "Zinn",
+      "kind": "resource",
+      "icon": "anno117-4064.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_tin_ore_goods_0.dds"
+    },
+    "4063": {
+      "name": "Kupfer",
+      "kind": "resource",
+      "icon": "anno117-4063.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_copper_ore_goods_0.dds"
+    },
+    "8487": {
+      "name": "Silber",
+      "kind": "resource",
+      "icon": "anno117-8487.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_silver_ore_goods_0.dds"
+    },
+    "4066": {
+      "name": "Granit",
+      "kind": "resource",
+      "icon": "anno117-4066.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_granite_goods_0.dds"
+    },
+    "2218": {
+      "name": "Salzkraut",
+      "kind": "fertility",
+      "icon": "anno117-2218.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_samphire_goods_0.dds"
+    },
+    "2219": {
+      "name": "Kleinvögel",
+      "kind": "fertility",
+      "icon": "anno117-2219.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_marsh_birds_goods_0.dds"
+    },
+    "4082": {
+      "name": "Biber",
+      "kind": "fertility",
+      "icon": "anno117-4082.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_beaver_goods_0.dds"
+    },
+    "2211": {
+      "name": "Ponys",
+      "kind": "fertility",
+      "icon": "anno117-2211.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_ponies_goods_0.dds"
+    },
+    "8432": {
+      "name": "Kammmuscheln",
+      "kind": "fertility",
+      "icon": "anno117-8432.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_seashells_goods_0.dds"
+    },
+    "5282": {
+      "name": "Sumpfplatz",
+      "kind": "resource",
+      "icon": "anno117-5282.png",
+      "source": "data/ui/4k/base/icon_content/infrastructure/icon_3d_resource_marsh_0.dds"
+    },
+    "145337": {
+      "name": "Obsidian",
+      "kind": "resource",
+      "icon": "anno117-145337.png",
+      "source": "data/ui/4k/dlc01/icon_content/production_goods/icon_3d_obsidian_goods_0.dds"
+    },
+    "149818": {
+      "name": "Sesam",
+      "kind": "fertility",
+      "icon": "anno117-149818.png",
+      "source": "data/ui/4k/dlc03/icon_content/production_goods/icon_3d_sesame_goods_0.dds"
+    },
+    "149819": {
+      "name": "Lotus",
+      "kind": "fertility",
+      "icon": "anno117-149819.png",
+      "source": "data/ui/4k/dlc03/icon_content/production_goods/icon_3d_blue_lotus_goods_0.dds"
+    },
+    "149820": {
+      "name": "Flusspferde",
+      "kind": "fertility",
+      "icon": "anno117-149820.png",
+      "source": "data/ui/4k/dlc03/icon_content/production_goods/icon_3d_hippos_goods_0.dds"
+    },
+    "150477": {
+      "name": "Granatapfel",
+      "kind": "fertility",
+      "icon": "anno117-150477.png",
+      "source": "data/ui/4k/dlc03/icon_content/production_goods/icon_3d_pomegranates_goods_0.dds"
+    },
+    "150506": {
+      "name": "Gold",
+      "kind": "resource",
+      "icon": "anno117-150506.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_gold_ore_goods_0.dds"
+    },
+    "islands.resource.Limestone": {
+      "kind": "resource",
+      "icon": "anno117-limestone.png",
+      "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_limestone_goods_0.dds"
+    }
+  },
+  "anno1800": {
+    "1010500": {
+      "name": "Kohle",
+      "kind": "resource",
+      "icon": "anno1800-1010500.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_coal_2_0.dds"
+    },
+    "1010501": {
+      "name": "Eisen",
+      "kind": "resource",
+      "icon": "anno1800-1010501.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_iron_0.dds"
+    },
+    "101061": {
+      "name": "Lehm",
+      "kind": "resource",
+      "icon": "anno1800-101061.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_clay_0.dds"
+    },
+    "1010503": {
+      "name": "Zink",
+      "kind": "resource",
+      "icon": "anno1800-1010503.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_tin_ore_0.dds"
+    },
+    "1010504": {
+      "name": "Kupfer",
+      "kind": "resource",
+      "icon": "anno1800-1010504.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_copper_0.dds"
+    },
+    "1010505": {
+      "name": "Zement",
+      "kind": "resource",
+      "icon": "anno1800-1010505.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_cement_0.dds"
+    },
+    "1010507": {
+      "name": "Gold",
+      "kind": "resource",
+      "icon": "anno1800-1010507.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_gold_ore_0.dds"
+    },
+    "102498": {
+      "name": "Öl",
+      "kind": "resource",
+      "icon": "anno1800-102498.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_oil_0.dds"
+    },
+    "101062": {
+      "name": "Öl",
+      "kind": "resource",
+      "icon": "anno1800-101062.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_oil_0.dds"
+    },
+    "120019": {
+      "name": "Fisch",
+      "kind": "fertility",
+      "icon": "anno1800-120019.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_fish_0.dds"
+    },
+    "1010569": {
+      "name": "Kartoffeln",
+      "kind": "fertility",
+      "icon": "anno1800-1010569.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_potatoes_0.dds"
+    },
+    "1010571": {
+      "name": "Getreide",
+      "kind": "fertility",
+      "icon": "anno1800-1010571.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_cereals_2_0.dds"
+    },
+    "1010572": {
+      "name": "Hopfen",
+      "kind": "fertility",
+      "icon": "anno1800-1010572.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_hops_0.dds"
+    },
+    "120007": {
+      "name": "Quarzsand",
+      "kind": "fertility",
+      "icon": "anno1800-120007.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_quartz_sand_0.dds"
+    },
+    "1010570": {
+      "name": "Paprika",
+      "kind": "fertility",
+      "icon": "anno1800-1010570.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_pepper_0.dds"
+    },
+    "1010573": {
+      "name": "Zuckerrohr",
+      "kind": "fertility",
+      "icon": "anno1800-1010573.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_cane_sugar_1_0.dds"
+    },
+    "1010575": {
+      "name": "Kakao",
+      "kind": "fertility",
+      "icon": "anno1800-1010575.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_cocoa_0.dds"
+    },
+    "1010574": {
+      "name": "Kautschuk",
+      "kind": "fertility",
+      "icon": "anno1800-1010574.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_caoutchouc_0.dds"
+    },
+    "1010582": {
+      "name": "Öl",
+      "kind": "fertility",
+      "icon": "anno1800-1010582.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_oil_0.dds"
+    },
+    "120013": {
+      "name": "Trauben",
+      "kind": "fertility",
+      "icon": "anno1800-120013.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_grapes_0.dds"
+    },
+    "1010581": {
+      "name": "Jagdgründe",
+      "kind": "fertility",
+      "icon": "anno1800-1010581.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_fur_0.dds"
+    },
+    "1010576": {
+      "name": "Baumwolle",
+      "kind": "fertility",
+      "icon": "anno1800-1010576.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_cotton_0.dds"
+    },
+    "1010577": {
+      "name": "Tabak",
+      "kind": "fertility",
+      "icon": "anno1800-1010577.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_tobacco_0.dds"
+    },
+    "120017": {
+      "name": "Salpeter",
+      "kind": "fertility",
+      "icon": "anno1800-120017.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_niter_0.dds"
+    },
+    "120018": {
+      "name": "Perlen",
+      "kind": "fertility",
+      "icon": "anno1800-120018.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_pearls_0.dds"
+    },
+    "120038": {
+      "name": "Mais",
+      "kind": "fertility",
+      "icon": "anno1800-120038.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_corn_0.dds"
+    },
+    "120039": {
+      "name": "Kaffee",
+      "kind": "fertility",
+      "icon": "anno1800-120039.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_coffee_beans_0.dds"
+    },
+    "120040": {
+      "name": "Bananen",
+      "kind": "fertility",
+      "icon": "anno1800-120040.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_banana_0.dds"
+    },
+    "112691": {
+      "name": "Gas",
+      "kind": "resource",
+      "icon": "anno1800-112691.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_gas_red_0.dds"
+    },
+    "116038": {
+      "name": "Gold",
+      "kind": "resource",
+      "icon": "anno1800-116038.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_gold_ore_0.dds"
+    },
+    "112858": {
+      "name": "Rentiere",
+      "kind": "fertility",
+      "icon": "anno1800-112858.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_reindeer_meat_0.dds"
+    },
+    "112859": {
+      "name": "Bären",
+      "kind": "fertility",
+      "icon": "anno1800-112859.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_bear_fur_0.dds"
+    },
+    "112860": {
+      "name": "Robben",
+      "kind": "fertility",
+      "icon": "anno1800-112860.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_seal_skin_0.dds"
+    },
+    "115264": {
+      "name": "Wale",
+      "kind": "fertility",
+      "icon": "anno1800-115264.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_whale_oil_2_0.dds"
+    },
+    "114236": {
+      "name": "Bäume",
+      "kind": "fertility",
+      "icon": "anno1800-114236.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_fertile_lands_0.dds"
+    },
+    "114343": {
+      "name": "Flachs",
+      "kind": "fertility",
+      "icon": "anno1800-114343.png",
+      "source": "data/ui/2kimages/main/3dicons/goods_africa/icon_linen_farm_0.dds"
+    },
+    "114352": {
+      "name": "Hibiskus",
+      "kind": "fertility",
+      "icon": "anno1800-114352.png",
+      "source": "data/ui/2kimages/main/3dicons/goods_africa/icon_hibiscus_farm_0.dds"
+    },
+    "114345": {
+      "name": "Tef",
+      "kind": "fertility",
+      "icon": "anno1800-114345.png",
+      "source": "data/ui/2kimages/main/3dicons/goods_africa/icon_teff_grass_0.dds"
+    },
+    "114347": {
+      "name": "Indigo",
+      "kind": "fertility",
+      "icon": "anno1800-114347.png",
+      "source": "data/ui/2kimages/main/3dicons/goods_africa/icon_indigo_0.dds"
+    },
+    "114348": {
+      "name": "Gewürze",
+      "kind": "fertility",
+      "icon": "anno1800-114348.png",
+      "source": "data/ui/2kimages/main/3dicons/goods_africa/icon_spices_0.dds"
+    },
+    "118727": {
+      "name": "Hummer",
+      "kind": "fertility",
+      "icon": "anno1800-118727.png",
+      "source": "data/ui/2kimages/main/3dicons/goods_africa/icon_seafood_0.dds"
+    },
+    "114349": {
+      "name": "Bienen",
+      "kind": "fertility",
+      "icon": "anno1800-114349.png",
+      "source": "data/ui/2kimages/main/3dicons/goods_africa/icon_beeswax_0.dds"
+    },
+    "1375": {
+      "name": "Helium",
+      "kind": "resource",
+      "icon": "anno1800-1375.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_helium_0.dds"
+    },
+    "1372": {
+      "name": "Bauxit",
+      "kind": "resource",
+      "icon": "anno1800-1372.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_bauxit_0.dds"
+    },
+    "1386": {
+      "name": "Eisen",
+      "kind": "resource",
+      "icon": "anno1800-1386.png",
+      "source": "data/ui/2kimages/main/3dicons/icon_iron_0.dds"
+    },
+    "1387": {
+      "name": "Erz",
+      "kind": "resource",
+      "icon": "anno1800-1387.png",
+      "source": "data/ui/2kimages/main/3dicons/production_goods/icon_minerals_0.dds"
+    },
+    "6250": {
+      "name": "Kräuter",
+      "kind": "fertility",
+      "icon": "anno1800-6250.png",
+      "source": "data/ui/2kimages/main/3dicons/production_goods/icon_herbs_with_flower_0.dds"
+    },
+    "6251": {
+      "name": "Orchideen",
+      "kind": "fertility",
+      "icon": "anno1800-6251.png",
+      "source": "data/ui/2kimages/main/3dicons/production_goods/icon_orchid_0.dds"
+    }
+  },
+  "anno1404": {
+    "islands.resource.Stone": {
+      "kind": "resource",
+      "icon": "anno1404-resource-Stone.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "605"
+    },
+    "islands.resource.Quartz": {
+      "kind": "resource",
+      "icon": "anno1404-resource-Quartz.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "604"
+    },
+    "islands.resource.Brine": {
+      "kind": "resource",
+      "icon": "anno1404-resource-Brine.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "52002"
+    },
+    "islands.resource.Coal": {
+      "kind": "resource",
+      "icon": "anno1404-resource-Coal.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "52003"
+    },
+    "islands.resource.Copper": {
+      "kind": "resource",
+      "icon": "anno1404-resource-Copper.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "52004"
+    },
+    "islands.resource.Iron": {
+      "kind": "resource",
+      "icon": "anno1404-resource-Iron.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "52005"
+    },
+    "islands.resource.Gold": {
+      "kind": "resource",
+      "icon": "anno1404-resource-Gold.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "52006"
+    },
+    "islands.resource.Pearls": {
+      "kind": "resource",
+      "icon": "anno1404-resource-Pearls.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "601"
+    },
+    "islands.resource.FurAnimals": {
+      "kind": "resource",
+      "icon": "anno1404-resource-FurAnimals.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "602"
+    },
+    "islands.fertility.Dates": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Dates.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140039"
+    },
+    "islands.fertility.Spices": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Spices.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140025"
+    },
+    "islands.fertility.Cider": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Cider.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140026"
+    },
+    "islands.fertility.Hemp": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Hemp.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140011"
+    },
+    "islands.fertility.Wheat": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Wheat.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140012"
+    },
+    "islands.fertility.Herbs": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Herbs.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140027"
+    },
+    "islands.fertility.Grape": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Grape.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140013"
+    },
+    "islands.fertility.Bees": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Bees.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140014"
+    },
+    "islands.fertility.Clay": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Clay.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140015"
+    },
+    "islands.fertility.Rose": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Rose.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140010"
+    },
+    "islands.fertility.Coffee": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Coffee.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140016"
+    },
+    "islands.fertility.Indigo": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Indigo.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140017"
+    },
+    "islands.fertility.Silk": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Silk.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140018"
+    },
+    "islands.fertility.Almond": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Almond.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140019"
+    },
+    "islands.fertility.Sugarcane": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Sugarcane.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "140020"
+    },
+    "islands.fertility.Wildcard": {
+      "kind": "fertility",
+      "icon": "anno1404-fertility-Wildcard.png",
+      "source": "data/graphics/ui/icons/gui_icon_map_anno4_sorted.png",
+      "icon_guid": "1100"
+    }
+  }
+}

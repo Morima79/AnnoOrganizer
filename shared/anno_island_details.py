@@ -1,0 +1,158 @@
+"""Resolve current island identities without exposing save internals in galleries."""
+from functools import lru_cache
+from pathlib import Path
+from io import BytesIO
+import xml.etree.ElementTree as ET
+import json
+import struct
+
+from shared.anno_file_formats import fields, val, rda_index, read_asset
+
+
+def contains(polygon, point):
+    """Ray casting in world coordinates; outlines are only used for identity joins."""
+    x,y = point
+    inside = False
+    previous = polygon[-1]
+    for current in polygon:
+        ax,ay = previous
+        bx,by = current
+        if (ay > y) != (by > y) and x < (bx-ax)*(y-ay)/(by-ay)+ax:
+            inside = not inside
+        previous = current
+    return inside
+
+
+def attach_modern_identities(game, data, rows, identities):
+    """Join saved area-object positions to model land outlines, never list order."""
+    from shared.anno_island_geometry import modern_points
+    positions = {}
+    for path, raw in fields(data):
+        if (len(path) == 8 and path[:2] == ('GameSessionManager','AreaManagers')
+                and path[3:] == ('AreaObjectManager','GameObject','objects','[]','Position')
+                and len(raw) == 12):
+            identifier = path[2].removeprefix('AreaManager_')
+            if not identifier.isdigit():
+                continue
+            area = int(identifier)
+            if area in identities and len(positions.get(area, [])) < 64:
+                x, _, y = struct.unpack('<3f', raw)
+                positions.setdefault(area, []).append((x,y))
+    polygons = [modern_points(game, row, row.get('rotation',0)) for row in rows]
+    assignments = {}
+    for area, points in positions.items():
+        scores = sorted(((sum(contains(polygon, p) for p in points), index)
+                         for index, polygon in enumerate(polygons) if len(polygon) >= 3), reverse=True)
+        if not scores or not scores[0][0]:
+            continue
+        score,index = scores[0]
+        if len(scores) > 1 and score <= scores[1][0]*2:
+            continue
+        if index in assignments:
+            assignments[index] = None
+        else:
+            assignments[index] = area
+    for index, area in assignments.items():
+        if area is not None:
+            rows[index]['runtime_area'] = area
+            identity = identities[area]
+            rows[index]['settlements'] = [identity] if identity.get('name') or identity.get('owner') else []
+
+
+@lru_cache(maxsize=4)
+def game_names(game, folder):
+    """Read installed localisation once; custom names always come from the save."""
+    folder = Path(folder)
+    archives = [folder/'config.rda'] if game == 'anno117' else sorted(folder.glob('data*.rda'))
+    texts = {}
+    records = {}
+    for archive in archives:
+        if archive.is_file():
+            records.update((n, r) for n, r in rda_index(archive) if n.endswith('/texts_german.xml'))
+    for record in records.values():
+        for _, node in ET.iterparse(BytesIO(read_asset(record)), events=['end']):
+            if node.tag == 'Text':
+                guid = node.findtext('GUID') or node.findtext('LineId')
+                value = node.findtext('Text')
+                if guid and value is not None:
+                    texts[str(int(guid) & ((1 << 64)-1))] = value
+                if guid:
+                    node.clear()
+    profile_texts = json.loads((Path(__file__).resolve().parents[1]/'templates/island_profile_texts.json').read_text(encoding='utf-8'))
+    for guid, reference in profile_texts.get(game, {}).items():
+        if reference in texts:
+            texts[guid] = texts[reference]
+    return texts
+
+
+def modern_players(data, names, game):
+    players = {}
+    current = None
+    base = ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]')
+    for path, raw in fields(data):
+        if path == base+('guid',):
+            guid = val(raw)
+            current = dict(profile=guid, participant=0 if guid == 41 else None,
+                           name=names.get(str(guid), ''))
+            players[guid] = current
+        elif current is not None and path[:len(base)] == base:
+            if path[len(base):] == ('ParticipantID', 'id'):
+                current['participant'] = val(raw)
+            elif 'CustomCompanyName' in path and len(raw) > 4:
+                name = bytes(raw).decode('utf-16le', 'replace').rstrip('\0')
+                if name and '\ufffd' not in name:
+                    current['name'] = name
+    return {str(p['profile'] if game == 'anno117' else p['participant']): p['name']
+            for p in players.values() if p['name'] and (game == 'anno117' or p['participant'] is not None)}
+
+
+def modern_area_names(data, names, players):
+    areas = {}
+    current = None
+    base = ('GameSessionManager', 'AreaInfo', '[]')
+    for path, raw in fields(data):
+        if path == base:
+            current = {}
+            areas[val(raw)] = current
+        elif current is not None and path[:len(base)] == base:
+            tail = path[len(base):]
+            if tail == ('CityName',):
+                current['custom'] = bytes(raw).decode('utf-16le', 'replace').rstrip('\0')
+            elif tail == ('CityNameGuid',):
+                current['default'] = names.get(str(val(raw)), '')
+            elif tail in (('OwnerProfile',), ('Owner', 'id')):
+                current['owner'] = players.get(str(val(raw)), '')
+    return {key: dict(name=value.get('custom') or value.get('default', ''),
+                      owner=value.get('owner', '')) for key, value in areas.items()}
+
+
+def legacy_settlements(data, binary_fields):
+    """Only extant main kontors establish a settlement; depots never do."""
+    players, names, occupied = {}, {}, set()
+    player = None
+    obj = None
+    objects = []
+    opath = ['WorldConfig', 'Objects', 'Handle', 'Objects', 'Object']
+    for parents, name, raw, is_text in binary_fields(data):
+        text = bytes(raw).decode('utf-8' if is_text else 'utf-16le', 'replace').rstrip('\0')
+        if parents == ['WorldConfig','m_GameEngine','m_Players'] and name == 'i':
+            player = {}
+        elif player is not None and parents == ['WorldConfig','m_GameEngine','m_Players','i']:
+            player[name] = text
+            if player.get('m_PlayerID') and player.get('m_Name'):
+                players[player['m_PlayerID']] = player['m_Name']
+        if len(parents) == 4 and parents[:3] == ['WorldConfig','m_GameEngine','m_WorldManager'] and parents[3].startswith('Island_') and name.startswith('m_CityName'):
+            names[(parents[3][7:], name[10:])] = text
+        if parents == opath[:-1] and name == 'Object':
+            # Player 0 is the native omitted default, also on human kontors.
+            obj = {'m_PlayerID': '0'}
+            objects.append(obj)
+        elif obj is not None and parents == opath and name in ('m_GUID','islandID','m_PlayerID'):
+            obj[name] = text
+    for obj in objects:
+        if obj.get('m_GUID') in ('35000','35010','35020','35344','204391') and obj.get('islandID') and obj.get('m_PlayerID') is not None:
+            occupied.add((obj['islandID'], obj['m_PlayerID']))
+    result = {}
+    for island, owner in sorted(occupied):
+        result.setdefault(island, []).append(dict(name=names.get((island, owner), ''), owner=players.get(owner, '')))
+    return result

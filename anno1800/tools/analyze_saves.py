@@ -497,7 +497,10 @@ def maps_for(path, crafting_buildings=(), *, geometry_only=False):
             if details['islands']:
                 if not geometry_only:
                     from shared.anno_island_inventory import modern_inventory
-                    details['island_inventory'] = modern_inventory('anno1800', bytes(b))
+                    from shared.anno_island_details import game_names, modern_players
+                    names = game_names('anno1800', str(GAME))
+                    details['island_inventory'] = modern_inventory('anno1800', bytes(b), names,
+                                                                 modern_players(data, names, 'anno1800'))
                     areas, services = session_sites(bytes(b), crafting_buildings)
                     details['ownership'] = dict(ownership, areas=areas)
                     details['service_objects'] = services
@@ -529,7 +532,7 @@ def collect_maps(groups, previous):
             identity = row['source'], row['path'], tuple(row['signature'])
             try:
                 available = cached.get(identity)
-                if available is None or any('island_inventory' not in region for region in available):
+                if available is None or any(region.get('island_inventory', {}).get('version') != 2 for region in available):
                     available = list(maps_for(save_path(row), crafting_buildings))
                 cached[identity] = available
                 regions = [dict(region, save_source=source) for region in available if valid_region(region)]
@@ -605,7 +608,7 @@ def time_values(saves, seed_times, zone):
     }
 
 
-MAP_RENDER_VERSION = '14'
+MAP_RENDER_VERSION = '15'
 
 
 def service_markers(region, metadata):
@@ -873,6 +876,11 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         fn = image_names.name((variant_identity, s['guid']), fn)
         sheet = landscape_sheet(canvas, (30,62,30+w,62+h), markers,
                                 font('segoeui',23), '#0b202c', '#123a4c')
+        from shared.anno_island_geometry import set_projection
+        side = max(w, h)
+        set_projection(s.get('island_inventory'), sheet.size,
+                       lambda p: (30+(side-w)//2+(p[0]-view_left)*scale,
+                                  62+(side-h)//2+h-(p[1]-view_bottom)*scale), 'anno1800')
         sheet.save(base/fn)
         ownership = s.get('ownership', {})
         own_color, own_areas, other_areas, other_players = None, [], [], {}
@@ -970,7 +978,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                 url = 'map-images/' + quote(fn)
                 tip = f'{num} Inseln' + (f' · {len(miss)} ohne Grafik' if miss else '')
                 attrs = ''.join(f' data-{key}="map-images/{quote(name)}"' for key, name in variants.items())
-                pictures_html.append(f'<figure><a href="{url}"{attrs}><img src="{url}" loading="lazy" alt="{esc(region)}"></a><figcaption>{esc(region)} · {tip}</figcaption>{render_island_inventory(s.get("island_inventory"))}</figure>')
+                pictures_html.append(f'<figure><a href="{url}"{attrs}><img src="{url}" loading="lazy" alt="{esc(region)}"></a><figcaption>{esc(region)} · {tip}</figcaption>{render_island_inventory(s.get("island_inventory"), "anno1800")}</figure>')
                 links.append(dict(path=f'map-images/{fn}', label=region))
                 sources.append(f"{origin.get('source', '')}: {origin.get('path', '')}")
             source = '\n'.join(dict.fromkeys(sources)) or card.get('error') or 'Noch keine Karte exportiert'

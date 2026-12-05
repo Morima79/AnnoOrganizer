@@ -4,18 +4,27 @@
 
 ## Island counts and available resources
 
-All three map galleries separate fundamentally buildable islands/construction areas,
-non-buildable areas and unresolved cases. These map-wide counts do not replace the
-statistics for currently settled islands. The expandable per-region inventory lists
-saved fertilities and resource types, independent of occupancy or production unlocks.
-Anno 1404 also reports saved river-site objects and preserves the selectable fertility
-slot without tracking the currently equipped seed item. Source asset names retain
-their original language; interface labels switch between German and English offline.
+All three map galleries show a separate resource list beside each map. Only confirmed
+buildable islands/construction areas enter the list and regional resource overview;
+decoration, non-buildable and unresolved areas are excluded. Whole island boxes and
+map outlines select each other. Boxes collapse to left-aligned resource icons below
+the title. Hovering an island shows a single-column resource list beside the pointer,
+flipping at the map edges. Original game icons accompany every resource name.
+Engine paths, IDs and coordinates are not displayed. The classification does not
+replace settlement statistics or promise production unlocks.
+
+Saved current names and owners appear beside the island number. Anno 1404 lists
+every settlement/player pair established by an extant main kontor. Current seed
+fertilities carry the original seed-sack item-type marker in all views. The question
+mark appears only while the current saved fertility is Wildcard (18), labelled
+"Seed slot"; native Wildcard alone does not establish a free slot. Anno 117 currently
+resolves original city names; the general join from its separate custom text table
+to renamed islands remains unverified and is not inferred from text order.
 
 `shared/anno_island_inventory.py` reads saved assignments and combines them with the
 derived, game-specific model facts in `templates/island_rules.json` (evidence date
 2026-12-05). The catalogue contains no personal saves, source archive paths or runtime
-ownership. Unknown models and incomplete assignments remain visibly unresolved.
+ownership. Unknown models and incomplete assignments remain unresolved internally.
 It is not a complete engine placement simulator or a promise for arbitrary mods.
 
 Anno 117 counts actual Aegyptus construction areas, excluding terrain containers,

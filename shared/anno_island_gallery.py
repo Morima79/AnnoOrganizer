@@ -1,0 +1,93 @@
+"""Render the player-facing, linked island and resource inventory."""
+import base64
+from functools import lru_cache
+from html import escape
+import json
+from pathlib import Path
+
+from shared.anno_save_summary import label, message
+from shared.anno_gallery_widgets import text
+
+ROOT = Path(__file__).resolve().parents[1]/'templates'
+
+
+@lru_cache(maxsize=1)
+def icon_catalog():
+    return json.loads((ROOT/'resource_icons.json').read_text(encoding='utf-8'))
+
+
+def icon_css(game):
+    rules = []
+    for key, definition in icon_catalog().get(game, {}).items():
+        encoded = base64.b64encode((ROOT/'resource_icons'/definition['icon']).read_bytes()).decode('ascii')
+        safe = key.replace('.', '-')
+        rules.append(f'.ri-{game}-{safe}'+'{background-image:url(data:image/png;base64,'+encoded+')}')
+    seed = base64.b64encode((ROOT/'resource_icons/anno1404-seeds.png').read_bytes()).decode('ascii')
+    rules.append('.island-resource-icon.is-seeded::after{background-image:url(data:image/png;base64,'+seed+')}')
+    return '\n'.join(rules)
+
+
+def resource_markup(resource, game):
+    key = resource.get('guid') or resource.get('key', '')
+    definition = icon_catalog().get(game, {}).get(key)
+    if not definition:
+        return ''
+    binding = key if key.startswith('islands.') else 'islands.item.'+game+'.'+key
+    name = label(binding)
+    if resource.get('seeded'):
+        name += ' <span class="seed-label">(' + label('islands.seeded') + ')</span>'
+    return ('<span class="named-resource" data-i18n-title="'+binding+'" title="'+escape(message(binding), quote=True)
+            +'" data-resource="'+escape(key)+'" data-kind="'+definition['kind']+'">'
+            '<span aria-hidden="true" class="island-resource-icon ri-'+game+'-'+key.replace('.', '-')
+            + (' is-seeded' if resource.get('seeded') else '')+'"></span><span class="resource-name">'+name+'</span></span>')
+
+
+def render_inventory(inventory, game):
+    if not inventory:
+        return ''
+    rows = [r for r in inventory['islands'] if r['state'] == 'buildable']
+    if not rows:
+        return ''
+    entries = []
+    summary = {}
+    for number, row in enumerate(rows, 1):
+        groups = {'fertility': [], 'resource': []}
+        seen = set()
+        for resource in row['resources']:
+            markup = resource_markup(resource, game)
+            if markup:
+                key = resource.get('guid') or resource.get('key')
+                definition = icon_catalog()[game][key]
+                kind = definition['kind']
+                identity = (definition.get('name', key), bool(resource.get('seeded')))
+                if identity in seen:
+                    continue
+                seen.add(identity)
+                groups[kind].append(markup)
+                summary[identity] = (kind, markup)
+        names = []
+        for settlement in row.get('settlements', []):
+            identity = ' · '.join(escape(settlement[k]) for k in ('name', 'owner') if settlement.get(k))
+            if identity:
+                names.append('<span class="island-settlement" data-i18n-ignore>'+identity+'</span>')
+        title = text('islands.number', number=number)
+        details = ''.join('<div class="island-resource-group"><span class="island-category">'
+                          + label('islands.'+kind+'Heading')+'</span><div class="island-resource-items">'
+                          + ''.join(groups[kind])+'</div></div>' for kind in groups if groups[kind])
+        polygon = escape(json.dumps(row.get('map_polygon', []), separators=(',', ':')), quote=True)
+        entries.append('<div class="island-box" data-island-entry="'+str(number)+'" data-polygon="'+polygon+'">'
+                       '<div class="island-box-top"><button type="button" class="island-select" aria-pressed="false">'
+                       '<span class="island-number">'+str(number)+'</span><span class="island-heading">'+title
+                       + ''.join(names)+'</span><span class="island-compact">'+''.join(groups['fertility'])
+                       + '<span class="resource-divider"></span>'+''.join(groups['resource'])+'</span></button>'
+                       '<button type="button" class="island-collapse" aria-expanded="true" data-i18n-aria-label="islands.collapse" '
+                       'aria-label="Insel einklappen">⌃</button></div><div class="island-resource-body">'+details+'</div></div>')
+    overview = ''.join('<div class="island-resource-group"><span class="island-category">'
+                       + label('islands.'+kind+'Heading')+'</span><div class="island-resource-items">'
+                       + ''.join(markup for category, markup in summary.values() if category == kind)+'</div></div>'
+                       for kind in ('fertility', 'resource') if any(v[0] == kind for v in summary.values()))
+    return ('<section class="island-inventory" data-island-inventory data-image-size="'
+            + escape(json.dumps(inventory.get('image_size', [])), quote=True)+'"><div class="island-inventory-heading">'
+            '<h3>'+label('islands.details')+'</h3><span>'+text('islands.count.buildable', count=len(rows))
+            + '</span></div><div class="island-boxes">'+''.join(entries)+'</div><div class="island-region-summary">'
+            '<h4>'+label('islands.regionSummary')+'</h4>'+overview+'</div></section>')

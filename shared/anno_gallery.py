@@ -176,6 +176,8 @@ def render_gallery(page, game, kind):
         identifier = 'stamp-catalog-runtime' if kind == 'stamp' else 'map-catalog-runtime'
         scripts += '\n<script id="' + identifier + '">' + (folder / runtime).read_text(encoding='utf-8') + '</script>'
     if kind == 'map':
+        scripts = re.sub(r'<script id="gallery-island-resources">.*?</script>', '', scripts, flags=re.DOTALL)
+        scripts += '\n<script id="gallery-island-resources">' + (folder / 'island_resources.js').read_text(encoding='utf-8') + '</script>'
         scripts += '\n<script id="gallery-map-viewer">' + (folder / 'map_viewer.js').read_text(encoding='utf-8') + '</script>'
         scripts += '\n<script id="gallery-map-ownership">' + (folder / 'map_ownership.js').read_text(encoding='utf-8') + '</script>'
     scripts += '\n<script id="gallery-stamp-viewer">' + (folder / 'stamp_viewer.js').read_text(encoding='utf-8') + '</script>'
@@ -217,6 +219,9 @@ def render_gallery(page, game, kind):
                     'LOCALIZATION': '<script id="gallery-language-resources" type="application/json">' + _i18n.script_json(resources) + '</script>\n<script id="gallery-i18n">' + (folder / 'gallery_i18n.js').read_text(encoding='utf-8') + '</script>',
                     'SCRIPTS': scripts,
                     'IMAGE_VIEWER': viewer}
+    if kind == 'map':
+        from shared.anno_island_gallery import icon_css
+        replacements['SHARED_CSS'] += '\n' + (folder/'island_resources.css').read_text(encoding='utf-8') + '\n' + icon_css(game)
     # Substitute once so marker-looking text inside user data is not interpreted.
     rendered = re.sub(r'@@([A-Z_]+)@@', lambda match: replacements[match[1]], template)
     return _i18n.bind_messages(rendered, resources, kind)

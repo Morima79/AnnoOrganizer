@@ -1,4 +1,4 @@
-"""Read island roles and available resources without inferring current occupancy."""
+"""Read saved island roles, resources, seed slots and evidenced settlement identities."""
 from collections import Counter
 from functools import lru_cache
 import json
@@ -7,7 +7,7 @@ import struct
 
 from shared.anno_file_formats import fields, val
 
-INVENTORY_VERSION = 1
+INVENTORY_VERSION = 2
 STATES = ('buildable', 'nonbuildable', 'open')
 
 
@@ -25,7 +25,7 @@ def summarize(rows):
     return dict(version=INVENTORY_VERSION, counts={state: counts[state] for state in STATES}, islands=rows)
 
 
-def modern_inventory(game, data):
+def modern_inventory(game, data, names=None, players=None):
     """Use saved per-area fertilities and roles; unknown models remain explicit."""
     catalog = rules()[game]
     elements = []
@@ -45,6 +45,8 @@ def modern_inventory(game, data):
             element['file'] = normalize(bytes(raw).decode('utf-16le').rstrip('\0'))
         elif tail == ('Position',) and len(raw) == 8:
             element['position'] = list(struct.unpack('<2i', raw))
+        elif tail == ('Rotation90',):
+            element['rotation'] = val(raw)
         elif tail == ('RandomIslandConfig', 'value', 'Type'):
             # The native reader defaults a present Type wrapper to Normal.
             element['role'] = 0
@@ -63,8 +65,10 @@ def modern_inventory(game, data):
                 element['area_fertility'][fertility_index] = list(struct.unpack('<'+'I'*(len(raw)//4), raw))
         elif tail == ('MineSlotMapping', '[]') and len(raw):
             element['mapping'].append((len(raw), val(raw)))
+    from shared.anno_island_details import modern_area_names
+    identities = modern_area_names(data, names or {}, players or {}) if names is not None else {}
     rows = []
-    for element in elements:
+    for element_number, element in enumerate(elements):
         filename = element['file']
         if not filename:
             continue
@@ -121,14 +125,18 @@ def modern_inventory(game, data):
                 if definition:
                     if definition.get('slot') in ('Random', 'River', 'WorkAreaMountain'):
                         continue
-                    resources.append(dict(name=definition['name']))
+                    resources.append(dict(name=definition['name'], guid=str(guid), kind=definition.get('kind','resource')))
                 else:
                     resources.append(dict(name=f'GUID {guid}', unknown=True))
                     resource_open = True
             # Names and coordinates identify individual instances without merging rotations.
-            rows.append(dict(file=filename, area=index, name=model.get('name',''),
+            rows.append(dict(file=filename, area=index, element=element_number, runtime_area=None,
+                             settlements=[], rotation=element.get('rotation',0), name=model.get('name',''),
                              position=element['position'], state=state,
                              condition=model.get('condition'), resources=resources, resources_open=resource_open))
+    if identities:
+        from shared.anno_island_details import attach_modern_identities
+        attach_modern_identities(game, data, rows, identities)
     return summarize(rows)
 
 
@@ -151,7 +159,7 @@ def legacy_inventory(data, binary_fields):
             island = dict(fertilities=[])
             islands.append(island)
         elif island is not None and parents == ipath:
-            if name in ('Filename', 'Name', 'IslandID', 'Type', 'PositionX', 'PositionZ'):
+            if name in ('Filename', 'Name', 'IslandID', 'Type', 'PositionX', 'PositionZ', 'Width', 'Height'):
                 island[name] = text
         if parents == ipath+['m_FertilityV2'] and name == 'i':
             fert = {}
@@ -206,10 +214,13 @@ def legacy_inventory(data, binary_fields):
         names = [dict(key='islands.resource.'+v) for v in sorted(resources['resources'])]
         for slot in island['fertilities']:
             native = slot.get('m_NativeFertility',0)
-            value = native if native else slot.get('m_Fertility',0)
+            value = slot.get('m_Fertility',0)
             if value > 2:
                 if value < len(fertilities):
-                    names.append(dict(key='islands.fertility.'+fertilities[value]))
+                    resource = dict(key='islands.fertility.'+fertilities[value])
+                    if native == 18 and value != 18:
+                        resource['seeded'] = True
+                    names.append(resource)
                 else:
                     names.append(dict(name=f'ID {value}',unknown=True))
                     resources['open'] = True
@@ -219,5 +230,10 @@ def legacy_inventory(data, binary_fields):
         rows.append(dict(file=filename, area=island.get('IslandID'),
                          name=name,
                          position=[int(island.get('PositionX',0)),int(island.get('PositionZ',0))],
+                         extent=[int(island.get('Width',0)),int(island.get('Height',0))],
                          state=state, resources=names, resources_open=resources['open'],rivers=resources['rivers']))
+    from shared.anno_island_details import legacy_settlements
+    settlements = legacy_settlements(data, binary_fields)
+    for row in rows:
+        row['settlements'] = settlements.get(str(row['area']), [])
     return summarize(rows)

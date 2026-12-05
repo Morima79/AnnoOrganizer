@@ -74,7 +74,7 @@ class IslandInventoryTests(unittest.TestCase):
                    (('MineSlotMapping','[]'),struct.pack('<Q',2)),
                    (('MineSlotMapping','[]'),struct.pack('<I',0))]
         row=self.inventory('custom.a7m',additions,'anno1800',catalog)['islands'][0]
-        self.assertEqual(row['resources'],[dict(name='Copper')])
+        self.assertEqual(row['resources'],[dict(name='Copper', guid='10', kind='resource')])
 
     def test_taborime_keeps_player_and_npc_areas_separate(self):
         name=next(p for p in rules()['anno1800']['models'] if p.endswith('/colony02_3rdparty10_01.a7m'))
@@ -107,11 +107,13 @@ class IslandInventoryTests(unittest.TestCase):
                 yield ip+['m_FertilityV2','i'],'m_NativeFertility',b'18',True
         result=legacy_inventory(b'',read)
         self.assertEqual([r['state'] for r in result['islands']],['open','buildable'])
-        self.assertEqual(result['islands'][0]['resources'],[dict(key='islands.fertility.Wildcard')])
+        self.assertEqual(result['islands'][0]['resources'],[dict(key='islands.fertility.Hemp', seeded=True)])
         page=render_island_inventory(result)
-        self.assertIn('&lt;Witch&gt;',page)
-        self.assertIn('islands.count.open',page)
-        self.assertNotIn('islands.fertility.Hemp',page)
+        self.assertNotIn('&lt;Witch&gt;',page)
+        self.assertNotIn('island-open',page)
+        self.assertIn('islands.fertility.Hemp',page)
+        self.assertIn('is-seeded',page)
+        self.assertNotIn('islands.fertility.Wildcard',page)
 
     def test_catalog_has_no_private_paths_or_research_dependencies(self):
         path=Path(__file__).resolve().parents[1]/'templates/island_rules.json'

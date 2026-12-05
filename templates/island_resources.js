@@ -1,0 +1,94 @@
+/* Link saved island outlines, accessible island boxes and pointer resource lists. */
+(() => {
+  'use strict';
+  for (const inventory of document.querySelectorAll('[data-island-inventory]')) {
+    if (inventory.dataset.ready) continue;
+    inventory.dataset.ready = 'true';
+    const figure = inventory.closest('figure');
+    const card = inventory.closest('article');
+    const link = (figure || card)?.querySelector('a:has(img)');
+    if (!link) continue;
+    const layout = document.createElement('div'); layout.className = 'island-linked-layout';
+    const column = document.createElement('div'); column.className = 'island-map-column';
+    const map = document.createElement('div'); map.className = 'island-interactive-map';
+    link.before(layout); layout.append(column, inventory); column.append(map); map.append(link);
+    const enlarge = document.createElement('button'); enlarge.type = 'button'; enlarge.className = 'island-open-map';
+    enlarge.dataset.i18n = 'islands.openMap'; enlarge.textContent = 'Karte vergrössern';
+    enlarge.addEventListener('click', () => link.click()); column.append(enlarge);
+    const tooltip = document.createElement('div'); tooltip.className = 'island-resource-tooltip'; tooltip.hidden = true;
+    tooltip.setAttribute('role', 'tooltip'); map.append(tooltip);
+    const size = JSON.parse(inventory.dataset.imageSize || '[]');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.classList.add('island-map-overlay'); svg.setAttribute('aria-hidden', 'true');
+    if (size.length === 2) svg.setAttribute('viewBox', `0 0 ${size[0]} ${size[1]}`);
+    map.append(svg);
+    const entries = [...inventory.querySelectorAll('[data-island-entry]')];
+    const polygons = new Map(), pins = new Map();
+    function select(entry) {
+      for (const box of entries) {
+        const active = box === entry;
+        box.classList.toggle('is-selected', active);
+        box.querySelector('.island-select').setAttribute('aria-pressed', String(active));
+        polygons.get(box)?.classList.toggle('is-selected', active);
+      }
+    }
+    function position(event, target) {
+      const bounds = map.getBoundingClientRect(), anchor = target.getBoundingClientRect();
+      const pointer = event && Number.isFinite(event.clientX) && event.type !== 'focus';
+      const x = (pointer ? event.clientX : anchor.right) - bounds.left;
+      const y = (pointer ? event.clientY : anchor.bottom) - bounds.top;
+      const gap = 14, edge = 8, width = tooltip.offsetWidth, height = tooltip.offsetHeight;
+      let left = x + gap, top = y + gap;
+      if (left + width > bounds.width - edge) left = x - gap - width;
+      if (top + height > bounds.height - edge) top = y - gap - height;
+      tooltip.style.left = Math.max(edge, Math.min(left, bounds.width-width-edge))+'px';
+      tooltip.style.top = Math.max(edge, Math.min(top, bounds.height-height-edge))+'px';
+    }
+    function show(entry, event, target) {
+      const list = document.createElement('ul');
+      for (const resource of entry.querySelectorAll('.island-resource-body .named-resource')) {
+        const item = document.createElement('li'); item.append(resource.cloneNode(true)); list.append(item);
+      }
+      tooltip.replaceChildren(list); tooltip.hidden = !list.children.length;
+      position(event, target);
+    }
+    for (const [index, entry] of entries.entries()) {
+      const button = entry.querySelector('.island-select'), toggle = entry.querySelector('.island-collapse');
+      const body = entry.querySelector('.island-resource-body');
+      const setClosed = closed => {
+        entry.classList.toggle('is-collapsed', closed); body.hidden = closed;
+        toggle.setAttribute('aria-expanded', String(!closed)); toggle.textContent = closed ? '\u2304' : '\u2303';
+        const key = closed ? 'islands.expand' : 'islands.collapse'; toggle.dataset.i18nAriaLabel = key;
+        toggle.setAttribute('aria-label', window.galleryI18n?.t(key) || (closed ? 'Insel ausklappen' : 'Insel einklappen'));
+      };
+      setClosed(index !== 0);
+      entry.addEventListener('click', event => {
+        if (!event.target.closest('.island-collapse')) select(entry);
+      });
+      toggle.addEventListener('click', () => setClosed(!body.hidden));
+      const points = JSON.parse(entry.dataset.polygon || '[]');
+      if (points.length < 3 || size.length !== 2) continue;
+      const polygon = document.createElementNS(svg.namespaceURI, 'polygon');
+      polygon.setAttribute('points', points.map(p => p.join(',')).join(' ')); svg.append(polygon); polygons.set(entry, polygon);
+      const pin = document.createElement('button'); pin.type = 'button'; pin.className = 'island-map-pin';
+      const center = [0, 1].map(axis => points.reduce((sum, p) => sum+p[axis], 0)/points.length);
+      pin.style.left = (100*center[0]/size[0])+'%'; pin.style.top = (100*center[1]/size[1])+'%';
+      pin.textContent = entry.dataset.islandEntry;
+      pin.setAttribute('aria-label', button.innerText.trim()); map.append(pin);
+      pins.set(entry, pin);
+      for (const target of [polygon, pin]) {
+        target.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); select(entry); });
+        target.addEventListener('pointerenter', event => show(entry, event, target));
+        target.addEventListener('pointermove', event => { if (!tooltip.hidden) position(event, target); });
+        target.addEventListener('pointerleave', () => { tooltip.hidden = true; });
+      }
+      pin.addEventListener('focus', event => show(entry, event, pin));
+      pin.addEventListener('blur', () => { tooltip.hidden = true; });
+    }
+    map.addEventListener('keydown', event => { if (event.key === 'Escape') tooltip.hidden = true; });
+    document.addEventListener('gallerylanguagechange', () => {
+      tooltip.hidden = true;
+      for (const [entry, pin] of pins) pin.setAttribute('aria-label', entry.querySelector('.island-select').innerText.trim());
+    });
+  }
+})();

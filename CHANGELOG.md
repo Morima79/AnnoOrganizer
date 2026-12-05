@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Link collapsible island resource boxes to map outlines, with original icons, pointer resource lists and regional overviews. Hide engine metadata and exclude non-buildable islands. Show saved settlement identities and distinguish current Anno 1404 seed crops from free seed slots.
+
 - Separate buildable, non-buildable and unresolved islands/construction areas in all three map galleries; show saved fertilities and resource types per area, preserving Aegyptus, Taborime, plateau and scenario exceptions. Keep the Scenario 21 witch island unresolved.
 
 - Embed gallery logos at twice their display resolution with lossless PNG compression, reducing initial page downloads while retaining transparent edges and untouched high-resolution source assets.
@@ -14,6 +16,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Einklappbare Insel-Ressourcenboxen mit Kartenumrissen verbinden, mit Original-Icons, Ressourcenlisten am Mauszeiger und Regionsübersichten. Technische Angaben ausblenden und nicht bebaubare Inseln ausschliessen. Gespeicherte Siedlungsnamen anzeigen und in Anno 1404 eingesetztes Saatgut von freien Saatgutplätzen unterscheiden.
 
 - In allen drei Kartengalerien bebaubare, nicht bebaubare und offene Inseln/Baugebiete trennen und gespeicherte Fruchtbarkeiten sowie Ressourcenarten je Gebiet anzeigen; Aegyptus-, Taborime-, Plateau- und Szenario-Sonderfälle erhalten. Die Hexeninsel in Szenario 21 bleibt offen.
 

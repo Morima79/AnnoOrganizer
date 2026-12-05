@@ -39,8 +39,8 @@ HERE = Path(__file__).resolve().parent
 HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
-CACHE_VERSION = 12
-MAP_RENDER_VERSION = 12
+CACHE_VERSION = 13
+MAP_RENDER_VERSION = 13
 WATER_COLOR = (54, 109, 124)
 # Verified against the installed base/Venice assets and German guids.txt.
 NEUTRAL_BUILDINGS = {
@@ -295,7 +295,7 @@ def projected_position(position, width, height, rotated_size, view_box, rendered
                  in zip((x, y), view_box[:2], view_box[2:], rendered_size))
 
 
-def draw_map(target, width, height, value, annotations=None, *, islands=(), seed=None, save_name=''):
+def draw_map(target, width, height, value, annotations=None, *, islands=(), seed=None, save_name='', inventory=None):
     image = terrain_image(width, height, value, islands)
     image = image.transpose(Image.Transpose.ROTATE_180)
     image = image.rotate(45, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=WATER_COLOR)
@@ -349,6 +349,8 @@ def draw_map(target, width, height, value, annotations=None, *, islands=(), seed
         sheet = landscape_sheet(variant, (24, 56, 1024, 1056), markers, font, '#483a2b', WATER_COLOR,
                                 own_color if own else None,
                                 other_players=[players[p] for p in sorted(players)] if others else ())
+        from shared.anno_island_geometry import set_projection
+        set_projection(inventory, sheet.size, point)
         sheet.save(target.parent/name, optimize=True)
 
 
@@ -566,7 +568,7 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
         if image_names is not None:
             image = 'map-images/' + image_names.name(variant, Path(image).name)
         variants = {key: 'map-images/'+name for key,name in ownership_variants(Path(image).name, annotations).items()}
-        draw_map(stage/image, width, height, elevations, annotations, islands=islands, seed=seed, save_name=path.name)
+        draw_map(stage/image, width, height, elevations, annotations, islands=islands, seed=seed, save_name=path.name, inventory=island_inventory)
     return {
         'content': hashlib.sha256(files['save.sww']).hexdigest(),
         'variant': variant, 'map': image, 'map_variants': variants, 'seed': seed, 'mode': mode,

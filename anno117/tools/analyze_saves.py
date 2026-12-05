@@ -123,7 +123,7 @@ def scan(accounts, cache, refresh):
 EGYPT_HARBORS = {153121: (153067, 'trader'), 155936: (153068, 'trader'),
                  153122: (153069, 'pirate')}
 EGYPT_PROJECT_PROFILE = 182192
-MAP_GEOMETRY_VERSION = 6
+MAP_GEOMETRY_VERSION = 7
 
 
 def participant_color_guids(data):
@@ -257,6 +257,9 @@ def egypt_map_markers(data):
 def maps_for(file):
     parts = dict(members(file, {'data.a7s', 'header.a7s'}))
     data = parts['data.a7s']
+    from shared.anno_island_details import game_names, modern_players
+    names = game_names('anno117', str(GAME))
+    players = modern_players(data, names, 'anno117')
     color = single_player_color(parts.get('header.a7s'), data)
     colors = participant_color_guids(data) if color is not None else {}
     guid = None
@@ -273,7 +276,7 @@ def maps_for(file):
             continue
         region = {'guid':guid,'islands':[],'shift':(0,0),'generation':generation}
         from shared.anno_island_inventory import modern_inventory
-        region['island_inventory'] = modern_inventory('anno117', bytes(raw))
+        region['island_inventory'] = modern_inventory('anno117', bytes(raw), names, players)
         island = None
         for tag, value in fields(bytes(raw)):
             if tag[:2]!=('GameSessionManager','MapTemplate'):
@@ -306,7 +309,7 @@ def maps_for(file):
             yield region
 
 
-MAP_RENDER_VERSION = '17'
+MAP_RENDER_VERSION = '18'
 TERRAIN_TONES = {
     'roman': (155, 165, 0.8),
     'celtic': (145, 155, 0.8),
@@ -601,6 +604,12 @@ class Maps:
                   font=ImageFont.truetype(str(fonts/'segoeui.ttf'),15),fill='#d5e1e2')
         sheet = landscape_sheet(image, (24,56,24+width,56+height), markers,
                                 ImageFont.truetype(str(fonts/'segoeui.ttf'),23), '#14232a', '#214655')
+        from shared.anno_island_geometry import set_projection
+        side = max(width, height)
+        set_projection(region.get('island_inventory'), sheet.size,
+                       lambda p: (24+(side-width)//2+(p[0]+shift_x)*scale+ownership_offset[0],
+                                  56+(side-height)//2+height-(p[1]+shift_y)*scale+ownership_offset[1]),
+                       'anno117')
         sheet.save(path)
         for show_own, show_others, target in ((has_owned, False, owned_path),
                                                (False, has_others, others_path),
@@ -737,7 +746,7 @@ def write_html(rows, total, stage, updated_at, total_playtime, profiles):
                                for key, attr in [('owned_path', 'owned-src'), ('others_path', 'others-src'), ('all_path', 'players-src')]
                                if link.get(key))
             maps.append(f'<figure><a href="{path}"{variants}><img src="{path}" loading="lazy" alt="{name}"></a>'
-                        f'<figcaption>{name}</figcaption>{render_island_inventory(region.get("island_inventory"))}</figure>')
+                        f'<figcaption>{name}</figcaption>{render_island_inventory(region.get("island_inventory"), "anno117")}</figure>')
         settings = []
         displayed = set()
         descriptions = []
@@ -806,6 +815,7 @@ def run(settings, *, rescan=False):
 
 
 def main(argv=None, *, settings=None):
+    global GAME
     configure(settings if settings is not None else settings_for('anno117'))
     import msvcrt
     parser=argparse.ArgumentParser(description=__doc__)
@@ -814,6 +824,7 @@ def main(argv=None, *, settings=None):
     parser.add_argument('--output',type=Path,default=CONFIG.report_output)
     parser.add_argument('--rescan',action='store_true')
     args=parser.parse_args(argv)
+    GAME = args.game_data
     from zoneinfo import ZoneInfo
     from shared.anno_excel_export import write_workbook
     terrain_cache = user_cache_directory('anno117') / 'terrain-cache'
