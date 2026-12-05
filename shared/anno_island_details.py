@@ -9,6 +9,36 @@ import struct
 from shared.anno_file_formats import fields, val, rda_index, read_asset
 
 
+def anno117_island_name_key(area):
+    """Reproduce the native UInt16 area hash and island-text context-0 combine."""
+    if not isinstance(area, int) or not 0 <= area <= 0xffff:
+        raise ValueError('Island name keys require a UInt16 runtime area ID')
+    mask = (1 << 64)-1
+    hashed = 0xcbf29ce484222325
+    for byte in area.to_bytes(2, 'little'):
+        hashed = ((hashed ^ byte)*0x100000001b3) & mask
+    seed = (hashed+0x9e3779b9) & mask
+    # FNV-1a of the UInt64 zero context, plus the hash-combine constant.
+    return ((0xa8c7f832c651b37e+(seed << 6)+(seed >> 2)) & mask) ^ seed
+
+
+def user_generated_texts(data):
+    """Read the game's displayed texts; raw input is not a display fallback."""
+    base = ('MetaGameManager', 'MetaUserGeneratedTextManager', 'UserGeneratedTexts', '[]')
+    current = None
+    texts = {}
+    for path, raw in fields(data, prefix=base[:-1]):
+        if path == base:
+            current = val(raw) if len(raw) == 8 else None
+        elif current is not None and path == base+('DisplayText',):
+            try:
+                text = bytes(raw).decode('utf-16le').rstrip('\0')
+            except UnicodeDecodeError:
+                continue
+            texts[current] = text
+    return texts
+
+
 def contains(polygon, point):
     """Ray casting in world coordinates; outlines are only used for identity joins."""
     x,y = point
@@ -116,7 +146,7 @@ def modern_players(data, names, game):
             for p in players.values() if p['name'] and (game == 'anno117' or p['participant'] is not None)}
 
 
-def modern_area_names(data, names, players):
+def modern_area_names(data, names, players, *, custom_texts=None):
     areas = {}
     current = None
     base = ('GameSessionManager', 'AreaInfo', '[]')
@@ -135,7 +165,9 @@ def modern_area_names(data, names, players):
                 current['occupied'] = (owner != 0 if tail == ('OwnerProfile',)
                                        else owner != (1 << (8*len(raw)))-1)
                 current['owner'] = players.get(str(val(raw)), '')
-    return {key: dict(name=value.get('custom') or value.get('default', ''),
+    return {key: dict(name=value.get('custom')
+                      or (custom_texts.get(anno117_island_name_key(key)) if custom_texts is not None else '')
+                      or value.get('default', ''),
                       owner=value.get('owner', ''), occupied=value.get('occupied', False)) for key, value in areas.items()}
 
 

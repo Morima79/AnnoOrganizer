@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 MARKERS = {'pirate': ('P', '#a63232', 'Piraten'),
            'trader': ('H', '#896015', 'Freie Händler'),
            'quest': ('Q', '#7258a8', 'Quest'),
-           'barter': ('T', '#287a70', 'Tauschhandel'),
+           'barter': ('T', '#287a70', 'Neutrale Kräfte'),
            'project': ('B', '#246e98', 'Bauprojekt')}
 
 

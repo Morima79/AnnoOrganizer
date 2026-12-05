@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Resolve renamed Anno 117 islands from saved DisplayText using the native area text key, retaining original names as a fallback and leaving raw/pending user input undisplayed.
+
 - Correct Anno 1404 Chapter 7 island roles, keeping its buildable player/native islands and excluding the fixed trader harbours. Read fur-animal caves without per-object overrides and label truly empty resource lists.
 
 - Count only buildable and currently unclaimed islands in visible map captions and resource headers. Include Anno 117 volcanic islands and their saved resources, and mark Caecilia at her actual continental-island harbor.
@@ -24,6 +26,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Umbenannte Anno-117-Inseln über den nativen Gebiets-Textschlüssel aus dem gespeicherten DisplayText auflösen. Ursprüngliche Namen als Rückfall erhalten; rohe oder ausstehende Texteingaben nicht anzeigen.
 
 - Inselrollen in Anno 1404 Kapitel 7 korrigieren: bebaubare Spielerinseln mit neutralen Orten einschliessen und feste Händlerhäfen ausschliessen. Pelztiervorkommen ohne Objektüberschreibung erkennen und tatsächlich leere Ressourcenlisten kennzeichnen.
 

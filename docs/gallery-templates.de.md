@@ -32,9 +32,20 @@ alle durch ein bestehendes Hauptkontor belegten Siedlungs-/Spielerpaare. Durch S
 ergänzte Fruchtbarkeiten tragen in allen Ansichten den originalen Saatgutsack als
 Itemtyp-Kennzeichen. Das Fragezeichen mit der Bezeichnung «Saatgutplatz» erscheint nur
 bei aktueller Wildcard-Fruchtbarkeit (18); die ursprüngliche Wildcard allein genügt
-nicht. Anno 117 löst derzeit die ursprünglichen Inselnamen auf. Die allgemeine
-Verbindung der separaten benutzerdefinierten Texte zu umbenannten Inseln bleibt
-ungeprüft und wird nicht aus der Reihenfolge der Texte abgeleitet.
+nicht. Anno 117 ordnet umbenannte Inseln über den nativen Textschlüssel der
+Laufzeit-Gebiets-ID dem gespeicherten DisplayText zu. Ohne passenden Anzeigetext
+bleibt der ursprüngliche Inselname erhalten. Text- und Regionsreihenfolge sowie
+der angezeigte ursprüngliche Name werden nicht zur Zuordnung verwendet.
+
+Bei Anno 117 werden die zwei Little-Endian-Bytes der Laufzeit-Gebiets-ID mit
+FNV-1a-64 gehasht und um `0x9e3779b9` ergänzt. Für Inseltext-Kontext 0 folgt
+`(0xa8c7f832c651b37e + (seed << 6) + (seed >> 2)) ^ seed` mit UInt64-Überlauf.
+Die Konstante enthält den nativen Hash des acht Byte grossen Null-Kontexts und
+`0x9e3779b9`. Dies wurde am
+05.12.2026 anhand der installierten EXE und unabhängiger Vorher-/Nachher-Umbenennungen
+in Latium, Albion und Aegyptus geprüft. Angezeigt wird ausschliesslich `DisplayText`
+aus `MetaGameManager/MetaUserGeneratedTextManager/UserGeneratedTexts`; ungefilterter
+`RawText` ersetzt keinen fehlenden Anzeigetext.
 
 `shared/anno_island_inventory.py` verbindet gespeicherte Zuweisungen mit den getrennten
 Modellbelegen in `templates/island_rules.json` (Belegstand 05.12.2026). Der Katalog

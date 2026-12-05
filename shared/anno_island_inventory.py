@@ -7,7 +7,7 @@ import struct
 
 from shared.anno_file_formats import fields, val
 
-INVENTORY_VERSION = 5
+INVENTORY_VERSION = 6
 STATES = ('buildable', 'nonbuildable', 'open')
 
 
@@ -37,7 +37,7 @@ def count_caption(inventory):
     return f'{total} bebaubar' + (f' · {free} frei' if free is not None else '')
 
 
-def modern_inventory(game, data, names=None, players=None):
+def modern_inventory(game, data, names=None, players=None, custom_texts=None):
     """Use saved per-area fertilities and roles; unknown models remain explicit."""
     catalog = rules()[game]
     elements = []
@@ -78,7 +78,9 @@ def modern_inventory(game, data, names=None, players=None):
         elif tail == ('MineSlotMapping', '[]') and len(raw):
             element['mapping'].append((len(raw), val(raw)))
     from shared.anno_island_details import modern_area_names
-    identities = modern_area_names(data, names or {}, players or {}) if names is not None else {}
+    identities = (modern_area_names(data, names or {}, players or {},
+                                   custom_texts=custom_texts if game == 'anno117' else None)
+                  if names is not None else {})
     rows = []
     for element_number, element in enumerate(elements):
         filename = element['file']

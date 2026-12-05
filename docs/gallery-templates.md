@@ -31,9 +31,20 @@ Saved current names and owners appear beside the island number. Anno 1404 lists
 every settlement/player pair established by an extant main kontor. Current seed
 fertilities carry the original seed-sack item-type marker in all views. The question
 mark appears only while the current saved fertility is Wildcard (18), labelled
-"Seed slot"; native Wildcard alone does not establish a free slot. Anno 117 currently
-resolves original city names; the general join from its separate custom text table
-to renamed islands remains unverified and is not inferred from text order.
+"Seed slot"; native Wildcard alone does not establish a free slot. Anno 117 resolves
+renamed islands through the native runtime-area text key and the saved user text
+table's DisplayText. Original city names remain the fallback. Text table order,
+region order and the displayed default name do not establish the join.
+
+For Anno 117 the native key hashes the runtime area's two little-endian bytes with
+FNV-1a-64, adds `0x9e3779b9`, then combines island-text context 0 using
+`(0xa8c7f832c651b37e + (seed << 6) + (seed >> 2)) ^ seed`, with UInt64 wrapping.
+The constant includes the native hash of the eight-byte zero context plus
+`0x9e3779b9`. This was checked against the
+installed executable and independent before/after renames in Latium, Albion and
+Aegyptus on 2026-12-05. Only `DisplayText` from
+`MetaGameManager/MetaUserGeneratedTextManager/UserGeneratedTexts` is shown;
+unfiltered `RawText` is not used when a displayed text is unavailable.
 
 `shared/anno_island_inventory.py` reads saved assignments and combines them with the
 derived, game-specific model facts in `templates/island_rules.json` (evidence date

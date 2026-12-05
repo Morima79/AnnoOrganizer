@@ -123,7 +123,7 @@ def scan(accounts, cache, refresh):
 EGYPT_HARBORS = {153121: (153067, 'trader'), 155936: (153068, 'trader'),
                  153122: (153069, 'pirate'), 145104: (145051, 'trader')}
 EGYPT_PROJECT_PROFILE = 182192
-MAP_GEOMETRY_VERSION = 10
+MAP_GEOMETRY_VERSION = 11
 
 
 def participant_color_guids(data):
@@ -257,9 +257,10 @@ def egypt_map_markers(data):
 def maps_for(file):
     parts = dict(members(file, {'data.a7s', 'header.a7s'}))
     data = parts['data.a7s']
-    from shared.anno_island_details import game_names, modern_players
+    from shared.anno_island_details import game_names, modern_players, user_generated_texts
     names = game_names('anno117', str(GAME))
     players = modern_players(data, names, 'anno117')
+    custom_texts = user_generated_texts(data)
     color = single_player_color(parts.get('header.a7s'), data)
     colors = participant_color_guids(data) if color is not None else {}
     guid = None
@@ -276,7 +277,7 @@ def maps_for(file):
             continue
         region = {'guid':guid,'islands':[],'shift':(0,0),'generation':generation}
         from shared.anno_island_inventory import modern_inventory
-        region['island_inventory'] = modern_inventory('anno117', bytes(raw), names, players)
+        region['island_inventory'] = modern_inventory('anno117', bytes(raw), names, players, custom_texts)
         island = None
         for tag, value in fields(bytes(raw)):
             if tag[:2]!=('GameSessionManager','MapTemplate'):
