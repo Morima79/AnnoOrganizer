@@ -39,7 +39,7 @@ HERE = Path(__file__).resolve().parent
 HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
-CACHE_VERSION = 13
+CACHE_VERSION = 14
 MAP_RENDER_VERSION = 13
 WATER_COLOR = (54, 109, 124)
 # Verified against the installed base/Venice assets and German guids.txt.

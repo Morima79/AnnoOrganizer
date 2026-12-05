@@ -7,7 +7,7 @@ import struct
 
 from shared.anno_file_formats import fields, val
 
-INVENTORY_VERSION = 2
+INVENTORY_VERSION = 3
 STATES = ('buildable', 'nonbuildable', 'open')
 
 

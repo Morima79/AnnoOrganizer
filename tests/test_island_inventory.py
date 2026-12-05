@@ -81,6 +81,17 @@ class IslandInventoryTests(unittest.TestCase):
         result=self.inventory(name,game='anno1800')
         self.assertEqual(result['counts'],dict(buildable=1,nonbuildable=1,open=0))
 
+    def test_continental_island_excludes_caecilia_even_with_saved_normal_role(self):
+        name=next(p for p in rules()['anno117']['models'] if p.endswith('/roman_dlc01_island_continental_01.a7m'))
+        additions=[]
+        for index in (1,2):
+            additions += [(('RandomIslandConfig','value','TypePerConstructionArea','[]'),struct.pack('<H',index)),
+                          (('RandomIslandConfig','value','TypePerConstructionArea','[]','value','id'),struct.pack('<H',0))]
+        result=self.inventory(name,additions)
+        self.assertEqual([(r['area'],r['state']) for r in result['islands']],[(1,'buildable'),(2,'nonbuildable')])
+        self.assertEqual(result['counts'],dict(buildable=1,nonbuildable=1,open=0))
+        self.assertEqual(render_island_inventory(result,'anno117').count('data-island-entry='),1)
+
     def test_normal_model_does_not_grant_unassigned_shared_areas(self):
         model=dict(areas=[dict(index=i,state='open',ordinary_geometry=True) for i in (1,2)])
         catalog=dict(models={'custom.a7m':model},resources={})

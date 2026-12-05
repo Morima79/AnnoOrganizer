@@ -8,12 +8,29 @@
     const card = inventory.closest('article');
     const link = (figure || card)?.querySelector('a:has(img)');
     if (!link) continue;
+    const host = figure?.closest('.maps') || link;
+    let panel = card.querySelector('.island-resource-panel');
+    if (!panel) {
+      panel = document.createElement('details'); panel.className = 'island-resource-panel';
+      const summary = document.createElement('summary');
+      summary.dataset.i18n = 'islands.details';
+      summary.textContent = window.galleryI18n?.t('islands.details') || 'Inseln & Ressourcen';
+      panel.append(summary);
+      if (figure) host.after(panel); else inventory.before(panel);
+    }
     const layout = document.createElement('div'); layout.className = 'island-linked-layout';
     const column = document.createElement('div'); column.className = 'island-map-column';
     const map = document.createElement('div'); map.className = 'island-interactive-map';
-    link.before(layout); layout.append(column, inventory); column.append(map); map.append(link);
+    panel.append(layout); layout.append(column, inventory); column.append(map);
+    const original = link.querySelector('img'), image = original.cloneNode(true);
+    image.classList.add('island-interactive-image'); map.append(image);
+    new MutationObserver(() => image.setAttribute('src', original.getAttribute('src')))
+      .observe(original, {attributes: true, attributeFilter: ['src']});
+    const caption = figure?.querySelector('figcaption');
+    if (caption) inventory.querySelector('h3').replaceChildren(...[...caption.childNodes].map(node => node.cloneNode(true)));
     const enlarge = document.createElement('button'); enlarge.type = 'button'; enlarge.className = 'island-open-map';
-    enlarge.dataset.i18n = 'islands.openMap'; enlarge.textContent = 'Karte vergrössern';
+    enlarge.dataset.i18n = 'islands.openMap';
+    enlarge.textContent = window.galleryI18n?.t('islands.openMap') || 'Karte vergrössern';
     enlarge.addEventListener('click', () => link.click()); column.append(enlarge);
     const tooltip = document.createElement('div'); tooltip.className = 'island-resource-tooltip'; tooltip.hidden = true;
     tooltip.setAttribute('role', 'tooltip'); map.append(tooltip);
@@ -52,7 +69,7 @@
       tooltip.replaceChildren(list); tooltip.hidden = !list.children.length;
       position(event, target);
     }
-    for (const [index, entry] of entries.entries()) {
+    for (const entry of entries) {
       const button = entry.querySelector('.island-select'), toggle = entry.querySelector('.island-collapse');
       const body = entry.querySelector('.island-resource-body');
       const setClosed = closed => {
@@ -61,7 +78,7 @@
         const key = closed ? 'islands.expand' : 'islands.collapse'; toggle.dataset.i18nAriaLabel = key;
         toggle.setAttribute('aria-label', window.galleryI18n?.t(key) || (closed ? 'Insel ausklappen' : 'Insel einklappen'));
       };
-      setClosed(index !== 0);
+      setClosed(true);
       entry.addEventListener('click', event => {
         if (!event.target.closest('.island-collapse')) select(entry);
       });

@@ -532,7 +532,8 @@ def collect_maps(groups, previous):
             identity = row['source'], row['path'], tuple(row['signature'])
             try:
                 available = cached.get(identity)
-                if available is None or any(region.get('island_inventory', {}).get('version') != 2 for region in available):
+                from shared.anno_island_inventory import INVENTORY_VERSION
+                if available is None or any(region.get('island_inventory', {}).get('version') != INVENTORY_VERSION for region in available):
                     available = list(maps_for(save_path(row), crafting_buildings))
                 cached[identity] = available
                 regions = [dict(region, save_source=source) for region in available if valid_region(region)]

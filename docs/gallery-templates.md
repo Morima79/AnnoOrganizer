@@ -4,7 +4,9 @@
 
 ## Island counts and available resources
 
-All three map galleries show a separate resource list beside each map. Only confirmed
+All three map galleries retain the compact map image overview. A closed-by-default
+"Islands & resources" section below it contains large interactive maps, each followed
+by a two-column island resource list (one column on narrow screens). Only confirmed
 buildable islands/construction areas enter the list and regional resource overview;
 decoration, non-buildable and unresolved areas are excluded. Whole island boxes and
 map outlines select each other. Boxes collapse to left-aligned resource icons below
@@ -27,8 +29,9 @@ derived, game-specific model facts in `templates/island_rules.json` (evidence da
 ownership. Unknown models and incomplete assignments remain unresolved internally.
 It is not a complete engine placement simulator or a promise for arbitrary mods.
 
-Anno 117 counts actual Aegyptus construction areas, excluding terrain containers,
-background and the verified fragmented remnants. The delivery-only project is not
+Anno 117 excludes Caecilia's fixed trader area (area 2) on the continental island while
+retaining the player area (area 1). It counts actual Aegyptus construction areas,
+excluding terrain containers, background and the verified fragmented remnants. The delivery-only project is not
 a normal settlement. Mountain entrances do not each have a fixed ore type; saved
 area deposits describe resource availability. Anno 1800 retains Taborime's separate
 player/NPC areas and Arctic plateau access; known story releases remain annotated.

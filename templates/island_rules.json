@@ -979,7 +979,7 @@
             },
             {
               "index": 2,
-              "state": "buildable",
+              "state": "nonbuildable",
               "ordinary_geometry": true
             }
           ],

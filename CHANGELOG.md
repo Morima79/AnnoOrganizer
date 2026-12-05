@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Restore the compact map overview and put large interactive maps with two-column island lists in a closed-by-default resource section. Exclude Caecilia's trader area on the Anno 117 continental island.
+
 - Link collapsible island resource boxes to map outlines, with original icons, pointer resource lists and regional overviews. Hide engine metadata and exclude non-buildable islands. Show saved settlement identities and distinguish current Anno 1404 seed crops from free seed slots.
 
 - Separate buildable, non-buildable and unresolved islands/construction areas in all three map galleries; show saved fertilities and resource types per area, preserving Aegyptus, Taborime, plateau and scenario exceptions. Keep the Scenario 21 witch island unresolved.
@@ -16,6 +18,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Kompakte Kartenübersicht wiederherstellen und grosse interaktive Karten mit zweispaltigen Insellisten in einen standardmässig eingeklappten Ressourcenbereich verschieben. Caecilias Händlergebiet auf der Kontinentalinsel in Anno 117 ausschliessen.
 
 - Einklappbare Insel-Ressourcenboxen mit Kartenumrissen verbinden, mit Original-Icons, Ressourcenlisten am Mauszeiger und Regionsübersichten. Technische Angaben ausblenden und nicht bebaubare Inseln ausschliessen. Gespeicherte Siedlungsnamen anzeigen und in Anno 1404 eingesetztes Saatgut von freien Saatgutplätzen unterscheiden.
 

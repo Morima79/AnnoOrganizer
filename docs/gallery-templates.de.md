@@ -4,7 +4,9 @@
 
 ## Inselzählung und verfügbare Ressourcen
 
-Alle drei Kartengalerien zeigen eine getrennte Ressourcenliste neben der Karte.
+Alle drei Kartengalerien behalten die kompakte Kartenbilderübersicht. Darunter liegt
+der standardmässig eingeklappte Bereich «Inseln & Ressourcen» mit grossen interaktiven
+Karten und jeweils anschliessender zweispaltiger Inselliste (einspaltig auf schmalen Ansichten).
 Nur bestätigt bebaubare Inseln/Baugebiete erscheinen in Liste und Regionsübersicht;
 Deko-, nicht bebaubare und offene Flächen sind ausgeschlossen. Ganze Inselboxen und
 Kartenumrisse wählen einander aus. Eingeklappte Boxen zeigen links ausgerichtete
@@ -28,7 +30,8 @@ enthält keine persönlichen Saves, Archivpfade oder Laufzeitbesitzer. Unbekannt
 und unvollständige Zuweisungen bleiben intern offen. Er ersetzt weder die gesamte
 Engine-Platzierungsprüfung noch sichert er beliebige Mods ab.
 
-Anno 117 zählt in Aegyptus tatsächliche Baugebiete, ohne Geländecontainer, Hintergrund
+Anno 117 schliesst auf der Kontinentalinsel Caecilias festes Händlergebiet (Gebiet 2)
+aus und behält das Spielergebiet (Gebiet 1). In Aegyptus zählt es tatsächliche Baugebiete, ohne Geländecontainer, Hintergrund
 und die belegten verstreuten Restflächen. Das reine Lieferprojekt ist keine normale
 Siedlung. Bergzugänge besitzen keine feste Erzart; gespeicherte Gebietsvorkommen
 beschreiben die Ressourcenverfügbarkeit. Anno 1800 erhält Taborimes getrennte Spieler-

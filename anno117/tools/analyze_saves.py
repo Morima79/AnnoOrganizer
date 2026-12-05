@@ -123,7 +123,7 @@ def scan(accounts, cache, refresh):
 EGYPT_HARBORS = {153121: (153067, 'trader'), 155936: (153068, 'trader'),
                  153122: (153069, 'pirate')}
 EGYPT_PROJECT_PROFILE = 182192
-MAP_GEOMETRY_VERSION = 7
+MAP_GEOMETRY_VERSION = 8
 
 
 def participant_color_guids(data):
