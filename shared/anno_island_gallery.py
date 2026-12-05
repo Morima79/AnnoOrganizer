@@ -42,6 +42,15 @@ def resource_markup(resource, game):
             + (' is-seeded' if resource.get('seeded') else '')+'"></span><span class="resource-name">'+name+'</span></span>')
 
 
+def render_counts(inventory):
+    if not inventory:
+        return ''
+    total = inventory.get('counts', {}).get('buildable',
+            sum(row['state'] == 'buildable' for row in inventory['islands']))
+    return (text('islands.count.buildable', count=total)
+            + (' · '+text('islands.count.free', count=inventory['free']) if inventory.get('free') is not None else ''))
+
+
 def render_inventory(inventory, game):
     if not inventory:
         return ''
@@ -74,20 +83,24 @@ def render_inventory(inventory, game):
         details = ''.join('<div class="island-resource-group"><span class="island-category">'
                           + label('islands.'+kind+'Heading')+'</span><div class="island-resource-items">'
                           + ''.join(groups[kind])+'</div></div>' for kind in groups if groups[kind])
+        if not details and not row.get('resources_open'):
+            details = '<span class="island-empty-resources">'+label('islands.noResources')+'</span>'
+        divider = '<span class="resource-divider"></span>' if all(groups.values()) else ''
         polygon = escape(json.dumps(row.get('map_polygon', []), separators=(',', ':')), quote=True)
         entries.append('<div class="island-box" data-island-entry="'+str(number)+'" data-polygon="'+polygon+'">'
                        '<div class="island-box-top"><button type="button" class="island-select" aria-pressed="false">'
                        '<span class="island-number">'+str(number)+'</span><span class="island-heading">'+title
                        + ''.join(names)+'</span><span class="island-compact">'+''.join(groups['fertility'])
-                       + '<span class="resource-divider"></span>'+''.join(groups['resource'])+'</span></button>'
+                       + divider+''.join(groups['resource'])+'</span></button>'
                        '<button type="button" class="island-collapse" aria-expanded="true" data-i18n-aria-label="islands.collapse" '
                        'aria-label="Insel einklappen">⌃</button></div><div class="island-resource-body">'+details+'</div></div>')
     overview = ''.join('<div class="island-resource-group"><span class="island-category">'
                        + label('islands.'+kind+'Heading')+'</span><div class="island-resource-items">'
                        + ''.join(markup for category, markup in summary.values() if category == kind)+'</div></div>'
                        for kind in ('fertility', 'resource') if any(v[0] == kind for v in summary.values()))
+    region_summary = ('<div class="island-region-summary"><h4>'+label('islands.regionSummary')
+                      +'</h4>'+overview+'</div>') if game != 'anno1404' else ''
     return ('<section class="island-inventory" data-island-inventory data-image-size="'
             + escape(json.dumps(inventory.get('image_size', [])), quote=True)+'"><div class="island-inventory-heading">'
-            '<h3>'+label('islands.details')+'</h3><span>'+text('islands.count.buildable', count=len(rows))
-            + '</span></div><div class="island-boxes">'+''.join(entries)+'</div><div class="island-region-summary">'
-            '<h4>'+label('islands.regionSummary')+'</h4>'+overview+'</div></section>')
+            '<h3>'+label('islands.details')+'</h3><span>'+render_counts(inventory)
+            + '</span></div><div class="island-boxes">'+''.join(entries)+'</div>'+region_summary+'</section>')

@@ -9,11 +9,23 @@ All three map galleries retain the compact map image overview. A closed-by-defau
 by a two-column island resource list (one column on narrow screens). Only confirmed
 buildable islands/construction areas enter the list and regional resource overview;
 decoration, non-buildable and unresolved areas are excluded. Whole island boxes and
-map outlines select each other. Boxes collapse to left-aligned resource icons below
+map outlines select each other. Regional resource summaries are shown only in Anno
+117 and 1800; Anno 1404 shows resources per island.
+Boxes collapse to left-aligned resource icons below
 the title. Hovering an island shows a single-column resource list beside the pointer,
 flipping at the map edges. Original game icons accompany every resource name.
+Interactive maps omit player flags independently of the gallery marking switches.
+"Enlarge interactive map" retains island numbers, selection and resource hover lists;
+closing returns the same map to its resource section. Normal image links retain the PNG viewer.
 Engine paths, IDs and coordinates are not displayed. The classification does not
 replace settlement statistics or promise production unlocks.
+
+Visible map captions and resource headers count only buildable areas and the subset
+currently unclaimed. Display names are not occupancy evidence: modern saves use the
+current ownership ledger, checked against extant kontors in the bundled demos; 1404
+uses extant main kontors. Empty areas without object anchors are counted as free only
+after every claimed area has been located. Saved Anno 117 volcanic role 7 with verified
+ordinary construction geometry is buildable and retains its saved resources.
 
 Saved current names and owners appear beside the island number. Anno 1404 lists
 every settlement/player pair established by an extant main kontor. Current seed
@@ -35,8 +47,13 @@ excluding terrain containers, background and the verified fragmented remnants. T
 a normal settlement. Mountain entrances do not each have a fixed ore type; saved
 area deposits describe resource availability. Anno 1800 retains Taborime's separate
 player/NPC areas and Arctic plateau access; known story releases remain annotated.
-Anno 1404 distinguishes exclusive NPC islands from native sites on normal islands,
-and preserves volcanic settlement evidence. The witch island in Scenario 21 stays
+Anno 1404 distinguishes exclusive NPC islands from native sites on normal islands
+and preserves volcanic settlement evidence. Chapter 7 keeps Hildegard/Al Zahir's
+harbour islands separate from the buildable islands with the alchemist, assassins
+and old tree. Its scoped model rules use campaign roles, original coastal lines,
+fixed blockers and current kontors. Resource_cave (602) retains its fur-animal
+meaning when an untouched infinite site has no per-object override. Verified empty
+resource lists are labelled explicitly. The witch island in Scenario 21 stays
 unresolved; Mission 07 and Scenario 04 retain their different evidence.
 
 Both modern readers accept the verified Normal/0 default only for a present Type

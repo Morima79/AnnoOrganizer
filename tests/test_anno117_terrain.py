@@ -196,6 +196,12 @@ class TerrainGraphicsTests(unittest.TestCase):
         with patch.object(maps, 'fields', return_value=iter(entries)):
             self.assertEqual(maps.egypt_map_markers(b'data'), [])
 
+    def test_caecilia_uses_her_existing_harbor_on_the_shared_continental_island(self):
+        entries = self.egypt_objects([(145104,145051,1,(1980,0,2377),[])])
+        with patch.object(maps,'fields',return_value=iter(entries)):
+            self.assertEqual(maps.egypt_map_markers(b'data'),
+                             [dict(profile=145051,role='trader',position=[1980,2377])])
+
     def test_aegyptus_demo_contains_two_traders_a_pirate_and_the_pyramid_site(self):
         regions = list(maps.maps_for(ROOT/'anno117/demo/saves/Demo-03/demo-03.a8s'))
         region = next(r for r in regions if r['guid'] == 149679)

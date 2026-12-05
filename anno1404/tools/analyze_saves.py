@@ -39,8 +39,8 @@ HERE = Path(__file__).resolve().parent
 HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
-CACHE_VERSION = 14
-MAP_RENDER_VERSION = 13
+CACHE_VERSION = 16
+MAP_RENDER_VERSION = 15
 WATER_COLOR = (54, 109, 124)
 # Verified against the installed base/Venice assets and German guids.txt.
 NEUTRAL_BUILDINGS = {
@@ -328,7 +328,8 @@ def draw_map(target, width, height, value, annotations=None, *, islands=(), seed
     canvas.paste(square, (24, 56))
     draw = ImageDraw.Draw(canvas)
     draw_map_title(draw, 'Anno 1404', seed, save_name, font, (24, 14), 1000, 'white')
-    draw.text((24, 1067), f'{width} × {height}', font=number_font, fill='#e0d1b6')
+    from shared.anno_island_inventory import count_caption
+    draw.text((24, 1067), count_caption(inventory), font=number_font, fill='#e0d1b6')
     def point(position):
         x, y = projected_position(position, width, height, rotated_size, view_box, image.size)
         return 24+x, 56+y

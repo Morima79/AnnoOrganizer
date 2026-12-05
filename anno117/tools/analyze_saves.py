@@ -121,9 +121,9 @@ def scan(accounts, cache, refresh):
 
 # Verified default harbour assets and their owning participant profiles.
 EGYPT_HARBORS = {153121: (153067, 'trader'), 155936: (153068, 'trader'),
-                 153122: (153069, 'pirate')}
+                 153122: (153069, 'pirate'), 145104: (145051, 'trader')}
 EGYPT_PROJECT_PROFILE = 182192
-MAP_GEOMETRY_VERSION = 8
+MAP_GEOMETRY_VERSION = 10
 
 
 def participant_color_guids(data):
@@ -298,8 +298,7 @@ def maps_for(file):
                 elif island is not None and tag[-1]=='Rotation90':
                     island['rotation'] = val(value)
         region['islands'] = [island for island in region['islands'] if 'file' in island]
-        if guid == 149679:
-            region['markers'] = egypt_map_markers(bytes(raw))
+        region['markers'] = egypt_map_markers(bytes(raw))
         if color is not None:
             areas = settled_areas(bytes(raw))
             region['ownership'] = dict(color_guid=color,
@@ -309,7 +308,7 @@ def maps_for(file):
             yield region
 
 
-MAP_RENDER_VERSION = '18'
+MAP_RENDER_VERSION = '19'
 TERRAIN_TONES = {
     'roman': (155, 165, 0.8),
     'celtic': (145, 155, 0.8),
@@ -578,8 +577,8 @@ class Maps:
             if before and after:
                 ownership_offset = (after[0]-before[0], after[1]-before[1])
                 markers = [(role, x+after[0]-before[0], y+after[1]-before[1]) for role, x, y in markers]
-        if guid == 149679:
-            for item in region.get('markers', []):
+        if region.get('markers'):
+            for item in region['markers']:
                 x, y = item['position']
                 if not (0 <= x <= view_x and 0 <= y <= view_y):
                     continue
@@ -587,20 +586,14 @@ class Maps:
                                 getattr(self, 'participant_names', {}).get(str(item.get('profile')), 'Name unbekannt'))
                 markers.append((identity, x*scale, height-y*scale))
         image.alpha_composite(layer,(24,56))
-        counts = region.get('island_inventory', {}).get('counts')
-        detail = (f'{counts["buildable"]} bebaubar · {counts["nonbuildable"]} nicht bebaubar · {counts["open"]} offen'
-                  if counts else f'{len(region["islands"])} Kartenelemente')
-        if missing:
-            detail += f' · {missing} ohne Grafik'
+        from shared.anno_island_inventory import count_caption
+        detail = count_caption(region.get('island_inventory'))
         fonts = Path(os.environ.get('WINDIR',r'C:\Windows'))/'Fonts'
         draw_markers(draw, [(role, x+24, y+56) for role, x, y in markers],
                      ImageFont.truetype(str(fonts/'segoeuib.ttf'),15))
         draw_map_title(draw, label, seed, save_name, ImageFont.truetype(str(fonts/'segoeuib.ttf'),28),
                        (24,12), width, '#f5eddb')
-        dimensions = f'{view_x} × {view_y}'
-        if (view_x, view_y) != (size_x, size_y):
-            dimensions = f'Ausschnitt: {dimensions}'
-        draw.text((24,height+70),f'{detail} · {dimensions}',
+        draw.text((24,height+70),detail,
                   font=ImageFont.truetype(str(fonts/'segoeui.ttf'),15),fill='#d5e1e2')
         sheet = landscape_sheet(image, (24,56,24+width,56+height), markers,
                                 ImageFont.truetype(str(fonts/'segoeui.ttf'),23), '#14232a', '#214655')

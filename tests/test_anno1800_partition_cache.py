@@ -18,7 +18,7 @@ class PartitionCacheTests(unittest.TestCase):
         self.rows = [save('early', {}, stamp=1)[0], save('latest', {}, stamp=2)[0],
                      save('other', {}, folder='Other', stamp=3)[0]]
         self.region = dict(guid=180023, size=[100, 100], islands=[dict(file='old', pos=[0, 0])],
-                           island_inventory=dict(version=3, counts={}, islands=[]))
+                           island_inventory=dict(version=5, counts={}, islands=[]))
         self.geometry = maps.geometry_signature([self.region])
         self.addCleanup(patch.stopall)
         patch.object(maps, 'ACCOUNT', Path('account')).start()

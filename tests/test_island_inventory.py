@@ -20,6 +20,26 @@ def modern_rows(filename, additions=()):
 
 
 class IslandInventoryTests(unittest.TestCase):
+    def test_chapter_seven_demo_retains_player_islands_natives_and_fur_sites(self):
+        from anno1404.tools.analyze_saves import read_archive, unpack, binary_fields
+        save=Path(__file__).resolve().parents[1]/'anno1404/demo/saves'
+        save=next(save.rglob('demo-01.sww'))
+        result=legacy_inventory(unpack(read_archive(save)['save.sww']),binary_fields)
+        self.assertEqual(result['counts'],dict(buildable=6,nonbuildable=2,open=0))
+        self.assertEqual(result['free'],4)
+        rows={row['area']:row for row in result['islands']}
+        self.assertEqual(rows['1']['settlements'][0]['name'],'Hoffenberg')
+        self.assertEqual(rows['4']['settlements'][0]['name'],'Diyah')
+        self.assertEqual(rows['2']['state'],'nonbuildable')
+        self.assertEqual(rows['7']['state'],'nonbuildable')
+        self.assertIn(dict(key='islands.resource.FurAnimals'),rows['9']['resources'])
+        self.assertIn(dict(key='islands.resource.Iron'),rows['1']['resources'])
+        self.assertIn(dict(key='islands.fertility.Indigo'),rows['4']['resources'])
+        self.assertEqual(rows['6']['resources'],[])
+        page=render_island_inventory(result)
+        self.assertEqual(page.count('data-island-entry='),6)
+        self.assertIn('islands.noResources',page)
+
     def inventory(self, filename, additions=(), game='anno117', catalog=None):
         context = patch('shared.anno_island_inventory.fields',return_value=iter(modern_rows(filename,additions)))
         with context:
@@ -104,6 +124,21 @@ class IslandInventoryTests(unittest.TestCase):
         additions=[(('RandomIslandConfig','value','Type','id'),struct.pack('<H',99))]
         result=self.inventory('custom.a7m',additions,catalog=dict(models={'custom.a7m':model},resources={}))
         self.assertEqual(result['counts']['open'],1)
+
+    def test_117_saved_volcanic_role_retains_resources_and_player_buildability(self):
+        models=rules()['anno117']['models']
+        volcanic=[name for name,model in models.items() if model.get('roles') == ['VolcanicIsland']]
+        self.assertEqual(len(volcanic),5)
+        for name in volcanic:
+            with self.subTest(model=name):
+                additions=[(('RandomIslandConfig','value','Type','id'),struct.pack('<H',7)),
+                           (('FertilitiesPerAreaIndex','[]'),struct.pack('<H',1)),
+                           (('FertilitiesPerAreaIndex','[]'),struct.pack('<2I',2202,4049))]
+                result=self.inventory(name,additions)
+                self.assertEqual(result['counts']['buildable'],1)
+                page=render_island_inventory(result,'anno117')
+                self.assertIn('data-island-entry="1"',page)
+                self.assertIn('data-resource="4049"',page)
 
     def test_legacy_f073_variants_and_seed_item_scope(self):
         def read(_):

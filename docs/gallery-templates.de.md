@@ -9,11 +9,23 @@ der standardmässig eingeklappte Bereich «Inseln & Ressourcen» mit grossen int
 Karten und jeweils anschliessender zweispaltiger Inselliste (einspaltig auf schmalen Ansichten).
 Nur bestätigt bebaubare Inseln/Baugebiete erscheinen in Liste und Regionsübersicht;
 Deko-, nicht bebaubare und offene Flächen sind ausgeschlossen. Ganze Inselboxen und
-Kartenumrisse wählen einander aus. Eingeklappte Boxen zeigen links ausgerichtete
+Kartenumrisse wählen einander aus. Die Regionsübersicht gibt es nur in Anno 117 und
+1800; Anno 1404 zeigt die Ressourcen je Insel. Eingeklappte Boxen zeigen links ausgerichtete
 Ressourcen-Icons unter dem Titel. Beim Überfahren einer Insel erscheint eine
 einspaltige Ressourcenliste neben dem Mauszeiger, mit Seitenwechsel am Kartenrand.
-Jeder Ressourcenname trägt ein Original-Icon. Technische Pfade, IDs und Koordinaten
+Jeder Ressourcenname trägt ein Original-Icon. Interaktive Karten zeigen unabhängig von den Markierungsschaltern
+keine Spielerfähnchen. «Interaktive Karte vergrössern» erhält Inselzahlen, Auswahl und
+Ressourcen-Mausover; beim Schliessen kehrt dieselbe Karte in den Ressourcenbereich zurück.
+Normale Kartenbilder öffnen weiterhin die PNG-Grossansicht. Technische Pfade, IDs und Koordinaten
 bleiben unsichtbar. Dies ersetzt keine Siedlungsstatistik oder Produktionsfreischaltung.
+
+Sichtbare Kartenbeschriftungen und Ressourcen-Kopfzeilen zählen nur bebaubare Gebiete
+und die davon aktuell freien Gebiete. Anzeigenamen belegen keine Belegung: Moderne
+Saves verwenden die aktuelle Besitzerzuordnung, bei den mitgelieferten Demos gegen
+bestehende Kontore geprüft; 1404 verwendet bestehende Hauptkontore. Leere Gebiete ohne
+Objektanker gelten erst als frei, wenn alle belegten Gebiete zugeordnet sind. Die
+gespeicherte Anno-117-Vulkanrolle 7 mit bestätigter regulärer Baufläche ist bebaubar
+und behält ihre gespeicherten Ressourcen.
 
 Gespeicherte aktuelle Namen und Besitzer stehen bei der Inselnummer. Anno 1404 nennt
 alle durch ein bestehendes Hauptkontor belegten Siedlungs-/Spielerpaare. Durch Saatgut
@@ -39,6 +51,13 @@ und NPC-Flächen sowie die Sondererschliessung der Arktisplateaus; bekannte Stor
 bleiben bezeichnet. Anno 1404 trennt exklusive NPC-Inseln von neutralen Orten auf
 Spielerinseln und berücksichtigt die Vulkan-Gründungsbelege. Die Hexeninsel in
 Szenario 21 bleibt offen; Mission 07 und Szenario 04 behalten ihre abweichenden Belege.
+
+Kapitel 7 trennt Hildegards und Al Zahirs Händlerinseln von den bebaubaren Inseln
+mit Alchemistenturm, Assassinenfestung und Altem Baum. Die gezielten Modellregeln
+berücksichtigen Kampagnenrollen, originale Küstenbaulinien, feste Sperrflächen und
+aktuelle Kontore. Resource_cave (602) bleibt ein Pelztiervorkommen, wenn ein
+unberührter unbegrenzter Platz keine Objektüberschreibung speichert. Bestätigt leere
+Ressourcenlisten werden ausdrücklich bezeichnet.
 
 Die modernen Leser verwenden den belegten Normal-/0-Default nur bei vorhandener
 Type-Hülle. Fehlende optionale Konfigurationen werden nicht pauschal ergänzt.

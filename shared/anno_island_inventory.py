@@ -7,7 +7,7 @@ import struct
 
 from shared.anno_file_formats import fields, val
 
-INVENTORY_VERSION = 3
+INVENTORY_VERSION = 5
 STATES = ('buildable', 'nonbuildable', 'open')
 
 
@@ -22,7 +22,19 @@ def rules():
 
 def summarize(rows):
     counts = Counter(row['state'] for row in rows)
-    return dict(version=INVENTORY_VERSION, counts={state: counts[state] for state in STATES}, islands=rows)
+    buildable = [row for row in rows if row['state'] == 'buildable']
+    free = sum(row.get('occupied') is False for row in buildable)
+    return dict(version=INVENTORY_VERSION, counts={state: counts[state] for state in STATES},
+                free=free if all(row.get('occupied') is not None for row in buildable) else None, islands=rows)
+
+
+def count_caption(inventory):
+    """Use only player-facing construction and current unclaimed counts on PNG maps."""
+    if not inventory:
+        return ''
+    total = inventory['counts']['buildable']
+    free = inventory.get('free')
+    return f'{total} bebaubar' + (f' · {free} frei' if free is not None else '')
 
 
 def modern_inventory(game, data, names=None, players=None):
@@ -89,7 +101,7 @@ def modern_inventory(game, data, names=None, players=None):
             if state not in ('nonbuildable',):
                 if role in (2, 3, 4):
                     state = 'nonbuildable'
-                elif role in (0, 1, 6) and area['ordinary_geometry']:
+                elif (role in (0, 1, 6) or (game == 'anno117' and role == 7)) and area['ordinary_geometry']:
                     state = 'buildable'
             if len(areas) == 1 and model.get('confirmed_state'):
                 state = model['confirmed_state']
@@ -192,6 +204,10 @@ def legacy_inventory(data, binary_fields):
             entry['rivers'] += 1
             continue
         value = configs.get(obj.get('m_ID'), {}).get('0')
+        # The original Resource_cave asset (602) is the fixed fur-animal site;
+        # infinite, untouched caves need no per-object configuration in saves.
+        if value is None and obj['m_GUID'] == '602':
+            value = '8'
         if value is not None and value.isdigit() and int(value) < len(resource_types):
             entry['resources'].add(resource_types[int(value)])
         else:
@@ -236,4 +252,5 @@ def legacy_inventory(data, binary_fields):
     settlements = legacy_settlements(data, binary_fields)
     for row in rows:
         row['settlements'] = settlements.get(str(row['area']), [])
+        row['occupied'] = bool(row['settlements'])
     return summarize(rows)

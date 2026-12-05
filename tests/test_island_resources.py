@@ -4,12 +4,31 @@ from unittest.mock import patch
 
 from shared.anno_island_gallery import render_inventory
 from shared.anno_island_geometry import modern_points, set_projection
-from shared.anno_island_inventory import legacy_inventory, modern_inventory
-from shared.anno_island_details import attach_modern_identities
+from shared.anno_island_inventory import legacy_inventory, modern_inventory, summarize, count_caption
+from shared.anno_island_details import attach_modern_identities, modern_area_names
 import struct
 
 
 class IslandResourceTests(unittest.TestCase):
+    def test_free_count_uses_saved_occupancy_instead_of_displayed_owner_name(self):
+        result=summarize([dict(state='buildable',occupied=True,settlements=[dict(owner='')]),
+                          dict(state='buildable',occupied=False),
+                          dict(state='nonbuildable',occupied=False),dict(state='open',occupied=False)])
+        self.assertEqual(result['free'],1)
+        self.assertEqual(count_caption(result),'2 bebaubar · 1 frei')
+        self.assertIsNone(summarize([dict(state='buildable')])['free'])
+
+    def test_owner_defaults_and_unknown_profile_names_do_not_become_free_islands(self):
+        p=('GameSessionManager','AreaInfo','[]')
+        rows=[(p,struct.pack('<H',1)),(p,b''),(p+('OwnerProfile',),struct.pack('<I',999)),
+              (p,struct.pack('<H',2)),
+              (p,struct.pack('<H',3)),(p+('Owner',),b''),(p+('Owner','id'),struct.pack('<H',0)),
+              (p,struct.pack('<H',4)),(p+('Owner',),b''),(p+('Owner','id'),struct.pack('<H',0xffff)),
+              (p,struct.pack('<H',5)),(p+('Owner',),b'')]
+        with patch('shared.anno_island_details.fields',return_value=iter(rows)):
+            identities=modern_area_names(b'',{}, {'0':'Human'})
+        self.assertEqual([identities[i]['occupied'] for i in range(1,6)],[True,False,True,False,False])
+
     def test_current_seed_slot_and_seeded_crop_are_distinct(self):
         def read(_):
             base = ['WorldConfig','Islands','v','IslandConfig']
@@ -63,6 +82,14 @@ class IslandResourceTests(unittest.TestCase):
         with patch('shared.anno_island_details.fields',return_value=iter([])):
             attach_modern_identities('anno1800',b'',[row],{16387:dict(name='Name',owner='Player')})
         self.assertEqual(row['settlements'],[])
+
+    def test_empty_island_is_free_only_after_all_claimed_areas_are_located(self):
+        row=dict(file='model',area=2,position=[100,200],settlements=[])
+        for occupied,expected in ((False,False),(True,None)):
+            with self.subTest(occupied=occupied), patch('shared.anno_island_details.fields',return_value=iter([])):
+                candidate=dict(row)
+                attach_modern_identities('anno1800',b'',[candidate],{16387:dict(name='',owner='',occupied=occupied)})
+                self.assertIs(candidate.get('occupied'),expected)
 
 
 if __name__ == '__main__':

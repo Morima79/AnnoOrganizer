@@ -5,6 +5,14 @@
 .gallery-map .island-map-column{min-width:0;width:100%;max-width:1000px;margin:0 auto}
 .gallery-map .island-interactive-map{position:relative;min-width:0;line-height:0}
 .gallery-map .island-open-map{margin-top:8px;font:14px system-ui,sans-serif;border:1px solid var(--gallery-border);border-radius:4px;padding:6px 10px;cursor:pointer}
+.gallery-map .island-map-dialog{box-sizing:border-box;width:96vw;max-width:96vw;height:94vh;max-height:94vh;padding:0;border:1px solid var(--gallery-border);border-radius:10px;background:var(--gallery-background);color:var(--gallery-ink)}
+.gallery-map .island-map-dialog[open]{display:flex;flex-direction:column}
+.gallery-map .island-map-dialog::backdrop{background:#102219dc}
+.gallery-map .island-map-dialog-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--gallery-border)}
+.gallery-map .island-map-dialog-bar strong{flex:1;font:500 16px system-ui,sans-serif}
+.gallery-map .island-map-dialog-bar button{font:14px system-ui,sans-serif;padding:6px 10px;background:var(--gallery-surface);color:var(--gallery-ink);border:1px solid var(--gallery-border);border-radius:4px;cursor:pointer}
+.gallery-map .island-map-dialog-canvas{flex:1;min-height:0;overflow:auto;padding:12px}
+.gallery-map .island-map-dialog-canvas>.island-interactive-map{width:100%;margin:0 auto}
 .gallery-map .island-interactive-map>img{width:100%;height:auto;aspect-ratio:auto;max-height:none;display:block;object-fit:contain}
 .gallery-map .island-map-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .gallery-map .island-map-overlay polygon{fill:transparent;stroke:transparent;stroke-width:4;pointer-events:all;cursor:pointer}

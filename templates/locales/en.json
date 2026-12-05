@@ -924,6 +924,7 @@
   "setting.anno117Group.dlcs": "Content",
   "gameSetting.anno117.DefaultSecondParties.label": "Governors",
   "islands.count.buildable": "{count} buildable",
+  "islands.count.free": "{count} unclaimed",
   "islands.count.nonbuildable": "{count} non-buildable",
   "islands.count.open": "{count} unresolved",
   "islands.state.buildable": "Buildable",
@@ -1059,5 +1060,7 @@
   "islands.seeded": "Seeds",
   "islands.collapse": "Collapse island",
   "islands.expand": "Expand island",
-  "islands.openMap": "Enlarge map"
+  "islands.openMap": "Enlarge interactive map",
+  "islands.interactiveMap": "Interactive map",
+  "islands.noResources": "No fertilities or resources"
 }

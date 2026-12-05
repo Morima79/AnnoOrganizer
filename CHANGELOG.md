@@ -7,6 +7,12 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Correct Anno 1404 Chapter 7 island roles, keeping its buildable player/native islands and excluding the fixed trader harbours. Read fur-animal caves without per-object overrides and label truly empty resource lists.
+
+- Count only buildable and currently unclaimed islands in visible map captions and resource headers. Include Anno 117 volcanic islands and their saved resources, and mark Caecilia at her actual continental-island harbor.
+
+- Keep island numbers, selection and resource hover lists when enlarging an interactive map. Omit player flags from interactive maps independently of the normal gallery marking switches.
+
 - Restore the compact map overview and put large interactive maps with two-column island lists in a closed-by-default resource section. Exclude Caecilia's trader area on the Anno 117 continental island.
 
 - Link collapsible island resource boxes to map outlines, with original icons, pointer resource lists and regional overviews. Hide engine metadata and exclude non-buildable islands. Show saved settlement identities and distinguish current Anno 1404 seed crops from free seed slots.
@@ -18,6 +24,12 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Inselrollen in Anno 1404 Kapitel 7 korrigieren: bebaubare Spielerinseln mit neutralen Orten einschliessen und feste Händlerhäfen ausschliessen. Pelztiervorkommen ohne Objektüberschreibung erkennen und tatsächlich leere Ressourcenlisten kennzeichnen.
+
+- In sichtbaren Kartenbeschriftungen und Ressourcen-Kopfzeilen nur bebaubare und aktuell freie Inseln zählen. Vulkaninseln in Anno 117 mit ihren gespeicherten Ressourcen einschliessen und Caecilia an ihrem tatsächlichen Kontor auf der Kontinentalinsel markieren.
+
+- Inselzahlen, Auswahl und Ressourcen-Mausover beim Vergrössern interaktiver Karten erhalten. Spielerfähnchen in interaktiven Karten unabhängig von den Markierungsschaltern der normalen Galerie weglassen.
 
 - Kompakte Kartenübersicht wiederherstellen und grosse interaktive Karten mit zweispaltigen Insellisten in einen standardmässig eingeklappten Ressourcenbereich verschieben. Caecilias Händlergebiet auf der Kontinentalinsel in Anno 117 ausschliessen.
 

@@ -23,18 +23,58 @@
     const map = document.createElement('div'); map.className = 'island-interactive-map';
     panel.append(layout); layout.append(column, inventory); column.append(map);
     const original = link.querySelector('img'), image = original.cloneNode(true);
+    // Capture the unmarked PNG before the independent gallery ownership switch runs.
+    image.setAttribute('src', link.dataset.baseSrc || link.getAttribute('href'));
     image.classList.add('island-interactive-image'); map.append(image);
-    new MutationObserver(() => image.setAttribute('src', original.getAttribute('src')))
-      .observe(original, {attributes: true, attributeFilter: ['src']});
     const caption = figure?.querySelector('figcaption');
-    if (caption) inventory.querySelector('h3').replaceChildren(...[...caption.childNodes].map(node => node.cloneNode(true)));
+    const regionName = caption?.querySelector('[data-i18n^="region."]');
+    if (regionName) inventory.querySelector('h3').replaceChildren(regionName.cloneNode(true));
+    else if (caption) inventory.querySelector('h3').replaceChildren(...[...caption.childNodes].map(node => node.cloneNode(true)));
     const enlarge = document.createElement('button'); enlarge.type = 'button'; enlarge.className = 'island-open-map';
     enlarge.dataset.i18n = 'islands.openMap';
-    enlarge.textContent = window.galleryI18n?.t('islands.openMap') || 'Karte vergrössern';
-    enlarge.addEventListener('click', () => link.click()); column.append(enlarge);
+    enlarge.textContent = window.galleryI18n?.t('islands.openMap') || 'Interaktive Karte vergrössern';
+    column.append(enlarge);
     const tooltip = document.createElement('div'); tooltip.className = 'island-resource-tooltip'; tooltip.hidden = true;
     tooltip.setAttribute('role', 'tooltip'); map.append(tooltip);
     const size = JSON.parse(inventory.dataset.imageSize || '[]');
+    const dialog = document.createElement('dialog'); dialog.className = 'island-map-dialog';
+    const bar = document.createElement('div'); bar.className = 'island-map-dialog-bar';
+    const title = document.createElement('strong'); title.dataset.i18n = 'islands.interactiveMap';
+    const zoom = document.createElement('button'); zoom.type = 'button';
+    const close = document.createElement('button'); close.type = 'button'; close.dataset.i18n = 'stamp.close';
+    close.autofocus = true;
+    const canvas = document.createElement('div'); canvas.className = 'island-map-dialog-canvas';
+    bar.append(title, zoom, close); dialog.append(bar, canvas); document.body.append(dialog);
+    let placeholder = null, originalSize = false;
+    function updateDialogLabels() {
+      title.textContent = window.galleryI18n?.t('islands.interactiveMap') || 'Interaktive Karte';
+      dialog.setAttribute('aria-label', title.textContent);
+      close.textContent = window.galleryI18n?.t('stamp.close') || 'Schliessen';
+      zoom.dataset.i18n = originalSize ? 'viewer.fit' : 'viewer.originalSize';
+      zoom.textContent = window.galleryI18n?.t(zoom.dataset.i18n) || zoom.dataset.i18n;
+      zoom.setAttribute('aria-pressed', String(originalSize));
+    }
+    updateDialogLabels();
+    enlarge.addEventListener('click', () => {
+      tooltip.hidden = true;
+      placeholder = document.createElement('div');
+      placeholder.style.height = map.getBoundingClientRect().height+'px';
+      map.before(placeholder); canvas.append(map);
+      originalSize = false; map.style.width = ''; updateDialogLabels();
+      dialog.showModal(); canvas.scrollTop = canvas.scrollLeft = 0;
+    });
+    zoom.addEventListener('click', () => {
+      originalSize = !originalSize;
+      map.style.width = originalSize ? (size[0] || image.naturalWidth)+'px' : '';
+      tooltip.hidden = true; updateDialogLabels();
+    });
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+      tooltip.hidden = true; map.style.width = '';
+      placeholder?.replaceWith(map); placeholder = null;
+      enlarge.focus({preventScroll: true});
+    });
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.classList.add('island-map-overlay'); svg.setAttribute('aria-hidden', 'true');
     if (size.length === 2) svg.setAttribute('viewBox', `0 0 ${size[0]} ${size[1]}`);
@@ -63,7 +103,7 @@
     }
     function show(entry, event, target) {
       const list = document.createElement('ul');
-      for (const resource of entry.querySelectorAll('.island-resource-body .named-resource')) {
+      for (const resource of entry.querySelectorAll('.island-resource-body .named-resource, .island-resource-body .island-empty-resources')) {
         const item = document.createElement('li'); item.append(resource.cloneNode(true)); list.append(item);
       }
       tooltip.replaceChildren(list); tooltip.hidden = !list.children.length;
@@ -104,6 +144,7 @@
     }
     map.addEventListener('keydown', event => { if (event.key === 'Escape') tooltip.hidden = true; });
     document.addEventListener('gallerylanguagechange', () => {
+      updateDialogLabels();
       tooltip.hidden = true;
       for (const [entry, pin] of pins) pin.setAttribute('aria-label', entry.querySelector('.island-select').innerText.trim());
     });

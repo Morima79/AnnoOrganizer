@@ -5727,25 +5727,25 @@
           "state": "open"
         },
         "data/levels/islands/campaign/mission_07_n_s01.isd": {
-          "state": "open"
+          "state": "buildable"
         },
         "data/levels/islands/campaign/mission_07_n_start02.isd": {
-          "state": "open"
+          "state": "nonbuildable"
         },
         "data/levels/islands/campaign/mission_07_s_m08.isd": {
-          "state": "open"
+          "state": "buildable"
         },
         "data/levels/islands/campaign/mission_07_s_m16.isd": {
-          "state": "open"
+          "state": "buildable"
         },
         "data/levels/islands/campaign/mission_07_s_s01.isd": {
-          "state": "open"
+          "state": "buildable"
         },
         "data/levels/islands/campaign/mission_07_s_s10.isd": {
-          "state": "open"
+          "state": "buildable"
         },
         "data/levels/islands/campaign/mission_07_s_start02.isd": {
-          "state": "open"
+          "state": "nonbuildable"
         },
         "data/levels/islands/campaign/mission_07_scribble_358.isd": {
           "state": "buildable",

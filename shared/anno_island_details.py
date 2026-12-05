@@ -56,7 +56,17 @@ def attach_modern_identities(game, data, rows, identities):
         if area is not None:
             rows[index]['runtime_area'] = area
             identity = identities[area]
+            rows[index]['occupied'] = identity.get('occupied')
             rows[index]['settlements'] = [identity] if identity.get('name') or identity.get('owner') else []
+    # Empty islands may have no objects to join. They are free only once every
+    # claimed area in the complete saved ledger has been located elsewhere.
+    if all('occupied' in identity for identity in identities.values()):
+        claimed = {area for area, identity in identities.items() if identity['occupied']}
+        located = {area for area in assignments.values() if area is not None}
+        if claimed <= located:
+            for row in rows:
+                if row.get('occupied') is None:
+                    row['occupied'] = False
 
 
 @lru_cache(maxsize=4)
@@ -110,8 +120,8 @@ def modern_area_names(data, names, players):
     areas = {}
     current = None
     base = ('GameSessionManager', 'AreaInfo', '[]')
-    for path, raw in fields(data):
-        if path == base:
+    for path, raw in fields(data, containers=True):
+        if path == base and len(raw):
             current = {}
             areas[val(raw)] = current
         elif current is not None and path[:len(base)] == base:
@@ -121,9 +131,12 @@ def modern_area_names(data, names, players):
             elif tail == ('CityNameGuid',):
                 current['default'] = names.get(str(val(raw)), '')
             elif tail in (('OwnerProfile',), ('Owner', 'id')):
+                owner = val(raw)
+                current['occupied'] = (owner != 0 if tail == ('OwnerProfile',)
+                                       else owner != (1 << (8*len(raw)))-1)
                 current['owner'] = players.get(str(val(raw)), '')
     return {key: dict(name=value.get('custom') or value.get('default', ''),
-                      owner=value.get('owner', '')) for key, value in areas.items()}
+                      owner=value.get('owner', ''), occupied=value.get('occupied', False)) for key, value in areas.items()}
 
 
 def legacy_settlements(data, binary_fields):
