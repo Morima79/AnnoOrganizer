@@ -292,6 +292,12 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
   `node --test tests/pages_runtime.cjs`. CI testet Windows mit Python 3.11 und 3.14.
 - Windows-Pfadvergleiche nach Auflösung normalisieren; kurze Benutzernamen wie
   `RUNNER~1` können denselben Pfad wie `runneradmin` bezeichnen.
+  Das gilt ausdrücklich auch für Testfixtures und erwartete Assertion-Werte.
+  Temporäre Fixture-Wurzeln mit `Path(directory).resolve()` kanonisieren und
+  beide Vergleichsseiten auflösen und mit `os.path.normcase()` normalisieren;
+  für bestehende Dateien/Ordner ist `samefile()` ebenfalls geeignet. Niemals
+  einen aufgelösten Rückgabewert direkt mit einem unaufgelösten Temp-Pfad
+  vergleichen. Diese Fälle vor jedem Release gezielt prüfen.
 - Statische Checks, Laufzeittests, Browser-Sichtprüfung und Benutzertests im Spiel
   getrennt ausweisen. Bei Format-/Erkennungsänderungen echte lokale Daten ergänzend
   prüfen, sofern verfügbar und beauftragt. Synthetische Tests ersetzen keinen Spieltest.
@@ -325,6 +331,12 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
   erstellen und committen. Änderungen zunächst unter `[Unreleased]` sammeln.
   Bei Release-Aufträgen neue Version anhand vorhandener Tags bestimmen; bereits
   veröffentlichte Tags und Releases nicht überschreiben.
+  Eine fehlgeschlagene CI oder reine Testkorrektur begründet keine zusätzliche
+  Release-Version. Die geplante Versionsnummer des noch nicht veröffentlichten
+  Release-Kandidaten beibehalten. Den vorbereiteten Commit zuerst unter beiden
+  Windows-Python-Versionen auf `main` in CI prüfen und erst nach erfolgreicher
+  Prüfung taggen. Bei Fehlern zuerst denselben Kandidaten korrigieren und erneut
+  prüfen, statt automatisch eine weitere Versionsnummer zu vergeben.
 - Den freigegebenen Commit und Versionstag pushen. Ein Tag `v*` startet
   `.github/workflows/release.yml`: Windows-Tests, ZIP aus dem exakten Git-Snapshot,
   SHA-256-Datei und GitHub-Release mit Beschreibung aus dem Versionsabschnitt.
