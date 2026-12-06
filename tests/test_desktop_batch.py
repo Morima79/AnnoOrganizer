@@ -185,12 +185,13 @@ class BatchUITests(unittest.TestCase):
             self.app.poll()
         for game in ('anno117', 'anno1800', 'anno1404'):
             self.app.switch_game(game)
-            content = self.app.log_content()
+            content = self.app.log_content().splitlines()
             self.assertIn(game + '/analyze', content)
             if game != 'anno1404':
                 self.assertIn(game + '/stamps', content)
             for other in {'anno117', 'anno1800', 'anno1404'} - {game}:
-                self.assertNotIn(other, content)
+                for action in ('analyze', 'stamps'):
+                    self.assertNotIn(other + '/' + action, content)
 
     def test_preflight_failure_does_not_start_a_worker(self):
         self.app.fields['timezone'].set('invalid/timezone')

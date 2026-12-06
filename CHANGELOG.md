@@ -5,6 +5,14 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+### English
+
+- Reduce Anno 1800 refresh work by selecting numeric session fields before constructing paths and encoding common render dependencies once without invalidating image caches. Reuse parsed HTML image references for staged and published cleanup.
+
+### Deutsch
+
+- Anno-1800-Aktualisierungen durch frühe Auswahl numerischer Sitzungsfelder und einmalige Aufbereitung gemeinsamer Render-Abhängigkeiten beschleunigen, ohne Bildcaches zu invalidieren. Eingelesene HTML-Bildreferenzen für die Bereinigung von Arbeitskopie und fertiger Ausgabe wiederverwenden.
+
 ## [v0.1.33] - 2026-12-06
 
 ### English

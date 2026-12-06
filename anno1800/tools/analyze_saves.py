@@ -825,6 +825,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                  *(Path(f'C:/Windows/Fonts/{name}.ttf') for name in ('segoeui', 'segoeuib'))]:
         stat = path.stat() if path.is_file() else None
         dependencies.append((str(path.resolve()), stat.st_size if stat else None, stat.st_mtime_ns if stat else None))
+    render_signature = render_cache.signer(dependencies)
     def image(s, seed, i, save_name, variant_identity):
         if 'size' not in s or not all(0<x<=15000 for x in s['size']): return None
         ils=[e for e in s['islands'] if e.get('file') and 'pos' in e]
@@ -840,7 +841,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
             inventory.pop('image_size', None)
             for row in inventory['islands']:
                 row.pop('map_polygon', None)
-        signature = render_cache.signature([MAP_RENDER_VERSION, fn, geometry, ils, inventory, dependencies])
+        signature = render_signature([MAP_RENDER_VERSION, fn, geometry, ils, inventory])
         restored = render_cache.restore(signature)
         if (isinstance(restored, dict) and isinstance(restored.get('result'), list)
                 and len(restored['result']) == 5 and restored['result'][0] == fn

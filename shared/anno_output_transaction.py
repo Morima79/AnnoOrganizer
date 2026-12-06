@@ -163,13 +163,8 @@ def restore_files(journal):
     return failures
 
 
-def obsolete_map_images(html, output):
-    """Find unused generated PNGs, including ownership variants referenced by data attributes."""
-    images = Path(output) / 'map-images'
-    if not images.exists():
-        return []
-    if images.is_symlink() or getattr(images.lstat(), 'st_file_attributes', 0) & 0x400:
-        raise ValueError('Kartenbildordner darf keine Verknüpfung sein: ' + str(images))
+def referenced_map_images(html):
+    """Collect image names once for staged and published output cleanup."""
     live = set()
 
     class References(HTMLParser):
@@ -186,6 +181,17 @@ def obsolete_map_images(html, output):
                         live.add(os.path.normcase(path.name))
 
     References().feed(html)
+    return live
+
+
+def obsolete_map_images(html, output, *, references=None):
+    """Find unused generated PNGs, including ownership variants referenced by data attributes."""
+    images = Path(output) / 'map-images'
+    if not images.exists():
+        return []
+    if images.is_symlink() or getattr(images.lstat(), 'st_file_attributes', 0) & 0x400:
+        raise ValueError('Kartenbildordner darf keine Verknüpfung sein: ' + str(images))
+    live = referenced_map_images(html) if references is None else references
     return [path for path in images.iterdir()
             if path.suffix.lower() == '.png' and os.path.normcase(path.name) not in live
             and path.is_file() and not path.is_symlink()
@@ -251,12 +257,13 @@ def publish_report_files(game, stage, output, pairs):
     cache = output_cache_directory(game, 'reports', output)
     cache.mkdir(parents=True, exist_ok=True)
     html = (stage / 'map-gallery.html').read_text(encoding='utf-8')
-    unused = set(obsolete_map_images(html, stage))
+    references = referenced_map_images(html)
+    unused = set(obsolete_map_images(html, stage, references=references))
     pairs = [(source, target) for source, target in pairs if source not in unused]
     pairs.extend((stage / name, cache / name) for name in REPORT_CACHE_FILES[game])
     if (stage / MapImageNames.filename).is_file():
         pairs.append((stage / MapImageNames.filename, cache / MapImageNames.filename))
-    removals = obsolete_map_images(html, output)
+    removals = obsolete_map_images(html, output, references=references)
     removals.extend(Path(output) / name for name in
                     (*REPORT_CACHE_FILES[game], REPORT_LOCK_FILES[game])
                     if (Path(output) / name).is_file())

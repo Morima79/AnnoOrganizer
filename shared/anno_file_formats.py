@@ -48,7 +48,16 @@ def inflate(raw):
         out.extend(piece)
     raise ValueError('Fehlender zlib-Endmarker')
 
-def legacy_fields(data, containers=False, *, prefix=None):
+def _kept_codes(names, keep):
+    """Resolve retained names before walking numeric tag stacks."""
+    if keep is None:
+        return None
+    return {code for code, name in names.items() if name in keep} | {
+        int(name) for name in keep if isinstance(name, str) and name.isdecimal()
+        and str(int(name)) == name and int(name) not in names}
+
+
+def legacy_fields(data, containers=False, *, prefix=None, keep=None):
     end, = st.unpack_from('<I',data,len(data)-4)
     if not 0 < end < len(data)-4:
         raise ValueError('Ungültiges FileDB-V1-Verzeichnis')
@@ -74,6 +83,8 @@ def legacy_fields(data, containers=False, *, prefix=None):
     stack=[]
     view=memoryview(data)
     if prefix:
+        retained = _kept_codes(names, keep)
+        retained_depth = 0
         wanted = tuple({code for code, name in names.items() if name == part}
                        | ({int(part)} if part.isdecimal() and str(int(part)) == part
                           and int(part) not in names else set()) for part in prefix)
@@ -87,7 +98,9 @@ def legacy_fields(data, containers=False, *, prefix=None):
                 if not stack:
                     break
                 depth = len(stack)
-                stack.pop()
+                tag = stack.pop()
+                if retained is not None and tag in retained:
+                    retained_depth -= 1
                 if matched == depth:
                     matched -= 1
             elif code & 0x8000:
@@ -97,7 +110,8 @@ def legacy_fields(data, containers=False, *, prefix=None):
                 leaf_match = (len(stack) == matched == len(wanted)-1 and code in wanted[-1])
                 if matched == len(wanted) or leaf_match:
                     found = True
-                    yield tuple(names.get(tag, str(tag)) for tag in stack) + (names.get(code, str(code)),), view[p:p+size]
+                    if retained is None or retained_depth or code in retained:
+                        yield tuple(names.get(tag, str(tag)) for tag in stack) + (names.get(code, str(code)),), view[p:p+size]
                 elif found:
                     return
                 p += size
@@ -105,6 +119,8 @@ def legacy_fields(data, containers=False, *, prefix=None):
                 if matched == len(stack) and matched < len(wanted) and code in wanted[matched]:
                     matched += 1
                 stack.append(code)
+                if retained is not None and code in retained:
+                    retained_depth += 1
                 if containers:
                     if matched == len(wanted):
                         found = True
@@ -121,7 +137,9 @@ def legacy_fields(data, containers=False, *, prefix=None):
         elif code&0x8000:
             size,p=varint(p)
             if p+size>end: raise ValueError('Unvollständiges FileDB-V1-Feld')
-            yield (*stack,names.get(code,str(code))),view[p:p+size]
+            name = names.get(code, str(code))
+            if keep is None or name in keep or any(tag in keep for tag in stack):
+                yield (*stack, name), view[p:p+size]
             p+=size
         else:
             stack.append(names.get(code,str(code)))
@@ -133,7 +151,7 @@ def fields(data, keep=None, prefix=None, *, containers=False):
     """Read leaves, optionally including empty container markers in one subtree."""
     _,tags,attrs,_,magic = st.unpack_from('<5I',data,len(data)-20)
     if magic not in (0xfffffffd,0xfffffffe):
-        yield from legacy_fields(data, containers=containers, prefix=prefix)
+        yield from legacy_fields(data, containers=containers, prefix=prefix, keep=keep)
         return
     names = {1:'[]',0x8000:'[]'}
     for pos in (tags,attrs):
@@ -148,6 +166,8 @@ def fields(data, keep=None, prefix=None, *, containers=False):
     p = 0
     view = memoryview(data)
     if prefix is not None:
+        retained = _kept_codes(names, keep)
+        retained_depth = 0
         # Outside the requested subtree, retain integer tag IDs only. Avoid
         # constructing hundreds of thousands of unused paths for large saves.
         wanted = tuple({code for code, name in names.items() if code < 0x8000 and name == part}
@@ -163,22 +183,25 @@ def fields(data, keep=None, prefix=None, *, containers=False):
                 if not stack:
                     break
                 depth = len(stack)
-                stack.pop()
+                tag = stack.pop()
+                if retained is not None and tag in retained:
+                    retained_depth -= 1
                 if matched == depth:
                     if matched == len(wanted):
                         return
                     matched -= 1
             elif code & 0x8000:
-                if matched == len(wanted):
+                if matched == len(wanted) and (retained is None or retained_depth or code in retained):
                     name = names.get(code, str(code))
                     path = tuple(names.get(tag, str(tag)) for tag in stack) + (name,)
-                    if keep is None or name in keep or any(tag in keep for tag in path[:-1]):
-                        yield path, view[p:p+size]
+                    yield path, view[p:p+size]
                 p += (size+7)&~7
             else:
                 if matched == len(stack) and matched < len(wanted) and code in wanted[matched]:
                     matched += 1
                 stack.append(code)
+                if retained is not None and code in retained:
+                    retained_depth += 1
                 if containers and matched == len(wanted):
                     yield tuple(names.get(tag, str(tag)) for tag in stack), view[0:0]
         return

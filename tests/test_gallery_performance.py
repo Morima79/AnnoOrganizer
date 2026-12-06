@@ -17,6 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class MetadataTests(unittest.TestCase):
+    def test_cached_dependency_encoding_preserves_existing_render_signatures(self):
+        dependencies = ['Pillow', {'unicode': 'Insel ä', 'nested': [1, None, True]}]
+        sign = MapRenderCache.signer(dependencies)
+        for inputs in ([], [None], ['map.png', {'b': [1, 2], 'a': 'quoted " text'}]):
+            self.assertEqual(sign(inputs), MapRenderCache.signature([*inputs, dependencies]))
+
     def test_shared_session_projection_preserves_inventory_and_object_markers(self):
         from shared.anno_file_formats import members, fields
         from shared.anno_session_fields import SessionFields
@@ -31,6 +37,10 @@ class MetadataTests(unittest.TestCase):
             with patch('shared.anno_session_fields.fields', wraps=fields) as reader:
                 context = SessionFields(session)
             self.assertEqual(reader.call_count, 1)
+            with patch('shared.anno_session_fields.fields',
+                       side_effect=lambda data, **kwargs: fields(data, prefix=kwargs.get('prefix'))):
+                unfiltered = SessionFields(session)
+            self.assertEqual(context.rows, unfiltered.rows)
             with patch('shared.anno_island_details.fields', side_effect=AssertionError('Session decoded twice')):
                 actual = modern_inventory('anno1800', session, {}, {'0': 'Player'}, own_id=0,
                                           field_reader=context.reader)

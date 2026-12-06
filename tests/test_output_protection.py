@@ -361,6 +361,31 @@ class StampTransactionTests(unittest.TestCase):
         self.assertTrue((images / 'nested/user.png').exists())
         self.assertFalse((self.stamps / 'backups').exists())
 
+    def test_map_publication_reuses_references_for_both_image_directories(self):
+        from shared import anno_output_transaction as transaction
+        images = self.stamps / 'map-images'
+        images.mkdir()
+        for name in ('live.png', 'obsolete.png'):
+            (images / name).write_bytes(b'image')
+        with temporary_directory('.anno-map-') as name:
+            stage = Path(name)
+            (stage / 'map-images').mkdir()
+            live = stage / 'map-images/live.png'
+            stale = stage / 'map-images/obsolete.png'
+            live.write_bytes(b'image')
+            stale.write_bytes(b'image')
+            (stage / 'map-gallery.html').write_text('<a data-owned-src="map-images/live.png"></a>')
+            with patch.object(transaction, 'referenced_map_images', wraps=transaction.referenced_map_images) as reader, \
+                    patch.object(transaction, 'output_cache_directory', return_value=stage / 'cache'), \
+                    patch.object(transaction, 'publish_files') as publish:
+                transaction.publish_report_files('anno1800', stage, self.stamps,
+                                                 [(live, images / live.name), (stale, images / stale.name)])
+            reader.assert_called_once()
+            pairs, _, removals = publish.call_args.args
+            self.assertIn((live, images / 'live.png'), pairs)
+            self.assertNotIn((stale, images / 'obsolete.png'), pairs)
+            self.assertEqual(removals, [images / 'obsolete.png'])
+
     def test_map_cleanup_failure_restores_deleted_images_and_reports(self):
         first, second = self.stamps / 'first.png', self.stamps / 'second.png'
         first.write_text('first')

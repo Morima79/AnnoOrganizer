@@ -24,6 +24,18 @@ class MapRenderCache:
     def signature(inputs):
         return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
 
+    @staticmethod
+    def signer(suffix):
+        """Reuse encoded common dependencies without changing existing signatures."""
+        encoded = json.dumps(suffix, sort_keys=True)
+
+        def signature(inputs):
+            prefix = json.dumps(inputs, sort_keys=True)
+            combined = prefix[:-1] + (', ' if inputs else '') + encoded + ']'
+            return hashlib.sha256(combined.encode()).hexdigest()
+
+        return signature
+
     def restore(self, signature):
         entry = self.previous.get(signature)
         if not isinstance(entry, dict) or not isinstance(entry.get('files'), dict) or not entry['files']:

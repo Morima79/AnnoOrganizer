@@ -140,6 +140,8 @@ Stempel-PNGs verwenden für beide Spiele `shared/anno_stamp_blueprint.py`. Die e
 
 Galerie-Sprachkataloge werden je unterschiedlichem Dateiinhalts-Paar einmal eingelesen und geprüft; ein begrenzter Prozesscache hält das Ergebnis vor. Dateiänderungen werden beim nächsten Laden auch bei unveränderten Zeitstempeln erkannt. Jeder Aufrufer erhält eigene Wörterbücher und kann so keine Übersetzungen eines anderen Exports verändern.
 
+Anno 1800 filtert Sitzungsfelder anhand numerischer Kennungen, bevor vollständige Pfade für Inselnamen und Gebäudemarkierungen entstehen. FileDB V1 und V2 erhalten dieselben ausgewählten Werte und Containermarkierungen. Gemeinsame Render-Abhängigkeiten werden pro Export einmal aufbereitet; die vorhandenen Bildsignaturen bleiben dabei gleich und gültige PNG-Caches weiter verwendbar. Beim Veröffentlichen werden die HTML-Bildreferenzen einmal ermittelt und für die Bereinigung der Arbeitskopie und der fertigen Ausgabe wiederverwendet. Byteprüfung und Wiederherstellung bei Fehlern bleiben erhalten.
+
 ## Inselgrafiken
 
 Die Bildköpfe aller drei Spiele zeigen `Titel - Seed - Save-Dateiname` mit der tatsächlichen Geometriequelle, auch bei Rückgriff auf einen älteren Save. Lange Titel werden passend verkleinert; Besitzvarianten verwenden denselben Bildkopf. Eigene Firmenfarben in Anno 1800 gelten nur bei aktiviertem optionalem Save-Wert. Inaktive Null-Platzhalter erhalten die Profilstandardfarben; eine aktiv gewählte Farb-ID null bleibt gültig.

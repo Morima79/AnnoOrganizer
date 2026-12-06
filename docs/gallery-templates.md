@@ -132,6 +132,8 @@ Reserved map image names use a process-local index instead of scanning every cac
 
 Gallery language catalogues are parsed and checked once per distinct pair of file contents in a bounded process cache. File edits are detected on the next load, even with unchanged timestamps; each caller receives separate dictionaries so it cannot change another export's translations.
 
+Anno 1800 filters session fields by numeric tag IDs before constructing paths for island identities and building markers. FileDB V1 and V2 retain the same selected leaves and container markers. Common rendering dependencies are encoded once per export while preserving the existing image signatures, so valid PNG caches remain reusable. Map publication collects HTML image references once and reuses the set for staged and published image cleanup; byte verification and rollback behaviour remain unchanged.
+
 ## Colours
 
 Map card headings show the preview source's save filename directly after the seed and variant (or the Anno 1404 seed/scenario title). Only the filename is shown, including its extension; personal names remain unchanged when switching languages. Long filenames wrap within the card. Refresh existing galleries to apply this change.
