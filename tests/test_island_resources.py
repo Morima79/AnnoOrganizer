@@ -52,6 +52,15 @@ class IslandResourceTests(unittest.TestCase):
                                  [f'City {selected}'])
                 inventory = dict(islands=[dict(state='buildable', resources=[], settlements=settlements)])
                 page = render_inventory(inventory, 'anno1404')
+                self.assertIn('class="island-settlement island-title-identity" data-i18n-ignore> · '
+                              f'City {selected} · Player {selected}</span>', page)
+                heading = page.split('<span class="island-heading">', 1)[1].split(
+                    '<span class="island-compact">', 1)[0]
+                first_identity = re.search(r'class="island-settlement[^\"]*" data-i18n-ignore>(.*?)</span>', heading)[1]
+                self.assertEqual(first_identity, f' · City {selected} · Player {selected}')
+                for owner in owners:
+                    if owner != selected:
+                        self.assertIn(f'<span class="island-settlement" data-i18n-ignore>Player {owner}</span>', heading)
                 for owner in owners:
                     self.assertEqual(f'City {owner}<' in page or f'City {owner} ·' in page, owner == selected)
                     self.assertEqual(page.count(f'Player {owner}<'), 1)

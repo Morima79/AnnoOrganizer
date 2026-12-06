@@ -36,7 +36,9 @@ gesteuerten Spielers hat Vorrang. Sonst gewinnt die Siedlung mit den meisten
 Einwohnern; sind alle Einwohnerzahlen null, zählt die grösste gespeicherte
 Gebäudeliste. Bei Gleichstand gewinnt die kleinere numerische Spieler-ID.
 Damit bleiben auch Namen rein fremder Inseln sichtbar. `m_CurPlayerID` und ein
-aktiver menschlicher Teilnehmer identifizieren den gesteuerten Spieler. Durch Saatgut
+aktiver menschlicher Teilnehmer identifizieren den gesteuerten Spieler. Inselname und
+zugehöriger Spieler stehen mit der Inselnummer in der Titelzeile; weitere Besitzer
+erscheinen darunter ohne ihre separaten Siedlungsnamen. Durch Saatgut
 ergänzte Fruchtbarkeiten tragen in allen Ansichten den originalen Saatgutsack als
 Itemtyp-Kennzeichen. Das Fragezeichen mit der Bezeichnung «Saatgutplatz» erscheint nur
 bei aktueller Wildcard-Fruchtbarkeit (18); die ursprüngliche Wildcard allein genügt

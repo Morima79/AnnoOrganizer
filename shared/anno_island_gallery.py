@@ -80,11 +80,16 @@ def render_inventory(inventory, game):
                 groups[kind].append(markup)
                 summary[identity] = (kind, markup)
         names = []
-        for settlement in row.get('settlements', []):
+        settlements = row.get('settlements', [])
+        if game == 'anno1404':
+            settlements = sorted(settlements, key=lambda settlement: not settlement.get('is_display_name', False))
+        for settlement in settlements:
             fields = ('name', 'owner') if game != 'anno1404' or settlement.get('is_display_name') else ('owner',)
             identity = ' · '.join(escape(settlement[k]) for k in fields if settlement.get(k))
             if identity:
-                names.append('<span class="island-settlement" data-i18n-ignore>'+identity+'</span>')
+                inline = game == 'anno1404' and not names
+                names.append('<span class="island-settlement'+(' island-title-identity' if inline else '')
+                             +'" data-i18n-ignore>'+(' · ' if inline else '')+identity+'</span>')
         title = text('islands.number', number=number)
         details = ''.join('<div class="island-resource-group"><span class="island-category">'
                           + label('islands.'+kind+'Heading')+'</span><div class="island-resource-items">'

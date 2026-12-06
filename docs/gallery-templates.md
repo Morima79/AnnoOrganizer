@@ -36,8 +36,9 @@ otherwise the name with the most residents is selected. If all resident counts
 are zero, the largest saved building-list total wins. Equal counts keep the lower
 numeric player ID. This also retains names on islands belonging only to another
 player. `m_CurPlayerID` and an active human participant identify the controlled
-player. Current seed
-fertilities carry the original seed-sack item-type marker in all views. The question
+player. The island name and its player share the title line with the island number;
+additional owners appear below, without their separate settlement names.
+Current seed fertilities carry the original seed-sack item-type marker in all views. The question
 mark appears only while the current saved fertility is Wildcard (18), labelled
 "Seed slot"; native Wildcard alone does not establish a free slot. Free and planted seed slots always follow the natural fertilities in compact icons, expanded lists and map hover lists. Anno 117 resolves
 renamed islands through the native runtime-area text key and the saved user text
