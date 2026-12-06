@@ -212,6 +212,26 @@ Game-specific setting labels are rendered by `anno_game_settings.py` from `game_
 
 Anno 1800 caches verified variant partitions for each current source folder. When the complete save membership, file fingerprints, historical build evidence and save ordering remain unchanged, the exporter restores that partition without reading or comparing terrain. The cache is bound to resolved source roots and an explicit grouping-rule version (`PARTITION_VERSION` in the exporter; increment it when grouping rules or parsed grouping inputs change). New, changed, moved or deleted saves invalidate the affected folders; these folders use the regular geometry comparison. Legacy or incomplete partitions and failed geometry reads also require that comparison. Preview selection still uses exactly one newest readable save per variant, without supplementing missing regions.
 
+## Map processing caches
+
+Island-inventory semantic versions are independent per game in `INVENTORY_VERSIONS`;
+increment only the affected game's value. Anno 1404 separates metadata/grouping,
+selected-save inventory and renderer validity. History scans use the explicit
+`metadata_only=True` API; `render=False` still returns full details. Only the newest
+save per variant needs resource and settlement decoding. A save-scoped BIN
+projection shares one traversal between readers and is released after that save.
+Compatible version-18 caches remain usable.
+
+Anno 1800 reads global player names once per save and narrows FILEDB readers to
+relevant subtrees. Its `map-render-cache.json` is private report state, published
+transactionally with the gallery. Entries cover complete PNG sets and projected
+island polygons. Renderer version, source caption, geometry, inventory, ownership,
+markers, game archives, shapes, fonts and Pillow version participate in validity.
+Changed inputs or missing/damaged PNGs require rendering; unchanged sets are
+verified and copied into staging. Bump `MAP_RENDER_VERSION` when changing rendering
+rules or other visual code inputs. The first export builds this cache and does
+not reuse unverified older images.
+
 ## Temporary working files
 
 Map and stamp exports stage intermediate files outside OneDrive. The user temporary directory is the default. Set the optional `ANNOORGANIZER_TEMP_DIR` environment variable to an existing writable absolute directory to override it locally. Missing, unusable or OneDrive-based overrides fall back to user temp. No machine-specific path is bundled. Restart the application after changing its environment. Configured or recognisable OneDrive locations are rejected. Final galleries, caches and logs retain their configured destinations. Publication supports separate temporary/output volumes and restores existing files if copying fails. If restoration fails, the working directory and its rollback files are retained; the error names their location and `RECOVERY.json` records unresolved files when writable. Do not delete these recovery files before restoring the output.

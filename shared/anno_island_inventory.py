@@ -7,7 +7,8 @@ import struct
 
 from shared.anno_file_formats import fields, val
 
-INVENTORY_VERSION = 6
+# Independent semantic versions preserve compatible inventories in other games.
+INVENTORY_VERSIONS = {'anno117': 6, 'anno1800': 6, 'anno1404': 6}
 STATES = ('buildable', 'nonbuildable', 'open')
 
 
@@ -20,11 +21,11 @@ def rules():
     return json.loads((Path(__file__).resolve().parents[1]/'templates/island_rules.json').read_text(encoding='utf-8'))['games']
 
 
-def summarize(rows):
+def summarize(rows, game='anno1404'):
     counts = Counter(row['state'] for row in rows)
     buildable = [row for row in rows if row['state'] == 'buildable']
     free = sum(row.get('occupied') is False for row in buildable)
-    return dict(version=INVENTORY_VERSION, counts={state: counts[state] for state in STATES},
+    return dict(version=INVENTORY_VERSIONS[game], counts={state: counts[state] for state in STATES},
                 free=free if all(row.get('occupied') is not None for row in buildable) else None, islands=rows)
 
 
@@ -151,10 +152,10 @@ def modern_inventory(game, data, names=None, players=None, custom_texts=None):
     if identities:
         from shared.anno_island_details import attach_modern_identities
         attach_modern_identities(game, data, rows, identities)
-    return summarize(rows)
+    return summarize(rows, game)
 
 
-def legacy_inventory(data, binary_fields):
+def legacy_inventory(data, binary_fields, *, settlement_fields=None):
     """Join original fertility slots and resource-object configurations by island ID."""
     islands = []
     island = None
@@ -251,7 +252,7 @@ def legacy_inventory(data, binary_fields):
                          extent=[int(island.get('Width',0)),int(island.get('Height',0))],
                          state=state, resources=names, resources_open=resources['open'],rivers=resources['rivers']))
     from shared.anno_island_details import legacy_settlements
-    settlements = legacy_settlements(data, binary_fields)
+    settlements = legacy_settlements(data, settlement_fields or binary_fields)
     for row in rows:
         row['settlements'] = settlements.get(str(row['area']), [])
         row['occupied'] = bool(row['settlements'])

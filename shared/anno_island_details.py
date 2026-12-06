@@ -57,7 +57,7 @@ def attach_modern_identities(game, data, rows, identities):
     """Join saved area-object positions to model land outlines, never list order."""
     from shared.anno_island_geometry import modern_points
     positions = {}
-    for path, raw in fields(data):
+    for path, raw in fields(data, prefix=('GameSessionManager', 'AreaManagers')):
         if (len(path) == 8 and path[:2] == ('GameSessionManager','AreaManagers')
                 and path[3:] == ('AreaObjectManager','GameObject','objects','[]','Position')
                 and len(raw) == 12):
@@ -129,7 +129,7 @@ def modern_players(data, names, game):
     players = {}
     current = None
     base = ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]')
-    for path, raw in fields(data):
+    for path, raw in fields(data, prefix=base[:-1]):
         if path == base+('guid',):
             guid = val(raw)
             current = dict(profile=guid, participant=0 if guid == 41 else None,
@@ -150,7 +150,7 @@ def modern_area_names(data, names, players, *, custom_texts=None):
     areas = {}
     current = None
     base = ('GameSessionManager', 'AreaInfo', '[]')
-    for path, raw in fields(data, containers=True):
+    for path, raw in fields(data, prefix=base[:-1], containers=True):
         if path == base and len(raw):
             current = {}
             areas[val(raw)] = current
@@ -179,6 +179,13 @@ def legacy_settlements(data, binary_fields):
     objects = []
     opath = ['WorldConfig', 'Objects', 'Handle', 'Objects', 'Object']
     for parents, name, raw, is_text in binary_fields(data):
+        if not (parents == ['WorldConfig','m_GameEngine','m_Players'] and name == 'i'
+                or parents == ['WorldConfig','m_GameEngine','m_Players','i']
+                or len(parents) == 4 and parents[:3] == ['WorldConfig','m_GameEngine','m_WorldManager']
+                and parents[3].startswith('Island_') and name.startswith('m_CityName')
+                or parents == opath[:-1] and name == 'Object'
+                or parents == opath and name in ('m_GUID','islandID','m_PlayerID')):
+            continue
         text = bytes(raw).decode('utf-8' if is_text else 'utf-16le', 'replace').rstrip('\0')
         if parents == ['WorldConfig','m_GameEngine','m_Players'] and name == 'i':
             player = {}

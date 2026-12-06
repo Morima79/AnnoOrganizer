@@ -17,6 +17,7 @@ from shared.anno_output_lock import reserve_paths
 from shared.anno_output_transaction import temporary_directory, cached_report_file, publish_map_report, MapImageNames
 import shared.anno_game_settings as game_labels
 from shared.anno_victory1404 import VICTORY_KEYS, read_victory_conditions
+from shared.anno_island_inventory import INVENTORY_VERSIONS
 from shared.anno_map_catalog import render_grid_page
 from shared.anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
 from shared.anno_save_summary import collect_statistics, variant_totals
@@ -224,12 +225,54 @@ def metadata_tree(raw):
     return ET.fromstring(re.sub(rb'[\x00-\x08\x0b\x0c\x0e-\x1f]', b'', out))
 
 
-def read_land(data):
+class SaveFields:
+    """Retain only consumer-specific BIN nodes for one save, never a global cache."""
+
+    def __init__(self, data, *, inventory=True):
+        self.groups = {key: [] for key in ('land', 'players', 'quests', 'inventory', 'settlements')}
+        island = ['WorldConfig', 'Islands', 'v']
+        objects = ['WorldConfig', 'Objects', 'Handle', 'Objects', 'Object']
+        players = ['WorldConfig', 'm_GameEngine', 'm_Players']
+        world = ['WorldConfig', 'm_GameEngine', 'm_WorldManager']
+        quests = ['WorldConfig', 'm_QuestManager', 'm_QuestPoolList', 'm_QuestPools', 'v', 'Quests']
+        for index, (parents, name, raw, text) in enumerate(binary_fields(data)):
+            if index % 50000 == 0:
+                checkpoint()
+            destinations = []
+            is_island = parents[:len(island)] == island
+            is_object = (parents == objects[:-1] and name == 'Object'
+                         or parents == objects and name in ('m_ID', 'm_GUID', 'islandID', 'm_PlayerID'))
+            is_player = parents[:len(players)] == players
+            if (is_island or parents == ['WorldConfig'] and name in ('m_Width', 'm_Height')
+                    or parents == ['WorldConfig', 'm_GOPManager', 'm_GRIDManager'] and name == 'm_HeightMap'):
+                destinations.append('land')
+            if is_player:
+                destinations.append('players')
+            if (parents == quests and name == 'Quest' or parents == quests+['Quest']
+                    and name in ('QuestGUID', 'm_QuestID', 'm_StartTime', 'm_SubQuests', 'm_QuestState')):
+                destinations.append('quests')
+            if inventory:
+                if is_island or is_object or parents[:2] == ['WorldConfig', 'ObjectConfigs']:
+                    destinations.append('inventory')
+                if (is_object or is_player or len(parents) == 4 and parents[:3] == world
+                        and parents[3].startswith('Island_') and name.startswith('m_CityName')):
+                    destinations.append('settlements')
+            if destinations:
+                # binary_fields reuses its mutable parent stack.
+                row = (list(parents), name, raw, text)
+                for destination in destinations:
+                    self.groups[destination].append(row)
+
+    def reader(self, group):
+        return lambda data: iter(self.groups[group])
+
+
+def read_land(data, *, fields_reader=None):
     dimensions = {}
     islands = []
     island_path = ['WorldConfig', 'Islands', 'v', 'IslandConfig']
     keys = ('Filename', 'PositionX', 'PositionZ', 'Width', 'Height', 'Direction', 'Type', 'Clime')
-    for parents, name, value, _ in binary_fields(data):
+    for parents, name, value, _ in (fields_reader or binary_fields)(data):
         if parents == ['WorldConfig'] and name in ('m_Width', 'm_Height'):
             dimensions[name] = int(bytes(value))
         if parents == island_path and name in keys:
@@ -473,7 +516,7 @@ def display_settings(game, settings):
     return game_labels.applicable_1404_settings(result, game.findtext('.//GameType', ''))
 
 
-def computer_profile_names(configured, data):
+def computer_profile_names(configured, data, *, fields_reader=None):
     """Resolve unnamed metadata profiles against the saved runtime participants."""
     names, unresolved = {}, []
     for player in configured:
@@ -491,7 +534,7 @@ def computer_profile_names(configured, data):
 
     player_path = ['WorldConfig', 'm_GameEngine', 'm_Players']
     participants, current = [], None
-    for parents, field, raw, is_text in binary_fields(data):
+    for parents, field, raw, is_text in (fields_reader or binary_fields)(data):
         if parents == player_path and field == 'i':
             current = {}
             participants.append(current)
@@ -531,7 +574,10 @@ def scenario_title(game, mode):
     return game_labels.value('anno1404', 'ScenarioName', [key]), key
 
 
-def read_save(path, stage, output, *, redraw=False, render=True, image_names=None):
+def read_save(path, stage, output, *, redraw=False, render=True, image_names=None, metadata_only=False):
+    """Read full details by default; metadata-only reads are for history grouping."""
+    if metadata_only and render:
+        raise ValueError('Metadata-only reads cannot render maps')
     files = read_archive(path)
     game = metadata_tree(files['game2.xml'])
     stats = metadata_tree(files['stats.xml'])
@@ -553,14 +599,16 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
     scenario = game.findtext('.//ScenarioID', '')
     scenario_name, scenario_key = scenario_title(game, mode)
     raw = unpack(files['save.sww'])
+    saved_fields = SaveFields(raw, inventory=not metadata_only)
     if mode == 0:
-        settings.update(read_victory_conditions(raw, binary_fields))
-    computer_names = computer_profile_names(players, raw)
+        settings.update(read_victory_conditions(raw, saved_fields.reader('quests')))
+    computer_names = computer_profile_names(players, raw, fields_reader=saved_fields.reader('players'))
     computers = sorted(computer_names.values())
-    width, height, islands, elevations = read_land(raw)
+    width, height, islands, elevations = read_land(raw, fields_reader=saved_fields.reader('land'))
     from shared.anno_island_inventory import legacy_inventory
     try:
-        island_inventory = legacy_inventory(raw, binary_fields)
+        island_inventory = None if metadata_only else legacy_inventory(
+            raw, saved_fields.reader('inventory'), settlement_fields=saved_fields.reader('settlements'))
     except (ValueError, KeyError, IndexError, struct.error):
         # Preserve a readable map when its optional inventory cannot be decoded.
         island_inventory = None
@@ -601,7 +649,7 @@ def collect(sources, stage, output, refresh):
         cache = {}
     # Re-read mode-dependent display metadata; raw variant inputs stay unchanged.
     redraw = refresh or cache.get('version') != CACHE_VERSION
-    redraw_images = redraw or cache.get('renderer') != MAP_RENDER_VERSION or cache.get('stable_images') != 1
+    redraw_images = refresh or cache.get('renderer') != MAP_RENDER_VERSION or cache.get('stable_images') != 1
     old = {} if redraw else cache.get('files', {})
     current = {}
     by_content = {}
@@ -616,7 +664,8 @@ def collect(sources, stage, output, refresh):
             fingerprint = [stat.st_mtime_ns, stat.st_size]
             item = old.get(str(path))
             if not item or item['fingerprint'] != fingerprint:
-                item = {'fingerprint': fingerprint, 'data': read_save(path, stage, output, render=False)}
+                item = {'fingerprint': fingerprint, 'details_version': None,
+                        'data': read_save(path, stage, output, render=False, metadata_only=True)}
             current[str(path)] = item
             save = dict(item['data'], path=str(path), name=path.name, timestamp=stat.st_mtime)
             existing = by_content.get(save['content'])
@@ -644,12 +693,19 @@ def collect(sources, stage, output, refresh):
     for index, save in enumerate(latest.values(), 1):
         checkpoint()
         names = [save['map'], *save.get('map_variants', {}).values()]
-        if redraw_images or any(not name or not (output/name).is_file() for name in names):
+        inventory = save.get('island_inventory') or {}
+        # Version 18 caches already contain compatible full details, including
+        # explicit unavailable inventories. Metadata-only entries do not.
+        details_version = current[save['path']].get('details_version', 6)
+        if (redraw_images or details_version != INVENTORY_VERSIONS['anno1404']
+                or inventory and inventory.get('version') != INVENTORY_VERSIONS['anno1404']
+                or any(not name or not (output/name).is_file() for name in names)):
             data = read_save(Path(save['path']), stage, output, redraw=redraw_images, image_names=image_names)
             if data['content'] != save['content'] or data['variant'] != save['variant']:
                 raise ValueError('Spielstand wurde während der Kartenerstellung geändert')
             save.update(data)
             current[save['path']]['data'] = data
+            current[save['path']]['details_version'] = INVENTORY_VERSIONS['anno1404']
         report_progress('maps', index, len(latest))
     image_names.write(stage)
     (stage/CACHE).write_text(json.dumps({'version': CACHE_VERSION, 'renderer': MAP_RENDER_VERSION, 'stable_images': 1,

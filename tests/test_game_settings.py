@@ -547,6 +547,7 @@ class GameSettingTests(unittest.TestCase):
             archive = {'game2.xml': ET.tostring(game), 'save.sww': b'',
                        'stats.xml': b'<Version>3</Version><PlayingTimeMilliSec>0</PlayingTimeMilliSec>'}
             with patch.object(maps, 'read_archive', return_value=archive), \
+                    patch.object(maps, 'binary_fields', return_value=iter(())), \
                     patch.object(maps, 'read_land', return_value=(64, 64, [('island',)], None)):
                 saves.append(maps.read_save(Path('fixture.sww'), ROOT, ROOT, render=False))
         self.assertEqual(saves[0]['content'], saves[1]['content'])

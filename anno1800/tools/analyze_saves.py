@@ -391,7 +391,7 @@ def saved_participants(header, data):
     own_id = own[0] if len(own) == 1 and own[0] < 65535 else None
     participants, current = {}, None
     base = ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]')
-    for path, value in fields(data):
+    for path, value in fields(data, prefix=base[:-1]):
         if path == base+('guid',):
             guid = val(value)
             current = dict(profile=str(guid), id=0 if guid == 41 else None, colors=set(), custom_color=False)
@@ -460,9 +460,13 @@ def maps_for(path, crafting_buildings=(), *, geometry_only=False):
     parts = dict(members(path, {'data.a7s'} if geometry_only else {'data.a7s', 'header.a7s'}))
     data = parts['data.a7s']
     ownership = None if geometry_only else saved_participants(parts.get('header.a7s', b''), data)
+    if not geometry_only:
+        from shared.anno_island_details import game_names, modern_players
+        names = game_names('anno1800', str(GAME))
+        players = modern_players(data, names, 'anno1800')
     guid=None
     sessions_seen = False
-    for key,b in fields(data, prefix=('MetaGameManager', 'GameSessions')) if geometry_only else fields(data):
+    for key,b in fields(data, prefix=('MetaGameManager', 'GameSessions')):
         if key[:2]!=('MetaGameManager','GameSessions'):
             if geometry_only and sessions_seen:
                 break
@@ -475,7 +479,8 @@ def maps_for(path, crafting_buildings=(), *, geometry_only=False):
             item={}
             item_type=None
             template_seen = False
-            for k,v in fields(bytes(b), prefix=('GameSessionManager', 'MapTemplate')) if geometry_only else fields(bytes(b)):
+            session = bytes(b)
+            for k,v in fields(session, prefix=('GameSessionManager', 'MapTemplate')):
                 if k[:2]!=('GameSessionManager','MapTemplate'):
                     if geometry_only and template_seen:
                         break
@@ -497,11 +502,8 @@ def maps_for(path, crafting_buildings=(), *, geometry_only=False):
             if details['islands']:
                 if not geometry_only:
                     from shared.anno_island_inventory import modern_inventory
-                    from shared.anno_island_details import game_names, modern_players
-                    names = game_names('anno1800', str(GAME))
-                    details['island_inventory'] = modern_inventory('anno1800', bytes(b), names,
-                                                                 modern_players(data, names, 'anno1800'))
-                    areas, services = session_sites(bytes(b), crafting_buildings)
+                    details['island_inventory'] = modern_inventory('anno1800', session, names, players)
+                    areas, services = session_sites(session, crafting_buildings)
                     details['ownership'] = dict(ownership, areas=areas)
                     details['service_objects'] = services
                 yield details
@@ -532,8 +534,8 @@ def collect_maps(groups, previous):
             identity = row['source'], row['path'], tuple(row['signature'])
             try:
                 available = cached.get(identity)
-                from shared.anno_island_inventory import INVENTORY_VERSION
-                if available is None or any(region.get('island_inventory', {}).get('version') != INVENTORY_VERSION for region in available):
+                from shared.anno_island_inventory import INVENTORY_VERSIONS
+                if available is None or any(region.get('island_inventory', {}).get('version') != INVENTORY_VERSIONS['anno1800'] for region in available):
                     available = list(maps_for(save_path(row), crafting_buildings))
                 cached[identity] = available
                 regions = [dict(region, save_source=source) for region in available if valid_region(region)]
@@ -800,6 +802,15 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
 
     pictures={}
     image_names = MapImageNames('anno1800', output or stage)
+    from shared.anno_map_render_cache import MapRenderCache
+    from PIL import __version__ as pillow_version
+    render_cache = MapRenderCache('anno1800', output or stage, stage)
+    dependencies = [pillow_version, marker_data]
+    for path in [*(sorted(GAME.glob('data*.rda')) if GAME else []),
+                 Path(__file__).resolve().parents[2]/'templates/island_shapes.json',
+                 *(Path(f'C:/Windows/Fonts/{name}.ttf') for name in ('segoeui', 'segoeuib'))]:
+        stat = path.stat() if path.is_file() else None
+        dependencies.append((str(path.resolve()), stat.st_size if stat else None, stat.st_mtime_ns if stat else None))
     def image(s, seed, i, save_name, variant_identity):
         if 'size' not in s or not all(0<x<=15000 for x in s['size']): return None
         ils=[e for e in s['islands'] if e.get('file') and 'pos' in e]
@@ -808,6 +819,21 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                   json.dumps(s.get('ownership', {}), sort_keys=True), json.dumps(s.get('service_objects', []), sort_keys=True))
         cache_key = (repr(variant_identity), geometry)
         if cache_key in pictures: return pictures[cache_key]
+        digest = hashlib.sha256(repr((MAP_RENDER_VERSION, geometry)).encode()).hexdigest()[:8]
+        fn = image_names.name((variant_identity, s['guid']), f'Seed-{seed}_{i:03d}_{s["guid"]}_{digest}.png')
+        inventory = json.loads(json.dumps(s.get('island_inventory')))
+        if inventory:
+            inventory.pop('image_size', None)
+            for row in inventory['islands']:
+                row.pop('map_polygon', None)
+        signature = render_cache.signature([MAP_RENDER_VERSION, fn, geometry, ils, inventory, dependencies])
+        restored = render_cache.restore(signature)
+        if (isinstance(restored, dict) and isinstance(restored.get('result'), list)
+                and len(restored['result']) == 5 and restored['result'][0] == fn
+                and isinstance(restored['result'][4], dict) and 'inventory' in restored):
+            s['island_inventory'] = restored['inventory']
+            pictures[cache_key] = tuple(restored['result'])
+            return pictures[cache_key]
         graphics = [(element, tile(element['file'])) for element in ils]
         terrain_bounds = []
         if all(graphic is not None for _, graphic in graphics):
@@ -867,9 +893,6 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
         subtitle = count_caption(s.get('island_inventory'))
         draw.text((30,h+77),subtitle,
                   font=font('segoeui',15),fill='#aac5d3')
-        digest = hashlib.sha256(repr((MAP_RENDER_VERSION, geometry)).encode()).hexdigest()[:8]
-        fn=f"Seed-{seed}_{i:03d}_{s['guid']}_{digest}.png"
-        fn = image_names.name((variant_identity, s['guid']), fn)
         sheet = landscape_sheet(canvas, (30,62,30+w,62+h), markers,
                                 font('segoeui',23), '#0b202c', '#123a4c')
         from shared.anno_island_geometry import set_projection
@@ -911,6 +934,8 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
             variant_sheet.save(base/name)
             variants[attr] = name
         pictures[cache_key]=(fn,region,len(ils),missing,variants)
+        render_cache.remember(signature, [fn, *variants.values()],
+                              dict(result=pictures[cache_key], inventory=s.get('island_inventory')))
         return pictures[cache_key]
     def get(setup,k):
         return [v for p,v in setup if p[0]==k and p[-1]!='count']
@@ -1031,6 +1056,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
                                ranking_html(profile_totals, duration), extra)
     (stage/'map-gallery.html').write_text(page, encoding='utf-8')
     image_names.write(stage)
+    render_cache.write()
     print(f'{len(set(seeds))} Seeds, {len(groups)} Varianten, {len(pictures)} Kartenbilder', flush=True)
     return excel_rows
 

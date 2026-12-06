@@ -1,0 +1,151 @@
+"""Performance shortcuts must retain grouping, details and complete image sets."""
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from datetime import datetime, timezone
+import copy
+import shutil
+
+from anno1404.tools import analyze_saves as legacy
+from anno1800.tools import analyze_saves as modern
+from shared.anno_island_inventory import INVENTORY_VERSIONS, legacy_inventory
+from shared.anno_map_render_cache import MapRenderCache
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class MetadataTests(unittest.TestCase):
+    def test_metadata_preserves_all_grouping_and_history_fields_without_inventory(self):
+        path = ROOT/'anno1404/demo/saves/Demo-03/demo-03.sww'
+        with tempfile.TemporaryDirectory() as directory:
+            full = legacy.read_save(path, Path(directory), Path(directory), render=False)
+            with patch('shared.anno_island_inventory.legacy_inventory', side_effect=AssertionError('Full inventory requested')):
+                metadata = legacy.read_save(path, Path(directory), Path(directory), render=False, metadata_only=True)
+        for key in full.keys() - {'islands', 'island_inventory'}:
+            self.assertEqual(metadata[key], full[key], key)
+        self.assertIsNone(metadata['island_inventory'])
+        self.assertIsNone(metadata['islands'])
+
+    def test_projected_inventory_equals_full_scan_and_decodes_only_once(self):
+        path = ROOT/'anno1404/demo/saves/Demo-01/demo-01.sww'
+        raw = legacy.unpack(legacy.read_archive(path)['save.sww'])
+        expected = legacy_inventory(raw, legacy.binary_fields)
+        with patch.object(legacy, 'binary_fields', wraps=legacy.binary_fields) as reader:
+            context = legacy.SaveFields(raw)
+            actual = legacy_inventory(raw, context.reader('inventory'), settlement_fields=context.reader('settlements'))
+            self.assertEqual(actual, expected)
+            self.assertEqual(reader.call_count, 1)
+
+    def test_only_latest_variant_gets_full_details_and_compatible_cache_stays_warm(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, stage, output = (root/n for n in ('source', 'stage', 'output'))
+            for folder in (source, stage, output):
+                folder.mkdir()
+            for name in ('a', 'b', 'c'):
+                (source/(name+'.sww')).write_bytes(name.encode())
+            def read(path, stage, output, **options):
+                full = not options.get('metadata_only')
+                return dict(content=path.stem, variant='shared', map='map.png' if full else None,
+                            island_inventory={'version': INVENTORY_VERSIONS['anno1404']} if full else None)
+            with patch.object(legacy, 'cached_report_file', return_value=output/legacy.CACHE), \
+                    patch.object(legacy, 'read_save', side_effect=read) as reader:
+                saves, count = legacy.collect([source], stage, output, False)
+                self.assertEqual(count, 3)
+                self.assertEqual(sum(c.kwargs.get('metadata_only', False) for c in reader.call_args_list), 3)
+                self.assertEqual(sum(not c.kwargs.get('metadata_only', False) for c in reader.call_args_list), 1)
+                (output/legacy.CACHE).write_bytes((stage/legacy.CACHE).read_bytes())
+                (output/'map.png').write_bytes(b'image')
+                reader.reset_mock()
+                self.assertEqual(legacy.collect([source], stage, output, False), (saves, count))
+                reader.assert_not_called()
+                with patch.dict(INVENTORY_VERSIONS, anno1404=999):
+                    legacy.collect([source], stage, output, False)
+                self.assertEqual(reader.call_count, 1)
+                self.assertFalse(reader.call_args.kwargs.get('metadata_only', False))
+
+    def test_117_inventory_version_does_not_invalidate_1800(self):
+        row = dict(source='account', path='save.a7s', signature=[1], stamp=1, time=1)
+        region = dict(size=[100, 100], islands=[dict(file='island', pos=[0, 0])],
+                      island_inventory=dict(version=INVENTORY_VERSIONS['anno1800']))
+        cached = [dict(row, maps=[region], format=5)]
+        with patch.dict(INVENTORY_VERSIONS, anno117=999), \
+                patch.object(modern, 'map_marker_data', return_value={}), \
+                patch.object(modern, 'maps_for', side_effect=AssertionError('Wrong game invalidated')):
+            result = modern.collect_maps([(None, [row])], cached)
+        self.assertEqual(result[0]['maps'][0]['island_inventory'], region['island_inventory'])
+
+
+class RenderCacheTests(unittest.TestCase):
+    def test_warm_renderer_preserves_html_excel_pngs_and_projection_without_drawing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root/'output'
+            setup = [[['GameSeed'], 7]]
+            row = dict(campaign_id=1, stamp=1, time=1, play_ms=1000,
+                       source='Spielkonto', path='Player/Save.a7s', setup=setup)
+            region = dict(guid=180023, size=[1000, 1000],
+                          islands=[dict(file='missing.a7m', pos=[100, 100])],
+                          island_inventory=dict(version=6, counts={'buildable': 1}, free=1,
+                              islands=[dict(file='missing.a7m', area=0, position=[100, 100],
+                                            state='buildable', resources=[])]))
+            results = []
+            with patch.dict(modern.output_cache_directory.__globals__, user_cache_directory=lambda game: root/'cache'/game), \
+                    patch.object(modern, 'ACCOUNT', root/'accounts'), patch.object(modern, 'GAME', None), \
+                    patch.object(modern, 'index_game', return_value={}), \
+                    patch.object(modern, 'map_marker_data', return_value={}):
+                for phase in ('cold', 'warm', 'changed'):
+                    stage = root/phase
+                    stage.mkdir()
+                    current = copy.deepcopy(region)
+                    if phase == 'changed':
+                        current['island_inventory']['free'] = 0
+                    with patch.object(modern, 'landscape_sheet', wraps=modern.landscape_sheet) as draw:
+                        excel = modern.render_catalog([row], modern.bucket([row]),
+                            [dict(id=1, maps=[current])], stage,
+                            datetime(2026, 12, 6, tzinfo=timezone.utc), '', [], output=output)
+                    results.append((excel, current, (stage/'map-gallery.html').read_bytes(),
+                                    {p.name: p.read_bytes() for p in (stage/'map-images').glob('*.png')}))
+                    self.assertEqual(draw.call_count, 0 if phase == 'warm' else 1)
+                    if phase == 'cold':
+                        shutil.copytree(stage, output)
+                        cache = modern.output_cache_directory('anno1800', 'reports', output)
+                        cache.mkdir(parents=True)
+                        shutil.copy2(stage/modern.MapImageNames.filename, cache/modern.MapImageNames.filename)
+                self.assertEqual(results[0], results[1])
+                self.assertNotEqual(results[1][-1], results[2][-1])
+
+    def test_complete_sets_are_reused_but_changed_missing_or_corrupt_images_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output, stage = root/'output', root/'stage'
+            for folder in (output, stage):
+                (folder/'map-images').mkdir(parents=True)
+            for name in ('map.png', 'map-owned.png'):
+                (stage/'map-images'/name).write_bytes(name.encode())
+            with patch('shared.anno_map_render_cache.cached_report_file', return_value=output/MapRenderCache.filename):
+                cache = MapRenderCache('anno1800', output, stage)
+                signature = cache.signature({'counts': 3, 'renderer': 16, 'assets': 'one'})
+                cache.remember(signature, ['map.png', 'map-owned.png'], dict(projection=[1, 2]))
+                cache.write()
+                for path in stage.rglob('*'):
+                    if path.is_file():
+                        (output/path.relative_to(stage)).write_bytes(path.read_bytes())
+                warm = MapRenderCache('anno1800', output, stage)
+                self.assertEqual(warm.restore(signature), dict(projection=[1, 2]))
+                for inputs in ({'counts': 4, 'renderer': 16, 'assets': 'one'},
+                               {'counts': 3, 'renderer': 17, 'assets': 'one'},
+                               {'counts': 3, 'renderer': 16, 'assets': 'two'}):
+                    self.assertIsNone(warm.restore(warm.signature(inputs)))
+                (output/'map-images/map-owned.png').write_bytes(b'broken')
+                self.assertIsNone(warm.restore(signature))
+                (output/'map-images/map-owned.png').unlink()
+                self.assertIsNone(warm.restore(signature))
+                warm.previous[signature]['metadata']['projection'] = [999]
+                self.assertIsNone(warm.restore(signature))
+
+
+if __name__ == '__main__':
+    unittest.main()

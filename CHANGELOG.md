@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Speed up map processing with game-specific inventory caches, metadata-only Anno 1404 history scans, shared/selective save decoding and verified reuse of unchanged Anno 1800 PNG sets and island projections.
+
 - Place free and planted Anno 1404 seed slots after natural fertilities in compact icons, expanded resources and map hover lists.
 
 - Resolve all Anno 1404 endless-game victory conditions through selected quest-instance links, including preset targets and metropolis quests. Refresh the History Edition demo with all ten conditions enabled.
@@ -30,6 +32,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Kartenverarbeitung durch spielbezogene Ressourcen-Caches, reine Metadaten-Scans der Anno-1404-Historie, gemeinsame/gezielte Save-Auswertung und geprüfte Wiederverwendung unveränderter Anno-1800-PNG-Sätze samt Inselprojektionen beschleunigen.
 
 - Freie und belegte Saatgutplätze in Anno 1404 nach den natürlichen Fruchtbarkeiten anzeigen, auch in der Icon-Zeile und der Karten-Mausover-Liste.
 

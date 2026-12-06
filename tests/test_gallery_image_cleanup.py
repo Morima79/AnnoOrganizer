@@ -160,7 +160,7 @@ class GalleryImageCleanupTests(unittest.TestCase):
                 # Populate the expected report files without scanning private saves.
                 for name in ('anno117-map-seeds.xlsx', 'anno117-scan.json', 'anno117-maps.json',
                              'anno117-statistics.json', 'report.xlsx', 'anno-scan.json',
-                             'anno-maps.jsonl', 'anno1800-statistics.json',
+                             'anno-maps.jsonl', 'anno1800-statistics.json', 'map-render-cache.json',
                              'anno1404-map-seeds.xlsx', 'anno1404-scan.json', 'anno1404-statistics.json'):
                     (stage / name).write_text('{}', encoding='utf-8')
                 if game == 'anno1404':

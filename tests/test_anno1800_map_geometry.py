@@ -151,7 +151,7 @@ class IslandImageBoundsTests(unittest.TestCase):
                 (base+('MetaProfile', 'CustomCompanyColor', '[]', 'value', 'id'), struct.pack('<H', 0)),
                 (base+('guid',), struct.pack('<I', 100471)),
                 (base+('ParticipantID', 'id'), struct.pack('<H', 28))]
-        with patch.object(self.exporter, 'fields', side_effect=lambda raw: iter(header if raw == b'header' else data)):
+        with patch.object(self.exporter, 'fields', side_effect=lambda raw, **kwargs: iter(header if raw == b'header' else data)):
             self.assertEqual(self.exporter.saved_participants(b'header', b'data'), dict(own_id=0, participants={
                 '0': dict(profile='41', color_id=3), '28': dict(profile='11', color_id=0)}))
 

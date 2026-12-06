@@ -85,6 +85,7 @@ class ScenarioTitleTests(unittest.TestCase):
             game.find('GameTypeVariation').text = variation
             archive = {'game2.xml': ET.tostring(game), 'stats.xml': stats, 'save.sww': b'data'}
             with patch.object(maps, 'read_archive', return_value=archive), \
+                    patch.object(maps, 'binary_fields', return_value=iter(())), \
                     patch.object(maps, 'read_land', return_value=(1280, 1280, [('island',)], None)):
                 saves.append(maps.read_save(Path('fixture.sww'), Path('.'), Path('.'), render=False))
         named = saves[0]
@@ -100,6 +101,7 @@ class ScenarioTitleTests(unittest.TestCase):
                     'game2.xml': ET.tostring(self.game(Seed='19412', GameType='1',
                         ScenarioID='6', GameTypeVariation='41315000')),
                     'stats.xml': stats, 'save.sww': b'data'}), \
+                patch.object(maps, 'binary_fields', return_value=iter(())), \
                 patch.object(maps, 'read_land', return_value=(1280, 1280, [('island',)], None)):
             other = maps.read_save(Path('fixture.sww'), Path('.'), Path('.'), render=False)
         self.assertEqual(named['variant'], other['variant'])

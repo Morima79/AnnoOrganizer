@@ -693,7 +693,10 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
         source = latest_name
         for name, row in reversed(rows):
             old = cached_maps.get(name)
-            if old and old.get('format')==MAP_GEOMETRY_VERSION and old['signature']==row['signature']:
+            from shared.anno_island_inventory import INVENTORY_VERSIONS
+            if (old and old.get('format')==MAP_GEOMETRY_VERSION and old['signature']==row['signature']
+                    and all((region.get('island_inventory') or {}).get('version') == INVENTORY_VERSIONS['anno117']
+                            for region in old['maps'])):
                 geometry = old['maps']
             else:
                 geometry = list(maps_for(accounts/name))

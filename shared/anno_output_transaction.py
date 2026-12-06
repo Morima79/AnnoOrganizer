@@ -15,7 +15,7 @@ from shared.anno_settings import output_cache_directory
 
 REPORT_CACHE_FILES = {
     'anno117': ('anno117-scan.json', 'anno117-maps.json', 'anno117-statistics.json'),
-    'anno1800': ('anno-scan.json', 'anno-maps.jsonl', 'anno1800-statistics.json'),
+    'anno1800': ('anno-scan.json', 'anno-maps.jsonl', 'anno1800-statistics.json', 'map-render-cache.json'),
     'anno1404': ('.anno-1404-cache.json', 'anno1404-statistics.json'),
 }
 REPORT_LOCK_FILES = {'anno117': '.anno117-analysis.lock',

@@ -218,6 +218,28 @@ Spielbezogene Einstellungsbezeichnungen werden über `anno_game_settings.py`, `g
 
 Anno 1800 speichert geprüfte Variantenzuordnungen pro aktuellem Quellordner zwischen. Bleiben der vollständige Save-Bestand, die Dateifingerabdrücke, historische Build-Angaben und die Save-Reihenfolge unverändert, übernimmt der Export diese Zuordnung ohne Geometrieauslesung oder -vergleich. Der Cache ist an aufgelöste Quellpfade und eine explizite Version der Gruppierungsregeln gebunden (`PARTITION_VERSION` im Exporter; bei Änderungen an Gruppierungsregeln oder eingelesenen Gruppierungsdaten erhöhen). Neue, geänderte, verschobene oder entfernte Saves lösen den regulären Geometrievergleich für die betroffenen Ordner aus. Dasselbe gilt für alte oder unvollständige Zuordnungen und fehlgeschlagene Geometrieauslesungen. Die Vorschauen stammen weiterhin ausschliesslich aus einem neuesten lesbaren Save pro Variante; fehlende Regionen werden nicht ergänzt.
 
+## Caches der Kartenverarbeitung
+
+Die semantischen Versionen der Inselressourcen stehen pro Spiel getrennt in
+`INVENTORY_VERSIONS`; nur den Wert des betroffenen Spiels erhöhen. Anno 1404 trennt
+Metadaten/Gruppierung, Ressourcen des ausgewählten Saves und Renderer-Gültigkeit.
+Historien werden ausdrücklich mit `metadata_only=True` gelesen; `render=False`
+liefert weiterhin vollständige Details. Ressourcen und Siedlungen benötigen nur
+die neuesten Saves je Variante. Eine auf den einzelnen Save begrenzte BIN-Projektion
+teilt einen Durchlauf zwischen den Lesern und wird danach freigegeben. Kompatible
+Caches der Version 18 bleiben verwendbar.
+
+Anno 1800 liest globale Spielernamen einmal pro Save und beschränkt FILEDB-Leser
+auf die relevanten Teilbäume. `map-render-cache.json` ist privater Berichtszustand
+und wird zusammen mit der Galerie transaktional veröffentlicht. Einträge umfassen
+vollständige PNG-Sätze und projizierte Inselumrisse. Renderer-Version, Save-Titel,
+Geometrie, Ressourcen, Besitz, Markierungen, Spielarchive, Umrisse, Schriften und
+Pillow-Version bestimmen die Gültigkeit. Geänderte Eingaben oder fehlende/beschädigte
+PNGs erfordern Neuzeichnen; unveränderte Sätze werden geprüft und in die temporäre
+Ausgabe kopiert. Bei geänderten Zeichenregeln oder anderen visuellen Code-Eingaben
+`MAP_RENDER_VERSION` erhöhen. Der erste Export baut diesen Cache auf und übernimmt
+keine ungeprüften älteren Bilder.
+
 ## Temporäre Arbeitsdateien
 
 Karten- und Stempelexporte erzeugen Zwischenstände ausserhalb von OneDrive. Standard ist der Benutzer-Tempordner. Über die optionale Umgebungsvariable `ANNOORGANIZER_TEMP_DIR` lässt sich lokal ein vorhandener beschreibbarer absoluter Ordner vorgeben. Fehlende, unbenutzbare oder in OneDrive liegende Vorgaben fallen auf Benutzer-Temp zurück. Das Programm enthält keine rechnerspezifischen Vorgabepfade. Nach einer Änderung der Umgebung die Anwendung neu starten. Konfigurierte oder erkennbare OneDrive-Pfade werden abgewiesen. Fertige Galerien, Caches und Protokolle behalten ihre konfigurierten Ziele. Veröffentlichung und Rücksicherung unterstützen unterschiedliche Laufwerke für temporäre Dateien und Ausgaben. Scheitert die Wiederherstellung, bleiben Arbeitsordner und Rücksicherungen erhalten; die Fehlermeldung nennt ihren Ort und `RECOVERY.json` verzeichnet offene Dateien, sofern sie geschrieben werden kann. Diese Rücksicherungen erst nach erfolgreicher Wiederherstellung entfernen.
