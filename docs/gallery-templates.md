@@ -30,10 +30,13 @@ after every claimed area has been located. Saved Anno 117 volcanic role 7 with v
 ordinary construction geometry is buildable and retains its saved resources.
 
 Saved current names and owners appear beside the island number. Anno 1404 lists
-every owner established by an extant main kontor. Only the controlled player's
-settlements also show their island names; other players show just their player
-name. Saved `m_CurPlayerID` and an active human participant identify the controlled
-player; missing evidence does not expose another player's settlement name. Current seed
+every owner established by an extant main kontor, with one island name matching
+its normal in-game title: the controlled player's saved name takes priority;
+otherwise the name with the most residents is selected. If all resident counts
+are zero, the largest saved building-list total wins. Equal counts keep the lower
+numeric player ID. This also retains names on islands belonging only to another
+player. `m_CurPlayerID` and an active human participant identify the controlled
+player. Current seed
 fertilities carry the original seed-sack item-type marker in all views. The question
 mark appears only while the current saved fertility is Wildcard (18), labelled
 "Seed slot"; native Wildcard alone does not establish a free slot. Free and planted seed slots always follow the natural fertilities in compact icons, expanded lists and map hover lists. Anno 117 resolves

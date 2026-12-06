@@ -12,37 +12,53 @@ import struct
 
 
 class IslandResourceTests(unittest.TestCase):
-    def test_1404_only_controlled_player_keeps_settlement_names(self):
+    def test_1404_visible_name_matches_native_selection(self):
         engine = ['WorldConfig', 'm_GameEngine']
-        player_path = engine+['m_Players']
+        world = engine + ['m_WorldManager', 'Island_1']
         objects = ['WorldConfig', 'Objects', 'Handle', 'Objects']
-        rows = []
-        def field(path, key, value):
-            rows.append((path, key, str(value).encode('utf-8'), True))
-        for owner, name, kind in ((0, 'Other human', 1), (1, 'My player', 1), (2, 'Rival', 2)):
-            field(player_path, 'i', '')
-            for key, value in dict(m_PlayerID=owner, m_Name=name, m_Type=kind, m_IsPlayerActive=1).items():
-                field(player_path+['i'], key, value)
-            field(engine+['m_WorldManager', 'Island_1'], 'm_CityName'+str(owner),
-                  ('My island' if owner == 1 else 'Other island' if owner == 0 else 'Rival'))
-            field(objects, 'Object', '')
-            field(objects+['Object'], 'm_GUID', 35000)
-            field(objects+['Object'], 'islandID', 1)
-            if owner:
-                field(objects+['Object'], 'm_PlayerID', owner)
-        for current in (1, 99):
-            with self.subTest(current=current):
-                saved = [(engine, 'm_CurPlayerID', str(current).encode(), True), *rows]
-                settlements = legacy_settlements(b'', lambda _: iter(saved))['1']
+        def read(owners, current, populations, buildings):
+            rows = [(engine, 'm_CurPlayerID', str(current).encode(), True)]
+            for owner in owners:
+                path = engine + ['m_Players']
+                rows.append((path, 'i', b'', False))
+                for key, value in dict(m_PlayerID=owner, m_Name=f'Player {owner}',
+                                       m_Type=1, m_IsPlayerActive=1).items():
+                    rows.append((path + ['i'], key, str(value).encode(), True))
+                rows.append((world, f'm_CityName{owner}', f'City {owner}'.encode(), True))
+                rows.append((objects, 'Object', b'', False))
+                for key, value in dict(m_GUID=35000, islandID=1, m_PlayerID=owner).items():
+                    rows.append((objects + ['Object'], key, str(value).encode(), True))
+            rows.append((world, 'm_ResidentCount', struct.pack('<8i', *populations), False))
+            for owner in range(30):
+                rows.append((world + ['m_BuildingListsKontor'], 'i',
+                             b'\0' * (4 * buildings.get(owner, 0)), False))
+            return rows
+        cases = [
+            # Single foreign owner, shared own island, population over building count.
+            ([2], 99, [0]*8, {2:1}, 2),
+            ([0, 1, 2], 1, [100, 1, 1000, 0, 0, 0, 0, 0], {0:50, 1:1, 2:200}, 1),
+            ([1, 3], 0, [0, 1, 0, 50, 0, 0, 0, 0], {1:100, 3:2}, 3),
+            # Native zero-population fallback, then numeric ID for equal totals.
+            ([1, 3], 0, [0]*8, {1:47, 3:40}, 1),
+            ([2, 10], 0, [0]*8, {2:5, 10:5}, 2),
+            ([1, 3], 99, [0, 50, 0, 50, 0, 0, 0, 0], {1:1, 3:100}, 1),
+        ]
+        from anno1404.tools.analyze_saves import SaveFields
+        for owners, current, populations, buildings, selected in cases:
+            with self.subTest(owners=owners, current=current, selected=selected):
+                rows = read(owners, current, populations, buildings)
+                settlements = legacy_settlements(b'', lambda _: iter(rows))['1']
+                self.assertEqual([s['name'] for s in settlements if s['is_display_name']],
+                                 [f'City {selected}'])
                 inventory = dict(islands=[dict(state='buildable', resources=[], settlements=settlements)])
                 page = render_inventory(inventory, 'anno1404')
-                self.assertEqual('My island' in page, current == 1)
-                self.assertNotIn('Other island', page)
-                self.assertEqual(page.count('Other human'), 1)
-                self.assertEqual(page.count('My player'), 1)
-                self.assertEqual(page.count('Rival'), 1)
-                # Other games keep their original name/owner presentation.
-                self.assertIn('Other island', render_inventory(inventory, 'anno1800'))
+                for owner in owners:
+                    self.assertEqual(f'City {owner}<' in page or f'City {owner} ·' in page, owner == selected)
+                    self.assertEqual(page.count(f'Player {owner}<'), 1)
+                    self.assertIn(f'City {owner}', render_inventory(inventory, 'anno1800'))
+                with patch('anno1404.tools.analyze_saves.binary_fields', return_value=iter(rows)):
+                    projected = SaveFields(b'')
+                self.assertEqual(legacy_settlements(b'', projected.reader('settlements'))['1'], settlements)
 
     def test_free_and_planted_seed_slots_follow_native_fertilities_in_all_views(self):
         for slot in [dict(key='islands.fertility.Wildcard'),

@@ -174,6 +174,7 @@ def modern_area_names(data, names, players, *, custom_texts=None):
 def legacy_settlements(data, binary_fields):
     """Only extant main kontors establish a settlement; depots never do."""
     players, names, occupied = {}, {}, set()
+    residents, buildings, list_indices = {}, {}, {}
     player = None
     own_id = None
     player_records = []
@@ -185,10 +186,26 @@ def legacy_settlements(data, binary_fields):
                 or parents == ['WorldConfig','m_GameEngine'] and name == 'm_CurPlayerID'
                 or parents == ['WorldConfig','m_GameEngine','m_Players','i']
                 or len(parents) == 4 and parents[:3] == ['WorldConfig','m_GameEngine','m_WorldManager']
-                and parents[3].startswith('Island_') and name.startswith('m_CityName')
+                and parents[3].startswith('Island_') and (name.startswith('m_CityName') or name == 'm_ResidentCount')
+                or len(parents) == 5 and parents[:3] == ['WorldConfig','m_GameEngine','m_WorldManager']
+                and parents[3].startswith('Island_') and parents[4].startswith('m_BuildingLists') and name == 'i'
                 or parents == opath[:-1] and name == 'Object'
                 or parents == opath and name in ('m_GUID','islandID','m_PlayerID')):
             continue
+        if len(parents) >= 4 and parents[:3] == ['WorldConfig','m_GameEngine','m_WorldManager']:
+            island = parents[3][7:]
+            if len(parents) == 4 and name == 'm_ResidentCount':
+                if not is_text and len(raw) == 32:
+                    residents[island] = struct.unpack('<8i', raw)
+                continue
+            if len(parents) == 5 and parents[4].startswith('m_BuildingLists'):
+                key = (island, parents[4])
+                owner = list_indices.get(key, 0)
+                list_indices[key] = owner + 1
+                if not is_text and len(raw) % 4 == 0 and owner < 30:
+                    pair = (island, str(owner))
+                    buildings[pair] = buildings.get(pair, 0) + len(raw) // 4
+                continue
         text = bytes(raw).decode('utf-8' if is_text else 'utf-16le', 'replace').rstrip('\0')
         if parents == ['WorldConfig','m_GameEngine'] and name == 'm_CurPlayerID':
             own_id = text
@@ -214,7 +231,26 @@ def legacy_settlements(data, binary_fields):
     if not any(p.get('m_PlayerID') == own_id and p.get('m_Type') == '1'
                and p.get('m_IsPlayerActive') == '1' for p in player_records):
         own_id = None
-    for island, owner in sorted(occupied):
+    visible = {}
+    for island, owner in sorted(names, key=lambda pair: (int(pair[0]), int(pair[1]))):
+        if not names[(island, owner)]:
+            continue
+        current = visible.get(island)
+        counts = residents.get(island, (0,) * 8)
+        population = lambda player: counts[int(player)] if int(player) < 8 else 0
+        # Native island title: own name, then maximum residents, then buildings.
+        # Both native loops use strict greater-than, so numeric ID breaks ties.
+        if owner == own_id:
+            visible[island] = owner
+        elif current is None or current != own_id:
+            if population(owner) > 0:
+                if current is None or population(owner) > population(current):
+                    visible[island] = owner
+            elif (current is None or population(current) == 0) and buildings.get((island, owner), 0) > 0:
+                if current is None or buildings[(island, owner)] > buildings.get((island, current), 0):
+                    visible[island] = owner
+    for island, owner in sorted(occupied, key=lambda pair: (int(pair[0]), int(pair[1]))):
         result.setdefault(island, []).append(dict(name=names.get((island, owner), ''),
-                                                 owner=players.get(owner, ''), is_own=owner == own_id))
+                                                 owner=players.get(owner, ''), is_own=owner == own_id,
+                                                 is_display_name=visible.get(island) == owner))
     return result

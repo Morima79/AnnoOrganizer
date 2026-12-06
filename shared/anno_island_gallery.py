@@ -81,7 +81,7 @@ def render_inventory(inventory, game):
                 summary[identity] = (kind, markup)
         names = []
         for settlement in row.get('settlements', []):
-            fields = ('name', 'owner') if game != 'anno1404' or settlement.get('is_own') else ('owner',)
+            fields = ('name', 'owner') if game != 'anno1404' or settlement.get('is_display_name') else ('owner',)
             identity = ' · '.join(escape(settlement[k]) for k in fields if settlement.get(k))
             if identity:
                 names.append('<span class="island-settlement" data-i18n-ignore>'+identity+'</span>')

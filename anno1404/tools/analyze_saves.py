@@ -256,7 +256,9 @@ class SaveFields:
                     destinations.append('inventory')
                 if (is_object or is_player or parents == ['WorldConfig', 'm_GameEngine'] and name == 'm_CurPlayerID'
                         or len(parents) == 4 and parents[:3] == world
-                        and parents[3].startswith('Island_') and name.startswith('m_CityName')):
+                        and parents[3].startswith('Island_') and (name.startswith('m_CityName') or name == 'm_ResidentCount')
+                        or len(parents) == 5 and parents[:3] == world and parents[3].startswith('Island_')
+                        and parents[4].startswith('m_BuildingLists') and name == 'i'):
                     destinations.append('settlements')
             if destinations:
                 # binary_fields reuses its mutable parent stack.

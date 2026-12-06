@@ -30,11 +30,13 @@ gespeicherte Anno-117-Vulkanrolle 7 mit bestätigter regulärer Baufläche ist b
 und behält ihre gespeicherten Ressourcen.
 
 Gespeicherte aktuelle Namen und Besitzer stehen bei der Inselnummer. Anno 1404 nennt
-alle durch ein bestehendes Hauptkontor belegten Besitzer. Nur Siedlungen des
-gesteuerten Spielers zeigen zusätzlich ihren Inselnamen; andere Mitspieler zeigen
-nur den Spielernamen. `m_CurPlayerID` und ein aktiver menschlicher Teilnehmer
-identifizieren den gesteuerten Spieler; bei fehlendem Beleg wird kein fremder
-Siedlungsname angezeigt. Durch Saatgut
+alle durch ein bestehendes Hauptkontor belegten Besitzer und einen Inselnamen
+entsprechend der normalen Inselanzeige im Spiel: Der gespeicherte Name des
+gesteuerten Spielers hat Vorrang. Sonst gewinnt die Siedlung mit den meisten
+Einwohnern; sind alle Einwohnerzahlen null, zählt die grösste gespeicherte
+Gebäudeliste. Bei Gleichstand gewinnt die kleinere numerische Spieler-ID.
+Damit bleiben auch Namen rein fremder Inseln sichtbar. `m_CurPlayerID` und ein
+aktiver menschlicher Teilnehmer identifizieren den gesteuerten Spieler. Durch Saatgut
 ergänzte Fruchtbarkeiten tragen in allen Ansichten den originalen Saatgutsack als
 Itemtyp-Kennzeichen. Das Fragezeichen mit der Bezeichnung «Saatgutplatz» erscheint nur
 bei aktueller Wildcard-Fruchtbarkeit (18); die ursprüngliche Wildcard allein genügt

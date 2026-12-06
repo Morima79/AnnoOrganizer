@@ -7,7 +7,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
-- Show Anno 1404 settlement names only for the controlled player; list other island owners once by player name.
+- Match the normal Anno 1404 island title: prefer the controlled player, otherwise select by residents and building counts; retain all island owners.
 
 - Add a wider right margin with multiple legend columns to Anno 1404 maps when exceptionally long legends no longer fit. Preserve map coordinates and matching dimensions across ownership variants.
 
@@ -37,7 +37,7 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### Deutsch
 
-- Siedlungsnamen in Anno 1404 nur für den gesteuerten Spieler anzeigen; andere Inselbesitzer nur mit ihrem Spielernamen nennen.
+- In Anno 1404 den Namen der normalen Inselanzeige verwenden: eigener Name zuerst, sonst Auswahl nach Einwohnern und Gebäuden; alle Besitzer weiterhin nennen.
 
 - Anno-1404-Kartenbilder bei besonders langen Legenden um einen breiteren rechten Rand mit mehreren Legendenspalten ergänzen. Kartenkoordinaten und gleiche Abmessungen aller Besitzvarianten erhalten.
 
