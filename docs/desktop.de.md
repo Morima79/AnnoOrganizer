@@ -79,7 +79,23 @@ Nach einem neuen Spielstand oder Stempel auf **Alle Galerien aktualisieren** kli
 | Eine Excel-Auswertung lässt sich nicht aktualisieren | Die bisherige Datei in Excel schliessen und erneut **Erzeugen** drücken. |
 | Es erscheint eine Fehlermeldung | **Protokolle** öffnen und die Meldung prüfen. Für eine Rückfrage den Meldungstext bereithalten. |
 
-Anno 1800 wird auf dieselbe Weise bedient. Anno 1404 bietet eine Kartengalerie und benötigt dafür keine Spielinstallation; eine Stempelgalerie gibt es dort nicht.
+Anno 1800 wird auf dieselbe Weise bedient. Anno 1404 bietet eine Kartengalerie; eine Stempelgalerie gibt es dort nicht.
+
+## Anno 1404: mit und ohne Spielgrafiken
+
+Normale Exporte verwenden automatisch die originalen Inselgrafiken, wenn die Installation gefunden wird. Bei Bedarf unter **Eingaben → Spielinstallation** die Spiel-EXE auswählen und die Einstellung speichern. Ohne Spiel oder bei einer fehlenden Grafik bleibt das gespeicherte Höhenraster verfügbar. Die **mitgelieferte Demo verwendet immer das Höhenraster**, auch bei installiertem Spiel.
+
+Beide Bilder zeigen denselben mitgelieferten Spielstand Demo-03 (Seed 75658). Inselpositionen, Kartenausschnitt und Markierungen sind identisch. Ein Klick öffnet die volle Auflösung.
+
+**Mit installierten Spielgrafiken**
+
+[<img src="images/user-guide-1404-map-game-graphics.jpg" alt="Anno-1404-Karte mit Seed 75658 und originalen Inselgrafiken" width="900">](images/user-guide-1404-map-game-graphics.jpg)
+
+**Ohne Spielgrafiken / mitgelieferte Demo**
+
+[<img src="images/user-guide-1404-map-heightmap.jpg" alt="Dieselbe Anno-1404-Karte aus dem gespeicherten Höhenraster" width="900">](images/user-guide-1404-map-heightmap.jpg)
+
+Spielgrafiken sind feste Vorschauen. Sie können vorbereitete Kampagnengebäude enthalten und zeigen nicht die aktuelle Bebauung. Die Save-Auswertung liest weiterhin ausschliesslich.
 
 [Weitere Einstellungen und technische Details](desktop-reference.de.md) · [Einstellungen im Detail](settings.de.md)
 

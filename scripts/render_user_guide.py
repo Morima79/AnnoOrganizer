@@ -34,7 +34,7 @@ def guide_content(language, *, save_manager=False):
         picture = re.fullmatch(r'\[<img src="([^"]+)" alt="([^"]+)" width="(\d+)">\]\(([^)]+)\)', block)
         if picture:
             src, alt, width, target = picture.groups()
-            prefix = 'images/save-manager-' if save_manager else 'images/user-guide-117-'
+            prefix = 'images/save-manager-' if save_manager else 'images/user-guide-'
             if src != target or not src.startswith(prefix):
                 raise ValueError('Unexpected guide screenshot link')
             result.append(f'<figure style="max-width:{width}px"><a href="{escape(src, quote=True)}" '

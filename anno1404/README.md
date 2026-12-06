@@ -26,6 +26,18 @@ Map images in all three games open in a dialog with original-size/fit zoom, PNG 
 
 Map image headers show the region or game, seed and source save filename. Map, stamp and thumbnail images keep stable filenames; unchanged files are not rewritten during updates. This reduces deletions and syncing in OneDrive output folders.
 
+## Island graphics
+
+Normal exports automatically use the original island graphics when the installation is found. If needed, select the game EXE under **Inputs → Game installation** and save the setting. Without the game, or when a graphic is missing, the saved height raster remains available. The **bundled demo always uses the height raster**, even with the game installed.
+
+Both images show the same bundled Demo-03 save (seed 75658). Island positions, map extent and markers are identical. Click an image for full resolution.
+
+| With installed game graphics | Without game graphics / bundled demo |
+|---|---|
+| [<img src="../docs/images/user-guide-1404-map-game-graphics.jpg" alt="Anno 1404 seed 75658 with original island graphics" width="360">](../docs/images/user-guide-1404-map-game-graphics.jpg) | [<img src="../docs/images/user-guide-1404-map-heightmap.jpg" alt="The same Anno 1404 map rendered from the saved height raster" width="360">](../docs/images/user-guide-1404-map-heightmap.jpg) |
+
+Game graphics are static previews. They can contain preset campaign buildings and do not represent current construction. Save analysis remains read-only.
+
 ## Quick start
 
 Install Python 3.11 or later if needed, then double-click **Launch.cmd** and choose **Demo** (or press Enter). The launcher sets up the Python environment and packages automatically on first use; this requires an internet connection. Missing settings are created automatically.

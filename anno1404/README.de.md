@@ -26,6 +26,18 @@ Kartenbilder öffnen in allen drei Spielen einen Dialog mit Originalgrösse/Einp
 
 Kartenbilder zeigen im Kopf Region bzw. Spiel, Seed und Quelldateiname. Karten-, Stempel- und Vorschaubilder behalten feste Dateinamen; unveränderte Dateien werden beim Aktualisieren nicht neu geschrieben. Das reduziert Löschungen und Synchronisierungen in OneDrive-Ausgabeordnern.
 
+## Inselgrafiken
+
+Normale Exporte verwenden automatisch die originalen Inselgrafiken, wenn die Installation gefunden wird. Bei Bedarf unter **Eingaben → Spielinstallation** die Spiel-EXE auswählen und die Einstellung speichern. Ohne Spiel oder bei einer fehlenden Grafik bleibt das gespeicherte Höhenraster verfügbar. Die **mitgelieferte Demo verwendet immer das Höhenraster**, auch bei installiertem Spiel.
+
+Beide Bilder zeigen denselben mitgelieferten Spielstand Demo-03 (Seed 75658). Inselpositionen, Kartenausschnitt und Markierungen sind identisch. Ein Klick öffnet die volle Auflösung.
+
+| Mit installierten Spielgrafiken | Ohne Spielgrafiken / mitgelieferte Demo |
+|---|---|
+| [<img src="../docs/images/user-guide-1404-map-game-graphics.jpg" alt="Anno-1404-Karte mit Seed 75658 und originalen Inselgrafiken" width="360">](../docs/images/user-guide-1404-map-game-graphics.jpg) | [<img src="../docs/images/user-guide-1404-map-heightmap.jpg" alt="Dieselbe Anno-1404-Karte aus dem gespeicherten Höhenraster" width="360">](../docs/images/user-guide-1404-map-heightmap.jpg) |
+
+Spielgrafiken sind feste Vorschauen. Sie können vorbereitete Kampagnengebäude enthalten und zeigen nicht die aktuelle Bebauung. Die Save-Auswertung liest weiterhin ausschliesslich.
+
 ## Schnellstart
 
 Falls nötig Python 3.11 oder neuer installieren. Danach **Launch.cmd** doppelklicken und **Demo** wählen oder Enter drücken. Die Python-Umgebung und benötigten Pakete werden beim ersten Start automatisch eingerichtet; dafür wird eine Internetverbindung benötigt. Fehlende Einstellungen legt der Starter selbst an.

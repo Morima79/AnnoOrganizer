@@ -24,7 +24,7 @@ class GuideImages(HTMLParser):
 
 class UserGuideTests(unittest.TestCase):
     def test_website_guides_match_sources_and_have_complete_images(self):
-        for name, manager, count in [('site/guide/index.html', False, 10),
+        for name, manager, count in [('site/guide/index.html', False, 14),
                                      ('site/save-manager-guide/index.html', True, 4)]:
             with self.subTest(name=name):
                 page = ROOT / name

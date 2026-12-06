@@ -79,7 +79,23 @@ After saving a new game or stamp, click **Update all galleries**. This updates t
 | An Excel report cannot be updated | Close the existing file in Excel and press **Generate** again. |
 | An error message appears | Open **Logs** and check the message. Keep the message text when asking for help. |
 
-Anno 1800 works the same way. Anno 1404 provides a map gallery without requiring a game installation; it does not have a stamp gallery.
+Anno 1800 works the same way. Anno 1404 provides a map gallery; it has no stamp gallery.
+
+## Anno 1404: with and without game graphics
+
+Normal exports automatically use the original island graphics when the installation is found. If needed, select the game EXE under **Inputs → Game installation** and save the setting. Without the game, or when a graphic is missing, the saved height raster remains available. The **bundled demo always uses the height raster**, even with the game installed.
+
+Both images show the same bundled Demo-03 save (seed 75658). Island positions, map extent and markers are identical. Click an image for full resolution.
+
+**With installed game graphics**
+
+[<img src="images/user-guide-1404-map-game-graphics.jpg" alt="Anno 1404 seed 75658 with original island graphics" width="900">](images/user-guide-1404-map-game-graphics.jpg)
+
+**Without game graphics / bundled demo**
+
+[<img src="images/user-guide-1404-map-heightmap.jpg" alt="The same Anno 1404 map rendered from the saved height raster" width="900">](images/user-guide-1404-map-heightmap.jpg)
+
+Game graphics are static previews. They can contain preset campaign buildings and do not represent current construction. Save analysis remains read-only.
 
 [More settings and technical details](desktop-reference.md) · [Detailed settings](settings.de.md)
 

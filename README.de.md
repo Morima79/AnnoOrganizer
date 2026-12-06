@@ -40,6 +40,8 @@ Kartenbilder öffnen in allen drei Spielen einen Dialog mit Originalgrösse/Einp
 
 Kartenbilder zeigen im Kopf Region bzw. Spiel, Seed und Quelldateiname. Karten-, Stempel- und Vorschaubilder behalten feste Dateinamen; unveränderte Dateien werden beim Aktualisieren nicht neu geschrieben. Das reduziert Löschungen und Synchronisierungen in OneDrive-Ausgabeordnern.
 
+Anno 1404 verwendet bei vorhandener Spielinstallation die originalen Inselgrafiken. Die Installation ist optional: Ohne Spiel und immer in der mitgelieferten Demo entstehen Karten aus dem gespeicherten Höhenraster. [Beide Kartendarstellungen vergleichen](anno1404/README.de.md#inselgrafiken).
+
 ## Galerie-Vorschau
 
 Die Vorschauen zeigen alle fünf mitgelieferten Demo-Galerien auf Deutsch; ein Klick öffnet das Bild in voller Auflösung. Die englische README verwendet die entsprechenden englischen Aufnahmen. Die Kartendemos enthalten Einwohner- und Wohnhauszahlen in kompakten aufklappbaren Gruppen. Alle Galerien verwenden Spiel-Logos und passende Farben; Anno 1404 eine helle Pergamentoptik.

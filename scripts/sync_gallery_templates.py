@@ -13,7 +13,7 @@ guide_spec = importlib.util.spec_from_file_location('guide_renderer', ROOT / 'sc
 guide_renderer = importlib.util.module_from_spec(guide_spec)
 guide_spec.loader.exec_module(guide_renderer)
 render_user_guide = guide_renderer.render_user_guide
-GUIDES = ((False, 'guide', 'user-guide-117-*.jpg'),
+GUIDES = ((False, 'guide', 'user-guide-*.jpg'),
           (True, 'save-manager-guide', 'save-manager-*.jpg'))
 
 

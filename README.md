@@ -40,6 +40,8 @@ Map images in all three games open in a dialog with original-size/fit zoom, PNG 
 
 Map image headers show the region or game, seed and source save filename. Map, stamp and thumbnail images keep stable filenames; unchanged files are not rewritten during updates. This reduces deletions and syncing in OneDrive output folders.
 
+Anno 1404 uses the original island graphics when a game installation is available. The installation is optional: without it, and always in the bundled demo, maps use the saved height raster. [Compare both map styles](anno1404/README.md#island-graphics).
+
 ## Gallery previews
 
 The previews show all five bundled demo galleries in English; click an image for full resolution. The German README uses matching German screenshots. Map demos include settled islands, population and residence counts in compact disclosure groups. All galleries use game logos and matching colours; Anno 1404 uses a light parchment theme.
