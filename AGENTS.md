@@ -329,8 +329,11 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
 - Vor dem Tag einen eindeutigen, nicht leeren Abschnitt
   `## [vX.Y.Z] - YYYY-MM-DD` in `CHANGELOG.md` mit `### English` und `### Deutsch`
   erstellen und committen. Änderungen zunächst unter `[Unreleased]` sammeln.
-  Bei Release-Aufträgen neue Version anhand vorhandener Tags bestimmen; bereits
-  veröffentlichte Tags und Releases nicht überschreiben.
+  Release-Nummern künftig lückenlos vergeben: vom zuletzt tatsächlich
+  veröffentlichten Release ausgehen und vorhandene Tags zusätzlich prüfen.
+  Fehlgeschlagene oder unveröffentlichte Kandidaten verbrauchen keine neue
+  Versionsnummer. Bereits veröffentlichte Tags und Releases nicht überschreiben;
+  nötige Korrekturen bereits gepushter Kandidaten-Tags ausdrücklich freigeben lassen.
   Eine fehlgeschlagene CI oder reine Testkorrektur begründet keine zusätzliche
   Release-Version. Die geplante Versionsnummer des noch nicht veröffentlichten
   Release-Kandidaten beibehalten. Den vorbereiteten Commit zuerst unter beiden
