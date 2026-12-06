@@ -7,6 +7,10 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Show Anno 1404 settlement names only for the controlled player; list other island owners once by player name.
+
+- Add a wider right margin with multiple legend columns to Anno 1404 maps when exceptionally long legends no longer fit. Preserve map coordinates and matching dimensions across ownership variants.
+
 - Speed up map processing with game-specific inventory caches, metadata-only Anno 1404 history scans, shared/selective save decoding and verified reuse of unchanged Anno 1800 PNG sets and island projections.
 
 - Place free and planted Anno 1404 seed slots after natural fertilities in compact icons, expanded resources and map hover lists.
@@ -32,6 +36,10 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Siedlungsnamen in Anno 1404 nur für den gesteuerten Spieler anzeigen; andere Inselbesitzer nur mit ihrem Spielernamen nennen.
+
+- Anno-1404-Kartenbilder bei besonders langen Legenden um einen breiteren rechten Rand mit mehreren Legendenspalten ergänzen. Kartenkoordinaten und gleiche Abmessungen aller Besitzvarianten erhalten.
 
 - Kartenverarbeitung durch spielbezogene Ressourcen-Caches, reine Metadaten-Scans der Anno-1404-Historie, gemeinsame/gezielte Save-Auswertung und geprüfte Wiederverwendung unveränderter Anno-1800-PNG-Sätze samt Inselprojektionen beschleunigen.
 

@@ -7,10 +7,43 @@ from shared.anno_island_gallery import render_inventory
 from shared.anno_island_geometry import modern_points, set_projection
 from shared.anno_island_inventory import legacy_inventory, modern_inventory, summarize, count_caption
 from shared.anno_island_details import attach_modern_identities, modern_area_names
+from shared.anno_island_details import legacy_settlements
 import struct
 
 
 class IslandResourceTests(unittest.TestCase):
+    def test_1404_only_controlled_player_keeps_settlement_names(self):
+        engine = ['WorldConfig', 'm_GameEngine']
+        player_path = engine+['m_Players']
+        objects = ['WorldConfig', 'Objects', 'Handle', 'Objects']
+        rows = []
+        def field(path, key, value):
+            rows.append((path, key, str(value).encode('utf-8'), True))
+        for owner, name, kind in ((0, 'Other human', 1), (1, 'My player', 1), (2, 'Rival', 2)):
+            field(player_path, 'i', '')
+            for key, value in dict(m_PlayerID=owner, m_Name=name, m_Type=kind, m_IsPlayerActive=1).items():
+                field(player_path+['i'], key, value)
+            field(engine+['m_WorldManager', 'Island_1'], 'm_CityName'+str(owner),
+                  ('My island' if owner == 1 else 'Other island' if owner == 0 else 'Rival'))
+            field(objects, 'Object', '')
+            field(objects+['Object'], 'm_GUID', 35000)
+            field(objects+['Object'], 'islandID', 1)
+            if owner:
+                field(objects+['Object'], 'm_PlayerID', owner)
+        for current in (1, 99):
+            with self.subTest(current=current):
+                saved = [(engine, 'm_CurPlayerID', str(current).encode(), True), *rows]
+                settlements = legacy_settlements(b'', lambda _: iter(saved))['1']
+                inventory = dict(islands=[dict(state='buildable', resources=[], settlements=settlements)])
+                page = render_inventory(inventory, 'anno1404')
+                self.assertEqual('My island' in page, current == 1)
+                self.assertNotIn('Other island', page)
+                self.assertEqual(page.count('Other human'), 1)
+                self.assertEqual(page.count('My player'), 1)
+                self.assertEqual(page.count('Rival'), 1)
+                # Other games keep their original name/owner presentation.
+                self.assertIn('Other island', render_inventory(inventory, 'anno1800'))
+
     def test_free_and_planted_seed_slots_follow_native_fertilities_in_all_views(self):
         for slot in [dict(key='islands.fertility.Wildcard'),
                      dict(key='islands.fertility.Coffee', seeded=True)]:

@@ -162,7 +162,7 @@ def legend_lines(draw, text, font, width):
     return [*lines, line]
 
 
-def draw_legend(draw, markers, position, font, width, scale=1):
+def draw_legend(draw, markers, position, font, width, scale=1, *, first_number=1):
     """List names vertically in the right margin without truncating them."""
     x, y = position
     draw.text((x, y), 'Legende', font=font, fill='white')
@@ -171,7 +171,7 @@ def draw_legend(draw, markers, position, font, width, scale=1):
     for index, (identity, _, _) in enumerate(markers):
         _, color, label = MARKERS[identity['role']]
         draw.ellipse((x, y, x+badge, y+badge), fill=color, outline='white', width=2)
-        draw.text((x+badge/2, y+badge/2), str(index+1), font=font, fill='white', anchor='mm')
+        draw.text((x+badge/2, y+badge/2), str(index+first_number), font=font, fill='white', anchor='mm')
         lines = legend_lines(draw, identity['name'], font, width-indent)
         for line in lines[:-1]:
             draw.text((x+indent, y), line, font=font, fill='white')
@@ -182,8 +182,34 @@ def draw_legend(draw, markers, position, font, width, scale=1):
     return y
 
 
+def legend_height(draw, markers, font, width, scale, player_names=()):
+    """Measure the same wrapped rows and spacing used by the legend painter."""
+    indent, line_height, entry_height, player_height = (round(n*scale) for n in (44, 29, 84, 68))
+    return (indent + sum(entry_height + (len(legend_lines(draw, m['name'], font, width-indent))-1)*line_height
+                         for m, _, _ in markers)
+            + sum(player_height + (len(legend_lines(draw, name, font, width-44))-1)*line_height
+                  for name in player_names))
+
+
+def legend_columns(draw, markers, font, width, scale, player_names, height):
+    """Pack complete numbered entries in reading order without splitting a row."""
+    indent, line_height, entry_height, player_height = (round(n*scale) for n in (44, 29, 84, 68))
+    rows = [('marker', i, entry_height+(len(legend_lines(draw, marker['name'], font, width-indent))-1)*line_height)
+            for i, (marker, _, _) in enumerate(markers)]
+    rows += [('player', i, player_height+(len(legend_lines(draw, name, font, width-44))-1)*line_height)
+             for i, name in enumerate(player_names)]
+    columns, used = [[]], indent
+    for row in rows:
+        if columns[-1] and used+row[2] > height:
+            columns.append([])
+            used = indent
+        columns[-1].append(row)
+        used += row[2]
+    return columns
+
+
 def landscape_sheet(image, world_box, markers, font, background, water, own_color=None,
-                    own_label='Eigene Inseln', other_players=()):
+                    own_label='Eigene Inseln', other_players=(), legend_reserve=None):
     """Keep the original three margins and add a compact right legend."""
     from PIL import Image, ImageDraw
     left, top, right, bottom = world_box
@@ -200,19 +226,53 @@ def landscape_sheet(image, world_box, markers, font, background, water, own_colo
     if markers or own_color or other_players:
         legend_width = sheet.width-legend_x-left
         original_size = getattr(font, 'size', 23)
+        original_font = font
         scale = 1
         # Keep the largest readable font that fits without resizing the world or sheet.
         while True:
             indent, line_height, entry_height, player_height = (round(n*scale) for n in (44, 29, 84, 68))
-            needed = indent + sum(entry_height + (len(legend_lines(draw, m['name'], font, legend_width-indent))-1)*line_height
-                                  for m, _, _ in markers)
-            needed += player_height if own_color else 0
-            needed += sum(player_height + (len(legend_lines(draw, p['name'], font, legend_width-44))-1)*line_height
-                          for p in other_players)
+            needed = legend_height(draw, markers, font, legend_width, scale,
+                                   ([own_label] if own_color else []) + [p['name'] for p in other_players])
             if needed <= side or getattr(font, 'size', 12) <= 12 or not hasattr(font, 'font_variant'):
                 break
             font = font.font_variant(size=font.size-1)
             scale = font.size/original_size
+        if legend_reserve is not None:
+            # Share column layout between ownership variants. The terrain and
+            # all projected map coordinates retain their original dimensions.
+            floor_font = original_font.font_variant(size=min(original_size, 12)) if hasattr(original_font, 'font_variant') else original_font
+            reserve_height = legend_height(draw, markers, floor_font, legend_width,
+                                           getattr(floor_font, 'size', original_size)/original_size, legend_reserve)
+            if reserve_height > side:
+                font = original_font
+                while True:
+                    scale = getattr(font, 'size', original_size)/original_size
+                    columns = legend_columns(draw, markers, font, legend_width, scale, legend_reserve, side)
+                    if len(columns) <= 2 or getattr(font, 'size', 12) <= 12 or not hasattr(font, 'font_variant'):
+                        break
+                    font = font.font_variant(size=font.size-1)
+                expanded = Image.new('RGB', (sheet.width+(len(columns)-1)*(legend_width+left), height), background)
+                expanded.paste(sheet, (0, 0))
+                sheet = expanded
+                draw = ImageDraw.Draw(sheet)
+                visible_players = ([dict(name=own_label, color=own_color)] if own_color else []) + list(other_players)
+                for column, rows in enumerate(columns):
+                    x = legend_x+column*(legend_width+left)
+                    indices = [index for kind, index, _ in rows if kind == 'marker']
+                    y = draw_legend(draw, [markers[i] for i in indices], (x, top), font, legend_width, scale,
+                                    first_number=indices[0]+1 if indices else 1)
+                    for kind, index, row_height in rows:
+                        if kind != 'player':
+                            continue
+                        name = legend_reserve[index]
+                        player = next((p for p in visible_players if p['name'] == name), None)
+                        if player:
+                            visible_players.remove(player)
+                            draw_owned_flag(draw, (x+8, y+17), player['color'])
+                            for line_index, line in enumerate(legend_lines(draw, name, font, legend_width-44)):
+                                draw.text((x+44, y+line_index*round(29*scale)), line, font=font, fill='white')
+                        y += row_height
+                return sheet
         y = draw_legend(draw, markers, (legend_x, top), font, legend_width, scale)
         if own_color:
             draw_owned_flag(draw, (legend_x+8, y+17), own_color)

@@ -12,6 +12,39 @@ spec.loader.exec_module(markers)
 
 
 class MapMarkerTests(unittest.TestCase):
+    def test_overflow_legend_uses_columns_with_equal_dimensions_for_all_ownership_views(self):
+        from unittest.mock import patch
+        source = Image.new('RGB', (1048, 1100), '#483a2b')
+        ImageDraw.Draw(source).rectangle((24, 56, 1023, 1055), fill='#366d7c')
+        font = ImageFont.load_default(size=23)
+        entries = [(dict(role='barter', name=f'Bergkloster {i} · Bruder Hilarius'), 100, 100) for i in range(29)]
+        rivals = [dict(name='Another player '+str(i), color='#22bb55') for i in range(3)]
+        reserve = ['Eigene Inseln', *[p['name'] for p in rivals]]
+        sizes = []
+        for own, others in ((False, False), (True, False), (False, True), (True, True)):
+            with patch.object(markers, 'draw_legend', wraps=markers.draw_legend) as legend, \
+                    patch.object(markers, 'draw_owned_flag', wraps=markers.draw_owned_flag) as flags:
+                image = markers.landscape_sheet(source, (24, 56, 1024, 1056), entries, font,
+                    '#483a2b', '#366d7c', '#ddcc44' if own else None,
+                    other_players=rivals if others else (), legend_reserve=reserve)
+            sizes.append(image.size)
+            self.assertGreater(image.width, 1430)
+            self.assertEqual(image.height, 1100)
+            self.assertEqual(legend.call_count, 2)
+            shown = []
+            for call in legend.call_args_list:
+                draw, actual_entries, _, actual_font, width, scale = call.args
+                shown.extend(actual_entries)
+                self.assertLessEqual(56+markers.legend_height(draw, actual_entries, actual_font, width, scale), 1056)
+                self.assertGreaterEqual(actual_font.size, 16)
+            self.assertEqual(shown, entries)
+            self.assertEqual([c.kwargs['first_number'] for c in legend.call_args_list],
+                             [1, len(legend.call_args_list[0].args[1])+1])
+            self.assertEqual(image.crop((24, 56, 1024, 1056)).tobytes(), source.crop((24, 56, 1024, 1056)).tobytes())
+            if flags.call_args:
+                self.assertLess(flags.call_args.args[1][1]+16, image.height-44)
+        self.assertEqual(len(set(sizes)), 1)
+
     def test_map_title_keeps_seed_and_complete_filename_within_header(self):
         from unittest.mock import patch
         draw = ImageDraw.Draw(Image.new('RGB', (400, 62)))

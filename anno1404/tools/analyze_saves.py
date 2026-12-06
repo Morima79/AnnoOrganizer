@@ -42,7 +42,7 @@ HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
 CACHE_VERSION = 18
-MAP_RENDER_VERSION = 16
+MAP_RENDER_VERSION = 17
 WATER_COLOR = (54, 109, 124)
 # Verified against the installed base/Venice assets and German guids.txt.
 NEUTRAL_BUILDINGS = {
@@ -254,7 +254,8 @@ class SaveFields:
             if inventory:
                 if is_island or is_object or parents[:2] == ['WorldConfig', 'ObjectConfigs']:
                     destinations.append('inventory')
-                if (is_object or is_player or len(parents) == 4 and parents[:3] == world
+                if (is_object or is_player or parents == ['WorldConfig', 'm_GameEngine'] and name == 'm_CurPlayerID'
+                        or len(parents) == 4 and parents[:3] == world
                         and parents[3].startswith('Island_') and name.startswith('m_CityName')):
                     destinations.append('settlements')
             if destinations:
@@ -381,6 +382,10 @@ def draw_map(target, width, height, value, annotations=None, *, islands=(), seed
     markers = [(entry, *point(entry['position'])) for entry in annotations['markers']]
     draw_markers(draw, markers, number_font)
     variants = ownership_variants(target.name, annotations)
+    own_color = next((a['color'] for a in annotations['areas'] if a['owner'] == annotations['own_id']), None)
+    players = {a['owner']: dict(name=a['name'], color=a['color']) for a in annotations['areas']
+               if a['owner'] != annotations['own_id']}
+    legend_reserve = (['Eigene Inseln'] if own_color else []) + [players[p]['name'] for p in sorted(players)]
     for kind, name in {'base': target.name, **variants}.items():
         own, others = kind in ('owned-src', 'players-src'), kind in ('others-src', 'players-src')
         variant = canvas.copy()
@@ -389,12 +394,10 @@ def draw_map(target, width, height, value, annotations=None, *, islands=(), seed
             is_own = area['owner'] == annotations['own_id']
             if (own and is_own) or (others and not is_own):
                 draw_owned_flag(variant_draw, point(area['position']), area['color'])
-        own_color = next((a['color'] for a in annotations['areas'] if a['owner'] == annotations['own_id']), None)
-        players = {a['owner']: dict(name=a['name'], color=a['color']) for a in annotations['areas']
-                   if a['owner'] != annotations['own_id']}
         sheet = landscape_sheet(variant, (24, 56, 1024, 1056), markers, font, '#483a2b', WATER_COLOR,
                                 own_color if own else None,
-                                other_players=[players[p] for p in sorted(players)] if others else ())
+                                other_players=[players[p] for p in sorted(players)] if others else (),
+                                legend_reserve=legend_reserve)
         from shared.anno_island_geometry import set_projection
         set_projection(inventory, sheet.size, point)
         sheet.save(target.parent/name, optimize=True)
@@ -694,9 +697,9 @@ def collect(sources, stage, output, refresh):
         checkpoint()
         names = [save['map'], *save.get('map_variants', {}).values()]
         inventory = save.get('island_inventory') or {}
-        # Version 18 caches already contain compatible full details, including
-        # explicit unavailable inventories. Metadata-only entries do not.
-        details_version = current[save['path']].get('details_version', 6)
+        # Legacy full entries carry their inventory version (or the original
+        # version 6 for unavailable inventories); metadata-only entries do not.
+        details_version = current[save['path']].get('details_version', inventory.get('version', 6))
         if (redraw_images or details_version != INVENTORY_VERSIONS['anno1404']
                 or inventory and inventory.get('version') != INVENTORY_VERSIONS['anno1404']
                 or any(not name or not (output/name).is_file() for name in names)):

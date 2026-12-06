@@ -30,7 +30,11 @@ gespeicherte Anno-117-Vulkanrolle 7 mit bestätigter regulärer Baufläche ist b
 und behält ihre gespeicherten Ressourcen.
 
 Gespeicherte aktuelle Namen und Besitzer stehen bei der Inselnummer. Anno 1404 nennt
-alle durch ein bestehendes Hauptkontor belegten Siedlungs-/Spielerpaare. Durch Saatgut
+alle durch ein bestehendes Hauptkontor belegten Besitzer. Nur Siedlungen des
+gesteuerten Spielers zeigen zusätzlich ihren Inselnamen; andere Mitspieler zeigen
+nur den Spielernamen. `m_CurPlayerID` und ein aktiver menschlicher Teilnehmer
+identifizieren den gesteuerten Spieler; bei fehlendem Beleg wird kein fremder
+Siedlungsname angezeigt. Durch Saatgut
 ergänzte Fruchtbarkeiten tragen in allen Ansichten den originalen Saatgutsack als
 Itemtyp-Kennzeichen. Das Fragezeichen mit der Bezeichnung «Saatgutplatz» erscheint nur
 bei aktueller Wildcard-Fruchtbarkeit (18); die ursprüngliche Wildcard allein genügt
@@ -219,6 +223,16 @@ Spielbezogene Einstellungsbezeichnungen werden über `anno_game_settings.py`, `g
 Anno 1800 speichert geprüfte Variantenzuordnungen pro aktuellem Quellordner zwischen. Bleiben der vollständige Save-Bestand, die Dateifingerabdrücke, historische Build-Angaben und die Save-Reihenfolge unverändert, übernimmt der Export diese Zuordnung ohne Geometrieauslesung oder -vergleich. Der Cache ist an aufgelöste Quellpfade und eine explizite Version der Gruppierungsregeln gebunden (`PARTITION_VERSION` im Exporter; bei Änderungen an Gruppierungsregeln oder eingelesenen Gruppierungsdaten erhöhen). Neue, geänderte, verschobene oder entfernte Saves lösen den regulären Geometrievergleich für die betroffenen Ordner aus. Dasselbe gilt für alte oder unvollständige Zuordnungen und fehlgeschlagene Geometrieauslesungen. Die Vorschauen stammen weiterhin ausschliesslich aus einem neuesten lesbaren Save pro Variante; fehlende Regionen werden nicht ergänzt.
 
 ## Caches der Kartenverarbeitung
+
+Anno 1404 behält eine Mindestschriftgrösse von 12 für die Legende. Überschreitet
+eine besonders lange Legende danach noch die Kartenhöhe, wächst der rechte Rand
+für zwei Legendenspalten. Für diese Spalten wird erneut die grösste passende
+Schrift gewählt. Extrem lange Listen können weitere Spalten erhalten, statt
+Einträge abzuschneiden. Die Karte bleibt 1000 mal 1000 Pixel gross
+und an denselben Koordinaten. Alle Besitzvarianten reservieren Platz für die
+vollständige Spielerlegende und behalten gleiche Abmessungen; die interaktiven
+Inselumrisse verwenden die resultierende Bildgrösse. Normal grosse Bilder behalten
+die bisherige Anordnung. Renderer-Version 17 erneuert Bilder beim nächsten Export.
 
 Die semantischen Versionen der Inselressourcen stehen pro Spiel getrennt in
 `INVENTORY_VERSIONS`; nur den Wert des betroffenen Spiels erhöhen. Anno 1404 trennt

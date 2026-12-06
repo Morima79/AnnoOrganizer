@@ -175,11 +175,14 @@ def legacy_settlements(data, binary_fields):
     """Only extant main kontors establish a settlement; depots never do."""
     players, names, occupied = {}, {}, set()
     player = None
+    own_id = None
+    player_records = []
     obj = None
     objects = []
     opath = ['WorldConfig', 'Objects', 'Handle', 'Objects', 'Object']
     for parents, name, raw, is_text in binary_fields(data):
         if not (parents == ['WorldConfig','m_GameEngine','m_Players'] and name == 'i'
+                or parents == ['WorldConfig','m_GameEngine'] and name == 'm_CurPlayerID'
                 or parents == ['WorldConfig','m_GameEngine','m_Players','i']
                 or len(parents) == 4 and parents[:3] == ['WorldConfig','m_GameEngine','m_WorldManager']
                 and parents[3].startswith('Island_') and name.startswith('m_CityName')
@@ -187,8 +190,11 @@ def legacy_settlements(data, binary_fields):
                 or parents == opath and name in ('m_GUID','islandID','m_PlayerID')):
             continue
         text = bytes(raw).decode('utf-8' if is_text else 'utf-16le', 'replace').rstrip('\0')
+        if parents == ['WorldConfig','m_GameEngine'] and name == 'm_CurPlayerID':
+            own_id = text
         if parents == ['WorldConfig','m_GameEngine','m_Players'] and name == 'i':
             player = {}
+            player_records.append(player)
         elif player is not None and parents == ['WorldConfig','m_GameEngine','m_Players','i']:
             player[name] = text
             if player.get('m_PlayerID') and player.get('m_Name'):
@@ -205,6 +211,10 @@ def legacy_settlements(data, binary_fields):
         if obj.get('m_GUID') in ('35000','35010','35020','35344','204391') and obj.get('islandID') and obj.get('m_PlayerID') is not None:
             occupied.add((obj['islandID'], obj['m_PlayerID']))
     result = {}
+    if not any(p.get('m_PlayerID') == own_id and p.get('m_Type') == '1'
+               and p.get('m_IsPlayerActive') == '1' for p in player_records):
+        own_id = None
     for island, owner in sorted(occupied):
-        result.setdefault(island, []).append(dict(name=names.get((island, owner), ''), owner=players.get(owner, '')))
+        result.setdefault(island, []).append(dict(name=names.get((island, owner), ''),
+                                                 owner=players.get(owner, ''), is_own=owner == own_id))
     return result

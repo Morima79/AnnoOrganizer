@@ -8,7 +8,7 @@ import struct
 from shared.anno_file_formats import fields, val
 
 # Independent semantic versions preserve compatible inventories in other games.
-INVENTORY_VERSIONS = {'anno117': 6, 'anno1800': 6, 'anno1404': 6}
+INVENTORY_VERSIONS = {'anno117': 6, 'anno1800': 6, 'anno1404': 7}
 STATES = ('buildable', 'nonbuildable', 'open')
 
 

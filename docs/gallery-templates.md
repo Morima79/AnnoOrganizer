@@ -30,7 +30,10 @@ after every claimed area has been located. Saved Anno 117 volcanic role 7 with v
 ordinary construction geometry is buildable and retains its saved resources.
 
 Saved current names and owners appear beside the island number. Anno 1404 lists
-every settlement/player pair established by an extant main kontor. Current seed
+every owner established by an extant main kontor. Only the controlled player's
+settlements also show their island names; other players show just their player
+name. Saved `m_CurPlayerID` and an active human participant identify the controlled
+player; missing evidence does not expose another player's settlement name. Current seed
 fertilities carry the original seed-sack item-type marker in all views. The question
 mark appears only while the current saved fertility is Wildcard (18), labelled
 "Seed slot"; native Wildcard alone does not establish a free slot. Free and planted seed slots always follow the natural fertilities in compact icons, expanded lists and map hover lists. Anno 117 resolves
@@ -213,6 +216,15 @@ Game-specific setting labels are rendered by `anno_game_settings.py` from `game_
 Anno 1800 caches verified variant partitions for each current source folder. When the complete save membership, file fingerprints, historical build evidence and save ordering remain unchanged, the exporter restores that partition without reading or comparing terrain. The cache is bound to resolved source roots and an explicit grouping-rule version (`PARTITION_VERSION` in the exporter; increment it when grouping rules or parsed grouping inputs change). New, changed, moved or deleted saves invalidate the affected folders; these folders use the regular geometry comparison. Legacy or incomplete partitions and failed geometry reads also require that comparison. Preview selection still uses exactly one newest readable save per variant, without supplementing missing regions.
 
 ## Map processing caches
+
+Anno 1404 keeps a minimum legend font size of 12. If an unusually long legend
+still exceeds the map height, its right margin grows to fit two legend columns.
+The largest fitting font is selected again for these columns. Extremely long lists
+may use additional columns instead of clipping entries.
+The terrain remains 1000 by 1000 pixels at the same coordinates. All ownership
+variants reserve space for the complete player legend and retain equal dimensions;
+interactive island projections use the resulting image size. Normal-sized images
+keep their previous layout. Renderer version 17 refreshes images on the next export.
 
 Island-inventory semantic versions are independent per game in `INVENTORY_VERSIONS`;
 increment only the affected game's value. Anno 1404 separates metadata/grouping,
