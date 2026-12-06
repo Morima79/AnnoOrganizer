@@ -61,6 +61,12 @@ class DesktopPackageTests(unittest.TestCase):
             self.assertEqual(payload_files(ROOT, [*tracked, *obsolete]), names)
         for edition in ('base', 'venice', 'history'):
             self.assertIn('anno1404/docs/images/game-logo-' + edition + '.png', names)
+        catalog = json.loads((ROOT / 'templates/resource_icons.json').read_text(encoding='utf-8'))
+        icons = {item['icon'] for game in catalog.values() for item in game.values()}
+        icons.add('anno1404-seeds.png')
+        for icon in icons:
+            self.assertIn('templates/resource_icons/' + icon, names)
+        self.assertIn('templates/resource_icons/README.md', names)
         self.assertNotIn('anno1404/docs/images/game-logo.png', names)
         self.assertFalse(any('local-data' in name or name.endswith('/settings.json') for name in names))
         with self.assertRaisesRegex(ValueError, 'Private or generated'):

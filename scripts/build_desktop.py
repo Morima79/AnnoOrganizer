@@ -29,6 +29,8 @@ def payload_files(root, tracked):
         allowed |= len(parts) == 2 and parts[0] == 'shared' and path.suffix == '.py'
         allowed |= (len(parts) >= 2 and parts[0] == 'templates' and path.suffix in ('.json', '.html', '.js', '.css')
                     and path.name not in ('user_guide.html', 'user_guide.js', 'demo_index.html'))
+        allowed |= (len(parts) == 3 and parts[:2] == ('templates', 'resource_icons')
+                    and (path.suffix == '.png' or path.name == 'README.md'))
         if parts and parts[0] in GAMES:
             allowed |= len(parts) == 3 and parts[1] == 'tools' and path.suffix in ('.py', '.json')
             allowed |= len(parts) >= 3 and parts[1] == 'demo'

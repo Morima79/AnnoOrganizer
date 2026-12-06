@@ -9,6 +9,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Include the original resource icons and seed marker in the portable Windows package so offline resource galleries also work without the source checkout.
+
 - Normalise equivalent Windows short and long paths in the installed-game detection regression check.
 
 - Refresh all five demo galleries, workbook downloads and DE/EN screenshots for v0.1.33. Document optional Anno 1404 island graphics with a same-save comparison and align island/player title lines across all three games.
@@ -48,6 +50,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Originale Rohstoff-Icons und Saatgut-Kennzeichnung im portablen Windows-Paket mitliefern, damit die Offline-Ressourcengalerien auch ohne Quellordner funktionieren.
 
 - Gleichwertige kurze und lange Windows-Pfade im Regressionstest der Spielinstallationserkennung normalisieren.
 
