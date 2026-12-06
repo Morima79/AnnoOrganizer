@@ -26,6 +26,8 @@ Map images in all three games open in a dialog with original-size/fit zoom, PNG 
 
 Map image headers show the region or game, seed and source save filename. Map, stamp and thumbnail images keep stable filenames; unchanged files are not rewritten during updates. This reduces deletions and syncing in OneDrive output folders.
 
+Below the map overview, expand **Islands & resources** to link the interactive map with island names, players, fertilities and resources. The island boxes start collapsed; **Only my islands** filters the map and list together. Enlarging the interactive map retains island numbers and resource hover lists.
+
 ## Island graphics
 
 Normal exports automatically use the original island graphics when the installation is found. If needed, select the game EXE under **Inputs → Game installation** and save the setting. Without the game, or when a graphic is missing, the saved height raster remains available. The **bundled demo always uses the height raster**, even with the game installed.

@@ -26,6 +26,8 @@ Kartenbilder öffnen in allen drei Spielen einen Dialog mit Originalgrösse/Einp
 
 Kartenbilder zeigen im Kopf Region bzw. Spiel, Seed und Quelldateiname. Karten-, Stempel- und Vorschaubilder behalten feste Dateinamen; unveränderte Dateien werden beim Aktualisieren nicht neu geschrieben. Das reduziert Löschungen und Synchronisierungen in OneDrive-Ausgabeordnern.
 
+Unter der Kartenübersicht verbindet der aufklappbare Bereich **Inseln & Ressourcen** die interaktive Karte mit Inselnamen, Spielern, Fruchtbarkeiten und Rohstoffen. Die Inselboxen sind zunächst eingeklappt; **Nur meine Inseln** filtert Karte und Liste gemeinsam. Beim Vergrössern bleiben Inselnummern und Ressourcen-Mausover erhalten.
+
 ## Inselgrafiken
 
 Normale Exporte verwenden automatisch die originalen Inselgrafiken, wenn die Installation gefunden wird. Bei Bedarf unter **Eingaben → Spielinstallation** die Spiel-EXE auswählen und die Einstellung speichern. Ohne Spiel oder bei einer fehlenden Grafik bleibt das gespeicherte Höhenraster verfügbar. Die **mitgelieferte Demo verwendet immer das Höhenraster**, auch bei installiertem Spiel.

@@ -8,7 +8,7 @@
 
 This game folder is part of AnnoOrganizer. Use the Windows EXE or keep the complete source repository together: the game launcher uses the shared Python runtime in `../shared/`. Analysis and gallery tools read source game files only. Menus and log messages remain German; HTML galleries provide a DE/EN switch.
 
-The separate **ANNO - Save Manager** is available as a [standalone Windows package (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.32/AnnoSaveManager-v0.1.32-windows-x64.zip): extract the complete ZIP and start `AnnoSaveManager.exe`; Python is not required. It supports Anno 117 and 1800 save copying/moving, complete profile-folder renaming, and praetor/player-name edits in selected saves or every save of a folder. Changes create verified ZIP backups; editing is blocked while the selected game is running. [Illustrated beginner guide](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=en) · [Technical documentation](../docs/save-manager.md). From source: `python ../shared/manage_saves.py --game anno1800`.
+The separate **ANNO - Save Manager** is available as a [standalone Windows package (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.33/AnnoSaveManager-v0.1.33-windows-x64.zip): extract the complete ZIP and start `AnnoSaveManager.exe`; Python is not required. It supports Anno 117 and 1800 save copying/moving, complete profile-folder renaming, and praetor/player-name edits in selected saves or every save of a folder. Changes create verified ZIP backups; editing is blocked while the selected game is running. [Illustrated beginner guide](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=en) · [Technical documentation](../docs/save-manager.md). From source: `python ../shared/manage_saves.py --game anno1800`.
 
 The source edition requires the complete repository. All `Launch.cmd` entry points use the central `.venv/` and `requirements.txt` in the repository root.
 
@@ -33,6 +33,8 @@ Demo Excel: [workbook](https://morima79.github.io/AnnoOrganizer/downloads/anno18
 Map images in all three games open in a dialog with original-size/fit zoom, PNG download and DE/EN controls. Browser Back closes the image and preserves gallery filters; Forward reopens it.
 
 Map image headers show the region or game, seed and source save filename. Map, stamp and thumbnail images keep stable filenames; unchanged files are not rewritten during updates. This reduces deletions and syncing in OneDrive output folders.
+
+Below the map overview, expand **Islands & resources** to link the interactive map with island names, players, fertilities and resources. The island boxes start collapsed; **Only my islands** filters the map and list together. Enlarging the interactive map retains island numbers and resource hover lists.
 
 ## Quick start
 

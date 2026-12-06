@@ -5,7 +5,11 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+## [v0.1.33] - 2026-12-06
+
 ### English
+
+- Refresh all five demo galleries, workbook downloads and DE/EN screenshots for v0.1.33. Document optional Anno 1404 island graphics with a same-save comparison and align island/player title lines across all three games.
 
 - Share Anno 1800 session object decoding, skip unused FileDB V1 paths and cache derived game names and marker tables with archive fingerprints; preserve island inventories and map output.
 
@@ -42,6 +46,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Alle fünf Demo-Galerien, Arbeitsmappen-Downloads und DE/EN-Galerieaufnahmen für v0.1.33 aktualisieren. Optionale Anno-1404-Inselgrafiken mit einem Vergleich desselben Saves dokumentieren und Insel-/Spieler-Titelzeilen aller drei Spiele vereinheitlichen.
 
 - Anno-1800-Sitzungsobjekte gemeinsam auslesen, unbenötigte FileDB-V1-Pfade überspringen und abgeleitete Spielnamen und Markertabellen über Archiv-Fingerabdrücke zwischenspeichern; Inselressourcen und Kartenausgaben erhalten.
 

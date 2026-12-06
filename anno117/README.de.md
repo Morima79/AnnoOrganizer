@@ -8,7 +8,7 @@
 
 Dieser Spielordner gehört zu AnnoOrganizer. Die Windows-EXE verwenden oder das vollständige Quellrepository zusammenhalten: Der Spielstarter benötigt die gemeinsame Python-Laufzeit unter `../shared/`. Analyse- und Galeriewerkzeuge lesen Quelldateien ausschliesslich. Die technische Benennung ist Englisch; Menüs und Protokollmeldungen bleiben Deutsch. Die HTML-Galerien bieten einen DE/EN-Schalter.
 
-Der separate **ANNO - Save Manager** ist als [eigenständiges Windows-Paket (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.32/AnnoSaveManager-v0.1.32-windows-x64.zip) verfügbar: vollständig entpacken und `AnnoSaveManager.exe` starten; Python wird dafür nicht benötigt. Er unterstützt Anno 117 und 1800: Saves kopieren oder verschieben, ganze Profilordner umbenennen sowie Prätor-/Spielernamen in einzelnen oder allen Saves eines Ordners ändern. Vor Änderungen entstehen geprüfte ZIP-Sicherungen; bei laufendem Spiel wird die Bearbeitung gesperrt. [Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de) · [Technische Dokumentation](../docs/save-manager.de.md). Aus dem Quellcode: `python ../shared/manage_saves.py`.
+Der separate **ANNO - Save Manager** ist als [eigenständiges Windows-Paket (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.33/AnnoSaveManager-v0.1.33-windows-x64.zip) verfügbar: vollständig entpacken und `AnnoSaveManager.exe` starten; Python wird dafür nicht benötigt. Er unterstützt Anno 117 und 1800: Saves kopieren oder verschieben, ganze Profilordner umbenennen sowie Prätor-/Spielernamen in einzelnen oder allen Saves eines Ordners ändern. Vor Änderungen entstehen geprüfte ZIP-Sicherungen; bei laufendem Spiel wird die Bearbeitung gesperrt. [Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de) · [Technische Dokumentation](../docs/save-manager.de.md). Aus dem Quellcode: `python ../shared/manage_saves.py`.
 
 Die Quellfassung benötigt das vollständige Repository. Alle `Launch.cmd`-Starter verwenden die zentrale `.venv/` und `requirements.txt` im Hauptordner.
 
@@ -33,6 +33,8 @@ Demo-Excel: [Arbeitsmappe](https://morima79.github.io/AnnoOrganizer/downloads/an
 Kartenbilder öffnen in allen drei Spielen einen Dialog mit Originalgrösse/Einpassen, PNG-Download und DE/EN-Schalter. Browser-Zurück schliesst das Bild und erhält die Galeriefilter; Vorwärts öffnet es wieder.
 
 Kartenbilder zeigen im Kopf Region bzw. Spiel, Seed und Quelldateiname. Karten-, Stempel- und Vorschaubilder behalten feste Dateinamen; unveränderte Dateien werden beim Aktualisieren nicht neu geschrieben. Das reduziert Löschungen und Synchronisierungen in OneDrive-Ausgabeordnern.
+
+Unter der Kartenübersicht verbindet der aufklappbare Bereich **Inseln & Ressourcen** die interaktive Karte mit Inselnamen, Spielern, Fruchtbarkeiten und Rohstoffen. Die Inselboxen sind zunächst eingeklappt; **Nur meine Inseln** filtert Karte und Liste gemeinsam. Beim Vergrössern bleiben Inselnummern und Ressourcen-Mausover erhalten.
 
 ## Schnellstart
 
