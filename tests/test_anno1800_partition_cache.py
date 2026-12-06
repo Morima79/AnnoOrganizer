@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
+from shared.anno_island_inventory import INVENTORY_VERSIONS
 
 from anno1800.tools import analyze_saves as maps
 from test_anno1800_partial_merges import save
@@ -18,7 +19,7 @@ class PartitionCacheTests(unittest.TestCase):
         self.rows = [save('early', {}, stamp=1)[0], save('latest', {}, stamp=2)[0],
                      save('other', {}, folder='Other', stamp=3)[0]]
         self.region = dict(guid=180023, size=[100, 100], islands=[dict(file='old', pos=[0, 0])],
-                           island_inventory=dict(version=6, counts={}, islands=[]))
+                           island_inventory=dict(version=INVENTORY_VERSIONS['anno1800'], counts={}, islands=[]))
         self.geometry = maps.geometry_signature([self.region])
         self.addCleanup(patch.stopall)
         patch.object(maps, 'ACCOUNT', Path('account')).start()

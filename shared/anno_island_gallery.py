@@ -98,7 +98,9 @@ def render_inventory(inventory, game):
             details = '<span class="island-empty-resources">'+label('islands.noResources')+'</span>'
         divider = '<span class="resource-divider"></span>' if all(groups.values()) else ''
         polygon = escape(json.dumps(row.get('map_polygon', []), separators=(',', ':')), quote=True)
-        entries.append('<div class="island-box" data-island-entry="'+str(number)+'" data-polygon="'+polygon+'">'
+        own = any(settlement.get('is_own') for settlement in settlements)
+        entries.append('<div class="island-box" data-island-entry="'+str(number)+'" data-own="'
+                       + str(own).lower()+'" data-polygon="'+polygon+'">'
                        '<div class="island-box-top"><button type="button" class="island-select" aria-pressed="false">'
                        '<span class="island-number">'+str(number)+'</span><span class="island-heading">'+title
                        + ''.join(names)+'</span><span class="island-compact">'+''.join(groups['fertility'])

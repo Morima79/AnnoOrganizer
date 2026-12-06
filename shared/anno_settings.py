@@ -176,6 +176,8 @@ class Settings:
         if action == 'stamps' and self.game == 'anno1404':
             raise ValueError('Für Anno 1404 ist keine Stempelgalerie implementiert.')
         if self.game == 'anno1404':
+            if self.values.get('map_style', 'auto') not in ('auto', 'heightmap'):
+                raise ValueError('map_style muss auto oder heightmap sein.')
             if not any(p.is_dir() for p in self.saves()):
                 raise ValueError('Kein konfigurierter Anno-1404-Spielstandordner vorhanden.')
         else:

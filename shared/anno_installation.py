@@ -5,7 +5,9 @@ from pathlib import Path
 import re
 
 GAME_NAMES = {'anno117': ('Anno 117 - Pax Romana', 'Anno 117 Pax Romana', 'Anno 117'),
-              'anno1800': ('Anno 1800', 'Anno1800')}
+              'anno1800': ('Anno 1800', 'Anno1800'),
+              'anno1404': ('Anno 1404 - History Edition', 'Anno 1404', 'Anno 1404 Gold',
+                           'Anno 1404 History Edition', 'Anno 1404 - Gold Edition')}
 
 
 def resolve_game_data(path, game):
@@ -48,6 +50,19 @@ def registry_locations():
         except OSError:
             pass
     for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        for key in (r'Software\Ubisoft\Launcher\Installs', r'Software\WOW6432Node\Ubisoft\Launcher\Installs'):
+            try:
+                with winreg.OpenKey(hive, key) as parent:
+                    for index in range(winreg.QueryInfoKey(parent)[0]):
+                        try:
+                            with winreg.OpenKey(parent, winreg.EnumKey(parent, index)) as entry:
+                                value = winreg.QueryValueEx(entry, 'InstallDir')[0]
+                                if value:
+                                    installed.append(Path(value))
+                        except OSError:
+                            pass
+            except OSError:
+                pass
         for prefix in (r'Software\Microsoft\Windows\CurrentVersion\Uninstall',
                        r'Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'):
             try:
@@ -57,7 +72,7 @@ def registry_locations():
                         try:
                             with winreg.OpenKey(parent, winreg.EnumKey(parent, index)) as entry:
                                 label = str(winreg.QueryValueEx(entry, 'DisplayName')[0]).lower()
-                                if 'anno 117' in label or 'anno 1800' in label:
+                                if any(name in label for name in ('anno 117', 'anno 1800', 'anno 1404')):
                                     location = winreg.QueryValueEx(entry, 'InstallLocation')[0]
                                     if location:
                                         installed.append(Path(location))
@@ -68,7 +83,7 @@ def registry_locations():
     return steam, ubisoft, installed
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=3)
 def find_game_data(game):
     if game not in GAME_NAMES:
         return None
@@ -78,7 +93,13 @@ def find_game_data(game):
             base = Path(os.environ[key])
             steam.append(base / 'Steam')
             ubisoft.append(base / 'Ubisoft/Ubisoft Game Launcher')
-    candidates = list(installed)
+    def matches_game(path):
+        root = path.parent if path.name.lower() == 'maindata' else path
+        label = re.sub(r'[^a-z0-9]', '', root.name.lower())
+        number = game.removeprefix('anno')
+        return ('anno' + number in label or (root / ('Anno' + number + '.exe')).is_file()
+                or game == 'anno1404' and (root / 'Anno1404Addon.exe').is_file())
+    candidates = [path for path in installed if matches_game(path)]
     for root in dict.fromkeys(steam):
         for library in steam_libraries(root):
             candidates.extend(library / 'steamapps/common' / name for name in GAME_NAMES[game])

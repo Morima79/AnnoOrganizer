@@ -277,7 +277,8 @@ def maps_for(file):
             continue
         region = {'guid':guid,'islands':[],'shift':(0,0),'generation':generation}
         from shared.anno_island_inventory import modern_inventory
-        region['island_inventory'] = modern_inventory('anno117', bytes(raw), names, players, custom_texts)
+        region['island_inventory'] = modern_inventory('anno117', bytes(raw), names, players, custom_texts,
+                                                      own_id=41 if color is not None else None)
         island = None
         for tag, value in fields(bytes(raw)):
             if tag[:2]!=('GameSessionManager','MapTemplate'):

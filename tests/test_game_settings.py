@@ -756,6 +756,7 @@ class GameSettingTests(unittest.TestCase):
                 obsolete = dict(fresh, display_settings={'RandomMap': '0', 'StartCredit': '3'})
                 (output/maps.CACHE).write_text(json.dumps(dict(version=version,
                     renderer=maps.MAP_RENDER_VERSION, stable_images=1,
+                    preview_signature=maps.island_previews()[1],
                     files={str(cached_source.resolve()): dict(
                         fingerprint=[stat.st_mtime_ns, stat.st_size], data=obsolete)})), encoding='utf-8')
                 with self.subTest(version=version), \

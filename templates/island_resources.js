@@ -21,6 +21,11 @@
     const layout = document.createElement('div'); layout.className = 'island-linked-layout';
     const column = document.createElement('div'); column.className = 'island-map-column';
     const map = document.createElement('div'); map.className = 'island-interactive-map';
+    const filter = document.createElement('label'); filter.className = 'island-own-filter';
+    const ownOnly = document.createElement('input'); ownOnly.type = 'checkbox';
+    const filterText = document.createElement('span'); filterText.dataset.i18n = 'islands.ownOnly';
+    filterText.textContent = window.galleryI18n?.t('islands.ownOnly') || 'Nur meine Inseln';
+    filter.append(ownOnly, filterText);
     panel.append(layout); layout.append(column, inventory); column.append(map);
     const original = link.querySelector('img'), image = original.cloneNode(true);
     // Capture the unmarked PNG before the independent gallery ownership switch runs.
@@ -33,7 +38,8 @@
     const enlarge = document.createElement('button'); enlarge.type = 'button'; enlarge.className = 'island-open-map';
     enlarge.dataset.i18n = 'islands.openMap';
     enlarge.textContent = window.galleryI18n?.t('islands.openMap') || 'Interaktive Karte vergrössern';
-    column.append(enlarge);
+    const controls = document.createElement('div'); controls.className = 'island-map-controls';
+    controls.append(enlarge, filter); column.append(controls);
     const tooltip = document.createElement('div'); tooltip.className = 'island-resource-tooltip'; tooltip.hidden = true;
     tooltip.setAttribute('role', 'tooltip'); map.append(tooltip);
     const size = JSON.parse(inventory.dataset.imageSize || '[]');
@@ -81,6 +87,50 @@
     map.append(svg);
     const entries = [...inventory.querySelectorAll('[data-island-entry]')];
     const polygons = new Map(), pins = new Map();
+    const count = inventory.querySelector('.island-inventory-heading>span');
+    const originalCount = [...count.childNodes];
+    const empty = document.createElement('p'); empty.dataset.i18n = 'islands.noOwned';
+    empty.textContent = window.galleryI18n?.t('islands.noOwned') || 'Keine eigenen Inseln in dieser Region.';
+    empty.hidden = true; inventory.querySelector('.island-boxes').after(empty);
+    function applyOwnFilter() {
+      tooltip.hidden = true;
+      let visible = 0;
+      const resources = new Set();
+      const identity = resource => resource.dataset.resource + ':' + Boolean(resource.querySelector('.is-seeded'));
+      for (const entry of entries) {
+        const hidden = ownOnly.checked && entry.dataset.own !== 'true';
+        entry.hidden = hidden;
+        const polygon = polygons.get(entry), pin = pins.get(entry);
+        if (polygon) polygon.style.display = hidden ? 'none' : '';
+        if (pin) pin.hidden = hidden;
+        if (hidden) {
+          entry.classList.remove('is-selected'); polygon?.classList.remove('is-selected');
+          entry.querySelector('.island-select').setAttribute('aria-pressed', 'false');
+        } else {
+          visible++;
+          for (const resource of entry.querySelectorAll('.island-resource-body .named-resource')) resources.add(identity(resource));
+        }
+      }
+      empty.hidden = !ownOnly.checked || visible > 0;
+      if (ownOnly.checked) {
+        const text = document.createElement('span'); text.dataset.i18n = 'islands.count.owned';
+        text.dataset.i18nParams = JSON.stringify({count: visible});
+        text.textContent = window.galleryI18n?.t('islands.count.owned', {count: visible}) || `${visible} eigene Inseln`;
+        count.replaceChildren(text);
+      } else {
+        count.replaceChildren(...originalCount);
+        for (const label of count.querySelectorAll('[data-i18n]')) {
+          label.textContent = window.galleryI18n?.t(label.dataset.i18n, JSON.parse(label.dataset.i18nParams || '{}')) || label.textContent;
+        }
+      }
+      const overview = inventory.querySelector('.island-region-summary');
+      if (overview) {
+        for (const resource of overview.querySelectorAll('.named-resource')) resource.hidden = ownOnly.checked && !resources.has(identity(resource));
+        for (const group of overview.querySelectorAll('.island-resource-group')) group.hidden = ![...group.querySelectorAll('.named-resource')].some(r => !r.hidden);
+        overview.hidden = ownOnly.checked && visible === 0;
+      }
+    }
+    ownOnly.addEventListener('change', applyOwnFilter);
     function select(entry) {
       for (const box of entries) {
         const active = box === entry;
@@ -144,6 +194,7 @@
     }
     map.addEventListener('keydown', event => { if (event.key === 'Escape') tooltip.hidden = true; });
     document.addEventListener('gallerylanguagechange', () => {
+      applyOwnFilter();
       updateDialogLabels();
       tooltip.hidden = true;
       for (const [entry, pin] of pins) pin.setAttribute('aria-label', entry.querySelector('.island-select').innerText.trim());

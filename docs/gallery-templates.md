@@ -4,6 +4,9 @@
 
 Anno 1404 endless games show a separate victory-conditions group in the saved settings. Selection is resolved from the active end quest (custom or preset) and its packed runtime subquest IDs, joined to verified quest GUIDs and target amounts. Merely present quest templates and incomplete legacy VC fields do not establish selection. Missing, conflicting or unsupported links remain unavailable. Campaign and scenario scripts do not inherit endless-game conditions. The History Edition demo includes all ten menu conditions, including 30 metropolis quests.
 
+
+Anno 1404 optionally uses the original island preview PNGs from a detected installation. Set `game_data` to the game folder or `maindata` if automatic detection fails. The saved positions, rotations and coast remain authoritative; missing or unreadable previews retain the height-map colours. These are static island previews and can contain preset campaign buildings, not the current construction state. The bundled demo always keeps the installation-free height-map renderer. Set `map_style` to `heightmap` to force that renderer for regular exports; `auto` is the default. Archive fingerprints invalidate only the map rendering cache when assets or styles change.
+
 ## Island counts and available resources
 
 All three map galleries retain the compact map image overview. A closed-by-default
@@ -13,6 +16,12 @@ buildable islands/construction areas enter the list and regional resource overvi
 decoration, non-buildable and unresolved areas are excluded. Whole island boxes and
 map outlines select each other. Regional resource summaries are shown only in Anno
 117 and 1800; Anno 1404 shows resources per island.
+A checkbox between each interactive map and its resource list restricts the list,
+map numbers, resource hover lists and regional resource summary to islands owned by
+the current player. Shared 1404 islands remain included when the current player
+has a main kontor. Ownership uses saved IDs, never matching player names. The
+filter starts unchecked and survives language switches and map enlargement.
+
 Boxes collapse to left-aligned resource icons below
 the title. Hovering an island shows a single-column resource list beside the pointer,
 flipping at the map edges. Original game icons accompany every resource name.

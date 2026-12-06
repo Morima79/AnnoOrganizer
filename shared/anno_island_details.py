@@ -146,7 +146,7 @@ def modern_players(data, names, game):
             for p in players.values() if p['name'] and (game == 'anno117' or p['participant'] is not None)}
 
 
-def modern_area_names(data, names, players, *, custom_texts=None):
+def modern_area_names(data, names, players, *, custom_texts=None, own_id=None):
     areas = {}
     current = None
     base = ('GameSessionManager', 'AreaInfo', '[]')
@@ -165,10 +165,12 @@ def modern_area_names(data, names, players, *, custom_texts=None):
                 current['occupied'] = (owner != 0 if tail == ('OwnerProfile',)
                                        else owner != (1 << (8*len(raw)))-1)
                 current['owner'] = players.get(str(val(raw)), '')
+                current['is_own'] = own_id is not None and owner == own_id and current['occupied']
     return {key: dict(name=value.get('custom')
                       or (custom_texts.get(anno117_island_name_key(key)) if custom_texts is not None else '')
                       or value.get('default', ''),
-                      owner=value.get('owner', ''), occupied=value.get('occupied', False)) for key, value in areas.items()}
+                      owner=value.get('owner', ''), occupied=value.get('occupied', False),
+                      is_own=value.get('is_own', False)) for key, value in areas.items()}
 
 
 def legacy_settlements(data, binary_fields):

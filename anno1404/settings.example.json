@@ -2,6 +2,8 @@
   "version": 1,
   "game": "anno1404",
   "timezone": "Europe/Zurich",
+  "game_data": "",
+  "map_style": "auto",
   "output": "./local-data",
   "save_folders": [
     "./demo/saves"

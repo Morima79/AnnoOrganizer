@@ -8,7 +8,7 @@ import struct
 from shared.anno_file_formats import fields, val
 
 # Independent semantic versions preserve compatible inventories in other games.
-INVENTORY_VERSIONS = {'anno117': 6, 'anno1800': 6, 'anno1404': 8}
+INVENTORY_VERSIONS = {'anno117': 7, 'anno1800': 7, 'anno1404': 8}
 STATES = ('buildable', 'nonbuildable', 'open')
 
 
@@ -38,7 +38,7 @@ def count_caption(inventory):
     return f'{total} bebaubar' + (f' · {free} frei' if free is not None else '')
 
 
-def modern_inventory(game, data, names=None, players=None, custom_texts=None):
+def modern_inventory(game, data, names=None, players=None, custom_texts=None, *, own_id=None):
     """Use saved per-area fertilities and roles; unknown models remain explicit."""
     catalog = rules()[game]
     elements = []
@@ -80,7 +80,7 @@ def modern_inventory(game, data, names=None, players=None, custom_texts=None):
             element['mapping'].append((len(raw), val(raw)))
     from shared.anno_island_details import modern_area_names
     identities = (modern_area_names(data, names or {}, players or {},
-                                   custom_texts=custom_texts if game == 'anno117' else None)
+                                   custom_texts=custom_texts if game == 'anno117' else None, own_id=own_id)
                   if names is not None else {})
     rows = []
     for element_number, element in enumerate(elements):

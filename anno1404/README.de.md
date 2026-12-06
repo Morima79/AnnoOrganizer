@@ -10,6 +10,8 @@ Dieser Spielordner gehört zu AnnoOrganizer. Die Windows-EXE verwenden oder das 
 
 Die Quellfassung benötigt das vollständige Repository. Alle `Launch.cmd`-Starter verwenden die zentrale `.venv/` und `requirements.txt` im Hauptordner.
 
+Optional vorhandene Spieldaten liefern bei normalen Kartenexporten die originalen Inselgrafiken. Ohne Spiel und immer in der mitgelieferten Demo bleibt die Darstellung aus dem gespeicherten Höhenraster erhalten. Feste Vorschauen können vorbereitete Kampagnengebäude enthalten; sie zeigen nicht die aktuelle Bebauung. Siehe [Kartendarstellung](../docs/gallery-templates.de.md).
+
 ## Vorschau
 
 Einheitlicher Galerie-Kopfbereich und drei Kartenvarianten aus Anno 1404, Venedig und der History Edition.

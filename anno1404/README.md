@@ -10,6 +10,8 @@ This game folder is part of AnnoOrganizer. Use the Windows EXE or keep the compl
 
 The source edition requires the complete repository. All `Launch.cmd` entry points use the central `.venv/` and `requirements.txt` in the repository root.
 
+Optional installed game data supplies the original island graphics for regular map exports. Without the game, and always in the bundled demo, maps retain the saved-height renderer. Static previews can include preset campaign buildings; they do not show current construction. See [gallery rendering](../docs/gallery-templates.md).
+
 ## Preview
 
 Standardised gallery header and three map variants from Anno 1404, Venice and the History Edition.

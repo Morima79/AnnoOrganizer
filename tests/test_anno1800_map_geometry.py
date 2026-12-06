@@ -5,6 +5,7 @@ import sys
 import struct
 import unittest
 from unittest.mock import patch
+from shared.anno_island_inventory import INVENTORY_VERSIONS
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +25,7 @@ class IslandImageBoundsTests(unittest.TestCase):
         rows = [dict(source='Spielkonto', path=f'P/{n}.a7s', stamp=n, time=100-n,
                      signature=[n], setup=[]) for n in (1, 2)]
         region = dict(guid=180023, size=[100, 100], islands=[dict(file='i', pos=[0, 0])],
-                      island_inventory=dict(version=6, counts={}, islands=[]))
+                      island_inventory=dict(version=INVENTORY_VERSIONS['anno1800'], counts={}, islands=[]))
         with patch.object(m, 'map_marker_data', return_value={}), \
              patch.object(m, 'save_path', side_effect=lambda r: Path(r['path'])), \
              patch.object(m, 'maps_for', side_effect=lambda p, _: [region] if p.name == '2.a7s' else [region, dict(region, guid=180025)]) as reader:

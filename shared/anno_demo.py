@@ -16,6 +16,7 @@ def demo_settings(settings, project):
         data.pop(key, None)
     if settings.game == 'anno1404':
         data['save_folders'] = [str(demo / 'saves')]
+        data['map_style'] = 'heightmap'
     else:
         game_data = settings.path('game_data')
         data['game_data'] = str(game_data) if game_data else ''

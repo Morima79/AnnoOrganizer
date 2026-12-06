@@ -199,14 +199,15 @@ class DesktopApp:
         self.notebook.select(min(selected, 1))
         if self.document is not None:
             if self.game == 'anno1404':
-                ttk.Label(inputs, text=self.t('save_folders')).grid(row=0, column=0, sticky='w')
+                self.field(inputs, 0, 'game_data')
+                ttk.Label(inputs, text=self.t('save_folders')).grid(row=1, column=0, sticky='w')
                 self.folder_fields = [tk.StringVar(self.root, value) for value in
                                       (self.document.data.get('save_folders') or [''])]
                 self.folder_rows = ttk.Frame(inputs)
-                self.folder_rows.grid(row=1, column=0, sticky='ew', pady=(3, 10))
+                self.folder_rows.grid(row=2, column=0, sticky='ew', pady=(3, 10))
                 self.draw_folder_rows()
                 button = ttk.Button(inputs, text=self.t('add_folder'), command=self.add_save_folder)
-                button.grid(row=2, column=0, sticky='w')
+                button.grid(row=3, column=0, sticky='w')
                 self.controls.append(button)
             else:
                 keys = ['game_data', 'account', 'stamps'] + (['archive'] if self.game == 'anno1800' else [])

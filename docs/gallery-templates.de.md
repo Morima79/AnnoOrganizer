@@ -4,6 +4,8 @@
 
 Anno-1404-Endlosspiele zeigen eine eigene Gruppe für Siegbedingungen in den gespeicherten Einstellungen. Die Auswahl wird aus der aktiven Siegquest (benutzerdefiniert oder Vorgabe) und ihren gepackten Laufzeit-Unterquest-IDs ermittelt und mit geprüften Quest-GUIDs und Zielmengen verknüpft. Blosse Auftragsvorlagen und unvollständige alte VC-Felder belegen keine Auswahl. Fehlende, widersprüchliche oder unbekannte Verknüpfungen bleiben als nicht verfügbar erkennbar. Kampagnen und Szenarien übernehmen keine Endlosspiel-Bedingungen. Die History-Edition-Demo enthält alle zehn Menübedingungen, einschliesslich 30 Metropolen-Aufträgen.
 
+Anno 1404 verwendet optional die originalen Inselvorschau-PNGs einer erkannten Installation. Falls die automatische Erkennung scheitert, kann `game_data` auf den Spielordner oder `maindata` zeigen. Gespeicherte Positionen, Drehungen und Küsten bleiben massgebend; bei fehlenden oder nicht lesbaren Vorschauen bleiben die Höhenkartenfarben erhalten. Die festen Inselvorschauen können vorbereitete Kampagnengebäude enthalten und zeigen nicht den aktuellen Bebauungsstand. Die mitgelieferte Demo behält immer die Darstellung aus dem Höhenraster ohne Installation. `map_style: "heightmap"` erzwingt diesen Weg auch bei normalen Exporten; Standard ist `auto`. Archiv-Fingerabdrücke erneuern bei Grafik- oder Stilwechseln nur den Kartenrendering-Cache.
+
 ## Inselzählung und verfügbare Ressourcen
 
 Alle drei Kartengalerien behalten die kompakte Kartenbilderübersicht. Darunter liegt
@@ -12,7 +14,15 @@ Karten und jeweils anschliessender zweispaltiger Inselliste (einspaltig auf schm
 Nur bestätigt bebaubare Inseln/Baugebiete erscheinen in Liste und Regionsübersicht;
 Deko-, nicht bebaubare und offene Flächen sind ausgeschlossen. Ganze Inselboxen und
 Kartenumrisse wählen einander aus. Die Regionsübersicht gibt es nur in Anno 117 und
-1800; Anno 1404 zeigt die Ressourcen je Insel. Eingeklappte Boxen zeigen links ausgerichtete
+1800; Anno 1404 zeigt die Ressourcen je Insel.
+
+Eine Checkbox zwischen interaktiver Karte und Ressourcenliste begrenzt Liste,
+Inselzahlen, Ressourcen-Mausover und Regionsübersicht auf eigene Inseln. In 1404
+bleiben gemeinsam besetzte Inseln enthalten, wenn der gesteuerte Spieler dort ein
+Hauptkontor hat. Massgebend sind gespeicherte Besitzer-IDs, keine Namensvergleiche.
+Der Filter startet deaktiviert und bleibt beim Sprachwechsel und Vergrössern erhalten.
+
+Eingeklappte Boxen zeigen links ausgerichtete
 Ressourcen-Icons unter dem Titel. Beim Überfahren einer Insel erscheint eine
 einspaltige Ressourcenliste neben dem Mauszeiger, mit Seitenwechsel am Kartenrand.
 Jeder Ressourcenname trägt ein Original-Icon. Interaktive Karten zeigen unabhängig von den Markierungsschaltern

@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 import hashlib
 from html import escape
 import json
+import logging
 import os
 from pathlib import Path
 import sys
@@ -24,6 +25,8 @@ from shared.anno_save_summary import collect_statistics, variant_totals
 from shared.anno_save_statistics import Statistics1404
 from zoneinfo import ZoneInfo
 CONFIG = None
+PREVIEWS = None
+PREVIEW_SIGNATURE = None
 
 import re
 import shutil
@@ -42,7 +45,7 @@ HTML = 'map-gallery.html'
 XLSX = 'anno1404-map-seeds.xlsx'
 CACHE = '.anno-1404-cache.json'
 CACHE_VERSION = 18
-MAP_RENDER_VERSION = 17
+MAP_RENDER_VERSION = 18
 WATER_COLOR = (54, 109, 124)
 # Verified against the installed base/Venice assets and German guids.txt.
 NEUTRAL_BUILDINGS = {
@@ -314,7 +317,7 @@ def oriental_mask(width, height, islands):
     return mask
 
 
-def terrain_image(width, height, value, islands=()):
+def terrain_image(width, height, value, islands=(), *, previews=None):
     """Colour the saved height raster before applying the map projection."""
     elevations = array('h', value.tobytes())
     if sys.byteorder != 'little':
@@ -328,8 +331,33 @@ def terrain_image(width, height, value, islands=()):
     oriental = image.copy()
     oriental.putpalette([*WATER_COLOR, 203, 183, 129, 192, 163, 104,
                          177, 146, 90, 151, 133, 97, 176, 160, 126])
-    return Image.composite(oriental.convert('RGB'), image.convert('RGB'),
-                           oriental_mask(width, height, islands))
+    image = Image.composite(oriental.convert('RGB'), image.convert('RGB'),
+                            oriental_mask(width, height, islands))
+    if previews is not None:
+        land = Image.frombytes('L', (width, height), bytes(255 if h > 0 else 0 for h in elevations))
+        for island in islands:
+            if not isinstance(island, (tuple, list)) or len(island) != 8:
+                continue
+            filename, x, y, w, h, direction, _, _ = island
+            x, y, w, h, direction = map(int, (x, y, w, h, direction or 0))
+            if w <= 0 or h <= 0 or direction not in range(4):
+                continue
+            try:
+                asset = previews.image(filename)
+            except (OSError, ValueError, struct.error, zlib.error) as error:
+                logging.getLogger(__name__).warning('Inselgrafik nicht verfügbar: %s: %s', filename, error)
+                continue
+            if asset is not None:
+                # Original previews have downward Y; saved directions rotate clockwise.
+                asset = asset.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+                asset = asset.rotate(-90 * direction, expand=True).resize((w, h), Image.Resampling.LANCZOS)
+                # The saved coast is authoritative; preview water never covers neighbours.
+                from PIL import ImageChops
+                red, green, blue = asset.split()
+                valid = ImageChops.lighter(ImageChops.lighter(red, green), blue).point(lambda v: 255 if v > 32 else 0)
+                mask = ImageChops.multiply(land.crop((x, y, x+w, y+h)), valid)
+                image.paste(asset, (x, y), mask)
+    return image
 
 
 def projected_position(position, width, height, rotated_size, view_box, rendered_size):
@@ -343,14 +371,20 @@ def projected_position(position, width, height, rotated_size, view_box, rendered
                  in zip((x, y), view_box[:2], view_box[2:], rendered_size))
 
 
-def draw_map(target, width, height, value, annotations=None, *, islands=(), seed=None, save_name='', inventory=None):
-    image = terrain_image(width, height, value, islands)
+def draw_map(target, width, height, value, annotations=None, *, islands=(), seed=None, save_name='', inventory=None, previews=None):
+    image = terrain_image(width, height, value, islands, previews=previews)
     image = image.transpose(Image.Transpose.ROTATE_180)
     image = image.rotate(45, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=WATER_COLOR)
     image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     rotated_size = image.size
     from PIL import ImageChops
-    bounds = ImageChops.difference(image, Image.new('RGB', image.size, WATER_COLOR)).getbbox()
+    registration = image
+    if previews is not None:
+        # Style and missing preview pixels must never shift map overlays or markers.
+        registration = terrain_image(width, height, value, islands).transpose(Image.Transpose.ROTATE_180)
+        registration = registration.rotate(45, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=WATER_COLOR)
+        registration = registration.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    bounds = ImageChops.difference(registration, Image.new('RGB', registration.size, WATER_COLOR)).getbbox()
     view_box = (0, 0, *rotated_size)
     if bounds:
         left, top, right, bottom = bounds
@@ -624,11 +658,12 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
     image, variants = None, {}
     if render:
         annotations = map_annotations(raw, configured_players, width, height)
-        image = f'map-images/{digest([map_key, MAP_RENDER_VERSION, annotations, seed, path.name])[:24]}.png'
+        previews, signature = island_previews()
+        image = f'map-images/{digest([map_key, MAP_RENDER_VERSION, signature, annotations, seed, path.name])[:24]}.png'
         if image_names is not None:
             image = 'map-images/' + image_names.name(variant, Path(image).name)
         variants = {key: 'map-images/'+name for key,name in ownership_variants(Path(image).name, annotations).items()}
-        draw_map(stage/image, width, height, elevations, annotations, islands=islands, seed=seed, save_name=path.name, inventory=island_inventory)
+        draw_map(stage/image, width, height, elevations, annotations, islands=islands, seed=seed, save_name=path.name, inventory=island_inventory, previews=previews)
     return {
         'content': hashlib.sha256(files['save.sww']).hexdigest(),
         'variant': variant, 'map': image, 'map_variants': variants, 'seed': seed, 'mode': mode,
@@ -654,7 +689,8 @@ def collect(sources, stage, output, refresh):
         cache = {}
     # Re-read mode-dependent display metadata; raw variant inputs stay unchanged.
     redraw = refresh or cache.get('version') != CACHE_VERSION
-    redraw_images = refresh or cache.get('renderer') != MAP_RENDER_VERSION or cache.get('stable_images') != 1
+    redraw_images = (refresh or cache.get('renderer') != MAP_RENDER_VERSION or cache.get('stable_images') != 1
+                     or cache.get('preview_signature') != island_previews()[1])
     old = {} if redraw else cache.get('files', {})
     current = {}
     by_content = {}
@@ -714,6 +750,7 @@ def collect(sources, stage, output, refresh):
         report_progress('maps', index, len(latest))
     image_names.write(stage)
     (stage/CACHE).write_text(json.dumps({'version': CACHE_VERSION, 'renderer': MAP_RENDER_VERSION, 'stable_images': 1,
+                                        'preview_signature': island_previews()[1],
                                         'files': current}, ensure_ascii=False), encoding='utf-8')
     return list(by_content.values()), len(paths)
 
@@ -811,12 +848,30 @@ def publish(stage, output):
 
 def configure(settings):
     """Bind one explicit configuration within this game worker process."""
-    global CONFIG
+    global CONFIG, PREVIEWS, PREVIEW_SIGNATURE
     if settings.game != 'anno1404':
         raise ValueError('Die Einstellungsdatei gehört nicht zu anno1404.')
     checkpoint()
     settings.validate('analyze')
     CONFIG = settings
+    PREVIEWS = PREVIEW_SIGNATURE = None
+
+
+def island_previews():
+    """Optional installed graphics; demos explicitly retain the portable height map."""
+    global PREVIEWS, PREVIEW_SIGNATURE
+    if PREVIEW_SIGNATURE is None:
+        PREVIEW_SIGNATURE = 'heightmap'
+        if CONFIG is not None and CONFIG.values.get('map_style', 'auto') != 'heightmap':
+            folder = CONFIG.path('game_data')
+            if folder is not None and (folder/'data0.rda').is_file():
+                from shared.anno_legacy_assets import IslandPreviews
+                try:
+                    PREVIEWS = IslandPreviews(folder, output_cache_directory('anno1404', 'reports', CONFIG.report_output))
+                    PREVIEW_SIGNATURE = PREVIEWS.signature
+                except (OSError, ValueError, struct.error, zlib.error) as error:
+                    logging.getLogger(__name__).warning('Inselgrafiken nicht verfügbar: %s', error)
+    return PREVIEWS, PREVIEW_SIGNATURE
 
 
 def run(settings, *, rescan=False):

@@ -12,6 +12,21 @@ import struct
 
 
 class IslandResourceTests(unittest.TestCase):
+    def test_filter_uses_owner_ids_and_retains_shared_own_islands(self):
+        base = ('GameSessionManager', 'AreaInfo', '[]')
+        rows = []
+        for area, owner in ((1, 0), (2, 3), (3, 65535)):
+            rows.extend([(base, struct.pack('<H', area)),
+                         (base+('Owner', 'id'), struct.pack('<H', owner))])
+        with patch('shared.anno_island_details.fields', return_value=iter(rows)):
+            areas = modern_area_names(b'', {}, {'0': 'Same name', '3': 'Same name'}, own_id=0)
+        self.assertEqual([areas[i]['is_own'] for i in range(1, 4)], [True, False, False])
+        for own in (False, True):
+            settlements = [dict(owner='Other'), dict(owner='You', is_own=own)]
+            inventory = dict(islands=[dict(state='buildable', resources=[], settlements=settlements)])
+            for game in ('anno117', 'anno1800', 'anno1404'):
+                self.assertIn(f'data-own="{str(own).lower()}"', render_inventory(inventory, game))
+
     def test_1404_visible_name_matches_native_selection(self):
         engine = ['WorldConfig', 'm_GameEngine']
         world = engine + ['m_WorldManager', 'Island_1']

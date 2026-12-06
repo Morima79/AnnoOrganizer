@@ -502,7 +502,8 @@ def maps_for(path, crafting_buildings=(), *, geometry_only=False):
             if details['islands']:
                 if not geometry_only:
                     from shared.anno_island_inventory import modern_inventory
-                    details['island_inventory'] = modern_inventory('anno1800', session, names, players)
+                    details['island_inventory'] = modern_inventory('anno1800', session, names, players,
+                                                                   own_id=ownership.get('own_id'))
                     areas, services = session_sites(session, crafting_buildings)
                     details['ownership'] = dict(ownership, areas=areas)
                     details['service_objects'] = services

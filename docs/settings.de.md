@@ -12,7 +12,8 @@ JSON erlaubt keine Kommentare. Windows-Pfade lassen sich mit `/` schreiben; Back
 | `game` | Feste Spielkennung: `anno117`, `anno1800` oder `anno1404` |
 | `timezone` | IANA-Zeitzone für 117 und 1800, zum Beispiel `Europe/Zurich`; 1404 zeigt lokale Dateizeitstempel |
 | `output` | Konsolen-Voreinstellung `./local-data`; neue GUI-Einstellungen verwenden `Dokumente/AnnoOrganizer/Anno <Nummer>/` |
-| `game_data` | `maindata` der Spielinstallation; für 117 und 1800 erforderlich |
+| `game_data` | Spielordner oder `maindata`; für 117/1800 erforderlich, für 1404 optional für originale Inselgrafiken |
+| `map_style` | Nur 1404: `auto` verwendet verfügbare Spielgrafiken; `heightmap` erzwingt das Höhenraster. Die Demo verwendet immer das Höhenraster. |
 | `account` | Spielkonto oder übergeordneter `accounts`-Ordner bei 117 und 1800 |
 | `stamps` | Lokale Stempelbibliothek bei 117 und 1800 |
 | `archive` | Optionaler Ordner mit Save-Kopien bei 1800; `""` deaktiviert ihn |
