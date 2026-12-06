@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Share Anno 1800 session object decoding, skip unused FileDB V1 paths and cache derived game names and marker tables with archive fingerprints; preserve island inventories and map output.
+
 - Render Anno 1404 height maps with a native 16-bit lookup and shared terrain preparation; preserve identical PNGs and resource coordinates. Consolidate identical resource icons and remove unused duplicate demo images.
 
 - Use optional installed Anno 1404 island previews for regular maps, preserving the height-map fallback and demo renderer. Filter all interactive resource maps and lists to the current player with a checkbox.
@@ -40,6 +42,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Anno-1800-Sitzungsobjekte gemeinsam auslesen, unbenötigte FileDB-V1-Pfade überspringen und abgeleitete Spielnamen und Markertabellen über Archiv-Fingerabdrücke zwischenspeichern; Inselressourcen und Kartenausgaben erhalten.
 
 - Anno-1404-Höhenkarten über eine native 16-Bit-Zuordnung und gemeinsame Geländeaufbereitung beschleunigen; identische PNGs und Ressourcenkoordinaten erhalten. Identische Rohstoff-Icons zusammenführen und unbenutzte doppelte Demo-Bilder entfernen.
 

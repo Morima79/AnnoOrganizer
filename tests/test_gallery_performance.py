@@ -17,6 +17,27 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class MetadataTests(unittest.TestCase):
+    def test_shared_session_projection_preserves_inventory_and_object_markers(self):
+        from shared.anno_file_formats import members, fields
+        from shared.anno_session_fields import SessionFields
+        from shared.anno_island_inventory import modern_inventory
+        data = dict(members(ROOT/'anno1800/demo/saves/Demo-03/demo-03.a7s', {'data.a7s'}))['data.a7s']
+        for path, raw in fields(data, prefix=('MetaGameManager', 'GameSessions')):
+            if path[-2:] != ('SessionData', 'BinaryData'):
+                continue
+            session = bytes(raw)
+            expected = modern_inventory('anno1800', session, {}, {'0': 'Player'}, own_id=0)
+            sites = modern.session_sites(session, {100})
+            with patch('shared.anno_session_fields.fields', wraps=fields) as reader:
+                context = SessionFields(session)
+            self.assertEqual(reader.call_count, 1)
+            with patch('shared.anno_island_details.fields', side_effect=AssertionError('Session decoded twice')):
+                actual = modern_inventory('anno1800', session, {}, {'0': 'Player'}, own_id=0,
+                                          field_reader=context.reader)
+            with patch.object(modern, 'fields', side_effect=AssertionError('Objects decoded twice')):
+                self.assertEqual(modern.session_sites(session, {100}, field_reader=context.reader), sites)
+            self.assertEqual(actual, expected)
+
     def test_metadata_preserves_all_grouping_and_history_fields_without_inventory(self):
         path = ROOT/'anno1404/demo/saves/Demo-03/demo-03.sww'
         with tempfile.TemporaryDirectory() as directory:

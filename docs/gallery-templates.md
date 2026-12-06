@@ -248,8 +248,17 @@ save per variant needs resource and settlement decoding. A save-scoped BIN
 projection shares one traversal between readers and is released after that save.
 Compatible version-18 caches remain usable.
 
-Anno 1800 reads global player names once per save and narrows FILEDB readers to
-relevant subtrees. Its `map-render-cache.json` is private report state, published
+Anno 1800 reads global player names once per save. A session-scoped projection
+shares one object traversal between island identities and ownership/service
+markers. FileDB V1 prefix reads retain numeric tags outside the requested subtree
+instead of creating unused field paths; leaf order and empty-container semantics
+remain unchanged. Derived German name and marker tables live in the game's
+`game-assets` cache. Archive path, size, timestamps and file identity, plus the
+profile-text mapping for names, invalidate these tables when sources change.
+Missing, damaged or unwritable caches use the normal archive readers. Save
+inventories and PNG cache versions remain compatible because results are unchanged.
+Increment the corresponding `cached_asset_table` version when changing table interpretation.
+Its `map-render-cache.json` is private report state, published
 transactionally with the gallery. Entries cover complete PNG sets and projected
 island polygons. Renderer version, source caption, geometry, inventory, ownership,
 markers, game archives, shapes, fonts and Pillow version participate in validity.

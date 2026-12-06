@@ -135,6 +135,15 @@ def index_game():
 @lru_cache(maxsize=1)
 def map_marker_data():
     """Reuse installed profile roles, palette IDs and service-building metadata."""
+    from shared.anno_asset_tables import cached_asset_table
+    archives = sorted(GAME.glob('data*.rda')) if GAME is not None else []
+    if archives:
+        return cached_asset_table('anno1800', 'map-markers-de', archives, read_map_marker_data)
+    return read_map_marker_data()
+
+
+def read_map_marker_data():
+    """Derive marker tables from the installed archives when fingerprints change."""
     idx = index_game()
     asset = idx.get('data/config/export/main/asset/assets.xml')
     texts = idx.get('data/config/gui/texts_german.xml')
@@ -409,12 +418,12 @@ def saved_participants(header, data):
                 for p in participants.values() if p['id'] is not None and p.get('is_profile')})
 
 
-def session_sites(data, crafting_buildings=()):
+def session_sites(data, crafting_buildings=(), *, field_reader=None):
     """Read owned building anchors and saved trader harbours or workshops."""
     from math import isfinite
     owners, objects = {}, []
     area, current = None, None
-    for path, value in fields(data):
+    for path, value in (field_reader or fields)(data):
         if path == ('GameSessionManager', 'AreaInfo', '[]'):
             area = val(value)
         elif path == ('GameSessionManager', 'AreaInfo', '[]', 'Owner', 'id'):
@@ -502,11 +511,15 @@ def maps_for(path, crafting_buildings=(), *, geometry_only=False):
             if details['islands']:
                 if not geometry_only:
                     from shared.anno_island_inventory import modern_inventory
+                    from shared.anno_session_fields import SessionFields
+                    projected = SessionFields(session)
                     details['island_inventory'] = modern_inventory('anno1800', session, names, players,
-                                                                   own_id=ownership.get('own_id'))
-                    areas, services = session_sites(session, crafting_buildings)
+                                                                   own_id=ownership.get('own_id'),
+                                                                   field_reader=projected.reader)
+                    areas, services = session_sites(session, crafting_buildings, field_reader=projected.reader)
                     details['ownership'] = dict(ownership, areas=areas)
                     details['service_objects'] = services
+                    del projected
                 yield details
 
 def valid_region(region):

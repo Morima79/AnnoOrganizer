@@ -258,8 +258,17 @@ die neuesten Saves je Variante. Eine auf den einzelnen Save begrenzte BIN-Projek
 teilt einen Durchlauf zwischen den Lesern und wird danach freigegeben. Kompatible
 Caches der Version 18 bleiben verwendbar.
 
-Anno 1800 liest globale Spielernamen einmal pro Save und beschränkt FILEDB-Leser
-auf die relevanten Teilbäume. `map-render-cache.json` ist privater Berichtszustand
+Anno 1800 liest globale Spielernamen einmal pro Save. Eine Projektion pro Region
+teilt einen Objekt-Durchlauf zwischen Inselnamen und Besitz-/Spezialortmarkierungen.
+FileDB-V1-Leser behalten ausserhalb des angefragten Teilbaums numerische Tags,
+statt unbenötigte Feldpfade aufzubauen; Reihenfolge und leere Container bleiben
+unverändert. Abgeleitete deutsche Namen- und Markertabellen liegen im spielbezogenen
+`game-assets`-Cache. Archivpfad, Grösse, Zeitstempel und Dateiidentität sowie bei
+Namen die Profiltext-Zuordnung machen geänderte Tabellen ungültig. Fehlende,
+beschädigte oder nicht beschreibbare Caches verwenden die regulären Archivleser.
+Ressourcen- und PNG-Cacheversionen bleiben wegen unveränderter Ergebnisse gültig.
+Bei geänderter Tabelleninterpretation die zugehörige `cached_asset_table`-Version erhöhen.
+`map-render-cache.json` ist privater Berichtszustand
 und wird zusammen mit der Galerie transaktional veröffentlicht. Einträge umfassen
 vollständige PNG-Sätze und projizierte Inselumrisse. Renderer-Version, Save-Titel,
 Geometrie, Ressourcen, Besitz, Markierungen, Spielarchive, Umrisse, Schriften und

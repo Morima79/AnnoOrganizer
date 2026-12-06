@@ -48,7 +48,7 @@ def inflate(raw):
         out.extend(piece)
     raise ValueError('Fehlender zlib-Endmarker')
 
-def legacy_fields(data, containers=False):
+def legacy_fields(data, containers=False, *, prefix=None):
     end, = st.unpack_from('<I',data,len(data)-4)
     if not 0 < end < len(data)-4:
         raise ValueError('Ungültiges FileDB-V1-Verzeichnis')
@@ -73,6 +73,45 @@ def legacy_fields(data, containers=False):
     p=0
     stack=[]
     view=memoryview(data)
+    if prefix:
+        wanted = tuple({code for code, name in names.items() if name == part}
+                       | ({int(part)} if part.isdecimal() and str(int(part)) == part
+                          and int(part) not in names else set()) for part in prefix)
+        matched = 0
+        found = False
+        unpack = st.unpack_from
+        while p+2 <= end:
+            code, = unpack('<H', data, p)
+            p += 2
+            if code == 0:
+                if not stack:
+                    break
+                depth = len(stack)
+                stack.pop()
+                if matched == depth:
+                    matched -= 1
+            elif code & 0x8000:
+                size, p = varint(p)
+                if p+size > end:
+                    raise ValueError('Unvollständiges FileDB-V1-Feld')
+                leaf_match = (len(stack) == matched == len(wanted)-1 and code in wanted[-1])
+                if matched == len(wanted) or leaf_match:
+                    found = True
+                    yield tuple(names.get(tag, str(tag)) for tag in stack) + (names.get(code, str(code)),), view[p:p+size]
+                elif found:
+                    return
+                p += size
+            else:
+                if matched == len(stack) and matched < len(wanted) and code in wanted[matched]:
+                    matched += 1
+                stack.append(code)
+                if containers:
+                    if matched == len(wanted):
+                        found = True
+                        yield tuple(names.get(tag, str(tag)) for tag in stack), view[0:0]
+                    elif found:
+                        return
+        return
     while p+2 <= end:
         code,=st.unpack_from('<H',data,p)
         p+=2
@@ -94,13 +133,7 @@ def fields(data, keep=None, prefix=None, *, containers=False):
     """Read leaves, optionally including empty container markers in one subtree."""
     _,tags,attrs,_,magic = st.unpack_from('<5I',data,len(data)-20)
     if magic not in (0xfffffffd,0xfffffffe):
-        found = False
-        for path, raw in legacy_fields(data, containers=containers):
-            if prefix is None or path[:len(prefix)] == prefix:
-                found = True
-                yield path, raw
-            elif prefix is not None and found:
-                return
+        yield from legacy_fields(data, containers=containers, prefix=prefix)
         return
     names = {1:'[]',0x8000:'[]'}
     for pos in (tags,attrs):

@@ -53,11 +53,11 @@ def contains(polygon, point):
     return inside
 
 
-def attach_modern_identities(game, data, rows, identities):
+def attach_modern_identities(game, data, rows, identities, *, field_reader=None):
     """Join saved area-object positions to model land outlines, never list order."""
     from shared.anno_island_geometry import modern_points
     positions = {}
-    for path, raw in fields(data, prefix=('GameSessionManager', 'AreaManagers')):
+    for path, raw in (field_reader or fields)(data, prefix=('GameSessionManager', 'AreaManagers')):
         if (len(path) == 8 and path[:2] == ('GameSessionManager','AreaManagers')
                 and path[3:] == ('AreaObjectManager','GameObject','objects','[]','Position')
                 and len(raw) == 12):
@@ -103,6 +103,17 @@ def attach_modern_identities(game, data, rows, identities):
 def game_names(game, folder):
     """Read installed localisation once; custom names always come from the save."""
     folder = Path(folder)
+    if game == 'anno1800' and (archives := sorted(folder.glob('data*.rda'))):
+        from shared.anno_asset_tables import cached_asset_table
+        profile_texts = Path(__file__).resolve().parents[1]/'templates/island_profile_texts.json'
+        return cached_asset_table(game, 'island-names-de', [*archives, profile_texts],
+                                  lambda: read_game_names(game, folder))
+    return read_game_names(game, folder)
+
+
+def read_game_names(game, folder):
+    """Build the same localisation table on a cache miss or without a cache."""
+    folder = Path(folder)
     archives = [folder/'config.rda'] if game == 'anno117' else sorted(folder.glob('data*.rda'))
     texts = {}
     records = {}
@@ -146,11 +157,11 @@ def modern_players(data, names, game):
             for p in players.values() if p['name'] and (game == 'anno117' or p['participant'] is not None)}
 
 
-def modern_area_names(data, names, players, *, custom_texts=None, own_id=None):
+def modern_area_names(data, names, players, *, custom_texts=None, own_id=None, field_reader=None):
     areas = {}
     current = None
     base = ('GameSessionManager', 'AreaInfo', '[]')
-    for path, raw in fields(data, prefix=base[:-1], containers=True):
+    for path, raw in (field_reader or fields)(data, prefix=base[:-1], containers=True):
         if path == base and len(raw):
             current = {}
             areas[val(raw)] = current

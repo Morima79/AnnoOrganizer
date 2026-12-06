@@ -38,7 +38,7 @@ def count_caption(inventory):
     return f'{total} bebaubar' + (f' · {free} frei' if free is not None else '')
 
 
-def modern_inventory(game, data, names=None, players=None, custom_texts=None, *, own_id=None):
+def modern_inventory(game, data, names=None, players=None, custom_texts=None, *, own_id=None, field_reader=None):
     """Use saved per-area fertilities and roles; unknown models remain explicit."""
     catalog = rules()[game]
     elements = []
@@ -80,7 +80,8 @@ def modern_inventory(game, data, names=None, players=None, custom_texts=None, *,
             element['mapping'].append((len(raw), val(raw)))
     from shared.anno_island_details import modern_area_names
     identities = (modern_area_names(data, names or {}, players or {},
-                                   custom_texts=custom_texts if game == 'anno117' else None, own_id=own_id)
+                                   custom_texts=custom_texts if game == 'anno117' else None, own_id=own_id,
+                                   field_reader=field_reader)
                   if names is not None else {})
     rows = []
     for element_number, element in enumerate(elements):
@@ -151,7 +152,7 @@ def modern_inventory(game, data, names=None, players=None, custom_texts=None, *,
                              condition=model.get('condition'), resources=resources, resources_open=resource_open))
     if identities:
         from shared.anno_island_details import attach_modern_identities
-        attach_modern_identities(game, data, rows, identities)
+        attach_modern_identities(game, data, rows, identities, field_reader=field_reader)
     return summarize(rows, game)
 
 
