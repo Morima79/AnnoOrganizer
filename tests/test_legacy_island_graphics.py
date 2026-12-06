@@ -46,7 +46,7 @@ class IslandGraphicsTests(unittest.TestCase):
             with patch('shared.anno_installation.registry_locations', return_value=([], [], [wrong, right])):
                 find_game_data.cache_clear()
                 self.addCleanup(find_game_data.cache_clear)
-                self.assertEqual(find_game_data('anno1404'), right/'maindata')
+                self.assertEqual(find_game_data('anno1404'), (right/'maindata').resolve())
 
     def test_previews_follow_all_saved_rotations_and_preserve_water(self):
         original = Image.new('RGB', (2, 2))
