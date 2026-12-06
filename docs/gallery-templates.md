@@ -38,7 +38,8 @@ uses extant main kontors. Empty areas without object anchors are counted as free
 after every claimed area has been located. Saved Anno 117 volcanic role 7 with verified
 ordinary construction geometry is buildable and retains its saved resources.
 
-Saved current names and owners appear beside the island number. Anno 1404 lists
+In all three games, the first saved island name and its owner share the title line
+with the island number; additional identities appear below. Anno 1404 lists
 every owner established by an extant main kontor, with one island name matching
 its normal in-game title: the controlled player's saved name takes priority;
 otherwise the name with the most residents is selected. If all resident counts

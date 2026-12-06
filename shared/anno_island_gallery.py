@@ -90,7 +90,7 @@ def render_inventory(inventory, game):
             fields = ('name', 'owner') if game != 'anno1404' or settlement.get('is_display_name') else ('owner',)
             identity = ' · '.join(escape(settlement[k]) for k in fields if settlement.get(k))
             if identity:
-                inline = game == 'anno1404' and not names
+                inline = not names
                 names.append('<span class="island-settlement'+(' island-title-identity' if inline else '')
                              +'" data-i18n-ignore>'+(' · ' if inline else '')+identity+'</span>')
         title = text('islands.number', number=number)

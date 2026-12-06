@@ -12,6 +12,26 @@ import struct
 
 
 class IslandResourceTests(unittest.TestCase):
+    def test_modern_island_name_and_owner_share_title_line(self):
+        for game in ('anno117', 'anno1800'):
+            for settlements, expected in (
+                    ([dict(name='City & Port', owner='Player <1>')], 'City &amp; Port · Player &lt;1&gt;'),
+                    ([dict(name='City')], 'City'),
+                    ([dict(owner='Player')], 'Player'),
+                    ([{}, dict(name='City', owner='Player'), dict(owner='Other')], 'City · Player')):
+                with self.subTest(game=game, settlements=settlements):
+                    inventory = dict(islands=[dict(state='buildable', resources=[], settlements=settlements)])
+                    page = render_inventory(inventory, game)
+                    heading = page.split('<span class="island-heading">', 1)[1].split(
+                        '<span class="island-compact">', 1)[0]
+                    self.assertIn('class="island-settlement island-title-identity" data-i18n-ignore> · '
+                                  + expected + '</span>', heading)
+                    self.assertEqual(heading.count('island-title-identity'), 1)
+                    if any(s.get('owner') == 'Other' for s in settlements):
+                        self.assertIn('class="island-settlement" data-i18n-ignore>Other</span>', heading)
+            empty = render_inventory(dict(islands=[dict(state='buildable', resources=[])]), game)
+            self.assertNotIn('island-title-identity', empty)
+
     def test_identical_icon_assets_are_embedded_once_for_all_resource_ids(self):
         import base64
         from shared.anno_island_gallery import ROOT

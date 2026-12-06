@@ -39,7 +39,8 @@ Objektanker gelten erst als frei, wenn alle belegten Gebiete zugeordnet sind. Di
 gespeicherte Anno-117-Vulkanrolle 7 mit bestätigter regulärer Baufläche ist bebaubar
 und behält ihre gespeicherten Ressourcen.
 
-Gespeicherte aktuelle Namen und Besitzer stehen bei der Inselnummer. Anno 1404 nennt
+In allen drei Spielen stehen der erste gespeicherte Inselname und sein Spieler
+mit der Inselnummer in der Titelzeile; weitere Angaben stehen darunter. Anno 1404 nennt
 alle durch ein bestehendes Hauptkontor belegten Besitzer und einen Inselnamen
 entsprechend der normalen Inselanzeige im Spiel: Der gespeicherte Name des
 gesteuerten Spielers hat Vorrang. Sonst gewinnt die Siedlung mit den meisten
