@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Render Anno 1404 height maps with a native 16-bit lookup and shared terrain preparation; preserve identical PNGs and resource coordinates. Consolidate identical resource icons and remove unused duplicate demo images.
+
 - Use optional installed Anno 1404 island previews for regular maps, preserving the height-map fallback and demo renderer. Filter all interactive resource maps and lists to the current player with a checkbox.
 
 - Match the normal Anno 1404 island title: prefer the controlled player, otherwise select by residents and building counts; retain all island owners. Show the island name and its player on the title line, with additional owners underneath.
@@ -38,6 +40,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Show the preview source's save filename directly in the card heading of all three map galleries, preserving personal names across language switches and wrapping long filenames.
 
 ### Deutsch
+
+- Anno-1404-Höhenkarten über eine native 16-Bit-Zuordnung und gemeinsame Geländeaufbereitung beschleunigen; identische PNGs und Ressourcenkoordinaten erhalten. Identische Rohstoff-Icons zusammenführen und unbenutzte doppelte Demo-Bilder entfernen.
 
 - Bei normalen Anno-1404-Karten optional originale Inselgrafiken aus der Installation verwenden; Höhenraster als Rückfall und für die Demo erhalten. Interaktive Ressourcenkarten und Listen aller Spiele per Checkbox auf eigene Inseln begrenzen.
 

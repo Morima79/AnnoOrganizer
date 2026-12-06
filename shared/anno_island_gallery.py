@@ -18,10 +18,13 @@ def icon_catalog():
 
 def icon_css(game):
     rules = []
+    selectors = {}
     for key, definition in icon_catalog().get(game, {}).items():
-        encoded = base64.b64encode((ROOT/'resource_icons'/definition['icon']).read_bytes()).decode('ascii')
         safe = key.replace('.', '-')
-        rules.append(f'.ri-{game}-{safe}'+'{background-image:url(data:image/png;base64,'+encoded+')}')
+        selectors.setdefault(definition['icon'], []).append(f'.ri-{game}-{safe}')
+    for filename, classes in selectors.items():
+        encoded = base64.b64encode((ROOT/'resource_icons'/filename).read_bytes()).decode('ascii')
+        rules.append(','.join(classes)+'{background-image:url(data:image/png;base64,'+encoded+')}')
     seed = base64.b64encode((ROOT/'resource_icons/anno1404-seeds.png').read_bytes()).decode('ascii')
     rules.append('.island-resource-icon.is-seeded::after{background-image:url(data:image/png;base64,'+seed+')}')
     return '\n'.join(rules)

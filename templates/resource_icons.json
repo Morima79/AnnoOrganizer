@@ -111,7 +111,7 @@
     "32027": {
       "name": "Gold",
       "kind": "resource",
-      "icon": "anno117-32027.png",
+      "icon": "anno117-150506.png",
       "source": "data/ui/4k/base/icon_content/production_goods/icon_3d_gold_ore_goods_0.dds"
     },
     "2212": {
@@ -280,13 +280,13 @@
     "102498": {
       "name": "Öl",
       "kind": "resource",
-      "icon": "anno1800-102498.png",
+      "icon": "anno1800-1010582.png",
       "source": "data/ui/2kimages/main/3dicons/icon_oil_0.dds"
     },
     "101062": {
       "name": "Öl",
       "kind": "resource",
-      "icon": "anno1800-101062.png",
+      "icon": "anno1800-1010582.png",
       "source": "data/ui/2kimages/main/3dicons/icon_oil_0.dds"
     },
     "120019": {
@@ -412,7 +412,7 @@
     "116038": {
       "name": "Gold",
       "kind": "resource",
-      "icon": "anno1800-116038.png",
+      "icon": "anno1800-1010507.png",
       "source": "data/ui/2kimages/main/3dicons/icon_gold_ore_0.dds"
     },
     "112858": {
@@ -502,7 +502,7 @@
     "1386": {
       "name": "Eisen",
       "kind": "resource",
-      "icon": "anno1800-1386.png",
+      "icon": "anno1800-1010501.png",
       "source": "data/ui/2kimages/main/3dicons/icon_iron_0.dds"
     },
     "1387": {

@@ -20,6 +20,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class IslandGraphicsTests(unittest.TestCase):
+    def test_native_height_lookup_matches_all_signed_16_bit_values(self):
+        values = array('h', range(-32768, 32768))
+        import sys
+        if sys.byteorder != 'little':
+            values.byteswap()
+        actual = maps.terrain_image(256, 256, memoryview(values.tobytes()))
+        palette = [maps.WATER_COLOR, (203, 183, 129), (116, 151, 85),
+                   (85, 119, 66), (115, 113, 82), (161, 148, 113)]
+        expected = bytes(channel for height in range(-32768, 32768)
+                         for channel in palette[0 if height <= 0 else 1 if height < 340 else
+                                                2 if height < 1100 else 3 if height < 2500 else
+                                                4 if height < 4000 else 5])
+        self.assertEqual(actual.tobytes(), expected)
+
     def test_installed_1800_archive_is_not_mistaken_for_1404(self):
         from shared.anno_installation import find_game_data
         with tempfile.TemporaryDirectory() as directory:

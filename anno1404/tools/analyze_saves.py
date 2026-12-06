@@ -1,7 +1,6 @@
 
 'Build local map reports for Anno 1404, Venice and the History Edition.'
 import argparse
-from array import array
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 import hashlib
@@ -47,6 +46,11 @@ CACHE = '.anno-1404-cache.json'
 CACHE_VERSION = 18
 MAP_RENDER_VERSION = 18
 WATER_COLOR = (54, 109, 124)
+# The save stores little-endian signed 16-bit heights. Pillow's unsigned lookup
+# maps the negative half to water without visiting every pixel in Python.
+HEIGHT_LEVELS = bytes(0 if value == 0 or value >= 32768 else
+                      1 if value < 340 else 2 if value < 1100 else 3 if value < 2500 else
+                      4 if value < 4000 else 5 for value in range(65536))
 # Verified against the installed base/Venice assets and German guids.txt.
 NEUTRAL_BUILDINGS = {
     35320: 'Karawanserei', 35322: 'Raubritterburg', 35323: 'Grabungsstätte',
@@ -319,13 +323,13 @@ def oriental_mask(width, height, islands):
 
 def terrain_image(width, height, value, islands=(), *, previews=None):
     """Colour the saved height raster before applying the map projection."""
-    elevations = array('h', value.tobytes())
-    if sys.byteorder != 'little':
-        elevations.byteswap()
-    pixels = bytes(0 if h <= 0 else
-                   1 if h < 340 else 2 if h < 1100 else 3 if h < 2500 else 4 if h < 4000 else 5
-                   for h in elevations)
-    image = Image.frombytes('P', (width, height), pixels)
+    return _terrain_layers(width, height, value, islands, previews)[1]
+
+
+def _terrain_layers(width, height, value, islands, previews):
+    """Prepare height colours once, retaining the unchanged projection reference."""
+    levels = Image.frombytes('I', (width, height), value.tobytes(), 'raw', 'I;16').point(HEIGHT_LEVELS, 'L')
+    image = levels.convert('P')
     image.putpalette([*WATER_COLOR, 203, 183, 129, 116, 151, 85,
                       85, 119, 66, 115, 113, 82, 161, 148, 113])
     oriental = image.copy()
@@ -333,8 +337,10 @@ def terrain_image(width, height, value, islands=(), *, previews=None):
                          177, 146, 90, 151, 133, 97, 176, 160, 126])
     image = Image.composite(oriental.convert('RGB'), image.convert('RGB'),
                             oriental_mask(width, height, islands))
+    registration = image
     if previews is not None:
-        land = Image.frombytes('L', (width, height), bytes(255 if h > 0 else 0 for h in elevations))
+        image = image.copy()
+        land = levels.point([0] + [255] * 255)
         for island in islands:
             if not isinstance(island, (tuple, list)) or len(island) != 8:
                 continue
@@ -357,7 +363,13 @@ def terrain_image(width, height, value, islands=(), *, previews=None):
                 valid = ImageChops.lighter(ImageChops.lighter(red, green), blue).point(lambda v: 255 if v > 32 else 0)
                 mask = ImageChops.multiply(land.crop((x, y, x+w, y+h)), valid)
                 image.paste(asset, (x, y), mask)
-    return image
+    return registration, image
+
+
+def _project_terrain(image):
+    image = image.transpose(Image.Transpose.ROTATE_180)
+    image = image.rotate(45, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=WATER_COLOR)
+    return image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
 
 
 def projected_position(position, width, height, rotated_size, view_box, rendered_size):
@@ -372,18 +384,12 @@ def projected_position(position, width, height, rotated_size, view_box, rendered
 
 
 def draw_map(target, width, height, value, annotations=None, *, islands=(), seed=None, save_name='', inventory=None, previews=None):
-    image = terrain_image(width, height, value, islands, previews=previews)
-    image = image.transpose(Image.Transpose.ROTATE_180)
-    image = image.rotate(45, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=WATER_COLOR)
-    image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    registration, image = _terrain_layers(width, height, value, islands, previews)
+    same_layer = registration is image
+    image = _project_terrain(image)
     rotated_size = image.size
     from PIL import ImageChops
-    registration = image
-    if previews is not None:
-        # Style and missing preview pixels must never shift map overlays or markers.
-        registration = terrain_image(width, height, value, islands).transpose(Image.Transpose.ROTATE_180)
-        registration = registration.rotate(45, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=WATER_COLOR)
-        registration = registration.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    registration = image if same_layer else _project_terrain(registration)
     bounds = ImageChops.difference(registration, Image.new('RGB', registration.size, WATER_COLOR)).getbbox()
     view_box = (0, 0, *rotated_size)
     if bounds:

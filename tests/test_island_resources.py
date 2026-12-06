@@ -3,7 +3,7 @@ import unittest
 import re
 from unittest.mock import patch
 
-from shared.anno_island_gallery import render_inventory
+from shared.anno_island_gallery import render_inventory, icon_css, icon_catalog
 from shared.anno_island_geometry import modern_points, set_projection
 from shared.anno_island_inventory import legacy_inventory, modern_inventory, summarize, count_caption
 from shared.anno_island_details import attach_modern_identities, modern_area_names
@@ -12,6 +12,18 @@ import struct
 
 
 class IslandResourceTests(unittest.TestCase):
+    def test_identical_icon_assets_are_embedded_once_for_all_resource_ids(self):
+        import base64
+        from shared.anno_island_gallery import ROOT
+        definitions = icon_catalog()['anno1800']
+        self.assertEqual(definitions['1010507']['icon'], definitions['116038']['icon'])
+        css = icon_css('anno1800')
+        gold = [rule for rule in css.splitlines() if '.ri-anno1800-1010507' in rule]
+        self.assertEqual(len(gold), 1)
+        self.assertIn('.ri-anno1800-116038', gold[0].split('{', 1)[0])
+        payload = base64.b64encode((ROOT/'resource_icons'/definitions['1010507']['icon']).read_bytes()).decode()
+        self.assertEqual(css.count(payload), 1)
+
     def test_filter_uses_owner_ids_and_retains_shared_own_islands(self):
         base = ('GameSessionManager', 'AreaInfo', '[]')
         rows = []
