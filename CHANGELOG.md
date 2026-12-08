@@ -7,9 +7,13 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Cache Anno 117 name and marker tables by archive fingerprints. Share saved participant fields and session object projections between names, ownership and Aegyptus markers without changing geometry or inventory cache versions.
+
 - Reuse complete, checksum-verified Anno 117 map images and island projections without staging copies. Load graphics and marker data only when rendering is required.
 
 ### Deutsch
+
+- Anno-117-Namens- und Markierungstabellen anhand der Archiv-Fingerprints zwischenspeichern. Gespeicherte Teilnehmerfelder und Sitzungsobjekte für Namen, Besitz und Aegyptus-Markierungen gemeinsam auslesen; Geometrie- und Ressourcencaches bleiben kompatibel.
 
 - Vollständige, per Prüfsumme geprüfte Anno-117-Kartenbilder samt Inselprojektionen ohne Arbeitskopien wiederverwenden. Grafik- und Markierungsdaten erst beim erforderlichen Zeichnen laden.
 

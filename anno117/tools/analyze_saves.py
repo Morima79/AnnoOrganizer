@@ -126,11 +126,11 @@ EGYPT_PROJECT_PROFILE = 182192
 MAP_GEOMETRY_VERSION = 11
 
 
-def participant_color_guids(data):
+def participant_color_guids(data, *, field_reader=None):
     """Read explicit current colours for each saved participant independently."""
     participant = None
     colors = defaultdict(set)
-    for path, value in fields(data):
+    for path, value in (field_reader or fields)(data):
         if path == ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]', 'guid'):
             participant = val(value)
         elif (participant is not None and path[-3:] == ('MetaParticipant', 'CustomCompanyColorGuids', '[]')
@@ -139,7 +139,7 @@ def participant_color_guids(data):
     return {profile: next(iter(values)) for profile, values in colors.items() if len(values) == 1}
 
 
-def single_player_color(header, data):
+def single_player_color(header, data, *, field_reader=None):
     """Accept only the verified single-human save format and its current colour."""
     values = list(fields(header)) if header else []
     peers = [val(v) for p, v in values if p == ('CorporationProfile', 'UsedPeerCount')]
@@ -162,7 +162,7 @@ def single_player_color(header, data):
             return None
     participant = None
     current_colors = set()
-    for path, value in fields(data):
+    for path, value in (field_reader or fields)(data):
         if path == ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]', 'guid'):
             participant = val(value)
         elif (participant == 41 and path[-3:] == ('MetaParticipant', 'CustomCompanyColorGuids', '[]')
@@ -173,13 +173,13 @@ def single_player_color(header, data):
     return next(iter(current_colors or colors))
 
 
-def settled_areas(data):
+def settled_areas(data, *, field_reader=None):
     """Anchor each settled area at a building belonging to its current owner."""
     from math import isfinite
     owners, objects = {}, []
     area = None
     current = None
-    for path, value in fields(data):
+    for path, value in (field_reader or fields)(data):
         if path == ('GameSessionManager', 'AreaInfo', '[]'):
             area = val(value)
         elif path == ('GameSessionManager', 'AreaInfo', '[]', 'OwnerProfile'):
@@ -213,12 +213,12 @@ def settled_areas(data):
     return result
 
 
-def egypt_map_markers(data):
+def egypt_map_markers(data, *, field_reader=None):
     """Use saved NPC harbours and the pyramid project's referenced building."""
     from math import isfinite
     objects = []
     current = None
-    for path, value in fields(data):
+    for path, value in (field_reader or fields)(data):
         if len(path) == 8 and path[3:] == ('AreaObjectManager', 'GameObject', 'objects', '[]', 'guid'):
             current = {'guid': val(value), 'project_buildings': []}
             objects.append(current)
@@ -259,15 +259,16 @@ def maps_for(file):
     data = parts['data.a7s']
     from shared.anno_island_details import game_names, modern_players, user_generated_texts
     names = game_names('anno117', str(GAME))
-    players = modern_players(data, names, 'anno117')
+    participant_fields = list(fields(data, prefix=('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap')))
+    def read_participants(data, **options):
+        return iter(participant_fields)
+    players = modern_players(data, names, 'anno117', field_reader=read_participants)
     custom_texts = user_generated_texts(data)
-    color = single_player_color(parts.get('header.a7s'), data)
-    colors = participant_color_guids(data) if color is not None else {}
+    color = single_player_color(parts.get('header.a7s'), data, field_reader=read_participants)
+    colors = participant_color_guids(data, field_reader=read_participants) if color is not None else {}
     guid = None
     generation = {}
-    for key, raw in fields(data):
-        if key[:2]!=('MetaGameManager','GameSessions'):
-            continue
+    for key, raw in fields(data, prefix=('MetaGameManager', 'GameSessions')):
         if key[-2:]==('SessionDesc','SessionGUID'):
             guid = val(raw)
             generation = {}
@@ -277,12 +278,14 @@ def maps_for(file):
             continue
         region = {'guid':guid,'islands':[],'shift':(0,0),'generation':generation}
         from shared.anno_island_inventory import modern_inventory
-        region['island_inventory'] = modern_inventory('anno117', bytes(raw), names, players, custom_texts,
-                                                      own_id=41 if color is not None else None)
+        from shared.anno_session_fields import SessionFields
+        session = bytes(raw)
+        context = SessionFields(session, game='anno117')
+        region['island_inventory'] = modern_inventory('anno117', session, names, players, custom_texts,
+                                                      own_id=41 if color is not None else None,
+                                                      field_reader=context.reader)
         island = None
-        for tag, value in fields(bytes(raw)):
-            if tag[:2]!=('GameSessionManager','MapTemplate'):
-                continue
+        for tag, value in fields(session, prefix=('GameSessionManager', 'MapTemplate')):
             if tag[2:]==('Size',):
                 region['size'] = int_pair(value)
             elif tag[2:]==('IslandShift',):
@@ -300,9 +303,9 @@ def maps_for(file):
                 elif island is not None and tag[-1]=='Rotation90':
                     island['rotation'] = val(value)
         region['islands'] = [island for island in region['islands'] if 'file' in island]
-        region['markers'] = egypt_map_markers(bytes(raw))
+        region['markers'] = egypt_map_markers(session, field_reader=context.reader)
         if color is not None:
-            areas = settled_areas(bytes(raw))
+            areas = settled_areas(session, field_reader=context.reader)
             region['ownership'] = dict(color_guid=color,
                                        areas=[a for a in areas if a['profile'] == 41],
                                        other_areas=[a for a in areas if a['profile'] != 41], colors=colors)
@@ -444,7 +447,9 @@ class Maps:
             raise ValueError(f'Keine Kartengrafiken unter {game} gefunden.')
         source = metadata.get('data/base/config/export/assets.xml')
         texts = metadata.get('data/base/config/gui/texts_german.xml')
-        marker_data = special_island_data(read_asset(source), read_asset(texts) if texts else None) if source else {}
+        from shared.anno_asset_tables import cached_asset_table
+        marker_data = cached_asset_table('anno117', 'map-markers-de', sorted(game.glob('*.rda')),
+            lambda: special_island_data(read_asset(source), read_asset(texts) if texts else None) if source else {})
         self.roles = marker_data.get('islands', {})
         self.participant_names = marker_data.get('names', {})
         self.participant_colors = marker_data.get('colors', {})
@@ -852,6 +857,8 @@ def configure(settings):
     CONFIG = settings
     ACCOUNT = settings.path('account')
     GAME = settings.path('game_data')
+    from shared.anno_island_details import game_names
+    game_names.cache_clear()
 
 
 def run(settings, *, rescan=False):

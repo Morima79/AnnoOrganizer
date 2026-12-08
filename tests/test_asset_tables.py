@@ -10,6 +10,38 @@ from shared.anno_asset_tables import cached_asset_table
 
 
 class AssetTableTests(unittest.TestCase):
+    def test_117_names_and_marker_tables_survive_new_exporters_and_track_archive_changes(self):
+        from anno117.tools import analyze_saves as maps
+        from shared.anno_island_details import game_names
+        self.addCleanup(game_names.cache_clear)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            game = root / 'game'
+            game.mkdir()
+            archive = game / 'config.rda'
+            archive.write_bytes(b'game one')
+            (game / 'zz_patch.rda').write_bytes(b'patch')
+            entries = [('data/base/config/export/assets.xml', ('archive', 'assets')),
+                       ('data/base/config/gui/texts_german.xml', ('archive', 'texts')),
+                       ('provinces/gamemapimage.png', ('archive', 'image'))]
+            markers = {'names': {'41': 'Player'}, 'colors': {'12': '#00ff00'}}
+            with patch('shared.anno_asset_tables.user_cache_directory', return_value=root / 'cache'), \
+                    patch('shared.anno_island_details.read_game_names', return_value={'1': 'Name'}) as names, \
+                    patch.object(maps, 'rda_index', return_value=entries), \
+                    patch.object(maps, 'read_asset', return_value=b'xml'), \
+                    patch.object(maps, 'special_island_data', return_value=markers) as parse:
+                for phase in ('cold', 'warm', 'changed'):
+                    if phase == 'changed':
+                        archive.write_bytes(b'new game version')
+                    game_names.cache_clear()
+                    self.assertEqual(game_names('anno117', str(game)), {'1': 'Name'})
+                    writer = maps.Maps(game, root / 'images')
+                    writer.load_assets()
+                    self.assertEqual(writer.participant_names, markers['names'])
+                    self.assertEqual(writer.participant_colors, markers['colors'])
+                    self.assertEqual(names.call_count, 2 if phase == 'changed' else 1)
+                    self.assertEqual(parse.call_count, names.call_count)
+
     def test_warm_table_skips_parsing_and_tracks_sources_names_and_versions(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()

@@ -8,6 +8,7 @@ import copy
 import shutil
 
 from anno1404.tools import analyze_saves as legacy
+from anno117.tools import analyze_saves as roman
 from anno1800.tools import analyze_saves as modern
 from shared.anno_island_inventory import INVENTORY_VERSIONS, legacy_inventory
 from shared.anno_map_render_cache import MapRenderCache
@@ -17,6 +18,27 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class MetadataTests(unittest.TestCase):
+    def test_117_projection_preserves_names_ownership_and_egypt_markers(self):
+        from shared.anno_file_formats import members, fields
+        from shared.anno_session_fields import SessionFields
+        from shared.anno_island_inventory import modern_inventory
+        for save in sorted((ROOT / 'anno117/demo/saves').rglob('*.a8s')):
+            data = dict(members(save, {'data.a7s'}))['data.a7s']
+            for path, raw in fields(data, prefix=('MetaGameManager', 'GameSessions')):
+                if path[-2:] != ('SessionData', 'BinaryData'):
+                    continue
+                session = bytes(raw)
+                context = SessionFields(session, game='anno117')
+                expected = modern_inventory('anno117', session, {}, {'41': 'Player'}, own_id=41)
+                with patch('shared.anno_island_details.fields', side_effect=AssertionError('Objects decoded twice')):
+                    actual = modern_inventory('anno117', session, {}, {'41': 'Player'}, own_id=41,
+                                              field_reader=context.reader)
+                self.assertEqual(actual, expected)
+                for reader in (roman.settled_areas, roman.egypt_map_markers):
+                    expected = reader(session)
+                    with patch.object(roman, 'fields', side_effect=AssertionError('Session decoded twice')):
+                        self.assertEqual(reader(session, field_reader=context.reader), expected)
+
     def test_cached_dependency_encoding_preserves_existing_render_signatures(self):
         dependencies = ['Pillow', {'unicode': 'Insel ä', 'nested': [1, None, True]}]
         sign = MapRenderCache.signer(dependencies)

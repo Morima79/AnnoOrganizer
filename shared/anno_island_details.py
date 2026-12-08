@@ -103,7 +103,8 @@ def attach_modern_identities(game, data, rows, identities, *, field_reader=None)
 def game_names(game, folder):
     """Read installed localisation once; custom names always come from the save."""
     folder = Path(folder)
-    if game == 'anno1800' and (archives := sorted(folder.glob('data*.rda'))):
+    archives = [folder / 'config.rda'] if game == 'anno117' else sorted(folder.glob('data*.rda'))
+    if archives and all(path.is_file() for path in archives):
         from shared.anno_asset_tables import cached_asset_table
         profile_texts = Path(__file__).resolve().parents[1]/'templates/island_profile_texts.json'
         return cached_asset_table(game, 'island-names-de', [*archives, profile_texts],
@@ -136,11 +137,11 @@ def read_game_names(game, folder):
     return texts
 
 
-def modern_players(data, names, game):
+def modern_players(data, names, game, *, field_reader=None):
     players = {}
     current = None
     base = ('MetaGameManager', 'MetaGameObjectManager', 'MetaObjectMap', '[]')
-    for path, raw in fields(data, prefix=base[:-1]):
+    for path, raw in (field_reader or fields)(data, prefix=base[:-1]):
         if path == base+('guid',):
             guid = val(raw)
             current = dict(profile=guid, participant=0 if guid == 41 else None,
