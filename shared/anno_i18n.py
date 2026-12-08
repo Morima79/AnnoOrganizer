@@ -58,6 +58,10 @@ class Messages:
                                         'seed', 'variant', 'width', 'height', 'streets', 'actual', 'normal', 'chapter'}
                     parts.append('(?P<' + field + '>' + (r'[0-9.,’]+' if numeric else r'.+?') + ')')
             self.patterns.append((key, re.compile(''.join(parts))))
+        # Repeated labels and numeric values dominate large gallery tables.
+        # Keep results local to this export and its immutable message patterns.
+        self.match = lru_cache(maxsize=4096)(self.match)
+        self.text = lru_cache(maxsize=4096)(self.text)
 
     def match(self, text):
         if text in self.exact:
@@ -100,11 +104,25 @@ class GalleryText(HTMLParser):
         self.kind = kind
         self.stack = []
         self.output = []
+        self.skipped = 0
+        self.raw = 0
 
     def protected(self):
-        return any(skip for _, _, skip in self.stack)
+        return bool(self.skipped)
+
+    def pop(self):
+        tag, _, skip = self.stack.pop()
+        self.skipped -= skip
+        self.raw -= tag in {'script', 'style'}
 
     def handle_starttag(self, tag, attrs):
+        if self.skipped:
+            self.output.append(self.get_starttag_text())
+            if tag not in self.VOID:
+                self.stack.append((tag, {}, True))
+                self.skipped += 1
+                self.raw += tag in {'script', 'style'}
+            return
         attributes = dict(attrs)
         classes = set(attributes.get('class', '').split())
         # Profiles, stamp names, paths and user folder names are identities.
@@ -127,21 +145,24 @@ class GalleryText(HTMLParser):
         self.output.append(raw)
         if tag not in self.VOID:
             self.stack.append((tag, attributes, skip))
+            self.skipped += skip
+            self.raw += tag in {'script', 'style'}
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
         if tag not in self.VOID:
-            self.stack.pop()
+            self.pop()
 
     def handle_endtag(self, tag):
         self.output.append('</' + tag + '>')
         for index in range(len(self.stack) - 1, -1, -1):
             if self.stack[index][0] == tag:
-                self.stack = self.stack[:index]
+                while len(self.stack) > index:
+                    self.pop()
                 break
 
     def handle_data(self, data):
-        if any(tag in {'script', 'style'} for tag, _, _ in self.stack):
+        if self.raw:
             self.output.append(data)
             return
         # Decode entity-split names as one parameter, then escape text on output.

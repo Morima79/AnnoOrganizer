@@ -136,6 +136,8 @@ Anno 1800 filters session fields by numeric tag IDs before constructing paths fo
 
 The Anno 1800 island graphics index is loaded lazily on the first image that needs rendering. A complete verified image cache avoids scanning the game archives; missing or invalid images still load the same index and use the regular renderer.
 
+Gallery message bindings use bounded caches local to each export. Protected identity and already bound HTML sections retain their content and attributes while the adapter tracks nesting incrementally. No message results are shared between exports or resource versions.
+
 ## Colours
 
 Map card headings show the preview source's save filename directly after the seed and variant (or the Anno 1404 seed/scenario title). Only the filename is shown, including its extension; personal names remain unchanged when switching languages. Long filenames wrap within the card. Refresh existing galleries to apply this change.

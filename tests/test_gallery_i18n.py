@@ -34,6 +34,22 @@ class Bindings(HTMLParser):
 
 
 class GalleryLanguageTests(unittest.TestCase):
+    def test_message_results_are_cached_per_export_without_resource_leakage(self):
+        first = i18n.Messages({'de': {'first': 'Label'}})
+        second = i18n.Messages({'de': {'second': 'Label'}})
+        self.assertEqual(first.text('Label'), '<span data-i18n="first">Label</span>')
+        self.assertEqual(first.text('Label'), '<span data-i18n="first">Label</span>')
+        self.assertEqual(first.text.cache_info().hits, 1)
+        self.assertEqual(second.text('Label'), '<span data-i18n="second">Label</span>')
+
+    def test_nested_protected_markup_does_not_hide_later_translatable_text(self):
+        page = ('<div data-i18n-ignore><span title="Sprache">Spieler &amp; Co</span>'
+                '<widget/><br><script>if (x < 2) y="Sprache & Co";</script></div>'
+                '<p>Sprache</p>')
+        expected = page.replace('<p>Sprache</p>',
+                                '<p><span data-i18n="language.label">Sprache</span></p>')
+        self.assertEqual(i18n.bind_messages(page, self.resources, 'map'), expected)
+
     @classmethod
     def setUpClass(cls):
         cls.resources = i18n.load_resources(ROOT / 'templates/locales')
