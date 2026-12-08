@@ -5,6 +5,14 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+### English
+
+- Reuse complete, checksum-verified Anno 117 map images and island projections without staging copies. Load graphics and marker data only when rendering is required.
+
+### Deutsch
+
+- Vollständige, per Prüfsumme geprüfte Anno-117-Kartenbilder samt Inselprojektionen ohne Arbeitskopien wiederverwenden. Grafik- und Markierungsdaten erst beim erforderlichen Zeichnen laden.
+
 ## [v0.1.34] - 2026-12-08
 
 ### English

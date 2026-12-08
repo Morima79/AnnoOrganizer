@@ -281,10 +281,12 @@ und wird zusammen mit der Galerie transaktional veröffentlicht. Einträge umfas
 vollständige PNG-Sätze und projizierte Inselumrisse. Renderer-Version, Save-Titel,
 Geometrie, Ressourcen, Besitz, Markierungen, Spielarchive, Umrisse, Schriften und
 Pillow-Version bestimmen die Gültigkeit. Geänderte Eingaben oder fehlende/beschädigte
-PNGs erfordern Neuzeichnen; unveränderte Sätze werden geprüft und in die temporäre
-Ausgabe kopiert. Bei geänderten Zeichenregeln oder anderen visuellen Code-Eingaben
+PNGs erfordern Neuzeichnen; unveränderte Sätze werden geprüft und direkt aus der
+fertigen Ausgabe wiederverwendet. Bei geänderten Zeichenregeln oder anderen visuellen Code-Eingaben
 `MAP_RENDER_VERSION` erhöhen. Der erste Export baut diesen Cache auf und übernimmt
 keine ungeprüften älteren Bilder.
+
+Anno 117 verwendet denselben Cache für vollständig per Prüfsumme geprüfte Bildsätze und stellt die interaktiven Inselprojektionen mit den PNG-Verweisen wieder her. Archividentitäten, Inselumrisse, Schriften, Pillow-Version, Render-Version, Quelltitel und gespeicherte sichtbare Eingaben bestimmen die Gültigkeit. Bei vollständigen Cache-Treffern entfallen Grafikindex und Markierungstabellen. Bestehende Bildnamen und Geometriecaches bleiben gültig; der erste Export baut den neuen Bildcache auf.
 
 ## Temporäre Arbeitsdateien
 

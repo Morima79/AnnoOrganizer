@@ -271,9 +271,11 @@ transactionally with the gallery. Entries cover complete PNG sets and projected
 island polygons. Renderer version, source caption, geometry, inventory, ownership,
 markers, game archives, shapes, fonts and Pillow version participate in validity.
 Changed inputs or missing/damaged PNGs require rendering; unchanged sets are
-verified and copied into staging. Bump `MAP_RENDER_VERSION` when changing rendering
+verified and reused directly from the final output. Bump `MAP_RENDER_VERSION` when changing rendering
 rules or other visual code inputs. The first export builds this cache and does
 not reuse unverified older images.
+
+Anno 117 uses the same verified complete-set cache and restores interactive island projections with the PNG references. Archive identities, shapes, fonts, Pillow version, render version, source caption and saved visual inputs determine validity. Complete cache hits do not build the graphics index or marker tables. Existing image names and geometry caches remain valid; the first export creates the new image cache.
 
 ## Temporary working files
 

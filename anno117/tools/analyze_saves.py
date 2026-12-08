@@ -409,9 +409,27 @@ def composite_terrain(layer, tile, position):
 
 
 class Maps:
-    def __init__(self, game, directory, cache_directory=None):
+    def __init__(self, game, directory, cache_directory=None, *, output=None):
+        self.game = game
         self.directory = directory
         self.cache_directory = cache_directory
+        self.assets = None
+        if output is not None:
+            from PIL import __version__ as pillow_version
+            from shared.anno_asset_tables import source_signatures
+            from shared.anno_map_render_cache import MapRenderCache
+            fonts = Path(os.environ.get('WINDIR', r'C:\Windows')) / 'Fonts'
+            dependencies = [*sorted(game.glob('*.rda')),
+                            Path(__file__).resolve().parents[2] / 'templates/island_shapes.json',
+                            *(fonts / (name + '.ttf') for name in ('segoeui', 'segoeuib'))]
+            self.render_cache = MapRenderCache('anno117', output, directory.parent, materialize=False)
+            self.render_signature = self.render_cache.signer([pillow_version, source_signatures(dependencies)])
+
+    def load_assets(self):
+        """Build archive and marker tables only when an image needs drawing."""
+        if self.assets is not None:
+            return
+        game = self.game
         self.assets = {}
         metadata = {}
         for archive in sorted(game.glob('*.rda')):
@@ -479,15 +497,42 @@ class Maps:
             return None
         return int_pair(info['MapSize']), struct.unpack('<4i',info['ActiveMapRect'])
 
-    def render(self, region, seed=None, save_name='', variant_identity=None):
-        from PIL import Image, ImageDraw, ImageFont
+    def image_name(self, region, seed, save_name, variant_identity):
         guid = region['guid']
-        label = REGIONS.get(guid, f'Provinz {guid}')
         image_data = {key:value for key,value in region.items() if key != 'generation'}
         image_data['source_title'] = [seed, save_name]
         name = f'{guid}-{sha256((MAP_RENDER_VERSION+json.dumps(image_data,sort_keys=True)).encode()).hexdigest()[:14]}.png'
         if getattr(self, 'image_names', None) is not None:
             name = self.image_names.name((variant_identity, guid), name)
+        return name
+
+    def render_cached(self, region, seed=None, save_name='', variant_identity=None):
+        """Restore verified complete image sets and their interactive projections."""
+        name = self.image_name(region, seed, save_name, variant_identity)
+        inputs = json.loads(json.dumps(region))
+        inputs.pop('generation', None)
+        inventory = inputs.get('island_inventory')
+        if inventory:
+            inventory.pop('image_size', None)
+            for island in inventory['islands']:
+                island.pop('map_polygon', None)
+        signature = self.render_signature([MAP_RENDER_VERSION, name, seed, save_name, inputs])
+        restored = self.render_cache.restore(signature)
+        if (isinstance(restored, dict) and isinstance(restored.get('result'), dict)
+                and restored['result'].get('path') == 'map-images/' + name and 'inventory' in restored):
+            region['island_inventory'] = json.loads(json.dumps(restored['inventory']))
+            return dict(restored['result'])
+        result = self.render(region, seed, save_name, variant_identity)
+        names = [Path(value).name for key, value in result.items() if key == 'path' or key.endswith('_path')]
+        self.render_cache.remember(signature, names, dict(result=result, inventory=region.get('island_inventory')))
+        return result
+
+    def render(self, region, seed=None, save_name='', variant_identity=None):
+        from PIL import Image, ImageDraw, ImageFont
+        self.load_assets()
+        guid = region['guid']
+        label = REGIONS.get(guid, f'Provinz {guid}')
+        name = self.image_name(region, seed, save_name, variant_identity)
         path = self.directory/name
         owned_path = path.with_stem(path.stem+'-owned')
         others_path = path.with_stem(path.stem+'-others')
@@ -707,7 +752,10 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
                 break
         known_setup = latest_known_values(row['setup'] for _, row in reversed(rows))
         variant_identity = map_variant_identity('anno117', seed, known_setup, latest['campaign_id'])
-        links = [map_writer.render(region, seed, Path(source).name, variant_identity) for region in geometry]
+        links = []
+        if geometry:
+            render = getattr(map_writer, 'render_cached', None) or map_writer.render
+            links = [render(region, seed, Path(source).name, variant_identity) for region in geometry]
         profiles = Counter(str(Path(name).parent) for name,_ in rows)
         profiles = '\n'.join(f'{name} ({n})' for name,n in sorted(profiles.items()))
         settings = [setting_value(key, known_setup.get(key, [])) for key in GEO_SETTINGS]
@@ -853,9 +901,10 @@ def main(argv=None, *, settings=None):
                      for name, row in saves.items()], FileDBStatistics('anno117', args.game_data),
                     cached_report_file('anno117', output, 'anno117-statistics.json'), zone, args.rescan)
                 report_progress('assets')
-                map_writer = Maps(args.game_data,cards,terrain_cache)
+                map_writer = Maps(args.game_data,cards,terrain_cache,output=output)
                 map_writer.image_names = MapImageNames('anno117', output)
                 rows,new_maps=prepare(saves,account,map_writer,zone,maps,statistics)
+                map_writer.render_cache.write()
                 map_writer.image_names.write(stage)
                 (stage/'anno117-statistics.json').write_text(json.dumps(statistics_cache,ensure_ascii=False),encoding='utf-8')
                 updated_at = datetime.now(zone)

@@ -91,6 +91,7 @@ class GalleryImageCleanupTests(unittest.TestCase):
                 previous = None
                 for index in (1, 2):
                     writer = module.Maps.__new__(module.Maps)
+                    writer.assets = {}
                     writer.directory = root / str(index)
                     writer.directory.mkdir()
                     writer.image_names = names
