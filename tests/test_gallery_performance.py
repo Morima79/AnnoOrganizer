@@ -18,6 +18,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class MetadataTests(unittest.TestCase):
+    def test_1404_projection_preserves_all_map_annotations_in_one_traversal(self):
+        for save in sorted((ROOT / 'anno1404/demo/saves').rglob('*.sww')):
+            raw = legacy.unpack(legacy.read_archive(save)['save.sww'])
+            width, height, _, _ = legacy.read_land(raw)
+            players = set(range(32))
+            expected = legacy.map_annotations(raw, players, width, height)
+            with patch.object(legacy, 'binary_fields', wraps=legacy.binary_fields) as reader:
+                context = legacy.SaveFields(raw, annotations=True)
+                actual = legacy.map_annotations(raw, players, width, height,
+                                                fields_reader=context.reader('annotations'))
+            self.assertEqual(actual, expected)
+            self.assertEqual(reader.call_count, 1)
+            self.assertTrue(context.groups['annotations'])
+            self.assertFalse(legacy.SaveFields(raw, inventory=False).groups['annotations'])
+
     def test_117_projection_preserves_names_ownership_and_egypt_markers(self):
         from shared.anno_file_formats import members, fields
         from shared.anno_session_fields import SessionFields

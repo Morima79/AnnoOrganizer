@@ -458,6 +458,7 @@ class Maps:
     @lru_cache(maxsize=160)
     def tile(self, island):
         from PIL import Image
+        self.load_assets()
         parent, _, name = island.rpartition('/')
         name = Path(name).stem
         key = f'{parent}/_gamedata/{name}/gamemapimage_0.dds'
@@ -493,6 +494,7 @@ class Maps:
 
     @lru_cache(maxsize=200)
     def bounds(self, island):
+        self.load_assets()
         asset = self.assets.get(island+'info')
         if asset is None:
             return None

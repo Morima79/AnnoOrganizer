@@ -255,6 +255,10 @@ selected-save inventory and renderer validity. History scans use the explicit
 save per variant needs resource and settlement decoding. A save-scoped BIN
 projection shares one traversal between readers and is released after that save.
 Compatible version-18 caches remain usable.
+When rendering a map, the same projection also retains player flags, live kontors,
+stationary building positions and neutral-site markers. Map annotations no longer
+walk the full BIN tree again. Metadata-only history scans do not retain these rows;
+renderer and inventory versions remain unchanged because output is identical.
 
 Anno 1800 reads global player names once per save. A session-scoped projection
 shares one object traversal between island identities and ownership/service

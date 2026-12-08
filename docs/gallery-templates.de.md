@@ -265,6 +265,11 @@ liefert weiterhin vollständige Details. Ressourcen und Siedlungen benötigen nu
 die neuesten Saves je Variante. Eine auf den einzelnen Save begrenzte BIN-Projektion
 teilt einen Durchlauf zwischen den Lesern und wird danach freigegeben. Kompatible
 Caches der Version 18 bleiben verwendbar.
+Beim Zeichnen einer Karte hält dieselbe Projektion auch Spielerfähnchen, bestehende
+Kontore, stationäre Gebäudepositionen und Markierungen neutraler Orte fest. Für die
+Kartenmarkierungen entfällt der erneute vollständige BIN-Durchlauf. Reine
+Metadatenprüfungen der Historie speichern diese Zeilen nicht; Renderer- und
+Ressourcenversionen bleiben wegen identischer Ergebnisse unverändert.
 
 Anno 1800 liest globale Spielernamen einmal pro Save. Eine Projektion pro Region
 teilt einen Objekt-Durchlauf zwischen Inselnamen und Besitz-/Spezialortmarkierungen.

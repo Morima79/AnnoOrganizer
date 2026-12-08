@@ -235,8 +235,8 @@ def metadata_tree(raw):
 class SaveFields:
     """Retain only consumer-specific BIN nodes for one save, never a global cache."""
 
-    def __init__(self, data, *, inventory=True):
-        self.groups = {key: [] for key in ('land', 'players', 'quests', 'inventory', 'settlements')}
+    def __init__(self, data, *, inventory=True, annotations=False):
+        self.groups = {key: [] for key in ('land', 'players', 'quests', 'inventory', 'settlements', 'annotations')}
         island = ['WorldConfig', 'Islands', 'v']
         objects = ['WorldConfig', 'Objects', 'Handle', 'Objects', 'Object']
         players = ['WorldConfig', 'm_GameEngine', 'm_Players']
@@ -267,6 +267,14 @@ class SaveFields:
                         or len(parents) == 5 and parents[:3] == world and parents[3].startswith('Island_')
                         and parents[4].startswith('m_BuildingLists') and name == 'i'):
                     destinations.append('settlements')
+            if annotations:
+                if (is_player or is_object
+                        or parents == objects and name in ('m_Position', 'Building', 'ThirdPartyObject')
+                        or parents == ['WorldConfig', 'm_GameEngine'] and name == 'm_CurPlayerID'
+                        or len(parents) == 5 and parents[:3] == world
+                        and parents[3].startswith('Island_') and parents[4].startswith('Warehouse')
+                        and name == 'm_KontorModuleStarted'):
+                    destinations.append('annotations')
             if destinations:
                 # binary_fields reuses its mutable parent stack.
                 row = (list(parents), name, raw, text)
@@ -455,13 +463,13 @@ def ownership_variants(filename, annotations):
             if enabled}
 
 
-def map_annotations(data, configured_players, width, height):
+def map_annotations(data, configured_players, width, height, *, fields_reader=None):
     """Join live players and started island kontors to stationary owned buildings."""
     own_id, current, obj = None, None, None
     players, objects, ports = [], [], set()
     player_path = ['WorldConfig', 'm_GameEngine', 'm_Players']
     object_path = ['WorldConfig', 'Objects', 'Handle', 'Objects']
-    for parents, name, value, is_text in binary_fields(data):
+    for parents, name, value, is_text in (fields_reader or binary_fields)(data):
         text = bytes(value).decode('utf-8', 'replace') if is_text else None
         if parents == ['WorldConfig', 'm_GameEngine'] and name == 'm_CurPlayerID':
             own_id = int(text)
@@ -644,7 +652,7 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
     scenario = game.findtext('.//ScenarioID', '')
     scenario_name, scenario_key = scenario_title(game, mode)
     raw = unpack(files['save.sww'])
-    saved_fields = SaveFields(raw, inventory=not metadata_only)
+    saved_fields = SaveFields(raw, inventory=not metadata_only, annotations=render)
     if mode == 0:
         settings.update(read_victory_conditions(raw, saved_fields.reader('quests')))
     computer_names = computer_profile_names(players, raw, fields_reader=saved_fields.reader('players'))
@@ -663,7 +671,8 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
     variant = digest([mode, seed, difference, scenario if mode != 0 else '', map_key, {k: v for k, v in settings.items() if k != 'RandomMap'}, sorted(computer_names)])
     image, variants = None, {}
     if render:
-        annotations = map_annotations(raw, configured_players, width, height)
+        annotations = map_annotations(raw, configured_players, width, height,
+                                      fields_reader=saved_fields.reader('annotations'))
         previews, signature = island_previews()
         image = f'map-images/{digest([map_key, MAP_RENDER_VERSION, signature, annotations, seed, path.name])[:24]}.png'
         if image_names is not None:

@@ -23,7 +23,7 @@ class RenderCacheTests(unittest.TestCase):
                                          other_areas=[dict(profile=42, position=[200, 200])]),
                           island_inventory=dict(counts={'buildable': 1}, free=0, islands=[
                               dict(state='buildable', area=0, position=[0, 0], file='unknown.a7m', rotation=0)]))
-            with patch.dict('os.environ', ANNOORGANIZER_CACHE_DIR=str(root / 'cache')):
+            with patch('shared.anno_settings.user_cache_directory', return_value=root / 'cache'):
                 results = []
                 for phase in ('cold', 'warm', 'damaged', 'archives', 'caption', 'ownership', 'inventory'):
                     stage = root / phase
