@@ -5,7 +5,11 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+## [v0.1.35] - 2026-12-08
+
 ### English
+
+- Update Windows package links and the bilingual guide for v0.1.35. Verify fresh exports of all five demos and retain their unchanged snapshots, offline downloads and current DE/EN screenshots.
 
 - Skip unreadable Anno 1404 saves during gallery scans, record diagnostics and retry them on the next refresh. Exclude them from save/copy counts and preserve the existing gallery when no readable saves remain.
 
@@ -16,6 +20,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Reuse complete, checksum-verified Anno 117 map images and island projections without staging copies. Load graphics and marker data only when rendering is required.
 
 ### Deutsch
+
+- Windows-Paketlinks und zweisprachige Anleitung für v0.1.35 aktualisieren. Frische Exporte aller fünf Demos prüfen und deren unveränderte Snapshots, Offline-Downloads und aktuelle DE/EN-Aufnahmen erhalten.
 
 - Unlesbare Anno-1404-Saves bei Galerieprüfungen mit Diagnose überspringen und bei der nächsten Aktualisierung erneut prüfen. Sie zählen nicht als Saves oder identische Kopien; ohne lesbare Saves bleibt die vorhandene Galerie erhalten.
 

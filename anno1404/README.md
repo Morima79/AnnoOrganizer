@@ -14,6 +14,8 @@ Optional installed game data supplies the original island graphics for regular m
 
 ## Preview
 
+Unreadable saves are skipped with a diagnostic in the export log and retried on the next refresh. This includes autosaves that are still being written. Original saves are never changed. If no readable saves remain, the existing gallery is kept. Rendering and output errors still stop the export.
+
 Standardised gallery header and three map variants from Anno 1404, Venice and the History Edition.
 
 [<img src="docs/images/map-gallery-en.jpg" alt="Map gallery with population and residences" width="360">](docs/images/map-gallery-en.jpg)
@@ -22,7 +24,7 @@ Standardised gallery header and three map variants from Anno 1404, Venice and th
 
 Demo Excel: [workbook](https://morima79.github.io/AnnoOrganizer/downloads/anno1404-map-demo.xlsx) · [ZIP with map images](https://morima79.github.io/AnnoOrganizer/downloads/anno1404-map-demo.zip). Workbooks are in German. Extract the ZIP completely to use the map links. Counts and money use integer display with grouping; seeds have no grouping.
 
-Map images in all three games open in a dialog with original-size/fit zoom, PNG download and DE/EN controls. Browser Back closes the image and preserves gallery filters; Forward reopens it. Own and rival islands can be marked independently in player colours. Anno 1404 also marks saved traders and corsairs with numbers and their actual names in the legend. Neutral service buildings such as robber baron castles and mountain monasteries receive teal barter markers with their building and occupant names; road connections and current offers are not evaluated.
+Map images in all three games open in a dialog with original-size/fit zoom, PNG download and DE/EN controls. Browser Back closes the image and preserves gallery filters; Forward reopens it. Own and rival islands can be marked independently in player colours. Anno 1404 also marks saved traders and corsairs with numbers and their actual names in the legend. Neutral service buildings such as robber baron castles and mountain monasteries receive teal neutral-faction markers with their building and occupant names; road connections and current offers are not evaluated.
 
 Map image headers show the region or game, seed and source save filename. Map, stamp and thumbnail images keep stable filenames; unchanged files are not rewritten during updates. This reduces deletions and syncing in OneDrive output folders.
 

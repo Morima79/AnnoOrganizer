@@ -14,6 +14,8 @@ Optional vorhandene Spieldaten liefern bei normalen Kartenexporten die originale
 
 ## Vorschau
 
+Unlesbare Saves werden mit einem Hinweis im Exportprotokoll übersprungen und bei der nächsten Aktualisierung erneut geprüft. Das gilt auch für noch nicht fertig geschriebene Autosaves. Original-Saves bleiben unverändert. Ohne lesbare Saves bleibt die bisherige Galerie erhalten. Zeichen- und Ausgabefehler führen weiterhin zum Abbruch.
+
 Einheitlicher Galerie-Kopfbereich und drei Kartenvarianten aus Anno 1404, Venedig und der History Edition.
 
 [<img src="docs/images/map-gallery.jpg" alt="Kartengalerie mit Bevölkerung und Wohnhäusern" width="360">](docs/images/map-gallery.jpg)
@@ -22,7 +24,7 @@ Einheitlicher Galerie-Kopfbereich und drei Kartenvarianten aus Anno 1404, Venedi
 
 Demo-Excel: [Arbeitsmappe](https://morima79.github.io/AnnoOrganizer/downloads/anno1404-map-demo.xlsx) · [ZIP mit Kartenbildern](https://morima79.github.io/AnnoOrganizer/downloads/anno1404-map-demo.zip). Die Arbeitsmappen sind auf Deutsch. Für funktionierende Bildlinks das ZIP vollständig entpacken. Kennzahlen und Geld erscheinen als Ganzzahlen mit Tausendertrennzeichen, Seeds ohne Trennzeichen.
 
-Kartenbilder öffnen in allen drei Spielen einen Dialog mit Originalgrösse/Einpassen, PNG-Download und DE/EN-Schalter. Browser-Zurück schliesst das Bild und erhält die Galeriefilter; Vorwärts öffnet es wieder. Eigene und fremde Inseln lassen sich unabhängig in Spielerfarben markieren. Anno 1404 kennzeichnet zudem gespeicherte Händler und Korsaren mit Nummern und ihren tatsächlichen Namen in der Legende. Neutrale Orte wie Raubritterburg und Bergkloster erhalten türkisgrüne Tauschhandelsmarkierungen mit Gebäude- und Bewohnernamen; Weganschlüsse und aktuelle Angebote werden nicht ausgewertet.
+Kartenbilder öffnen in allen drei Spielen einen Dialog mit Originalgrösse/Einpassen, PNG-Download und DE/EN-Schalter. Browser-Zurück schliesst das Bild und erhält die Galeriefilter; Vorwärts öffnet es wieder. Eigene und fremde Inseln lassen sich unabhängig in Spielerfarben markieren. Anno 1404 kennzeichnet zudem gespeicherte Händler und Korsaren mit Nummern und ihren tatsächlichen Namen in der Legende. Neutrale Orte wie Raubritterburg und Bergkloster erhalten türkisgrüne Markierungen der neutralen Kräfte mit Gebäude- und Bewohnernamen; Weganschlüsse und aktuelle Angebote werden nicht ausgewertet.
 
 Kartenbilder zeigen im Kopf Region bzw. Spiel, Seed und Quelldateiname. Karten-, Stempel- und Vorschaubilder behalten feste Dateinamen; unveränderte Dateien werden beim Aktualisieren nicht neu geschrieben. Das reduziert Löschungen und Synchronisierungen in OneDrive-Ausgabeordnern.
 

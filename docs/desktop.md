@@ -73,6 +73,8 @@ After saving a new game or stamp, click **Update all galleries**. This updates t
 
 **Logs** shows the selected game's latest run, including after restarting the app. Switching games updates an open log window. Combined updates keep the map and stamp logs together for each game; games without a run show an empty state.
 
+Anno 1404 skips unreadable saves and lists them with their error in the log. A save may still be in the middle of writing; every refresh checks skipped files again. Original saves are never changed. If none can be read, the existing gallery is kept.
+
 | If something goes wrong | What to do |
 |---|---|
 | A folder cannot be found | On **Inputs**, use **Browse…** to select the correct folder, then press **Save**. |

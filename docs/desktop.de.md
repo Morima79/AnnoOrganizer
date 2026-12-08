@@ -73,6 +73,8 @@ Nach einem neuen Spielstand oder Stempel auf **Alle Galerien aktualisieren** kli
 
 **Protokolle** zeigt den letzten Lauf des gewählten Spiels auch nach einem Neustart an. Beim Spielwechsel aktualisiert sich ein offenes Protokollfenster. Gemeinsame Aktualisierungen behalten Karten- und Stempelprotokolle pro Spiel zusammen; für Spiele ohne Lauf erscheint ein Leerzustand.
 
+Anno 1404 überspringt unlesbare Saves und nennt sie mit Fehlergrund im Protokoll. Ein Save kann noch mitten im Schreibvorgang sein; bei jeder Aktualisierung werden übersprungene Dateien erneut geprüft. Original-Saves bleiben unverändert. Ist kein Save lesbar, bleibt die bisherige Galerie erhalten.
+
 | Wenn etwas nicht klappt | Das hilft |
 |---|---|
 | Ein Ordner wird nicht gefunden | Bei **Eingaben** über **Durchsuchen…** den richtigen Ordner wählen und **Speichern** drücken. |
