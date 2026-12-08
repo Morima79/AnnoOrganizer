@@ -271,6 +271,17 @@ Kartenmarkierungen entfällt der erneute vollständige BIN-Durchlauf. Reine
 Metadatenprüfungen der Historie speichern diese Zeilen nicht; Renderer- und
 Ressourcenversionen bleiben wegen identischer Ergebnisse unverändert.
 
+Anno 1404 überspringt Dateien, die beim Einlesen nicht lesbar sind. Das
+Exportprotokoll nennt die Anzahl; `anno1404-errors.txt` im privaten Berichtscache
+verzeichnet jede Datei mit Fehlergrund. Nur lesbare Eingaben zählen für Saves,
+identische Kopien, Statistiken und Variantenauswahl. Übersprungene Dateien gelten
+nicht als gültig zwischengespeichert und werden bei jeder Aktualisierung erneut
+geprüft; überschriebene oder reparierte Autosaves werden automatisch wieder erfasst.
+Sind alle Eingaben unlesbar, wird vor dem Ersetzen der bisherigen Galerie
+abgebrochen. Dateien und Einstellungen werden nie geändert. Fehler beim Zeichnen
+oder Veröffentlichen führen weiterhin zum Abbruch. Nach einem fehlerfreien Scan
+wird die Diagnosedatei entfernt.
+
 Anno 1800 liest globale Spielernamen einmal pro Save. Eine Projektion pro Region
 teilt einen Objekt-Durchlauf zwischen Inselnamen und Besitz-/Spezialortmarkierungen.
 FileDB-V1-Leser behalten ausserhalb des angefragten Teilbaums numerische Tags,

@@ -729,17 +729,20 @@ def collect(sources, stage, output, refresh):
             if existing is None or (save['timestamp'], save['path']) < (existing['timestamp'], existing['path']):
                 by_content[save['content']] = save
         except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error, ET.ParseError, zlib.error) as error:
+            current.pop(str(path), None)
             failures.append(f'{path} | {type(error).__name__}: {error}')
         if index % 50 == 0:
             print(f'{index}/{len(paths)} Dateien geprüft.', flush=True)
         report_progress('scan', index, len(paths))
+    diagnostics = output_cache_directory('anno1404', 'reports', output) / 'anno1404-errors.txt'
     if failures:
-        diagnostics = output_cache_directory('anno1404', 'reports', output) / 'anno1404-errors.txt'
         diagnostics.parent.mkdir(parents=True, exist_ok=True)
         diagnostics.write_text('\n'.join(failures)+'\n', encoding='utf-8')
-        raise ValueError(f'{len(failures)} Spielstände konnten nicht gelesen werden. Siehe {diagnostics}.')
+        print(f'Warnung: {len(failures)} nicht lesbare Spielstände übersprungen. Siehe {diagnostics}.', flush=True)
+    else:
+        diagnostics.unlink(missing_ok=True)
     if not by_content:
-        raise ValueError('Keine .sww-Dateien in den Anno-1404-Spielstandordnern gefunden.')
+        raise ValueError('Keine lesbaren .sww-Dateien in den Anno-1404-Spielstandordnern gefunden.')
     latest = {}
     for save in by_content.values():
         previous = latest.get(save['variant'])
@@ -767,7 +770,7 @@ def collect(sources, stage, output, refresh):
     (stage/CACHE).write_text(json.dumps({'version': CACHE_VERSION, 'renderer': MAP_RENDER_VERSION, 'stable_images': 1,
                                         'preview_signature': island_previews()[1],
                                         'files': current}, ensure_ascii=False), encoding='utf-8')
-    return list(by_content.values()), len(paths)
+    return list(by_content.values()), len(paths) - len(failures)
 
 
 def campaign_key(save):
@@ -937,7 +940,6 @@ def main(argv=None, *, settings=None):
                         raise ValueError('Excel-Datei ist unvollständig.')
                 publish(stage, output)
             (output/'anno1404-errors.txt').unlink(missing_ok=True)
-            (report_cache/'anno1404-errors.txt').unlink(missing_ok=True)
         print(payload['note'])
         print('Editionen: ' + ', '.join(f'{k} ({v})' for k, v in sorted(payload['editions'].items())))
         print(f'Excel, HTML und Kartenbilder: {output}')

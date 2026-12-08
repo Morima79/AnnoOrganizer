@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Skip unreadable Anno 1404 saves during gallery scans, record diagnostics and retry them on the next refresh. Exclude them from save/copy counts and preserve the existing gallery when no readable saves remain.
+
 - Read Anno 1404 ownership flags and neutral-site markers from the shared save projection, avoiding another full BIN traversal during map rendering. Metadata-only history scans remain unchanged.
 
 - Cache Anno 117 name and marker tables by archive fingerprints. Share saved participant fields and session object projections between names, ownership and Aegyptus markers without changing geometry or inventory cache versions.
@@ -14,6 +16,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Reuse complete, checksum-verified Anno 117 map images and island projections without staging copies. Load graphics and marker data only when rendering is required.
 
 ### Deutsch
+
+- Unlesbare Anno-1404-Saves bei Galerieprüfungen mit Diagnose überspringen und bei der nächsten Aktualisierung erneut prüfen. Sie zählen nicht als Saves oder identische Kopien; ohne lesbare Saves bleibt die vorhandene Galerie erhalten.
 
 - Anno-1404-Besitzerfähnchen und Markierungen neutraler Orte aus der gemeinsamen Save-Projektion lesen; beim Zeichnen entfällt ein weiterer vollständiger BIN-Durchlauf. Reine Metadatenprüfungen der Save-Historie bleiben unverändert.
 

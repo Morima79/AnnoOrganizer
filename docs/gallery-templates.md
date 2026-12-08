@@ -260,6 +260,15 @@ stationary building positions and neutral-site markers. Map annotations no longe
 walk the full BIN tree again. Metadata-only history scans do not retain these rows;
 renderer and inventory versions remain unchanged because output is identical.
 
+Anno 1404 skips files that cannot be read during the input scan. The export log
+reports the skipped count; `anno1404-errors.txt` in the private report cache lists
+each file and its error. Only readable inputs enter save/copy counts, statistics
+and variant selection. Skipped files are not cached as valid and are retried on
+every refresh, so an overwritten or repaired autosave returns automatically.
+A fully unreadable input set aborts before replacing existing gallery outputs.
+Files and settings are never changed. Rendering or publication failures still
+abort normally. The diagnostics file is cleared after a scan without input errors.
+
 Anno 1800 reads global player names once per save. A session-scoped projection
 shares one object traversal between island identities and ownership/service
 markers. FileDB V1 prefix reads retain numeric tags outside the requested subtree
