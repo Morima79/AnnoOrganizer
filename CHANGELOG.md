@@ -5,7 +5,11 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+## [v0.1.34] - 2026-12-08
+
 ### English
+
+- Refresh the five public demo galleries, workbook downloads, DE/EN screenshots and Windows package links for v0.1.34.
 
 - Reuse verified Anno 1800 PNGs directly from the final gallery instead of copying them to staging. Recheck all live reused image checksums before report publication; retain transactional replacement and rollback for newly rendered files.
 
@@ -16,6 +20,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Reduce Anno 1800 refresh work by selecting numeric session fields before constructing paths and encoding common render dependencies once without invalidating image caches. Reuse parsed HTML image references for staged and published cleanup.
 
 ### Deutsch
+
+- Die fünf öffentlichen Demo-Galerien, Arbeitsmappen-Downloads, DE/EN-Aufnahmen und Windows-Paketlinks für v0.1.34 aktualisieren.
 
 - Geprüfte Anno-1800-PNGs direkt aus der fertigen Galerie wiederverwenden, statt sie in den Arbeitsordner zu kopieren. Prüfsummen aller weiterhin verknüpften wiederverwendeten Bilder vor dem Veröffentlichen erneut prüfen; Austausch und Wiederherstellung neu gezeichneter Dateien erhalten.
 
