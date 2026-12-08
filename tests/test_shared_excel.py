@@ -1,6 +1,9 @@
 """Check shared map workbook layout, game columns and offline image links."""
 from datetime import datetime
+import hashlib
+import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 import warnings
@@ -39,6 +42,35 @@ def cell(package, sheet, address):
 
 
 class SharedExcelTests(unittest.TestCase):
+    def test_workbook_accepts_only_checksum_verified_deferred_images(self):
+        from shared.anno_output_transaction import REUSED_MAP_IMAGES
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            stage, output = root / 'stage', root / 'output'
+            stage.mkdir()
+            output.mkdir()
+            rows = example_rows(stage, REGIONS['anno1800'])
+            shutil.move(stage / 'map-images', output / 'map-images')
+            files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                     for p in (output / 'map-images').iterdir()}
+            manifest = stage / REUSED_MAP_IMAGES
+            manifest.write_text(json.dumps(dict(version=1, files=files)), encoding='utf-8')
+            def write():
+                write_workbook('anno1800', rows, ['Difficulty'], ['Games', 'Playtime'],
+                               stage, output / 'result.xlsx', output, datetime(2026, 1, 2), '', [])
+            write()
+            with ZipFile(stage / 'report.xlsx') as package:
+                self.assertIsNone(package.testzip())
+            missing = dict(files)
+            del missing['region-0.png']
+            manifest.write_text(json.dumps(dict(version=1, files=missing)), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'Kartenbild fehlt'):
+                write()
+            manifest.write_text(json.dumps(dict(version=1, files=files)), encoding='utf-8')
+            (output / 'map-images/region-0.png').write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'Kartenbild wurde verändert oder fehlt'):
+                write()
+
     def test_games_share_layout_without_mixing_titles_regions_links_or_formats(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()

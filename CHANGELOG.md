@@ -7,6 +7,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Reuse verified Anno 1800 PNGs directly from the final gallery instead of copying them to staging. Recheck all live reused image checksums before report publication; retain transactional replacement and rollback for newly rendered files.
+
 - Cache repeated gallery message bindings within each export and track protected HTML sections without repeated ancestor scans, preserving DE/EN markup and personal names.
 
 - Load the Anno 1800 island graphics archive index only when a map image needs rendering; complete warm image caches no longer scan the archive directories.
@@ -14,6 +16,8 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Reduce Anno 1800 refresh work by selecting numeric session fields before constructing paths and encoding common render dependencies once without invalidating image caches. Reuse parsed HTML image references for staged and published cleanup.
 
 ### Deutsch
+
+- Geprüfte Anno-1800-PNGs direkt aus der fertigen Galerie wiederverwenden, statt sie in den Arbeitsordner zu kopieren. Prüfsummen aller weiterhin verknüpften wiederverwendeten Bilder vor dem Veröffentlichen erneut prüfen; Austausch und Wiederherstellung neu gezeichneter Dateien erhalten.
 
 - Wiederholte Galerie-Textbindungen innerhalb eines Exports wiederverwenden und geschützte HTML-Abschnitte ohne erneute Suche durch alle übergeordneten Elemente verfolgen; DE/EN-Markup und persönliche Namen erhalten.
 

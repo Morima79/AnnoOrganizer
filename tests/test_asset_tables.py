@@ -1,5 +1,6 @@
 """Derived asset caches must invalidate safely and remain an optional shortcut."""
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,7 +12,7 @@ from shared.anno_asset_tables import cached_asset_table
 class AssetTableTests(unittest.TestCase):
     def test_warm_table_skips_parsing_and_tracks_sources_names_and_versions(self):
         with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
+            root = Path(folder).resolve()
             source = root/'data0.rda'
             source.write_bytes(b'first')
             build = Mock(return_value={'players': {'0': 'Name'}, 'colors': ['red'], 'active': True})
@@ -19,7 +20,11 @@ class AssetTableTests(unittest.TestCase):
                 expected = cached_asset_table('anno1800', 'names', [source], build)
                 self.assertEqual(cached_asset_table('anno1800', 'names', [source], build), expected)
                 self.assertEqual(build.call_count, 1)
+                previous = source.stat()
                 source.write_bytes(b'other')
+                # Same-size writes can retain a timestamp on fast filesystems.
+                os.utime(source, ns=(previous.st_atime_ns, previous.st_mtime_ns + 2_000_000_000))
+                self.assertNotEqual(source.stat().st_mtime_ns, previous.st_mtime_ns)
                 self.assertEqual(cached_asset_table('anno1800', 'names', [source], build), expected)
                 self.assertEqual(build.call_count, 2)
                 cached_asset_table('anno1800', 'names', [source], build, version=2)

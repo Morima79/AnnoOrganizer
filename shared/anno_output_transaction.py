@@ -23,6 +23,7 @@ REPORT_LOCK_FILES = {'anno117': '.anno117-analysis.lock',
 STAMP_CACHE_FILES = ('inventory.json', 'footprints.json', 'game-signature.json',
                      'rda-index.json', 'resident-index.json', 'object-definitions.json', 'source-checksums.json',
                      'analysis.json', 'assets.xml', 'texts_german.xml', 'templates.xml')
+REUSED_MAP_IMAGES = 'map-reused-images.json'
 
 
 class MapImageNames:
@@ -258,6 +259,7 @@ def publish_report_files(game, stage, output, pairs):
     cache.mkdir(parents=True, exist_ok=True)
     html = (stage / 'map-gallery.html').read_text(encoding='utf-8')
     references = referenced_map_images(html)
+    verify_reused_map_images(stage, output, references)
     unused = set(obsolete_map_images(html, stage, references=references))
     pairs = [(source, target) for source, target in pairs if source not in unused]
     pairs.extend((stage / name, cache / name) for name in REPORT_CACHE_FILES[game])
@@ -273,6 +275,35 @@ def publish_report_files(game, stage, output, pairs):
 def fingerprint(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def verify_reused_map_images(stage, output, references):
+    """Recheck unchanged final images before publishing any report changes."""
+    manifest = Path(stage) / REUSED_MAP_IMAGES
+    if not manifest.is_file():
+        return set()
+    document = json.loads(manifest.read_text(encoding='utf-8'))
+    if (not isinstance(document, dict) or document.get('version') != 1
+            or not isinstance(document.get('files'), dict)):
+        raise ValueError('Ungültige Liste wiederverwendeter Kartenbilder.')
+    images = Path(output) / 'map-images'
+    if images.is_symlink() or getattr(images.lstat(), 'st_file_attributes', 0) & 0x400:
+        raise ValueError('Kartenbildordner darf keine Verknüpfung sein: ' + str(images))
+    verified = set()
+    for name, expected in document['files'].items():
+        if (Path(name).name != name or '\\' in name or not name.endswith('.png')
+                or not isinstance(expected, str) or len(expected) != 64
+                or any(c not in '0123456789abcdef' for c in expected)):
+            raise ValueError('Ungültiger Verweis auf ein wiederverwendetes Kartenbild.')
+        if os.path.normcase(name) not in references:
+            continue
+        path = images / name
+        if ((Path(stage) / 'map-images' / name).exists() or not path.is_file()
+                or path.is_symlink() or getattr(path.lstat(), 'st_file_attributes', 0) & 0x400
+                or fingerprint(path) != expected):
+            raise ValueError('Wiederverwendetes Kartenbild wurde verändert oder fehlt: ' + str(path))
+        verified.add(os.path.normcase(name))
+    return verified
 
 
 def files_in(root):

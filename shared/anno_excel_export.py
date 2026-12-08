@@ -4,6 +4,7 @@ from pathlib import Path
 
 import xlsxwriter
 from shared.anno_save_summary import write_statistics_sheet
+from shared.anno_output_transaction import verify_reused_map_images
 
 GAME_REGIONS = {
     'anno117': ('Latium', 'Albion', 'Aegyptus', 'Weitere Provinz 1', 'Weitere Provinz 2'),
@@ -18,6 +19,9 @@ def write_workbook(game, rows, settings, times, stage, target, output, updated_a
     if game not in GAME_REGIONS:
         raise ValueError('Unsupported workbook game: ' + str(game))
     region_names = GAME_REGIONS[game]
+    reused_images = verify_reused_map_images(stage, output, {
+        os.path.normcase(Path(link['path']).name) for row in rows for link in row['links']
+        if Path(link['path']).parent == Path('map-images')})
 
     def regional_links(row):
         by_name = {link['label']: link for link in row['links']}
@@ -97,7 +101,9 @@ def write_workbook(game, rows, settings, times, stage, target, output, updated_a
                 if link is None:
                     continue
                 relative = Path(link['path'])
-                if not (stage/relative).is_file():
+                reused = (relative.parent == Path('map-images')
+                          and os.path.normcase(relative.name) in reused_images)
+                if not (stage/relative).is_file() and not reused:
                     raise ValueError(f'Kartenbild fehlt: {relative}')
                 address = os.path.relpath(output/relative, target.parent)
                 status = sheet.write_url(row_index, column, 'external:' + address, link_format,

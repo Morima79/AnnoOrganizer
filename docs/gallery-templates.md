@@ -138,6 +138,8 @@ The Anno 1800 island graphics index is loaded lazily on the first image that nee
 
 Gallery message bindings use bounded caches local to each export. Protected identity and already bound HTML sections retain their content and attributes while the adapter tracks nesting incrementally. No message results are shared between exports or resource versions.
 
+Verified Anno 1800 image-cache hits keep the existing PNGs in the final output instead of writing intermediate copies. An internal staging manifest records their checksums; publication verifies the still-linked files again before replacing any reports. Changed or missing reused images abort publication. Newly rendered PNGs retain the existing transactional replacement and rollback, and the staging-only manifest is never published.
+
 ## Colours
 
 Map card headings show the preview source's save filename directly after the seed and variant (or the Anno 1404 seed/scenario title). Only the filename is shown, including its extension; personal names remain unchanged when switching languages. Long filenames wrap within the card. Refresh existing galleries to apply this change.

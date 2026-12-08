@@ -823,7 +823,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
     image_names = MapImageNames('anno1800', output or stage)
     from shared.anno_map_render_cache import MapRenderCache
     from PIL import __version__ as pillow_version
-    render_cache = MapRenderCache('anno1800', output or stage, stage)
+    render_cache = MapRenderCache('anno1800', output or stage, stage, materialize=False)
     dependencies = [pillow_version, marker_data]
     for path in [*(sorted(GAME.glob('data*.rda')) if GAME else []),
                  Path(__file__).resolve().parents[2]/'templates/island_shapes.json',

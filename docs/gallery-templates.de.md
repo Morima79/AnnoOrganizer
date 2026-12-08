@@ -146,6 +146,8 @@ Der Inselgrafik-Index von Anno 1800 wird erst beim ersten tatsächlich zu zeichn
 
 Galerie-Textbindungen verwenden begrenzte Caches innerhalb des jeweiligen Exports. Geschützte Namen und bereits gebundene HTML-Abschnitte behalten Inhalt und Attribute; ihre Verschachtelung wird fortlaufend verfolgt. Zwischen verschiedenen Exporten oder Sprachressourcen werden keine Ergebnisse ausgetauscht.
 
+Bei geprüften Anno-1800-Bildcache-Treffern bleiben die PNGs an ihrem bisherigen Ausgabeort; Zwischenkopien entfallen. Eine interne Liste im Arbeitsordner hält ihre Prüfsummen fest. Vor dem Austausch von Berichten werden die weiterhin verknüpften Dateien erneut geprüft. Veränderte oder fehlende wiederverwendete Bilder brechen das Veröffentlichen ab. Neu gezeichnete PNGs behalten den bisherigen abgesicherten Austausch samt Wiederherstellung bei Fehlern; die interne Liste wird nie veröffentlicht.
+
 ## Inselgrafiken
 
 Die Bildköpfe aller drei Spiele zeigen `Titel - Seed - Save-Dateiname` mit der tatsächlichen Geometriequelle, auch bei Rückgriff auf einen älteren Save. Lange Titel werden passend verkleinert; Besitzvarianten verwenden denselben Bildkopf. Eigene Firmenfarben in Anno 1800 gelten nur bei aktiviertem optionalem Save-Wert. Inaktive Null-Platzhalter erhalten die Profilstandardfarben; eine aktiv gewählte Farb-ID null bleibt gültig.

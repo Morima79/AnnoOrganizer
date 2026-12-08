@@ -138,8 +138,16 @@ class RenderCacheTests(unittest.TestCase):
                         excel = modern.render_catalog([row], modern.bucket([row]),
                             [dict(id=1, maps=[current])], stage,
                             datetime(2026, 12, 6, tzinfo=timezone.utc), '', [], output=output)
-                    results.append((excel, current, (stage/'map-gallery.html').read_bytes(),
-                                    {p.name: p.read_bytes() for p in (stage/'map-images').glob('*.png')}))
+                    generated = {p.name: p.read_bytes() for p in (stage/'map-images').glob('*.png')}
+                    if phase == 'warm':
+                        self.assertEqual(generated, {})
+                        from shared.anno_output_transaction import REUSED_MAP_IMAGES, verify_reused_map_images
+                        from shared.anno_output_transaction import referenced_map_images
+                        page = (stage/'map-gallery.html').read_text(encoding='utf-8')
+                        verify_reused_map_images(stage, output, referenced_map_images(page))
+                        self.assertTrue((stage / REUSED_MAP_IMAGES).is_file())
+                        generated = {p.name: p.read_bytes() for p in (output/'map-images').glob('*.png')}
+                    results.append((excel, current, (stage/'map-gallery.html').read_bytes(), generated))
                     self.assertEqual(draw.call_count, 0 if phase == 'warm' else 1)
                     self.assertEqual(index.call_count, 0 if phase == 'warm' else 1)
                     if phase == 'cold':
