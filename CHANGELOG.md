@@ -7,9 +7,13 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- Load the Anno 1800 island graphics archive index only when a map image needs rendering; complete warm image caches no longer scan the archive directories.
+
 - Reduce Anno 1800 refresh work by selecting numeric session fields before constructing paths and encoding common render dependencies once without invalidating image caches. Reuse parsed HTML image references for staged and published cleanup.
 
 ### Deutsch
+
+- Den Archivindex der Anno-1800-Inselgrafiken erst beim tatsächlichen Zeichnen eines Kartenbildes laden; bei vollständig verwendbaren Bildcaches entfällt die erneute Suche in den Spielarchiven.
 
 - Anno-1800-Aktualisierungen durch frühe Auswahl numerischer Sitzungsfelder und einmalige Aufbereitung gemeinsamer Render-Abhängigkeiten beschleunigen, ohne Bildcaches zu invalidieren. Eingelesene HTML-Bildreferenzen für die Bereinigung von Arbeitskopie und fertiger Ausgabe wiederverwenden.
 

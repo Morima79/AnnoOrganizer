@@ -778,15 +778,20 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
     base=stage/'map-images'
     base.mkdir(exist_ok=True)
     report_progress('assets')
-    idx=index_game()
     marker_data = map_marker_data()
     roles = marker_data.get('islands', {})
-    by_image=defaultdict(list)
-    for n in idx:
-        if n.endswith('/gamemapimage.png'):
-            by_image[n.split('/')[-2]].append(n)
+    @lru_cache(maxsize=1)
+    def graphics_index():
+        entries = index_game()
+        by_image = defaultdict(list)
+        for name in entries:
+            if name.endswith('/gamemapimage.png'):
+                by_image[name.split('/')[-2]].append(name)
+        return entries, by_image
+
     @lru_cache(maxsize=360)
     def tile(file):
+        idx, by_image = graphics_index()
         path=file.lower().replace('\\','/')
         folder,_,stem=path.rpartition('/')
         stem=Path(stem).stem

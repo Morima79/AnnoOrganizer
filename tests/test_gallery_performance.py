@@ -125,9 +125,10 @@ class RenderCacheTests(unittest.TestCase):
             results = []
             with patch.dict(modern.output_cache_directory.__globals__, user_cache_directory=lambda game: root/'cache'/game), \
                     patch.object(modern, 'ACCOUNT', root/'accounts'), patch.object(modern, 'GAME', None), \
-                    patch.object(modern, 'index_game', return_value={}), \
+                    patch.object(modern, 'index_game', return_value={}) as index, \
                     patch.object(modern, 'map_marker_data', return_value={}):
                 for phase in ('cold', 'warm', 'changed'):
+                    index.reset_mock()
                     stage = root/phase
                     stage.mkdir()
                     current = copy.deepcopy(region)
@@ -140,6 +141,7 @@ class RenderCacheTests(unittest.TestCase):
                     results.append((excel, current, (stage/'map-gallery.html').read_bytes(),
                                     {p.name: p.read_bytes() for p in (stage/'map-images').glob('*.png')}))
                     self.assertEqual(draw.call_count, 0 if phase == 'warm' else 1)
+                    self.assertEqual(index.call_count, 0 if phase == 'warm' else 1)
                     if phase == 'cold':
                         shutil.copytree(stage, output)
                         cache = modern.output_cache_directory('anno1800', 'reports', output)

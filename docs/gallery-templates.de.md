@@ -142,6 +142,8 @@ Galerie-Sprachkataloge werden je unterschiedlichem Dateiinhalts-Paar einmal eing
 
 Anno 1800 filtert Sitzungsfelder anhand numerischer Kennungen, bevor vollständige Pfade für Inselnamen und Gebäudemarkierungen entstehen. FileDB V1 und V2 erhalten dieselben ausgewählten Werte und Containermarkierungen. Gemeinsame Render-Abhängigkeiten werden pro Export einmal aufbereitet; die vorhandenen Bildsignaturen bleiben dabei gleich und gültige PNG-Caches weiter verwendbar. Beim Veröffentlichen werden die HTML-Bildreferenzen einmal ermittelt und für die Bereinigung der Arbeitskopie und der fertigen Ausgabe wiederverwendet. Byteprüfung und Wiederherstellung bei Fehlern bleiben erhalten.
 
+Der Inselgrafik-Index von Anno 1800 wird erst beim ersten tatsächlich zu zeichnenden Kartenbild geladen. Bei vollständig geprüftem Bildcache entfällt das Durchsuchen der Spielarchive. Fehlende oder ungültige Bilder verwenden weiterhin denselben Index und den normalen Renderer.
+
 ## Inselgrafiken
 
 Die Bildköpfe aller drei Spiele zeigen `Titel - Seed - Save-Dateiname` mit der tatsächlichen Geometriequelle, auch bei Rückgriff auf einen älteren Save. Lange Titel werden passend verkleinert; Besitzvarianten verwenden denselben Bildkopf. Eigene Firmenfarben in Anno 1800 gelten nur bei aktiviertem optionalem Save-Wert. Inaktive Null-Platzhalter erhalten die Profilstandardfarben; eine aktiv gewählte Farb-ID null bleibt gültig.
