@@ -19,6 +19,19 @@ from desktop.worker_client import WorkerClient
 from shared.anno_window_state import visible_bounds, work_areas
 
 
+class LogTailTests(unittest.TestCase):
+    def test_large_log_reads_only_a_bounded_utf8_tail(self):
+        from desktop.app import log_tail
+
+        # The byte cut may occur inside a multibyte character or a Windows newline.
+        data = (('alt' * 200_000 + '🚢' * 100_000 + '\r\nneu\rend').encode('utf-8') + b'\xff')
+        expected = data.decode('utf-8', errors='replace').replace('\r\n', '\n').replace('\r', '\n')[-100_000:]
+        stream = io.BytesIO(data)
+        with patch.object(stream, 'read', wraps=stream.read) as read, patch.object(Path, 'open', return_value=stream):
+            self.assertEqual(log_tail(Path('audit.log')), expected)
+            read.assert_called_once_with(400_000)
+
+
 class LanguageTests(unittest.TestCase):
     def test_display_language_and_saved_override(self):
         for language in ('de', 'de-DE', 'de-CH', 'de_AT', 'DE-ch'):

@@ -31,6 +31,17 @@ def source_version():
     return (match.group(1) if match else 'development') + ' + desktop preview'
 
 
+def log_tail(path):
+    """Read enough UTF-8 bytes for the visible log tail, including multibyte characters."""
+    characters = 100_000
+    byte_limit = 4 * characters
+    with path.open('rb') as stream:
+        size = stream.seek(0, os.SEEK_END)
+        stream.seek(max(0, size - byte_limit))
+        text = stream.read(byte_limit).decode('utf-8', errors='replace')
+    return text.replace('\r\n', '\n').replace('\r', '\n')[-characters:]
+
+
 class DesktopApp:
     def __init__(self, root, *, directory=None, game='anno117', config=None):
         self.root = root
@@ -1206,8 +1217,9 @@ class DesktopApp:
             if not isinstance(path, str):
                 continue
             try:
-                if Path(path).is_file():
-                    content += '\n\n' + path + '\n' + Path(path).read_text(encoding='utf-8', errors='replace')[-100000:]
+                filename = Path(path)
+                if filename.is_file():
+                    content += '\n\n' + path + '\n' + log_tail(filename)
             except OSError as exc:
                 content += '\n' + str(exc)
         return content.strip() or self.t('log_empty')
