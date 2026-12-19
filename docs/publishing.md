@@ -11,6 +11,8 @@ Repository maintenance guide: create releases, publish GitHub Pages and refresh 
 
 `site/` contains HTML, required preview/blueprint images and the six approved demo workbook/ZIP downloads, without game resource archives, caches or private configurations. The release workflow uploads only the two executable packages and their checksums. GitHub automatically provides source ZIP/tar.gz links for each release; a duplicate custom source ZIP is no longer uploaded. The optional `scripts/build_release.py` remains available for local Git-snapshot archives. Local settings and output directories remain excluded.
 
+Keep the illustrated guide screenshots in `site/guide/images/` and `site/save-manager-guide/images/`. Both the Markdown guides and the generated website guides reference these files. Site validation checks that every public image is referenced and that each offline ZIP contains its standalone workbook and the images it links to.
+
 ## Project rename
 
 The repository is [Morima79/AnnoOrganizer](https://github.com/Morima79/AnnoOrganizer), and the demo site is [https://morima79.github.io/AnnoOrganizer/](https://morima79.github.io/AnnoOrganizer/). Existing releases and tags keep their original names and assets; future releases use the new archive name. Do not rebuild or replace published releases for the rename.

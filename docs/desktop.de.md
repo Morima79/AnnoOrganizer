@@ -14,7 +14,7 @@ Den vollständigen Programmordner zusammenlassen. Python oder eine weitere Insta
 
 Links **Anno 117** wählen, unten **Mitgelieferte Demo** anklicken und **Erstellen** drücken. Den Demo-Hinweis mit **OK** bestätigen und warten, bis **Auswertung abgeschlossen** erscheint.
 
-[<img src="images/user-guide-117-demo-de.jpg" alt="Anno 117 ist ausgewählt. Unten ist die Aktion Mitgelieferte Demo ausgewählt." width="800">](images/user-guide-117-demo-de.jpg)
+[<img src="../site/guide/images/user-guide-117-demo-de.jpg" alt="Anno 117 ist ausgewählt. Unten ist die Aktion Mitgelieferte Demo ausgewählt." width="800">](../site/guide/images/user-guide-117-demo-de.jpg)
 
 Die Demo erstellt eine Karten- und eine Stempelgalerie aus den mitgelieferten Beispielen. Deine persönlichen Galerien bleiben dabei erhalten. Mit **Startseite nach dem Erstellen öffnen** wird eine eigene Demo-Startseite erstellt und geöffnet.
 
@@ -24,7 +24,7 @@ Die Demo erstellt eine Karten- und eine Stempelgalerie aus den mitgelieferten Be
 
 Nach Abschluss auf **Galerien öffnen** klicken. Die Ergebnisse öffnen sich im Browser. Mit dem kleinen **Pfeil daneben** lässt sich eine einzelne Galerie auswählen. Wenn du **Galerien nach dem Erstellen öffnen** anhakst, geschieht das künftig automatisch nach einem erfolgreichen Durchlauf.
 
-[<img src="images/user-guide-117-result-de.jpg" alt="Der Durchlauf ist abgeschlossen. Rechts ist Galerien öffnen aktiv; links befindet sich die Option zum automatischen Öffnen." width="800">](images/user-guide-117-result-de.jpg)
+[<img src="../site/guide/images/user-guide-117-result-de.jpg" alt="Der Durchlauf ist abgeschlossen. Rechts ist Galerien öffnen aktiv; links befindet sich die Option zum automatischen Öffnen." width="800">](../site/guide/images/user-guide-117-result-de.jpg)
 
 In der Galerie kannst du suchen und filtern. Ein Klick auf eine Karte oder einen Bauplan öffnet die Grossansicht. **DE / EN** wechselt die Sprache.
 
@@ -32,7 +32,7 @@ Beim erneuten Erstellen bleiben unveränderte Bilder unangetastet. Geänderte Ka
 
 **Excel-Bericht öffnen** öffnet Berichte des gewählten Spiels in der Windows-Standardanwendung. Die Anwendung findet die Berichte auch nach einem Neustart und berücksichtigt separate Berichtsordner. Ein einzelner verfügbarer Bericht öffnet sich direkt. Sind zwei Berichte verfügbar, erscheint eine Auswahl. Unter **Galerie-Startseite** kannst du mit **Demo-Galerien und Demo-Berichte anzeigen** die Demo-Ergebnisse in den Öffnen-Buttons aus- und einblenden. Solange **Mitgelieferte Demo** ausgewählt ist, sind die Demo-Ergebnisse dort sichtbar.
 
-[<img src="images/user-guide-117-gallery-de.jpg" alt="Die Anno-117-Stempelgalerie mit Suchfeld, Filtern und drei Bauplan-Vorschauen." width="640">](images/user-guide-117-gallery-de.jpg)
+[<img src="../site/guide/images/user-guide-117-gallery-de.jpg" alt="Die Anno-117-Stempelgalerie mit Suchfeld, Filtern und drei Bauplan-Vorschauen." width="640">](../site/guide/images/user-guide-117-gallery-de.jpg)
 
 ## 4. Deine eigenen Spielstände und Stempel verwenden
 
@@ -42,7 +42,7 @@ Im Programm beim Tab **Eingaben** die erkannten Ordner prüfen. Über **Durchsuc
 - **Spielstand-/Account-Ordner:** Den Ordner mit deinen gespeicherten Partien wählen.
 - **Stempelordner:** Den Ordner mit deinen Stempeln wählen.
 
-[<img src="images/user-guide-117-inputs-de.jpg" alt="Die drei Anno-117-Eingaben: Spielinstallation, Spielstand-/Account-Ordner und Stempelordner, jeweils mit Durchsuchen-Schaltfläche." width="800">](images/user-guide-117-inputs-de.jpg)
+[<img src="../site/guide/images/user-guide-117-inputs-de.jpg" alt="Die drei Anno-117-Eingaben: Spielinstallation, Spielstand-/Account-Ordner und Stempelordner, jeweils mit Durchsuchen-Schaltfläche." width="800">](../site/guide/images/user-guide-117-inputs-de.jpg)
 
 Geänderte Ordner mit **Speichern** behalten. Dann unten **Karten und Excel** oder **Stempelgalerie** auswählen und **Erstellen** drücken. Nach Abschluss wieder **Galerien öffnen** wählen.
 
@@ -52,7 +52,7 @@ Geänderte Ordner mit **Speichern** behalten. Dann unten **Karten und Excel** od
 
 Wähle links das gewünschte Spiel und öffne den Tab **Ausgaben und Zeitzone**. Die Ausgabeordner legen fest, wo der Organizer seine Ergebnisse ablegt. Sie sind von den Ordnern bei **Eingaben** getrennt: Dort liest er deine Spielstände und Stempel ein.
 
-[<img src="images/user-guide-117-outputs-de.jpg" alt="Anno 117 im Tab Ausgaben und Zeitzone: Root-Ausgabeordner mit Beispielpfad, leere optionale Felder für Berichte, Stempel-Ausgabe und Protokolle sowie die Zeitzone Europe/Zurich." width="900">](images/user-guide-117-outputs-de.jpg)
+[<img src="../site/guide/images/user-guide-117-outputs-de.jpg" alt="Anno 117 im Tab Ausgaben und Zeitzone: Root-Ausgabeordner mit Beispielpfad, leere optionale Felder für Berichte, Stempel-Ausgabe und Protokolle sowie die Zeitzone Europe/Zurich." width="900">](../site/guide/images/user-guide-117-outputs-de.jpg)
 
 | Feld | Bedeutung |
 |---|---|
@@ -93,11 +93,11 @@ Beide Bilder zeigen denselben mitgelieferten Spielstand Demo-03 (Seed 75658). In
 
 **Mit installierten Spielgrafiken**
 
-[<img src="images/user-guide-1404-map-game-graphics.jpg" alt="Anno-1404-Karte mit Seed 75658 und originalen Inselgrafiken" width="900">](images/user-guide-1404-map-game-graphics.jpg)
+[<img src="../site/guide/images/user-guide-1404-map-game-graphics.jpg" alt="Anno-1404-Karte mit Seed 75658 und originalen Inselgrafiken" width="900">](../site/guide/images/user-guide-1404-map-game-graphics.jpg)
 
 **Ohne Spielgrafiken / mitgelieferte Demo**
 
-[<img src="images/user-guide-1404-map-heightmap.jpg" alt="Dieselbe Anno-1404-Karte aus dem gespeicherten Höhenraster" width="900">](images/user-guide-1404-map-heightmap.jpg)
+[<img src="../site/guide/images/user-guide-1404-map-heightmap.jpg" alt="Dieselbe Anno-1404-Karte aus dem gespeicherten Höhenraster" width="900">](../site/guide/images/user-guide-1404-map-heightmap.jpg)
 
 Spielgrafiken sind feste Vorschauen. Sie können vorbereitete Kampagnengebäude enthalten und zeigen nicht die aktuelle Bebauung. Die Save-Auswertung liest weiterhin ausschliesslich.
 

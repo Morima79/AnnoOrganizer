@@ -11,6 +11,8 @@ Anleitung für die Pflege des Repositories: Releases erstellen, GitHub Pages ver
 
 `site/` enthält HTML, benötigte Vorschau-/Bauplanbilder und die sechs freigegebenen Demo-Downloads als Arbeitsmappen/ZIPs, keine Spieldatenarchive, Caches oder privaten Konfigurationen. Der Release-Workflow lädt nur die beiden EXE-Pakete und ihre Prüfsummen hoch. GitHub bietet pro Release automatisch Quellcode-Downloads als ZIP und tar.gz an; ein zusätzliches eigenes Quellcode-ZIP wird nicht mehr hochgeladen. `scripts/build_release.py` bleibt für lokale Git-Snapshot-Archive verfügbar. Lokale Einstellungen und Ausgabeordner bleiben ausgeschlossen.
 
+Die Screenshots der bebilderten Anleitungen liegen unter `site/guide/images/` und `site/save-manager-guide/images/`. Die Markdown-Anleitungen und die erzeugten Website-Anleitungen verweisen auf dieselben Dateien. Die Website-Prüfung kontrolliert, dass jedes öffentliche Bild verlinkt ist und jedes Offline-ZIP die separat angebotene Arbeitsmappe sowie deren verknüpfte Bilder enthält.
+
 ## Projektumbenennung
 
 Das Repository heisst [Morima79/AnnoOrganizer](https://github.com/Morima79/AnnoOrganizer), die Demo-Webseite liegt unter [https://morima79.github.io/AnnoOrganizer/](https://morima79.github.io/AnnoOrganizer/). Bestehende Releases und Tags behalten ihre ursprünglichen Namen und Dateien; künftige Releases verwenden den neuen Archivnamen. Veröffentlichte Releases wegen der Umbenennung nicht neu bauen oder ersetzen.

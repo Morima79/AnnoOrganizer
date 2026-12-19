@@ -18,7 +18,7 @@ Oben rechts **Anno 117: Pax Romana** oder **Anno 1800** wählen. **Einzelne Save
 
 Ein Profilordner enthält die Saves einer Partie und liegt direkt unter deinem Kontoordner. Der Kontoordner enthält ausser den Profilordnern auch die **accountdata**-Datei. Diese Datei und den Kontoordner selbst nicht als Quelle auswählen. Der Save Manager merkt sich das erkannte Konto pro Spiel; spätere Auswahldialoge starten wieder dort.
 
-[<img src="images/save-manager-transfer.jpg" alt="Anno 117: Ein Save ist ausgewählt. Die Tabelle zeigt Datei, Prätor, Speicherprofil und gespeicherten Namen. Darunter stehen Ziel-Profilname und die Aktionsschaltflächen." width="900">](images/save-manager-transfer.jpg)
+[<img src="../site/save-manager-guide/images/save-manager-transfer.jpg" alt="Anno 117: Ein Save ist ausgewählt. Die Tabelle zeigt Datei, Prätor, Speicherprofil und gespeicherten Namen. Darunter stehen Ziel-Profilname und die Aktionsschaltflächen." width="900">](../site/save-manager-guide/images/save-manager-transfer.jpg)
 
 Die Tabelle zeigt die ausgewählten Saves und ihre bisherigen Namen. **Ziel-Profilname** ist der Name des Ordners für die Partie. Der **Prätor-/Spielername** bezeichnet deine Figur bzw. Firma. Der **Dateiname** bezeichnet einen einzelnen Save. Diese Namen haben unterschiedliche Aufgaben.
 
@@ -49,7 +49,7 @@ Mit **Nur Prätor ändern** bzw. **Nur Spielername ändern** werden die ausgewä
 
 **Alle Namen im Ordner …** anklicken und den Profilordner auswählen. Alle passenden Saves werden geladen und die Namensänderung wird bereits angehakt. Den neuen Namen eingeben, **Nur Prätor ändern** bzw. **Nur Spielername ändern** anklicken und die Zusammenfassung bestätigen.
 
-[<img src="images/save-manager-names.jpg" alt="Anno 1800: Zwei Saves sind ausgewählt, Spielernamen ändern ist angehakt und Meine Handelsgesellschaft eingetragen. Rechts unten steht Nur Spielername ändern." width="900">](images/save-manager-names.jpg)
+[<img src="../site/save-manager-guide/images/save-manager-names.jpg" alt="Anno 1800: Zwei Saves sind ausgewählt, Spielernamen ändern ist angehakt und Meine Handelsgesellschaft eingetragen. Rechts unten steht Nur Spielername ändern." width="900">](../site/save-manager-guide/images/save-manager-names.jpg)
 
 Der neue Name gilt für alle angezeigten Saves und daraus künftig erzeugte Spielstände. Dateinamen bleiben erhalten. Nicht ausgewählte ältere Saves behalten ihren alten Spielernamen. Bei mehreren oder nicht eindeutig zuordenbaren menschlichen Spielern wird die Namensänderung abgelehnt. Ordner mit Unterordnern werden für diese Auswahl ebenfalls abgelehnt, damit keine versteckten Saves übergangen werden.
 

@@ -38,7 +38,7 @@ Beide Bilder zeigen denselben mitgelieferten Spielstand Demo-03 (Seed 75658). In
 
 | Mit installierten Spielgrafiken | Ohne Spielgrafiken / mitgelieferte Demo |
 |---|---|
-| [<img src="../docs/images/user-guide-1404-map-game-graphics.jpg" alt="Anno-1404-Karte mit Seed 75658 und originalen Inselgrafiken" width="360">](../docs/images/user-guide-1404-map-game-graphics.jpg) | [<img src="../docs/images/user-guide-1404-map-heightmap.jpg" alt="Dieselbe Anno-1404-Karte aus dem gespeicherten Höhenraster" width="360">](../docs/images/user-guide-1404-map-heightmap.jpg) |
+| [<img src="../site/guide/images/user-guide-1404-map-game-graphics.jpg" alt="Anno-1404-Karte mit Seed 75658 und originalen Inselgrafiken" width="360">](../site/guide/images/user-guide-1404-map-game-graphics.jpg) | [<img src="../site/guide/images/user-guide-1404-map-heightmap.jpg" alt="Dieselbe Anno-1404-Karte aus dem gespeicherten Höhenraster" width="360">](../site/guide/images/user-guide-1404-map-heightmap.jpg) |
 
 Spielgrafiken sind feste Vorschauen. Sie können vorbereitete Kampagnengebäude enthalten und zeigen nicht die aktuelle Bebauung. Die Save-Auswertung liest weiterhin ausschliesslich.
 

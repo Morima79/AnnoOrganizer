@@ -18,7 +18,7 @@ At the top right, choose **Anno 117: Pax Romana** or **Anno 1800**. Click **Sele
 
 A profile folder contains the saves of one playthrough and sits directly inside your account folder. The account folder contains the profile folders and an **accountdata** file. Do not select that file or the account folder itself as the source. The Save Manager remembers the detected account separately for each game; subsequent selection dialogs start there.
 
-[<img src="images/save-manager-transfer-en.jpg" alt="Anno 117: One save is selected. The table shows its file, praetor, save profile and stored name. The destination profile name and action buttons appear below." width="900">](images/save-manager-transfer-en.jpg)
+[<img src="../site/save-manager-guide/images/save-manager-transfer-en.jpg" alt="Anno 117: One save is selected. The table shows its file, praetor, save profile and stored name. The destination profile name and action buttons appear below." width="900">](../site/save-manager-guide/images/save-manager-transfer-en.jpg)
 
 The table shows the selected saves and their existing names. **Destination profile name** is the folder name for the playthrough. The **praetor/player name** identifies your character or company. The **filename** identifies an individual save. These names serve different purposes.
 
@@ -49,7 +49,7 @@ For individual saves, use **Select individual saves …**. Then tick **Change pr
 
 Click **All names in folder …** and select the profile folder. All matching saves are loaded and the name-change option is enabled automatically. Enter the new name, click **Change praetor only** or **Change player name only**, then review and confirm the summary.
 
-[<img src="images/save-manager-names-en.jpg" alt="Anno 1800: Two saves are selected, Change player name is enabled and Meine Handelsgesellschaft is entered. Change player name only appears at the bottom right." width="900">](images/save-manager-names-en.jpg)
+[<img src="../site/save-manager-guide/images/save-manager-names-en.jpg" alt="Anno 1800: Two saves are selected, Change player name is enabled and Meine Handelsgesellschaft is entered. Change player name only appears at the bottom right." width="900">](../site/save-manager-guide/images/save-manager-names-en.jpg)
 
 The new name applies to every listed save and future saves created from them. Filenames are preserved. Older saves that were not selected keep their previous player name. Name changes are rejected if several human players exist or the player cannot be identified unambiguously. Folders containing subfolders are also rejected for this selection, preventing hidden saves from being missed.
 

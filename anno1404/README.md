@@ -38,7 +38,7 @@ Both images show the same bundled Demo-03 save (seed 75658). Island positions, m
 
 | With installed game graphics | Without game graphics / bundled demo |
 |---|---|
-| [<img src="../docs/images/user-guide-1404-map-game-graphics.jpg" alt="Anno 1404 seed 75658 with original island graphics" width="360">](../docs/images/user-guide-1404-map-game-graphics.jpg) | [<img src="../docs/images/user-guide-1404-map-heightmap.jpg" alt="The same Anno 1404 map rendered from the saved height raster" width="360">](../docs/images/user-guide-1404-map-heightmap.jpg) |
+| [<img src="../site/guide/images/user-guide-1404-map-game-graphics.jpg" alt="Anno 1404 seed 75658 with original island graphics" width="360">](../site/guide/images/user-guide-1404-map-game-graphics.jpg) | [<img src="../site/guide/images/user-guide-1404-map-heightmap.jpg" alt="The same Anno 1404 map rendered from the saved height raster" width="360">](../site/guide/images/user-guide-1404-map-heightmap.jpg) |
 
 Game graphics are static previews. They can contain preset campaign buildings and do not represent current construction. Save analysis remains read-only.
 

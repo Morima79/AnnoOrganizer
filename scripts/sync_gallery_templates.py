@@ -3,7 +3,6 @@ import argparse
 import importlib.util
 from pathlib import Path
 import re
-import shutil
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -13,8 +12,7 @@ guide_spec = importlib.util.spec_from_file_location('guide_renderer', ROOT / 'sc
 guide_renderer = importlib.util.module_from_spec(guide_spec)
 guide_spec.loader.exec_module(guide_renderer)
 render_user_guide = guide_renderer.render_user_guide
-GUIDES = ((False, 'guide', 'user-guide-*.jpg'),
-          (True, 'save-manager-guide', 'save-manager-*.jpg'))
+GUIDES = ((False, 'guide'), (True, 'save-manager-guide'))
 
 
 def render_page(name, extra=None):
@@ -37,27 +35,18 @@ def render_landing_page():
 
 
 def sync(check=False):
-    """Generate guides and website image copies without duplicating game resources."""
+    """Generate guides using the public site as the source for their screenshots."""
     mismatches = []
     pages = [(ROOT / 'site/index.html', render_landing_page())]
-    images = []
-    for save_manager, online_folder, pattern in GUIDES:
+    for save_manager, online_folder in GUIDES:
         target = ROOT / 'site' / online_folder / 'index.html'
         pages.append((target, render_user_guide(render_page, save_manager=save_manager)))
-        images.extend((source, ROOT / 'site' / online_folder / 'images' / source.name)
-                      for source in (ROOT / 'docs/images').glob(pattern))
     for target, content in pages:
         if not target.is_file() or target.read_text(encoding='utf-8') != content:
             mismatches.append(str(target.relative_to(ROOT)))
             if not check:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(content, encoding='utf-8', newline='\n')
-    for source, target in images:
-        if not target.is_file() or target.read_bytes() != source.read_bytes():
-            mismatches.append(str(target.relative_to(ROOT)))
-            if not check:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(source, target)
     if check and mismatches:
         raise ValueError('Generated guides or website resources differ: ' + ', '.join(mismatches))
     print('Generated guides and website resources verified.' if check

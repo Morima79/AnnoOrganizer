@@ -11,6 +11,7 @@ def guide_content(language, *, save_manager=False):
     """Support the small, explicit Markdown subset used by our beginner guides."""
     stem = 'save-manager-guide' if save_manager else 'desktop'
     source = ROOT / 'docs' / (stem + ('.de' if language == 'de' else '') + '.md')
+    site_guide = ROOT / 'site' / ('save-manager-guide' if save_manager else 'guide')
 
     def href(target):
         if not urlsplit(target).scheme and not target.startswith(('images/', '#')):
@@ -34,9 +35,13 @@ def guide_content(language, *, save_manager=False):
         picture = re.fullmatch(r'\[<img src="([^"]+)" alt="([^"]+)" width="(\d+)">\]\(([^)]+)\)', block)
         if picture:
             src, alt, width, target = picture.groups()
-            prefix = 'images/save-manager-' if save_manager else 'images/user-guide-'
-            if src != target or not src.startswith(prefix):
+            image = (source.parent / src).resolve()
+            prefix = 'save-manager-' if save_manager else 'user-guide-'
+            if src != target or image.parent != site_guide.resolve() / 'images' or not image.name.startswith(prefix):
                 raise ValueError('Unexpected guide screenshot link')
+            if not image.is_file():
+                raise ValueError('Missing guide screenshot: ' + src)
+            src = image.relative_to(site_guide.resolve()).as_posix()
             result.append(f'<figure style="max-width:{width}px"><a href="{escape(src, quote=True)}" '
                           f'target="_blank" rel="noopener"><img src="{escape(src, quote=True)}" '
                           f'alt="{escape(alt, quote=True)}" loading="lazy"></a></figure>')
