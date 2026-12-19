@@ -240,7 +240,7 @@ def cached_report_file(game, output, name):
     return target if target.is_file() else Path(output) / name
 
 
-def publish_map_report(game, stage, output, workbook, *, workbook_source=None):
+def publish_map_report(game, stage, output, workbook, *, workbook_source=None, workbook_references=()):
     """Publish map outputs together, preserving a separately configured workbook."""
     workbook.parent.mkdir(parents=True, exist_ok=True)
     images = output / 'map-images'
@@ -251,10 +251,10 @@ def publish_map_report(game, stage, output, workbook, *, workbook_source=None):
     pairs = [(source, images / source.name) for source in (stage / 'map-images').glob('*.png')]
     pairs.append((stage / (workbook_source or workbook.name), workbook))
     pairs.append((stage / 'map-gallery.html', output / 'map-gallery.html'))
-    publish_report_files(game, stage, output, pairs)
+    publish_report_files(game, stage, output, pairs, workbook_references=workbook_references)
 
 
-def publish_report_files(game, stage, output, pairs):
+def publish_report_files(game, stage, output, pairs, *, workbook_references=()):
     """Publish deliverables and internal state together, then remove legacy state."""
     cache = output_cache_directory(game, 'reports', output)
     cache.mkdir(parents=True, exist_ok=True)
@@ -263,8 +263,15 @@ def publish_report_files(game, stage, output, pairs):
     linked = preserve_gallery_home(output / page.name, html)
     if linked != html:
         page.write_text(linked, encoding='utf-8', newline='\n')
+    workbook_references = set(workbook_references)
     references = referenced_map_images(html)
-    verify_reused_map_images(stage, output, references)
+    references.update(workbook_references)
+    verified = verify_reused_map_images(stage, output, references)
+    if workbook_references:
+        staged = {os.path.normcase(source.name) for source, target in pairs if target.parent == output / 'map-images'}
+        missing = workbook_references - verified - staged
+        if missing:
+            raise ValueError('Kartenbild für den Excel-Bericht fehlt: ' + ', '.join(sorted(missing)))
     unused = set(obsolete_map_images(html, stage, references=references))
     pairs = [(source, target) for source, target in pairs if source not in unused]
     pairs.extend((stage / name, cache / name) for name in REPORT_CACHE_FILES[game])
@@ -282,24 +289,33 @@ def fingerprint(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def verify_reused_map_images(stage, output, references):
-    """Recheck unchanged final images before publishing any report changes."""
+def reused_map_image_digests(stage):
+    """Read the registered images without opening the PNGs."""
     manifest = Path(stage) / REUSED_MAP_IMAGES
     if not manifest.is_file():
-        return set()
+        return {}
     document = json.loads(manifest.read_text(encoding='utf-8'))
     if (not isinstance(document, dict) or document.get('version') != 1
             or not isinstance(document.get('files'), dict)):
         raise ValueError('Ungültige Liste wiederverwendeter Kartenbilder.')
-    images = Path(output) / 'map-images'
-    if images.is_symlink() or getattr(images.lstat(), 'st_file_attributes', 0) & 0x400:
-        raise ValueError('Kartenbildordner darf keine Verknüpfung sein: ' + str(images))
-    verified = set()
     for name, expected in document['files'].items():
         if (Path(name).name != name or '\\' in name or not name.endswith('.png')
                 or not isinstance(expected, str) or len(expected) != 64
                 or any(c not in '0123456789abcdef' for c in expected)):
             raise ValueError('Ungültiger Verweis auf ein wiederverwendetes Kartenbild.')
+    return document['files']
+
+
+def verify_reused_map_images(stage, output, references):
+    """Recheck unchanged final images before publishing any report changes."""
+    digests = reused_map_image_digests(stage)
+    if not digests:
+        return set()
+    images = Path(output) / 'map-images'
+    if images.is_symlink() or getattr(images.lstat(), 'st_file_attributes', 0) & 0x400:
+        raise ValueError('Kartenbildordner darf keine Verknüpfung sein: ' + str(images))
+    verified = set()
+    for name, expected in digests.items():
         if os.path.normcase(name) not in references:
             continue
         path = images / name

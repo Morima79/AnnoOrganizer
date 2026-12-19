@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 import warnings
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
@@ -42,8 +43,8 @@ def cell(package, sheet, address):
 
 
 class SharedExcelTests(unittest.TestCase):
-    def test_workbook_accepts_only_checksum_verified_deferred_images(self):
-        from shared.anno_output_transaction import REUSED_MAP_IMAGES
+    def test_workbook_reuses_registered_images_and_publication_verifies_excel_only_links(self):
+        from shared import anno_output_transaction as transaction
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             stage, output = root / 'stage', root / 'output'
@@ -53,23 +54,55 @@ class SharedExcelTests(unittest.TestCase):
             shutil.move(stage / 'map-images', output / 'map-images')
             files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                      for p in (output / 'map-images').iterdir()}
-            manifest = stage / REUSED_MAP_IMAGES
+            manifest = stage / transaction.REUSED_MAP_IMAGES
             manifest.write_text(json.dumps(dict(version=1, files=files)), encoding='utf-8')
+            target = output / 'result.xlsx'
+
             def write():
-                write_workbook('anno1800', rows, ['Difficulty'], ['Games', 'Playtime'],
-                               stage, output / 'result.xlsx', output, datetime(2026, 1, 2), '', [])
-            write()
+                return write_workbook('anno1800', rows, ['Difficulty'], ['Games', 'Playtime'],
+                                      stage, target, output, datetime(2026, 1, 2), '', [])
+
+            with patch.object(transaction, 'fingerprint', wraps=transaction.fingerprint) as fingerprint:
+                references = write()
+                fingerprint.assert_not_called()
+            self.assertEqual(references, set(files))
             with ZipFile(stage / 'report.xlsx') as package:
                 self.assertIsNone(package.testzip())
-            missing = dict(files)
-            del missing['region-0.png']
+            missing = {name: digest for name, digest in files.items() if name != 'region-0.png'}
             manifest.write_text(json.dumps(dict(version=1, files=missing)), encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'Kartenbild fehlt'):
                 write()
-            manifest.write_text(json.dumps(dict(version=1, files=files)), encoding='utf-8')
-            (output / 'map-images/region-0.png').write_bytes(b'changed')
+
+            (stage / 'map-images').mkdir()
+            (output / 'map-images/region-0.png').replace(stage / 'map-images/region-0.png')
+            references = write()
+            (stage / 'map-gallery.html').write_text('<img src="map-images/region-2.png">', encoding='utf-8')
+            (output / 'map-gallery.html').write_text('old report', encoding='utf-8')
+            target.write_bytes(b'old workbook')
+            for name in transaction.REPORT_CACHE_FILES['anno1800']:
+                (stage / name).write_text('{}', encoding='utf-8')
+
+            def publish():
+                with patch.object(transaction, 'output_cache_directory', return_value=root / 'cache'):
+                    transaction.publish_map_report('anno1800', stage, output, target,
+                                                   workbook_source='report.xlsx', workbook_references=references)
+
+            reused = output / 'map-images/region-1.png'
+            original = reused.read_bytes()
+            reused.write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError, 'Kartenbild wurde verändert oder fehlt'):
-                write()
+                publish()
+            self.assertEqual(target.read_bytes(), b'old workbook')
+            self.assertEqual((output / 'map-gallery.html').read_text(encoding='utf-8'), 'old report')
+            reused.write_bytes(original)
+            manifest.unlink()
+            with self.assertRaisesRegex(ValueError, 'Kartenbild für den Excel-Bericht fehlt'):
+                publish()
+            manifest.write_text(json.dumps(dict(version=1, files=missing)), encoding='utf-8')
+            publish()
+            self.assertEqual({path.name for path in (output / 'map-images').iterdir()}, set(files))
+            with ZipFile(target) as package:
+                self.assertIsNone(package.testzip())
 
     def test_games_share_layout_without_mixing_titles_regions_links_or_formats(self):
         with tempfile.TemporaryDirectory() as directory:

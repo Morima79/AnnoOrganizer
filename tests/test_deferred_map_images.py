@@ -36,7 +36,7 @@ class DeferredMapImageTests(unittest.TestCase):
         cache.remember(self.signature, self.images, self.metadata)
         cache.write()
         shutil.copy2(cold / cache.filename, self.output / cache.filename)
-        self.cache = MapRenderCache('anno1800', self.output, self.stage, materialize=False)
+        self.cache = MapRenderCache('anno1800', self.output, self.stage)
         self.assertEqual(self.cache.restore(self.signature), self.metadata)
         self.cache.write()
         self.html = '<a href="map-images/map.png" data-owned-src="map-images/map-owned.png">Map</a>'

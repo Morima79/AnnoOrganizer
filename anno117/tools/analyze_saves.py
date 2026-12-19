@@ -461,7 +461,7 @@ class Maps:
             dependencies = [*sorted(game.glob('*.rda')),
                             Path(__file__).resolve().parents[2] / 'templates/island_shapes.json',
                             *(fonts / (name + '.ttf') for name in ('segoeui', 'segoeuib'))]
-            self.render_cache = MapRenderCache('anno117', output, directory.parent, materialize=False)
+            self.render_cache = MapRenderCache('anno117', output, directory.parent)
             self.render_signature = self.render_cache.signer([pillow_version, source_signatures(dependencies)])
 
     def load_assets(self):
@@ -887,9 +887,10 @@ def write_html(rows, total, stage, updated_at, total_playtime, profiles):
     (stage/'map-gallery.html').write_text(page, encoding='utf-8')
 
 
-def publish(stage, output):
+def publish(stage, output, *, workbook_references=()):
     checkpoint()
-    publish_map_report('anno117', stage, output, output / 'anno117-map-seeds.xlsx')
+    publish_map_report('anno117', stage, output, output / 'anno117-map-seeds.xlsx',
+                       workbook_references=workbook_references)
 
 
 def configure(settings):
@@ -977,11 +978,13 @@ def main(argv=None, *, settings=None):
                 report_progress('reports')
                 write_html(rows,len(saves),stage,updated_at,total_playtime,profiles)
                 report='anno117-map-seeds.xlsx'
-                write_workbook('anno117', rows, SETTINGS, ['Partien insgesamt', 'Gespeicherte Gesamtspielzeit'], stage, output/report, output, updated_at, total_playtime, profiles)
+                workbook_references = write_workbook(
+                    'anno117', rows, SETTINGS, ['Partien insgesamt', 'Gespeicherte Gesamtspielzeit'],
+                    stage, output / report, output, updated_at, total_playtime, profiles)
                 (stage/'report.xlsx').rename(stage/report)
                 for name,data in (('anno117-scan.json',saves),('anno117-maps.json',new_maps)):
                     (stage/name).write_text(json.dumps(data,ensure_ascii=False),encoding='utf8')
-                publish(stage,output)
+                publish(stage, output, workbook_references=workbook_references)
         print(f'{len(saves)} Spielstände, {len(rows)} Kartenvarianten.')
         print(f'Excel und HTML: {output}')
 

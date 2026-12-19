@@ -833,7 +833,7 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
     image_names = MapImageNames('anno1800', output or stage)
     from shared.anno_map_render_cache import MapRenderCache
     from PIL import __version__ as pillow_version
-    render_cache = MapRenderCache('anno1800', output or stage, stage, materialize=False)
+    render_cache = MapRenderCache('anno1800', output or stage, stage)
     dependencies = [pillow_version, marker_data]
     for path in [*(sorted(GAME.glob('data*.rda')) if GAME else []),
                  Path(__file__).resolve().parents[2]/'templates/island_shapes.json',
@@ -1154,13 +1154,14 @@ def add_excel_links(stage, workbook, output):
 
 def write_excel(rows, stage, workbook, output, updated_at, total_playtime, profiles):
     from shared.anno_excel_export import write_workbook
-    write_workbook('anno1800', rows, GAME_SETTINGS, ['Partien insgesamt', 'Gespeicherte Gesamtspielzeit'], stage, workbook, output,
-                   updated_at, total_playtime, profiles)
+    return write_workbook('anno1800', rows, GAME_SETTINGS, ['Partien insgesamt', 'Gespeicherte Gesamtspielzeit'],
+                          stage, workbook, output, updated_at, total_playtime, profiles)
 
 
-def publish(stage, output, workbook):
+def publish(stage, output, workbook, *, workbook_references=()):
     checkpoint()
-    publish_map_report('anno1800', stage, output, workbook, workbook_source='report.xlsx')
+    publish_map_report('anno1800', stage, output, workbook, workbook_source='report.xlsx',
+                       workbook_references=workbook_references)
 
 
 def configure(settings):
@@ -1262,11 +1263,11 @@ def main(argv=None, *, settings=None):
                 (stage/'anno1800-statistics.json').write_text(json.dumps(statistics_cache,ensure_ascii=False),encoding='utf-8')
                 excel_rows = render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profiles, statistics,
                                             output=output)
-                write_excel(excel_rows, stage, target, output, updated_at, total_playtime, profiles)
+                workbook_references = write_excel(excel_rows, stage, target, output, updated_at, total_playtime, profiles)
                 (stage/'anno-scan.json').write_text(json.dumps(rows, ensure_ascii=False), encoding='utf-8')
                 (stage/'anno-maps.jsonl').write_text(
                     ''.join(json.dumps(row, ensure_ascii=False)+'\n' for row in maps), encoding='utf-8')
-                publish(stage, output, target)
+                publish(stage, output, target, workbook_references=workbook_references)
         print(f'Excel: {target}')
         print(f"HTML: {output / 'map-gallery.html'}")
         missing = [row for row in maps if row['error']]

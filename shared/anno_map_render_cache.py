@@ -9,9 +9,8 @@ from shared.anno_output_transaction import cached_report_file, fingerprint, REUS
 class MapRenderCache:
     filename = 'map-render-cache.json'
 
-    def __init__(self, game, output, stage, *, materialize=True):
+    def __init__(self, game, output, stage):
         self.output, self.stage = Path(output), Path(stage)
-        self.materialize = materialize
         self.reused = {}
         try:
             previous = json.loads(cached_report_file(game, output, self.filename).read_text(encoding='utf-8'))
@@ -45,27 +44,17 @@ class MapRenderCache:
         if self.signature(entry.get('metadata')) != entry.get('metadata_digest'):
             return None
         try:
-            images = {}
             for name, digest in entry['files'].items():
                 if Path(name).name != name or '\\' in name or not name.endswith('.png'):
                     return None
                 path = self.output / 'map-images' / name
                 if path.is_symlink() or getattr(path.lstat(), 'st_file_attributes', 0) & 0x400:
                     return None
-                if self.materialize:
-                    images[name] = path.read_bytes()
-                    actual = hashlib.sha256(images[name]).hexdigest()
-                else:
-                    actual = fingerprint(path)
-                if actual != digest:
+                if fingerprint(path) != digest:
                     return None
-            if self.materialize:
-                for name, raw in images.items():
-                    (self.stage/'map-images'/name).write_bytes(raw)
-            else:
-                self.reused.update(entry['files'])
         except OSError:
             return None
+        self.reused.update(entry['files'])
         self.current[signature] = entry
         return entry.get('metadata')
 

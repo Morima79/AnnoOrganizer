@@ -4,7 +4,7 @@ from pathlib import Path
 
 import xlsxwriter
 from shared.anno_save_summary import write_statistics_sheet
-from shared.anno_output_transaction import verify_reused_map_images
+from shared.anno_output_transaction import reused_map_image_digests
 
 GAME_REGIONS = {
     'anno117': ('Latium', 'Albion', 'Aegyptus', 'Weitere Provinz 1', 'Weitere Provinz 2'),
@@ -15,13 +15,12 @@ WIDTHS = (108, 78, 103, 101, 101, 113, 81, 81, 140, 91, 235, 99, 99, 99, 150,
 
 
 def write_workbook(game, rows, settings, times, stage, target, output, updated_at, total_playtime, profiles):
-    """Write the shared 117/1800 report with the selected game's region columns."""
+    """Write the shared report and return its image references for publication."""
     if game not in GAME_REGIONS:
         raise ValueError('Unsupported workbook game: ' + str(game))
     region_names = GAME_REGIONS[game]
-    reused_images = verify_reused_map_images(stage, output, {
-        os.path.normcase(Path(link['path']).name) for row in rows for link in row['links']
-        if Path(link['path']).parent == Path('map-images')})
+    reused_images = {os.path.normcase(name) for name in reused_map_image_digests(stage)}
+    references = set()
 
     def regional_links(row):
         by_name = {link['label']: link for link in row['links']}
@@ -101,8 +100,8 @@ def write_workbook(game, rows, settings, times, stage, target, output, updated_a
                 if link is None:
                     continue
                 relative = Path(link['path'])
-                reused = (relative.parent == Path('map-images')
-                          and os.path.normcase(relative.name) in reused_images)
+                image_name = os.path.normcase(relative.name) if relative.parent == Path('map-images') else None
+                reused = image_name in reused_images
                 if not (stage/relative).is_file() and not reused:
                     raise ValueError(f'Kartenbild fehlt: {relative}')
                 address = os.path.relpath(output/relative, target.parent)
@@ -110,6 +109,8 @@ def write_workbook(game, rows, settings, times, stage, target, output, updated_a
                                          link['label'].removeprefix('Szenario · '))
                 if status != 0:
                     raise ValueError(f'Excel konnte den Kartenlink nicht speichern: {relative}')
+                if image_name is not None:
+                    references.add(image_name)
 
         ranking = book.add_worksheet('Spielzeit pro Profil')
         ranking.hide_gridlines(2)
@@ -137,3 +138,4 @@ def write_workbook(game, rows, settings, times, stage, target, output, updated_a
             ranking.write_number(excel_row, 0, index, count)
             ranking.write_number(excel_row, 2, games, count)
             ranking.write_number(excel_row, 3, (milliseconds // 1000) / 86400, time)
+    return references

@@ -197,22 +197,23 @@ class RenderCacheTests(unittest.TestCase):
 
     def test_complete_sets_are_reused_but_changed_missing_or_corrupt_images_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            output, stage = root/'output', root/'stage'
-            for folder in (output, stage):
+            root = Path(directory).resolve()
+            output, stage, cold = root/'output', root/'stage', root/'cold'
+            for folder in (output, stage, cold):
                 (folder/'map-images').mkdir(parents=True)
             for name in ('map.png', 'map-owned.png'):
-                (stage/'map-images'/name).write_bytes(name.encode())
+                (cold/'map-images'/name).write_bytes(name.encode())
             with patch('shared.anno_map_render_cache.cached_report_file', return_value=output/MapRenderCache.filename):
-                cache = MapRenderCache('anno1800', output, stage)
+                cache = MapRenderCache('anno1800', output, cold)
                 signature = cache.signature({'counts': 3, 'renderer': 16, 'assets': 'one'})
                 cache.remember(signature, ['map.png', 'map-owned.png'], dict(projection=[1, 2]))
                 cache.write()
-                for path in stage.rglob('*'):
+                for path in cold.rglob('*'):
                     if path.is_file():
-                        (output/path.relative_to(stage)).write_bytes(path.read_bytes())
+                        (output/path.relative_to(cold)).write_bytes(path.read_bytes())
                 warm = MapRenderCache('anno1800', output, stage)
                 self.assertEqual(warm.restore(signature), dict(projection=[1, 2]))
+                self.assertEqual(list((stage/'map-images').iterdir()), [])
                 for inputs in ({'counts': 4, 'renderer': 16, 'assets': 'one'},
                                {'counts': 3, 'renderer': 17, 'assets': 'one'},
                                {'counts': 3, 'renderer': 16, 'assets': 'two'}):
