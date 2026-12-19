@@ -83,10 +83,11 @@ class DesktopPackageTests(unittest.TestCase):
 
     def test_hidden_imports_include_external_dependencies_and_exclude_local_packages(self):
         imports = hidden_imports(ROOT, ['anno117/tools/analyze_saves.py',
+                                        'anno1404/tools/analyze_saves.py',
                                         'anno1800/tools/analyze_saves.py',
                                         'shared/anno_settings.py',
                                         'shared/anno_file_formats.py'])
-        self.assertIn('xml', {module.split('.')[0] for module in imports})
+        self.assertIn('xml.etree', imports)
         self.assertTrue({'shared.anno_settings', 'shared.anno_execution',
                          'shared.anno_excel_export'}
                         .isdisjoint(imports))
