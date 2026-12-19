@@ -38,9 +38,11 @@ Choose the desired game on the left, review detected paths and press **Generate*
 
 The absolute output destination is displayed before starting. The window stays responsive while processing; inputs, game/language selection, tabs and other action buttons are disabled. **Cancel** and read-only access to existing galleries remain available. Galleries open in the default browser. No private data is uploaded.
 
-**Open galleries** opens all existing map and stamp galleries for this game in the displayed output destinations, including separate demo outputs. The small arrow beside it offers individual selection. Existing pages are available immediately after restarting and after failed or cancelled jobs. Availability is checked periodically; it does not indicate that the current job succeeded.
+**Open galleries** opens all existing map and stamp galleries for this game in the displayed output destinations, including separate demo outputs by default. The small arrow beside it offers individual selection. Existing pages are available immediately after restarting and after failed or cancelled jobs. Availability is checked periodically; it does not indicate that the current job succeeded.
 
-The gallery button and selection arrow share one outline with a subtle inner divider. The left side opens all available galleries; the right side selects an individual gallery. The arrow area is compact with a centred arrow. If Windows cannot open a gallery in the default browser, the GUI shows its path for opening the file directly.
+Under **Gallery home**, turn off **Show demo galleries in Open galleries** to hide demos from the button and its menu across all games. The preference is saved immediately. The demo files remain available. **Open galleries after generation** can still open them automatically after a demo run.
+
+The gallery button and selection arrow share one outline with a subtle inner divider. The left side opens all visible galleries; the right side selects an individual gallery. The arrow area is compact with a centred arrow. If Windows cannot open a gallery in the default browser, the GUI shows its path for opening the file directly.
 
 The expanded gallery selector uses the same dark background and light text as the interface. Its highlighted entry is gold.
 

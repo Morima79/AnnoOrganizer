@@ -623,6 +623,44 @@ class DesktopUITests(unittest.TestCase):
         pages[0].unlink()
         self.assertEqual(len(self.app.available_galleries()), 3)
 
+    def test_demo_galleries_can_be_hidden_from_gallery_controls_and_shown_again(self):
+        from desktop.app import DesktopApp
+
+        view = self.app.document.view()
+        personal = view.report_output / 'map-gallery.html'
+        demo = view.demo_output / 'reports/map-gallery.html'
+        for page in (personal, demo):
+            page.parent.mkdir(parents=True)
+            page.write_text(page.name, encoding='utf-8')
+        self.assertEqual([path for _, path in self.app.available_galleries()], [personal, demo])
+
+        self.app.show_gallery_home_settings()
+        self.app.show_demo_galleries_checkbox.invoke()
+        self.app.switch_game('anno1404')
+        self.app.fill_gallery_menu()
+        self.assertEqual(self.app.gallery_menu.index('end'), 0)
+        self.assertEqual(self.app.gallery_menu.entrycget(0, 'label'), self.app.t('map_gallery'))
+        with patch('desktop.app.webbrowser.open', return_value=True) as browser:
+            self.app.open_galleries()
+            browser.assert_called_once_with(personal.resolve().as_uri())
+            browser.reset_mock()
+            self.app.action.set('demo')
+            self.app.auto_open.set(True)
+            self.app.client.events.put(dict(type='completed', payload=dict(
+                status='success', galleries=[str(demo)], logs=[], partial_output=False)))
+            self.app.poll()
+            browser.assert_called_once_with(demo.resolve().as_uri())
+
+        second = tk.Tk()
+        second.withdraw()
+        self.addCleanup(second.destroy)
+        restarted = DesktopApp(second, directory=self.app.store.directory, game='anno1404')
+        self.assertFalse(restarted.show_demo_galleries.get())
+        self.assertEqual([path for _, path in restarted.available_galleries()], [personal])
+        restarted.show_demo_galleries_checkbox.invoke()
+        self.assertEqual([path for _, path in restarted.available_galleries()], [personal, demo])
+        self.assertTrue(demo.is_file())
+
     def test_gallery_home_navigation_has_its_own_panel_and_keeps_the_game_draft(self):
         output = str(self.folder / 'Unsaved output')
         self.app.fields['output'].set(output)
@@ -638,12 +676,16 @@ class DesktopUITests(unittest.TestCase):
         self.assertEqual(self.app.game_panel.winfo_manager(), '')
         self.assertEqual(self.app.home_settings_button.cget('style'), 'Accent.TButton')
         self.assertEqual(self.app.open_home_button.master, self.app.gallery_button.master.master)
+        self.assertEqual(self.app.gallery_group.winfo_manager(), '')
+        self.assertEqual(self.app.open_home_button.winfo_manager(), 'pack')
 
         self.app.change_language('en')
         self.assertEqual(self.app.home_panel.winfo_manager(), 'pack')
+        self.assertEqual(self.app.gallery_group.winfo_manager(), '')
         self.app.game_buttons['anno1404'].invoke()
         self.assertEqual(self.app.game_panel.winfo_manager(), 'pack')
         self.assertEqual(self.app.home_panel.winfo_manager(), '')
+        self.assertEqual(self.app.gallery_group.winfo_manager(), 'pack')
         self.assertEqual(self.app.fields['output'].get(), output)
         self.assertEqual(self.app.notebook.index('current'), 1)
 

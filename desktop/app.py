@@ -62,6 +62,7 @@ class DesktopApp:
         self.auto_open = tk.BooleanVar(root, self.store.preferences.get('auto_open_galleries') is True)
         self.auto_home = tk.BooleanVar(root, self.store.preferences.get('auto_create_gallery_home') is True)
         self.auto_open_home = tk.BooleanVar(root, self.store.preferences.get('auto_open_gallery_home') is True)
+        self.show_demo_galleries = tk.BooleanVar(root, self.store.preferences.get('show_demo_galleries', True) is True)
         self.home_folder = tk.StringVar(root, self.store.preferences.get('gallery_home_output', ''))
         theme = self.store.preferences.get('gallery_home_theme', 'dark')
         self.home_theme = tk.StringVar(root, theme if theme in ('light', 'dark') else 'dark')
@@ -283,8 +284,7 @@ class DesktopApp:
         self.gallery_commands.grid(row=0, column=1, sticky='e')
         self.commands.bind('<Configure>', lambda _: self.layout_commands())
         self.game_commands.bind('<Configure>', lambda _: self.layout_commands())
-        gallery_group = ttk.Frame(self.gallery_commands, style='GalleryGroup.TFrame')
-        gallery_group.pack(side='right')
+        self.gallery_group = gallery_group = ttk.Frame(self.gallery_commands, style='GalleryGroup.TFrame')
         self.gallery_menu_button = ttk.Menubutton(gallery_group, width=0, style='Gallery.TMenubutton')
         self.gallery_menu_button.grid(row=0, column=2, sticky='nsew', padx=(0, 2), pady=2)
         self.gallery_menu_button.bind('<Map>', lambda _: self.size_gallery_arrow())
@@ -344,9 +344,12 @@ class DesktopApp:
         if self.showing_gallery_home:
             self.home_panel.pack(fill='both', expand=True)
             self.game_commands.grid_remove()
+            self.gallery_group.pack_forget()
         else:
             self.game_panel.pack(fill='both', expand=True)
             self.game_commands.grid()
+            self.gallery_group.pack(side='right', before=self.open_home_button)
+        self.open_home_button.pack_configure(padx=(0, 0 if self.showing_gallery_home else 8))
         self.commands.pack(fill='x', pady=(14, 10))
         if not self.showing_gallery_home:
             self.game_footer.pack(fill='x')
@@ -474,7 +477,11 @@ class DesktopApp:
         shortcut = ttk.Button(panel, text=self.t('gallery_home_shortcut'),
                               command=lambda: self.save_gallery_home(shortcut=True))
         shortcut.grid(row=6, column=0, columnspan=2, sticky='w')
-        self.controls.extend([entry, browse, save, shortcut])
+        self.show_demo_galleries_checkbox = ttk.Checkbutton(
+            panel, text=self.t('show_demo_galleries'), variable=self.show_demo_galleries,
+            command=self.choose_gallery_options)
+        self.show_demo_galleries_checkbox.grid(row=7, column=0, columnspan=2, sticky='w', pady=(14, 0))
+        self.controls.extend([entry, browse, save, shortcut, self.show_demo_galleries_checkbox])
 
     def browse_gallery_home(self, entry):
         initial = homepage_directory(self.store, self.home_folder.get().strip())
@@ -669,11 +676,13 @@ class DesktopApp:
     def choose_gallery_options(self):
         self.store.preferences.update(auto_open_galleries=self.auto_open.get(),
                                       auto_create_gallery_home=self.auto_home.get(),
-                                      auto_open_gallery_home=self.auto_open_home.get())
+                                      auto_open_gallery_home=self.auto_open_home.get(),
+                                      show_demo_galleries=self.show_demo_galleries.get())
         try:
             self.store.save_preferences()
         except Exception as exc:
             self.error(exc)
+        self.refresh_galleries()
 
     def saved_action(self, game):
         actions = self.store.preferences.get('actions', {})
@@ -1060,11 +1069,12 @@ class DesktopApp:
         self._poll_id = self.root.after(80, self.poll)
 
     def available_galleries(self):
-        """Discover existing published pages in this configuration, including demos."""
+        """Discover existing pages for the selected game and visibility setting."""
         if self.document is None:
             return []
         try:
-            return [(self.t(key), path) for key, path in gallery_pages(self.draft_view())]
+            demo = None if self.show_demo_galleries.get() else False
+            return [(self.t(key), path) for key, path in gallery_pages(self.draft_view(), demo=demo)]
         except (ValueError, OSError, KeyError):
             return []
 
