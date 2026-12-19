@@ -12,6 +12,42 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AccountSaveScanTests(unittest.TestCase):
+    def test_117_recovers_from_invalid_scan_and_geometry_caches(self):
+        from anno117.tools import analyze_saves as module
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            account = root / 'account'
+            account.mkdir()
+            save = account / 'game.a8s'
+            save.touch()
+            cache = root / 'scan.json'
+            metadata = dict(setup={}, seed=123, stamp=100, play=2000, campaign_id=11, active=True)
+            with patch.object(module, 'read_save', return_value=metadata) as reader, \
+                    patch.object(sys, 'stderr') as diagnostics:
+                expected = module.scan(account, cache, False)
+                for content in ('{', '[]', '{"game.a8s":null}', json.dumps({'game.a8s': {
+                        'signature': expected['game.a8s']['signature'], 'campaign_id': 11}})):
+                    with self.subTest(content=content):
+                        reader.reset_mock()
+                        diagnostics.reset_mock()
+                        cache.write_text(content, encoding='utf-8')
+                        self.assertEqual(module.scan(account, cache, False), expected)
+                        reader.assert_called_once_with(save)
+                        self.assertTrue(diagnostics.write.called)
+
+                cache = root / 'maps.json'
+                for content in ('{', '[]', json.dumps({'game.a8s': {
+                        'signature': expected['game.a8s']['signature'], 'format': module.MAP_GEOMETRY_VERSION}})):
+                    with self.subTest(content=content), patch.object(module, 'maps_for', return_value=[]) as maps:
+                        diagnostics.reset_mock()
+                        cache.write_text(content, encoding='utf-8')
+                        previous = module.load_report_cache(cache, False)
+                        _, rebuilt = module.prepare(expected, account, None, timezone.utc, previous)
+                        maps.assert_called_once_with(save)
+                        self.assertEqual(rebuilt['game.a8s']['maps'], [])
+                        self.assertTrue(diagnostics.write.called)
+
     def test_discovery_skips_overlapping_account_files_and_keeps_archive_siblings(self):
         from shared.anno_save_sources import account_and_archive_saves
 

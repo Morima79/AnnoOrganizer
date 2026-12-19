@@ -100,8 +100,24 @@ def save_label(key):
     return str(Path(origin, relative)) if origin == 'Archiv' else relative
 
 
+def load_report_cache(path, refresh):
+    """Let a fresh scan replace unreadable or malformed report metadata."""
+    if refresh:
+        return {}
+    try:
+        saved = json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(saved, dict):
+            raise ValueError('Erwartet wurde ein JSON-Objekt.')
+        return saved
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        print(f'Zwischendaten {path.name} werden neu erstellt: {exc}', file=sys.stderr)
+        return {}
+
+
 def scan(accounts, cache, refresh, *, archive=None):
-    old = json.loads(cache.read_text(encoding='utf8')) if cache.is_file() and not refresh else {}
+    old = load_report_cache(cache, refresh)
     files = {(ARCHIVE_SAVE_PREFIX if source == 'Archiv' else '') + str(file.relative_to(root)): file
              for root, source, file in account_and_archive_saves(accounts, archive, '.a8s')}
     if not files:
@@ -113,8 +129,13 @@ def scan(accounts, cache, refresh, *, archive=None):
         stat = file.stat()
         signature = [stat.st_size,stat.st_mtime_ns,stat.st_ino,stat.st_ctime_ns]
         cached = old.get(key)
-        if cached and 'campaign_id' in cached and cached['signature']==signature:
-            return key, cached
+        if key in old and (not isinstance(cached, dict) or cached.get('signature') in (None, signature)):
+            if (isinstance(cached, dict) and cached.get('signature') == signature
+                    and isinstance(cached.get('setup'), dict)
+                    and all(isinstance(cached.get(field), int) for field in ('campaign_id', 'seed', 'stamp', 'play'))
+                    and isinstance(cached.get('active'), bool)):
+                return key, cached
+            print(f'Ungültige Scan-Zwischendaten werden neu gelesen: {file.name}', file=sys.stderr)
         try:
             row = read_save(file)
         except (KeyError,ValueError,OSError,IndexError,struct.error) as exc:
@@ -762,11 +783,15 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None, *, 
         for name, row in reversed(rows):
             old = cached_maps.get(name)
             from shared.anno_island_inventory import INVENTORY_VERSIONS
-            if (old and old.get('format')==MAP_GEOMETRY_VERSION and old['signature']==row['signature']
-                    and all((region.get('island_inventory') or {}).get('version') == INVENTORY_VERSIONS['anno117']
+            if (isinstance(old, dict) and old.get('format') == MAP_GEOMETRY_VERSION
+                    and old.get('signature') == row['signature'] and isinstance(old.get('maps'), list)
+                    and all(isinstance(region, dict) and isinstance(region.get('island_inventory'), dict)
+                            and region['island_inventory'].get('version') == INVENTORY_VERSIONS['anno117']
                             for region in old['maps'])):
                 geometry = old['maps']
             else:
+                if name in cached_maps and (not isinstance(old, dict) or not isinstance(old.get('maps'), list)):
+                    print(f'Ungültige Karten-Zwischendaten werden neu gelesen: {save_label(name)}', file=sys.stderr)
                 origin, relative = save_origin(name)
                 root = archive if origin == 'Archiv' else accounts
                 geometry = list(maps_for(root / relative))
@@ -920,7 +945,7 @@ def main(argv=None, *, settings=None):
             saves=scan(account,cached_report_file('anno117', output, 'anno117-scan.json'),args.rescan,
                        archive=archive)
             cache=cached_report_file('anno117', output, 'anno117-maps.json')
-            maps=json.loads(cache.read_text(encoding='utf8')) if cache.is_file() and not args.rescan else {}
+            maps = load_report_cache(cache, args.rescan)
             with temporary_directory(prefix='.anno117-') as temp:
                 stage=Path(temp)
                 cards=stage/'map-images'
