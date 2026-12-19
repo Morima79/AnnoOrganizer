@@ -11,7 +11,7 @@ Repository maintenance guide: create releases, publish GitHub Pages and refresh 
 
 `site/` contains HTML, required preview/blueprint images and the six approved demo workbook/ZIP downloads, without game resource archives, caches or private configurations. The release workflow uploads only the two executable packages and their checksums. GitHub automatically provides source ZIP/tar.gz links for each release; a duplicate custom source ZIP is no longer uploaded. The optional `scripts/build_release.py` remains available for local Git-snapshot archives. Local settings and output directories remain excluded.
 
-Keep the illustrated guide screenshots in `site/guide/images/` and `site/save-manager-guide/images/`. Both the Markdown guides and the generated website guides reference these files. Site validation checks that every public image is referenced and that each offline ZIP contains its standalone workbook and the images it links to. Where a ZIP image also appears in the public map gallery, validation compares the two files byte for byte.
+Keep the illustrated guide screenshots in `site/guide/images/` and `site/save-manager-guide/images/`. Both the Markdown guides and the generated website guides reference these files. Site validation checks that every public image is referenced and that each offline ZIP contains its standalone workbook and the images it links to. Every ZIP map image must exist in the public map gallery with identical bytes.
 
 ## Project rename
 
