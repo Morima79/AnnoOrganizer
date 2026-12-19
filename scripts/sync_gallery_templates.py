@@ -1,5 +1,6 @@
 """Generate and verify public website guides and resources."""
 import argparse
+from html.parser import HTMLParser
 import importlib.util
 from pathlib import Path
 import re
@@ -15,19 +16,43 @@ render_user_guide = guide_renderer.render_user_guide
 GUIDES = ((False, 'guide'), (True, 'save-manager-guide'))
 
 
+class StaticMessages(HTMLParser):
+    attributes = {'data-i18n', 'data-i18n-placeholder', 'data-i18n-aria-label',
+                  'data-i18n-title', 'data-i18n-alt', 'data-i18n-content'}
+
+    def __init__(self):
+        super().__init__()
+        self.keys = set()
+
+    def handle_starttag(self, tag, attrs):
+        self.keys.update(value for key, value in attrs if key in self.attributes)
+
+
 def render_page(name, extra=None):
     spec = importlib.util.spec_from_file_location('landing_i18n', ROOT / 'shared/anno_i18n.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     folder = ROOT / 'templates'
     values = {
-        'LANGUAGE_RESOURCES': module.script_json(module.load_resources(folder / 'locales')),
         'LANGUAGE_RUNTIME': (folder / 'gallery_i18n.js').read_text(encoding='utf-8'),
         'LANGUAGE_CSS': (folder / 'gallery_i18n.css').read_text(encoding='utf-8'),
     }
     values.update(extra or {})
     template = (folder / name).read_text(encoding='utf-8')
-    return re.sub(r'@@([A-Z_]+)@@', lambda match: values[match[1]], template)
+    before, marker, after = template.partition('@@LANGUAGE_RESOURCES@@')
+    if not marker:
+        raise ValueError('Missing website language resources: ' + name)
+    before, after = (re.sub(r'@@([A-Z_]+)@@', lambda match: values[match[1]], part)
+                     for part in (before, after))
+    messages = StaticMessages()
+    messages.feed(before + after)
+    resources = module.load_resources(folder / 'locales')
+    missing = messages.keys - resources['de'].keys()
+    if missing:
+        raise ValueError(f'Unknown website translations in {name}: {sorted(missing)}')
+    keys = messages.keys | {key + '.one' for key in messages.keys if key + '.one' in resources['de']}
+    selected = {language: {key: texts[key] for key in sorted(keys)} for language, texts in resources.items()}
+    return before + module.script_json(selected) + after
 
 
 def render_landing_page():

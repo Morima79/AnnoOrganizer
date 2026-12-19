@@ -144,7 +144,7 @@ class GalleryLanguageTests(unittest.TestCase):
                 text = page.read_text(encoding='utf-8')
                 resources = re.search(r'<script id="gallery-language-resources" type="application/json">(.*?)</script>', text, re.S)
                 self.assertIsNotNone(resources)
-                self.assertEqual(json.loads(resources[1]), self.resources)
+                embedded = json.loads(resources[1])
                 self.assertEqual(text.count('id="gallery-i18n"'), 1)
                 switches = 2 if page.parent.name in ('maps', 'stamps') else 1
                 self.assertEqual(text.count('data-gallery-language="de"'), switches)
@@ -153,6 +153,11 @@ class GalleryLanguageTests(unittest.TestCase):
                 self.assertIn('gallerylanguagechange', text)
                 parser = Bindings()
                 parser.feed(text)
+                keys = {key for key, _ in parser.messages}
+                keys.update(key + '.one' for key in tuple(keys) if key + '.one' in self.resources['de'])
+                expected = (self.resources if switches == 2 else
+                            {lang: {key: texts[key] for key in keys} for lang, texts in self.resources.items()})
+                self.assertEqual(embedded, expected)
                 minimum = 4 if page.parent.name in ('guide', 'save-manager-guide') else 15 if page.parent == ROOT / 'site' else 30
                 self.assertGreater(len(parser.messages), minimum)
                 for key, params in parser.messages:
@@ -160,7 +165,7 @@ class GalleryLanguageTests(unittest.TestCase):
                     # Missing substitutions must be detected, rather than shown as braces.
                     self.resources['en'][key].format(**params)
                 for key in re.findall(r"galleryI18n\.t\('([^']+)'", text):
-                    self.assertIn(key, self.resources['de'])
+                    self.assertIn(key, embedded['de'])
 
     def test_landing_page_is_generated_from_shared_resources_and_keeps_five_links(self):
         spec = importlib.util.spec_from_file_location('landing_sync', ROOT / 'scripts/sync_gallery_templates.py')
