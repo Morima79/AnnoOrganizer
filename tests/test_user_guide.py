@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from sync_gallery_templates import render_page, render_user_guide
-from build_desktop import payload_files
+from build_desktop import BASE_EDITION_LOGO, payload_files
 
 
 class GuideImages(HTMLParser):
@@ -36,19 +36,29 @@ class UserGuideTests(unittest.TestCase):
                 images = GuideImages()
                 images.feed(text)
                 self.assertEqual(len(images.images), count)
+                stem = 'save-manager-guide' if manager else 'desktop'
+                markdown_images = []
+                for suffix in ('.de.md', '.md'):
+                    source = ROOT / 'docs' / (stem + suffix)
+                    parser = GuideImages()
+                    parser.feed(source.read_text(encoding='utf-8'))
+                    markdown_images.extend((source.parent / image['src']).resolve() for image in parser.images)
+                self.assertEqual([(page.parent / image['src']).resolve() for image in images.images],
+                                 markdown_images)
                 for image in images.images:
                     self.assertTrue(image.get('alt'))
-                    self.assertEqual((page.parent / image['src']).read_bytes(),
-                                     (ROOT / 'docs' / image['src']).read_bytes())
+                    self.assertTrue((page.parent / image['src']).is_file())
 
     def test_packaging_excludes_manuals_and_guide_only_templates(self):
         guide_files = [p.relative_to(ROOT).as_posix() for p in (ROOT / 'docs').rglob('*') if p.is_file()]
+        for folder in ('guide', 'save-manager-guide'):
+            guide_files.extend(p.relative_to(ROOT).as_posix() for p in (ROOT / 'site' / folder).rglob('*') if p.is_file())
         guide_files += ['README.md', 'README.de.md', 'templates/user_guide.html', 'templates/user_guide.js', 'templates/demo_index.html',
                         'docs/user-guide.html', 'docs/save-manager-guide.html']
         required = ['desktop/app.py', 'desktop/locales/de.json', 'desktop/locales/en.json',
                     'desktop/assets/annoorganizer.ico', 'LICENSE', 'shared/__init__.py',
                     'shared/anno_worker.py', 'shared/anno_settings.py', 'shared/anno_gallery.py',
-                    'templates/map_gallery.html', 'templates/locales/de.json', 'templates/locales/en.json']
+                    'templates/map_gallery.html', 'templates/locales/de.json', 'templates/locales/en.json', BASE_EDITION_LOGO]
         selected = payload_files(ROOT, required + guide_files)
         self.assertTrue(set(guide_files).isdisjoint(selected))
         self.assertEqual(set(required), set(selected))
