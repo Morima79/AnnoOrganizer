@@ -71,7 +71,7 @@ Die **Mitgelieferte Demo** verwendet immer einen eigenen Bereich im lokalen AppD
 
 ## Danach im Alltag
 
-Nach einem neuen Spielstand oder Stempel auf **Alle Galerien aktualisieren** klicken. Das aktualisiert die eingerichteten Galerien; fehlende Spiele werden übersprungen. Mit **Abbrechen** kannst du einen laufenden Auftrag geordnet stoppen.
+Nach einem neuen Spielstand oder Stempel auf **Alle Galerien aktualisieren** klicken. Wenn **Mitgelieferte Demo** ausgewählt ist, heisst der Button **Alle Demo-Galerien aktualisieren** und verarbeitet ausschliesslich die mitgelieferten Beispiele. Fehlende Spiele werden übersprungen. Mit **Abbrechen** kannst du den Lauf geordnet stoppen.
 
 **Protokolle** zeigt den letzten Lauf des gewählten Spiels auch nach einem Neustart an. Beim Spielwechsel aktualisiert sich ein offenes Protokollfenster. Gemeinsame Aktualisierungen behalten Karten- und Stempelprotokolle pro Spiel zusammen; für Spiele ohne Lauf erscheint ein Leerzustand.
 

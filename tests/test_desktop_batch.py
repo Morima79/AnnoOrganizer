@@ -95,6 +95,21 @@ class BatchPreflightTests(unittest.TestCase):
             with self.subTest(target=target), self.assertRaisesRegex(ValueError, 'overlapping paths'):
                 prepare_all(self.store, self.documents)
 
+    def test_demo_batch_only_requires_demo_inputs_and_an_installed_modern_game(self):
+        for document in self.documents.values():
+            document.data.update(account=str(self.folder / 'missing-saves'),
+                                 stamps=str(self.folder / 'missing-stamps'), save_folders=[])
+        self.documents['anno1800'].data['game_data'] = str(self.folder / 'missing-anno1800-installation')
+        plan = prepare_all(self.store, self.documents, demo=True)
+        self.assertEqual([(job.game, job.action) for job in plan.jobs], [('anno117', 'demo'), ('anno1404', 'demo')])
+        self.assertEqual(plan.skipped, (dict(game='anno1800', reason='missing_installation'),))
+        self.assertFalse((self.folder / 'outputs').exists())
+
+    def test_demo_batch_does_not_accept_a_personal_report_folder_as_demo_output(self):
+        self.documents['anno1800'].data['report_output'] = str(self.documents['anno1404'].view().demo_output / 'reports')
+        with self.assertRaisesRegex(ValueError, 'overlapping demo output'):
+            prepare_all(self.store, self.documents, demo=True)
+
 
 @unittest.skipUnless(os.name == 'nt', 'Windows Tk desktop')
 class BatchUITests(unittest.TestCase):
@@ -133,7 +148,6 @@ class BatchUITests(unittest.TestCase):
         self.app.poll()
 
     def test_five_workers_run_in_sequence_with_frozen_drafts_and_retained_settings(self):
-        self.app.action.set('demo')
         self.app.fields['report_output'].set(str(self.folder / 'unsaved-reports'))
         self.app.generate_all()
         self.assertEqual(len(self.started), 1)
@@ -149,7 +163,7 @@ class BatchUITests(unittest.TestCase):
             ('anno1800', 'stamps'), ('anno1404', 'analyze')])
         self.assertEqual(self.app.status, 'success')
         self.assertEqual(len(self.app.last_result['jobs']), 5)
-        self.assertEqual(self.app.action.get(), 'demo')
+        self.assertEqual(self.app.action.get(), 'analyze')
         self.notice.assert_not_called()
         self.assertIsNone(self.app.snapshot)
         self.assertFalse(snapshot.exists())
@@ -160,7 +174,6 @@ class BatchUITests(unittest.TestCase):
         self.error.assert_not_called()
 
     def test_auto_open_waits_for_entire_batch_and_opens_all_generated_pages(self):
-        self.app.action.set('demo')
         self.app.auto_open.set(True)
         self.app.auto_open_home.set(True)
         self.app.generate_all()
@@ -175,6 +188,65 @@ class BatchUITests(unittest.TestCase):
                 self.assertEqual(browser.call_count, 0 if number < 4 else 5)
             self.assertEqual([call.args[0] for call in browser.call_args_list], [page.resolve().as_uri() for page in pages])
         self.assertFalse(self.app.gallery_home_path(demo=True).exists())
+
+    def test_demo_selection_dispatches_only_demos_and_opens_their_home_after_the_batch(self):
+        from desktop.gallery_home import write_homepage
+        from shared.anno_execution import prepare_execution
+        from shared.anno_gallery import marker, render_gallery
+
+        private = self.app.document.view().report_output / 'map-gallery.html'
+        private.parent.mkdir(parents=True)
+        private.write_text('<html>Personal gallery</html>', encoding='utf-8')
+        original_gallery = private.read_bytes()
+        personal_home = write_homepage(self.app.store, self.app.documents, self.app.gallery_home_path().parent)
+        original_home = personal_home.read_bytes()
+        self.assertEqual(self.app.update_all_button.cget('text'), 'Alle Galerien aktualisieren')
+        self.app.action.set('demo')
+        self.assertEqual(self.app.update_all_button.cget('text'), 'Alle Demo-Galerien aktualisieren')
+        self.app.action.set('stamps')
+        self.assertEqual(self.app.update_all_button.cget('text'), 'Alle Galerien aktualisieren')
+        self.app.action.set('demo')
+        self.app.auto_open_home.set(True)
+        self.app.generate_all()
+        self.assertIn('Mitgelieferte Demo', self.app.status_text())
+        demos = []
+        with patch('desktop.app.webbrowser.open', return_value=True) as browser:
+            for index, game in enumerate(GAMES):
+                started_game, action, config = self.started[index]
+                self.assertEqual((started_game, action), (game, 'demo'))
+                view = ConfigDocument.load(game, config).view()
+                plan = prepare_execution(view, ROOT / game, action)
+                demo = plan.settings
+                self.assertEqual(plan.tasks, ('analyze',) if game == 'anno1404' else ('analyze', 'stamps'))
+                self.assertEqual(demo.report_output.resolve(), (view.demo_output / 'reports').resolve())
+                galleries = [demo.report_output / 'map-gallery.html']
+                if 'stamps' in plan.tasks:
+                    galleries.append(demo.stamp_output / 'stamp-gallery.html')
+                for gallery in galleries:
+                    gallery.parent.mkdir(parents=True)
+                    kind = 'map' if gallery.name == 'map-gallery.html' else 'stamp'
+                    gallery.write_text(render_gallery('<header><h1>Demo</h1></header><article>Demo data</article>'
+                                                      '<footer>Stand: 19.12.2026 10:00</footer>', game, kind),
+                                       encoding='utf-8')
+                demos.extend(galleries)
+                self.finish(galleries=[str(gallery) for gallery in galleries])
+                if index < len(GAMES) - 1:
+                    browser.assert_not_called()
+            demo_home = self.app.gallery_home_path(demo=True)
+            browser.assert_called_once_with(demo_home.as_uri())
+        self.assertEqual(len(self.started), len(GAMES))
+        self.assertEqual(self.app.status, 'success')
+        self.assertEqual(private.read_bytes(), original_gallery)
+        self.assertEqual(personal_home.read_bytes(), original_home)
+        home_html = demo_home.read_text(encoding='utf-8')
+        self.assertNotIn(private.resolve().as_uri(), home_html)
+        self.assertEqual(len(demos), 5)
+        for gallery in demos:
+            self.assertIn(gallery.resolve().as_uri(), home_html)
+            self.assertIn(demo_home.as_uri(), marker(gallery.read_text(encoding='utf-8'), 'navigation'))
+        self.assertTrue((self.store.directory / 'logs/all-demos-last-run.json').is_file())
+        self.assertFalse((self.store.directory / 'logs/all-games-last-run.json').exists())
+        self.error.assert_not_called()
 
     def test_combined_update_keeps_each_games_map_and_stamp_logs(self):
         self.app.generate_all()

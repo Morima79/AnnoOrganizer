@@ -1,7 +1,9 @@
 """Preflight all configured games before starting a sequence of gallery jobs."""
 from dataclasses import dataclass
 
-from desktop.settings_store import GAMES
+from desktop.settings_store import GAMES, ROOT
+from shared.anno_execution import prepare_execution
+from shared.anno_output_lock import canonical, output_paths, overlaps
 
 
 class BatchError(ValueError):
@@ -21,8 +23,16 @@ class GalleryPlan:
     skipped: tuple
 
 
-def prepare_all(store, documents):
+def has_game_installation(view):
+    installation = view.path('game_data')
+    marker = 'config.rda' if view.game == 'anno117' else 'data0.rda'
+    return installation is not None and (installation / marker).is_file()
+
+
+def prepare_all(store, documents, *, demo=False):
     """Use loaded drafts where available and reject invalid or overlapping targets."""
+    if demo:
+        return prepare_demos(store, documents)
     jobs, views, errors, skipped = [], {}, [], []
     for game in GAMES:
         try:
@@ -32,9 +42,7 @@ def prepare_all(store, documents):
             if game == 'anno1404':
                 reason = 'missing_saves' if not any(path.is_dir() for path in view.saves()) else None
             else:
-                installation = view.path('game_data')
-                marker = 'config.rda' if game == 'anno117' else 'data0.rda'
-                reason = 'missing_installation' if installation is None or not (installation / marker).is_file() else None
+                reason = None if has_game_installation(view) else 'missing_installation'
                 if reason is None and not any(view.path(key) and view.path(key).is_dir() for key in ('account', 'stamps')):
                     reason = 'missing_inputs'
             if reason:
@@ -71,6 +79,33 @@ def prepare_all(store, documents):
                 if any(target.is_relative_to(path) or path.is_relative_to(target)
                        for path in [*other_targets, *other_view.all_sources()]):
                     errors.append(f'{game} / {other}: overlapping paths: {target}')
+    if errors:
+        raise BatchError('\n'.join(dict.fromkeys(errors)))
+    return GalleryPlan(tuple(jobs), tuple(skipped))
+
+
+def prepare_demos(store, documents):
+    """Queue only the standard demo workers and check their isolated destinations."""
+    jobs, skipped, errors, outputs, protected = [], [], [], {}, set()
+    for game in GAMES:
+        try:
+            document = documents.get(game) or store.open_game(game, create=False)
+            view = document.validate()
+            protected.update(canonical(path) for path in (view.report_output, view.stamp_output, *view.all_sources()))
+            if game != 'anno1404' and not has_game_installation(view):
+                skipped.append(dict(game=game, reason='missing_installation'))
+                continue
+            plan = prepare_execution(view, ROOT / game, 'demo')
+            outputs[game] = {canonical(path) for path in output_paths(plan.settings, plan.tasks)}
+            jobs.append(GalleryJob(game, 'demo', document))
+        except (OSError, ValueError, KeyError) as exc:
+            errors.append(game + ': ' + str(exc))
+
+    for game, targets in outputs.items():
+        other_outputs = {path for other, paths in outputs.items() if game != other for path in paths}
+        for target in sorted(targets):
+            if any(overlaps(target, path) for path in protected | other_outputs):
+                errors.append(f'{game}: overlapping demo output: {target}')
     if errors:
         raise BatchError('\n'.join(dict.fromkeys(errors)))
     return GalleryPlan(tuple(jobs), tuple(skipped))

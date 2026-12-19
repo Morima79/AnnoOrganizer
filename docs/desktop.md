@@ -71,7 +71,7 @@ Use **Output folder** to open the corresponding results folder in File Explorer.
 
 ## Everyday use
 
-After saving a new game or stamp, click **Update all galleries**. This updates the configured galleries and skips missing games. Use **Cancel** to stop a running task cleanly.
+After saving a new game or stamp, click **Update all galleries**. With **Bundled demo** selected, the button changes to **Update all demo galleries** and processes only the bundled examples. Missing games are skipped. Use **Cancel** to stop the run cleanly.
 
 **Logs** shows the selected game's latest run, including after restarting the app. Switching games updates an open log window. Combined updates keep the map and stamp logs together for each game; games without a run show an empty state.
 

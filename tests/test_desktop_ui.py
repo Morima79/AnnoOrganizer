@@ -648,7 +648,7 @@ class DesktopUITests(unittest.TestCase):
         self.assertEqual(self.app.notebook.index('current'), 1)
 
     def test_gallery_home_uses_all_configurations_and_can_create_a_desktop_shortcut(self):
-        from desktop.gallery_home import PAGE_NAME, SHORTCUT_NAME
+        from desktop.gallery_home import PAGE_NAME, SHORTCUT_ICON, SHORTCUT_MARKER, SHORTCUT_NAME
         from desktop.settings_store import SettingsStore
         from shared.anno_gallery import marker, preserve_gallery_home, render_gallery
 
@@ -665,6 +665,8 @@ class DesktopUITests(unittest.TestCase):
         desktop = folder / 'Redirected desktop'
         desktop.mkdir()
         home = folder / 'Galerie Übersicht' / PAGE_NAME
+        shortcut = desktop / SHORTCUT_NAME
+        shortcut.write_text(f'[InternetShortcut]\nURL={home.as_uri()}\n\n{SHORTCUT_MARKER}\n', encoding='ascii')
         self.app.home_folder.set(str(home.parent))
         self.app.home_theme.set('light')
         with patch('desktop.gallery_home.windows_desktop', return_value=desktop):
@@ -673,7 +675,12 @@ class DesktopUITests(unittest.TestCase):
         preferences = SettingsStore(self.app.store.directory).preferences
         self.assertEqual(preferences['gallery_home_output'], str(home.parent))
         self.assertEqual(preferences['gallery_home_theme'], 'light')
-        self.assertIn('URL=' + home.as_uri(), (desktop / SHORTCUT_NAME).read_text(encoding='utf-8'))
+        icon = home.with_name(SHORTCUT_ICON)
+        shortcut_entries = shortcut.read_text(encoding='utf-16').splitlines()
+        self.assertIn('URL=' + home.as_uri(), shortcut_entries)
+        self.assertIn(f'IconFile={icon}', shortcut_entries)
+        self.assertIn('IconIndex=0', shortcut_entries)
+        self.assertEqual(icon.read_bytes(), (ROOT / 'desktop/assets/annoorganizer.ico').read_bytes())
         self.assertIn(stamps.as_uri(), home.read_text(encoding='utf-8'))
         self.assertNotIn(maps.as_uri(), home.read_text(encoding='utf-8'))
 

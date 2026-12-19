@@ -3,14 +3,13 @@ import ctypes
 from html import escape
 import os
 from pathlib import Path
-import tempfile
 
 from desktop.language import resources
 from desktop.settings_store import ConfigDocument, GAMES, ROOT
 from shared.anno_gallery import THEMES, gallery_theme_css, link_gallery_home, logo_markup
 from shared.anno_gallery_widgets import template
 from shared.anno_i18n import script_json
-from shared.anno_output_lock import reserve_paths
+from shared.anno_output_lock import canonical, overlaps, reserve_paths
 from shared.anno_output_transaction import publish_files, temporary_directory
 from shared.anno_settings import protect_output
 
@@ -19,6 +18,7 @@ DEMO_PAGE_NAME = 'annoorganizer-demo-start.html'
 PAGE_MARKER = '<!-- AnnoOrganizer local gallery home -->'
 SHORTCUT_NAME = 'ANNO - Galerien.url'
 SHORTCUT_MARKER = '[AnnoOrganizerGalleryHome]'
+SHORTCUT_ICON = 'annoorganizer-gallery.ico'
 
 
 def gallery_pages(view, *, demo=None):
@@ -59,6 +59,9 @@ def write_homepage(store, documents, folder, *, theme=None, demo=False):
             continue
 
     sources = [path for view in views for path in view.all_sources()]
+    personal_outputs = set()
+    if demo:
+        personal_outputs = {canonical(path) for view in views for path in (view.report_output, view.stamp_output)}
     protect_output(folder, sources, container=True)
     if any(folder.is_relative_to(ROOT / name) for name in ('site', '.git', '.github')):
         raise ValueError(str(folder))
@@ -74,6 +77,8 @@ def write_homepage(store, documents, folder, *, theme=None, demo=False):
         links = []
         for key, path in gallery_pages(view, demo=demo):
             target = path.resolve()
+            if any(overlaps(canonical(target), output) for output in personal_outputs):
+                continue
             links.append(f'<li><a href="{escape(target.as_uri())}" target="_blank" rel="noopener" '
                          f'data-i18n="{key}">{escape(german[key])}</a></li>')
             if not path.is_symlink() and not target.is_relative_to(ROOT / 'site'):
@@ -108,16 +113,7 @@ def write_homepage(store, documents, folder, *, theme=None, demo=False):
             if linked != original:
                 protect_output(target.parent, sources)
                 changes.append((target, linked.encode('utf-8')))
-        if changes:
-            folder.mkdir(parents=True, exist_ok=True)
-            with temporary_directory('anno-gallery-home-') as stage:
-                stage = Path(stage)
-                pairs = []
-                for index, (target, data) in enumerate(changes):
-                    source = stage / str(index)
-                    source.write_bytes(data)
-                    pairs.append((source, target))
-                publish_files(pairs, stage / 'previous')
+        publish_changes(changes)
     return destination
 
 
@@ -131,8 +127,23 @@ def windows_desktop():
 
 def write_shortcut(page):
     destination = windows_desktop() / SHORTCUT_NAME
-    content = f'[InternetShortcut]\r\nURL={page.as_uri()}\r\n\r\n{SHORTCUT_MARKER}\r\n'
-    publish(destination, content, SHORTCUT_MARKER)
+    icon = page.with_name(SHORTCUT_ICON)
+    icon_data = (ROOT / 'desktop/assets/annoorganizer.ico').read_bytes()
+    content = (f'[InternetShortcut]\r\nURL={page.as_uri()}\r\n'
+               f'IconFile={icon}\r\nIconIndex=0\r\n\r\n{SHORTCUT_MARKER}\r\n')
+    # Windows INI files use a UTF-16 BOM for paths outside ASCII.
+    payload = content.encode('ascii' if content.isascii() else 'utf-16')
+    with reserve_paths([destination, icon]):
+        previous = existing_generated(destination, SHORTCUT_MARKER)
+        if icon.is_symlink() or (icon.exists() and icon.read_bytes() != icon_data):
+            raise FileExistsError(str(icon))
+        changes = [] if icon.is_file() else [(icon, icon_data)]
+        if previous != payload:
+            changes.append((destination, payload))
+        publish_changes(changes)
+    if changes:
+        # SHCNE_UPDATEITEM and SHCNF_PATHW tell Explorer to refresh its icon.
+        ctypes.windll.shell32.SHChangeNotify(0x2000, 5, ctypes.c_wchar_p(str(destination)), None)
     return destination
 
 
@@ -142,21 +153,21 @@ def existing_generated(destination, marker):
         raise FileExistsError(str(destination))
     if destination.exists():
         previous = destination.read_bytes()
-        if marker.encode('ascii') not in previous.splitlines()[:5]:
+        encoding = 'utf-16' if previous.startswith((b'\xff\xfe', b'\xfe\xff')) else 'utf-8-sig'
+        if marker not in previous.decode(encoding).splitlines()[:8]:
             raise FileExistsError(str(destination))
         return previous
 
 
-def publish(destination, content, marker):
-    payload = content.encode('utf-8')
-    if existing_generated(destination, marker) == payload:
+def publish_changes(changes):
+    if not changes:
         return
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, name = tempfile.mkstemp(dir=destination.parent, prefix='.' + destination.name + '-', suffix='.tmp')
-    temporary = Path(name)
-    try:
-        with os.fdopen(descriptor, 'wb') as output:
-            output.write(payload)
-        os.replace(temporary, destination)
-    finally:
-        temporary.unlink(missing_ok=True)
+    with temporary_directory('anno-gallery-home-') as stage:
+        stage = Path(stage)
+        pairs = []
+        for index, (target, data) in enumerate(changes):
+            target.parent.mkdir(parents=True, exist_ok=True)
+            source = stage / str(index)
+            source.write_bytes(data)
+            pairs.append((source, target))
+        publish_files(pairs, stage / 'previous')

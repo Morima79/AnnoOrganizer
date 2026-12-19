@@ -276,12 +276,13 @@ class DesktopApp:
         self.generate_button.pack(side='left', padx=(0, 8))
         self.cancel_button = ttk.Button(self.game_commands, text=self.t('cancel'), command=self.cancel)
         self.cancel_button.pack(side='left')
-        self.update_all_button = ttk.Button(self.game_commands, text=self.t('update_all'), command=self.generate_all)
+        self.update_all_button = ttk.Button(self.game_commands, text=self.batch_button_text(), command=self.generate_all)
         self.update_all_button.pack(side='left', padx=(12, 0))
         self.controls.append(self.update_all_button)
         self.gallery_commands = ttk.Frame(self.commands)
         self.gallery_commands.grid(row=0, column=1, sticky='e')
         self.commands.bind('<Configure>', lambda _: self.layout_commands())
+        self.game_commands.bind('<Configure>', lambda _: self.layout_commands())
         gallery_group = ttk.Frame(self.gallery_commands, style='GalleryGroup.TFrame')
         gallery_group.pack(side='right')
         self.gallery_menu_button = ttk.Menubutton(gallery_group, width=0, style='Gallery.TMenubutton')
@@ -445,6 +446,7 @@ class DesktopApp:
             except Exception:
                 pass
         self.destination_label.configure(text=self.t('destination', path=path))
+        self.update_all_button.configure(text=self.batch_button_text())
         if hasattr(self, 'gallery_button') and self.gallery_button.winfo_exists():
             self.refresh_galleries()
 
@@ -578,7 +580,7 @@ class DesktopApp:
             job = self.batch['jobs'][self.batch['index']]
             text = self.t('batch_running', current=self.batch['index'] + 1, total=len(self.batch['jobs']),
                           game=job.game.replace('anno', 'Anno '),
-                          action=self.t('analyze' if job.action == 'analyze' else 'stamp_action'))
+                          action=self.t({'analyze': 'analyze', 'stamps': 'stamp_action', 'demo': 'demo'}[job.action]))
         else:
             text = self.t('demo_running' if self.status == 'running' and self.action.get() == 'demo' else self.status)
             if self.status == 'running' and self.stage_action:
@@ -820,20 +822,25 @@ class DesktopApp:
         except Exception as exc:
             self.error(exc)
 
+    def batch_button_text(self):
+        return self.t('update_all_demos' if self.action.get() == 'demo' else 'update_all')
+
     def generate_all(self):
         if self.client.running or self.snapshot is not None:
             return
         self.collect()
+        demo = self.action.get() == 'demo'
+        report = 'all-demos' if demo else 'all-games'
         try:
             if self.document is None:
                 raise ValueError(self.details or self.t('load_error'))
-            plan = prepare_all(self.store, self.documents)
+            plan = prepare_all(self.store, self.documents, demo=demo)
             jobs = plan.jobs
             if not jobs:
                 self.last_result = dict(status='unavailable', galleries=[], logs=[], jobs=[],
-                                        skipped=list(plan.skipped), partial_output=False)
+                                        skipped=list(plan.skipped), partial_output=False, demo=demo)
                 self.status, self.details = 'no_games', ''
-                self.record_result(game='all-games', action='all')
+                self.record_result(game=report, action='demo' if demo else 'all')
                 self.apply_busy()
                 self.status_label.configure(text=self.status_text())
                 self.notify_missing_games(self.last_result)
@@ -847,7 +854,7 @@ class DesktopApp:
                     document = job.document.copy_to(Path(self.snapshot.name) / job.game / 'settings.json')
                     document.save()
                     configs[job.game] = document.path
-            self.batch = dict(jobs=jobs, configs=configs, index=0, results=[], skipped=list(plan.skipped))
+            self.batch = dict(jobs=jobs, configs=configs, index=0, results=[], skipped=list(plan.skipped), demo=demo)
             self.batch_cancelled = False
             self.last_result, self.details, self.stage_action = None, '', None
             self.job_progress = None
@@ -861,7 +868,7 @@ class DesktopApp:
             self.cleanup_snapshot()
             self.last_result = dict(status='failed', galleries=[], logs=[], partial_output=False, message=str(exc))
             self.status, self.details = 'failed', str(exc)
-            self.record_result(game='all-games', action='all')
+            self.record_result(game=report, action='demo' if demo else 'all')
             self.apply_busy()
             self.status_label.configure(text=self.status_text())
             self.error(BatchError(str(exc)))
@@ -905,11 +912,12 @@ class DesktopApp:
         logs = list(dict.fromkeys(path for item in results for path in item['result'].get('logs', [])))
         messages = [item['game'] + ' / ' + item['action'] + ': ' + str(item['result'][key])
                     for item in results for key in ('message', 'diagnostics') if item['result'].get(key)]
+        demo = self.batch['demo']
         self.last_result = dict(status=status, galleries=galleries, logs=logs, jobs=results, skipped=self.batch['skipped'],
             partial_output=status != 'success' and (bool(galleries) or any(
-                item['result'].get('partial_output') for item in results)), message='\n'.join(messages))
+                item['result'].get('partial_output') for item in results)), message='\n'.join(messages), demo=demo)
         self.batch = None
-        self.record_result(game='all-games', action='all')
+        self.record_result(game='all-demos' if demo else 'all-games', action='demo' if demo else 'all')
         return True
 
     def notify_missing_games(self, result):
@@ -918,8 +926,9 @@ class DesktopApp:
                              if item.get('action') else '') + ': ' + self.t(item['reason'])
                             for item in result['skipped'])
         outcome = self.t('no_games' if result['status'] == 'unavailable' else result['status'])
-        completed = sum(item['result']['status'] == 'success' for item in result['jobs'])
-        messagebox.showinfo(self.t('update_all'), self.t('missing_games_summary', outcome=outcome,
+        completed = len(result['galleries'])
+        title = self.t('update_all_demos' if result.get('demo') else 'update_all')
+        messagebox.showinfo(title, self.t('missing_games_summary', outcome=outcome,
                             completed=completed, missing=missing), parent=self.root)
 
     def notify_demo(self, destination):
@@ -1012,7 +1021,7 @@ class DesktopApp:
                         self.update_progress_bar()
                 elif event['type'] == 'completed':
                     self.job_progress = None
-                    demo = self.batch is None and self.action.get() == 'demo'
+                    demo = self.batch['demo'] if self.batch is not None else self.action.get() == 'demo'
                     if not self.complete_job(event['payload']):
                         continue
                     self.details = '\n'.join(str(self.last_result.get(key, '')) for key in ('message', 'diagnostics'))

@@ -213,7 +213,7 @@ class SettingsStore:
             raise ValueError('Unbekanntes Spiel: ' + str(game))
         return self.directory / game / 'settings.json'
 
-    def open_game(self, game):
+    def open_game(self, game, *, create=True):
         path = Path(self.preferences.get('configurations', {}).get(game, self.default_path(game)))
         if path.exists():
             return ConfigDocument.load(game, path)
@@ -222,7 +222,8 @@ class SettingsStore:
             raise FileNotFoundError(path)
         from desktop.first_run import system_settings
         document = ConfigDocument(game, path, system_settings(game))
-        document.save()
+        if create:
+            document.save()
         return document
 
     def select(self, document):

@@ -41,6 +41,7 @@
   "stamp_action": "Stamp gallery",
   "generate": "Generate",
   "update_all": "Update all galleries",
+  "update_all_demos": "Update all demo galleries",
   "no_games": "No usable games found. Check game and input folders.",
   "missing_installation": "Game installation not found",
   "missing_saves": "No save folder found",

@@ -41,6 +41,7 @@
   "stamp_action": "Stempelgalerie",
   "generate": "Erstellen",
   "update_all": "Alle Galerien aktualisieren",
+  "update_all_demos": "Alle Demo-Galerien aktualisieren",
   "no_games": "Keine nutzbaren Spiele gefunden. Prüfe die Spiel- und Eingabeordner.",
   "missing_installation": "Spielinstallation nicht gefunden",
   "missing_saves": "Kein Spielstandordner gefunden",
