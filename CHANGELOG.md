@@ -17,6 +17,12 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 - Avoid an extra PNG read per reused Excel map link in Anno 117 and 1800. Verify reused images referenced by either HTML or Excel before publishing the reports together.
 
+- Rebuild malformed Anno 1800 and Anno 1404 scan caches and shared statistics caches from readable saves.
+
+- Validate public image references and demo ZIP contents. Share guide screenshots between Markdown and the website and embed just the required translations on the demo landing page and guide pages.
+
+- Reduce the Windows package size with a prepared Anno 1404 base-game logo. Limit the desktop log window to reading the displayed tail of large logs.
+
 ### Deutsch
 
 - Die Aussenränder der Karten- und Stempelgalerien vereinheitlichen. Eine lokale Galerie-Startseite mit Spielelogos, hellem und dunklem Design, Links in beide Richtungen, globalem Ausgabeordner und optionaler Windows-Desktop-Verknüpfung ergänzen.
@@ -28,6 +34,12 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Berichtscaches und weitere Schreibziele vor einem Sammellauf auf Pfadkonflikte prüfen. Unlesbare oder fehlerhafte Anno-117-Scan- und Kartencaches automatisch neu aufbauen.
 
 - Beim Excel-Export für Anno 117 und 1800 einen zusätzlichen PNG-Lesevorgang je wiederverwendetem Kartenlink einsparen. Wiederverwendete Bilder aus HTML und Excel vor dem gemeinsamen Veröffentlichen der Berichte prüfen.
+
+- Fehlerhaft aufgebaute Anno-1800- und Anno-1404-Scancaches sowie gemeinsame Statistikcaches aus lesbaren Spielständen neu aufbauen.
+
+- Öffentliche Bildverweise und den Inhalt der Demo-ZIPs prüfen. Dieselben Anleitungsbilder für Markdown und Website verwenden und auf der Demo-Startseite sowie in den Anleitungen nur die benötigten Übersetzungen einbetten.
+
+- Das Windows-Paket mit einem vorbereiteten Anno-1404-Grundspiel-Logo verkleinern. Das Desktop-Protokollfenster liest bei grossen Dateien nur noch den angezeigten Schlussabschnitt.
 
 ## [v0.1.35] - 2026-12-08
 
