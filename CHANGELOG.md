@@ -27,6 +27,12 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 - Use one vector copy of each desktop proposal diagram, package a prepared Anno 1404 Venice logo and stop the desktop progress animation before destroying its widget.
 
+- Retry failed Anno 1800 map reads on the next scan and regenerate damaged cached Anno 1404 map images.
+
+- Verify the three Excel and offline ZIP pairs before replacing the demo downloads. Restore the previous downloads after a failed or interrupted update.
+
+- Omit duplicate Python sources from the portable Windows package when the executable already contains those modules.
+
 ### Deutsch
 
 - Die Aussenränder der Karten- und Stempelgalerien vereinheitlichen. Eine lokale Galerie-Startseite mit Spielelogos, hellem und dunklem Design, Links in beide Richtungen, globalem Ausgabeordner und optionaler Windows-Desktop-Verknüpfung ergänzen.
@@ -48,6 +54,12 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Fehlerhafte Anno-1800-Geometrie-Zwischendaten neu aufbauen und gültige Einträge weiterverwenden. Den Scancache vor einem reinen Berichtslauf prüfen und ZIP-Kartenbilder mit den entsprechenden öffentlichen Galeriedateien vergleichen.
 
 - Je Desktop-Entwurfsgrafik eine SVG-Fassung verwenden, ein vorbereitetes Anno-1404-Venedig-Logo paketieren und die Fortschrittsanimation vor dem Abbau des Desktop-Elements stoppen.
+
+- Fehlgeschlagene Kartenlesevorgänge in Anno 1800 beim nächsten Scan wiederholen und beschädigte Anno-1404-Kartenbilder neu erzeugen.
+
+- Die drei Paare aus Excel-Datei und Offline-ZIP vor dem Austausch der Demo-Downloads prüfen. Nach einem fehlgeschlagenen oder unterbrochenen Austausch die bisherigen Downloads wiederherstellen.
+
+- Doppelte Python-Quelldateien aus dem portablen Windows-Paket weglassen, wenn dieselben Module bereits in der EXE enthalten sind.
 
 ## [v0.1.35] - 2026-12-08
 
