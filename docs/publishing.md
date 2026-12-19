@@ -31,6 +31,8 @@ Before deployment, `node --test tests/pages_runtime.cjs` verifies the correction
 
 After exporting only the bundled demo inputs for all three games, run `python scripts/publish_demo_workbooks.py --reports-root local-data/statistics-demo`. Each game must have its report in `<reports-root>/<game>/reports/<game>-map-seeds.xlsx`. The script checks for machine paths and only accepts relative `map-images/*.png` links, then writes the three approved workbooks and ZIPs with their referenced images to `site/downloads/`. ZIPs preserve the relative links for offline use. Personal reports must never be used as publishing inputs. The landing page and both README languages link these snapshots; Pages publishes them with the next authorised site push.
 
+The script prepares and verifies all six files before replacing the current downloads. A write failure rolls back the update. After an interrupted process, the next run for the same destination restores the previous downloads from the local application cache before it starts a new export.
+
 ## Portable Windows x64 package
 
 The existing release workflow builds `AnnoOrganizer-<version>-windows-x64.zip` and its SHA-256 file on Windows using Python 3.11 and pinned versions from `requirements-build.txt`. Before publication, the extracted executable must generate the 1404 demo with unusable Python search paths. The existing publishing job then takes both executable ZIPs and their checksums; manual workflow runs remain test artifacts without a release.

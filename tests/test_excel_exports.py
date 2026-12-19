@@ -1,8 +1,10 @@
 """Check published demo cell formats and self-contained offline workbook packages."""
 import importlib.util
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 import xlsxwriter
@@ -24,6 +26,60 @@ def cell_format(package, sheet, address):
 
 
 class ExcelExportTests(unittest.TestCase):
+    def test_download_publisher_rolls_back_and_recovers_interrupted_updates(self):
+        from shared import anno_output_transaction as transaction
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            reports, output = root / 'reports', root / 'downloads'
+            output.mkdir()
+            for game in publisher.GAMES:
+                stem = ROOT / 'site/downloads' / f'{game}-map-demo'
+                report = reports / game / 'reports'
+                report.mkdir(parents=True)
+                workbook = report / f'{game}-map-seeds.xlsx'
+                shutil.copyfile(stem.with_suffix('.xlsx'), workbook)
+                with ZipFile(workbook, 'a') as book:
+                    book.writestr('docProps/demo-change.xml', '<changed/>')
+                archive = stem.with_suffix('.zip')
+                with ZipFile(archive) as package:
+                    for image in publisher.workbook_images(workbook):
+                        path = report / image
+                        path.parent.mkdir(exist_ok=True)
+                        path.write_bytes(package.read(image))
+                for source in (stem.with_suffix('.xlsx'), archive):
+                    shutil.copyfile(source, output / source.name)
+            originals = {name: (output / name).read_bytes() for name in publisher.DOWNLOAD_NAMES}
+            failing = output / 'anno1404-map-demo.zip'
+            replace = transaction.replace_file
+
+            def fail_once(source, target):
+                if target == failing and source.name == failing.name:
+                    raise PermissionError('locked offline ZIP')
+                replace(source, target)
+
+            with patch.object(publisher, 'user_cache_directory', return_value=root / 'cache/anno117'):
+                recovery = publisher.download_recovery_directory(output)
+                with patch.object(transaction, 'replace_file', side_effect=fail_once), \
+                        self.assertRaisesRegex(PermissionError, 'locked offline ZIP'):
+                    publisher.publish(reports, output)
+                self.assertEqual({name: (output / name).read_bytes() for name in originals}, originals)
+                self.assertFalse(recovery.exists())
+
+                publisher.backup_downloads(output, recovery)
+                (output / 'anno117-map-demo.xlsx').write_bytes(b'interrupted update')
+                with self.assertRaises(FileNotFoundError):
+                    publisher.publish(root / 'missing-inputs', output)
+                self.assertEqual({name: (output / name).read_bytes() for name in originals}, originals)
+                self.assertFalse(recovery.exists())
+
+                publisher.publish(reports, output)
+                for game in publisher.GAMES:
+                    workbook = output / f'{game}-map-demo.xlsx'
+                    self.assertNotEqual(workbook.read_bytes(), originals[workbook.name])
+                    publisher.validate_download(workbook, workbook.with_suffix('.zip'))
+                self.assertFalse(recovery.exists())
+
     def test_integer_display_preserves_the_saved_fractional_value(self):
         spec = importlib.util.spec_from_file_location('excel_summary', ROOT/'shared/anno_save_summary.py')
         summary = importlib.util.module_from_spec(spec)
