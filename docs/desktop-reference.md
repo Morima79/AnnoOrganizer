@@ -40,7 +40,7 @@ The absolute output destination is displayed before starting. The window stays r
 
 **Open galleries** opens all existing map and stamp galleries for this game in the displayed output destinations, including separate demo outputs by default. The small arrow beside it offers individual selection. Existing pages are available immediately after restarting and after failed or cancelled jobs. Availability is checked periodically; it does not indicate that the current job succeeded.
 
-Under **Gallery home**, turn off **Show demo galleries in Open galleries** to hide demos from the button and its menu across all games. The preference is saved immediately. The demo files remain available. **Open galleries after generation** can still open them automatically after a demo run.
+Under **Gallery home**, turn off **Show demo galleries and demo reports** to hide demo results from **Open galleries** and **Open Excel report** across all games. The preference is saved immediately. The demo files remain available. **Open galleries after generation** can still open demo galleries automatically after a demo run.
 
 The gallery button and selection arrow share one outline with a subtle inner divider. The left side opens all visible galleries; the right side selects an individual gallery. The arrow area is compact with a centred arrow. If Windows cannot open a gallery in the default browser, the GUI shows its path for opening the file directly.
 
@@ -112,7 +112,7 @@ Success is displayed only when the worker completion and process exit code agree
 
 Each game's latest job and error details are saved to `<GUI data directory>/logs/<game>-last-run.json`. Errors that occur before generator logs start remain readable after closing the GUI. These files may contain personal paths and stay local.
 
-The log window follows the selected game and restores its saved diagnostics and log files after restart. Combined updates retain both map and stamp logs per game. **Open Excel report** opens a single available workbook directly in the Windows default application, including after restart. A selection menu appears only when both regular and demo workbooks exist in the displayed configuration.
+The log window follows the selected game and restores its saved diagnostics and log files after restart. Combined updates retain both map and stamp logs per game. **Open Excel report** opens a single available workbook directly in the Windows default application, including after restart. A selection menu appears when the regular workbook and a visible demo workbook are both available.
 
 ## Current limitations
 

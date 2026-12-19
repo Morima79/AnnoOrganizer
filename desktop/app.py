@@ -1098,14 +1098,15 @@ class DesktopApp:
             self.refresh_galleries()
 
     def available_reports(self):
-        """Resolve regular and demo workbooks against the displayed configuration."""
+        """Discover workbooks for the selected game and demo visibility setting."""
         if self.document is None:
             return []
         try:
             view = self.draft_view()
             filename = self.game + '-map-seeds.xlsx'
-            candidates = [(self.t('report'), view.report_output / filename),
-                          (self.t('demo_report'), view.demo_output / 'reports' / filename)]
+            candidates = [(self.t('report'), view.report_output / filename)]
+            if self.show_demo_galleries.get():
+                candidates.append((self.t('demo_report'), view.demo_output / 'reports' / filename))
             reports, seen = [], set()
             for label, path in candidates:
                 if path.is_file() and path not in seen:

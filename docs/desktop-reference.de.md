@@ -40,7 +40,7 @@ Das absolute Ausgabeziel steht vor dem Start unter den Eingaben. Während der Ve
 
 **Galerien öffnen** öffnet alle vorhandenen Karten- und Stempelgalerien dieses Spiels aus den aktuell angezeigten Ausgabezielen, standardmässig einschliesslich der getrennten Demo-Ausgaben. Der kleine Pfeil daneben bietet die einzelne Auswahl. Vorhandene Seiten sind auch direkt nach einem Neustart und nach einem fehlgeschlagenen oder abgebrochenen Lauf erreichbar. Die Verfügbarkeit wird regelmässig geprüft; sie sagt nichts über den Erfolg des laufenden Auftrags aus.
 
-Unter **Galerie-Startseite** kannst du **Demo-Galerien bei «Galerien öffnen» anzeigen** ausschalten. Die Einstellung wird sofort für alle Spiele gespeichert und gilt für den Button und die Einzelauswahl. Die Demo-Ausgaben bleiben erhalten. Mit **Galerien nach dem Erstellen öffnen** kannst du sie nach einem Demo-Lauf weiterhin automatisch öffnen.
+Unter **Galerie-Startseite** kannst du **Demo-Galerien und Demo-Berichte anzeigen** ausschalten. Die Einstellung wird sofort für alle Spiele gespeichert und blendet Demo-Ergebnisse bei **Galerien öffnen** und **Excel-Bericht öffnen** aus. Die Demo-Ausgaben bleiben erhalten. Mit **Galerien nach dem Erstellen öffnen** kannst du Demo-Galerien nach einem Demo-Lauf weiterhin automatisch öffnen.
 
 Galeriebutton und Auswahlpfeil bilden ein gemeinsames Bedienelement mit einer dezenten inneren Trennlinie. Links werden alle eingeblendeten Galerien geöffnet, rechts lässt sich eine einzelne wählen. Der Pfeilbereich ist kompakt und der Pfeil darin zentriert. Kann Windows die Galerie nicht im Standardbrowser öffnen, zeigt die GUI den Dateipfad zum direkten Öffnen an.
 
@@ -112,7 +112,7 @@ Erfolg wird erst angezeigt, wenn Worker-Abschluss und Prozess-Exitcode zusammenp
 
 Der letzte Auftrag jedes Spiels wird samt Fehlerdetails unter `<GUI-Datenordner>/logs/<spiel>-last-run.json` gespeichert. Dadurch bleiben auch Fehler vor dem Start eines Generatorlogs nach dem Schliessen lesbar. Diese Dateien können persönliche Pfade enthalten und bleiben lokal.
 
-Das Protokollfenster folgt dem gewählten Spiel und zeigt dessen gespeicherte Diagnosen und Logdateien nach einem Neustart wieder an. Gemeinsame Aktualisierungen behalten Karten- und Stempelprotokolle pro Spiel. **Excel-Bericht öffnen** öffnet einen einzelnen vorhandenen Bericht direkt in der Windows-Standardanwendung, auch nach einem Neustart. Nur wenn regulärer und Demo-Bericht in der angezeigten Konfiguration vorhanden sind, erscheint eine Auswahl.
+Das Protokollfenster folgt dem gewählten Spiel und zeigt dessen gespeicherte Diagnosen und Logdateien nach einem Neustart wieder an. Gemeinsame Aktualisierungen behalten Karten- und Stempelprotokolle pro Spiel. **Excel-Bericht öffnen** öffnet einen einzelnen verfügbaren Bericht direkt in der Windows-Standardanwendung, auch nach einem Neustart. Sind der reguläre Bericht und der eingeblendete Demo-Bericht vorhanden, erscheint eine Auswahl.
 
 ## Aktuelle Grenzen
 

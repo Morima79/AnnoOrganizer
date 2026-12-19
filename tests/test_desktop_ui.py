@@ -522,6 +522,41 @@ class DesktopUITests(unittest.TestCase):
             self.app.report_button.invoke()
             self.assertTrue(self.app.report_button.instate(['disabled']))
 
+    def test_demo_report_follows_demo_gallery_visibility(self):
+        view = self.app.draft_view()
+        filename = 'anno1404-map-seeds.xlsx'
+        personal = view.report_output / filename
+        demo = view.demo_output / 'reports' / filename
+        for path in (personal, demo):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'workbook fixture')
+        self.app.refresh_galleries()
+        self.assertEqual(self.app.report_choice.winfo_manager(), 'grid')
+
+        self.app.show_gallery_home_settings()
+        self.app.show_demo_galleries_checkbox.invoke()
+        self.app.switch_game('anno1404')
+        self.assertEqual([path for _, path in self.app.available_reports()], [personal])
+        self.assertEqual(self.app.report_choice.winfo_manager(), '')
+        self.assertEqual(self.app.report_button.winfo_manager(), 'grid')
+        with patch('desktop.app.os.startfile') as start:
+            self.app.report_button.invoke()
+            self.app.open_report(demo)
+        start.assert_called_once_with(personal)
+
+        personal.unlink()
+        self.app.refresh_galleries()
+        self.assertTrue(self.app.report_button.instate(['disabled']))
+        self.assertTrue(demo.is_file())
+
+        self.app.show_gallery_home_settings()
+        self.app.show_demo_galleries_checkbox.invoke()
+        self.app.switch_game('anno1404')
+        self.assertTrue(self.app.report_button.instate(['!disabled']))
+        with patch('desktop.app.os.startfile') as start:
+            self.app.report_button.invoke()
+        start.assert_called_once_with(demo)
+
     def test_logs_follow_game_selection_in_open_window_and_survive_restart(self):
         from desktop.app import DesktopApp
         log = self.folder / 'demo.log'
