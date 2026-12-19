@@ -108,7 +108,7 @@ class MetadataTests(unittest.TestCase):
 
     def test_only_latest_variant_gets_full_details_and_compatible_cache_stays_warm(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             source, stage, output = (root/n for n in ('source', 'stage', 'output'))
             for folder in (source, stage, output):
                 folder.mkdir()
@@ -116,7 +116,10 @@ class MetadataTests(unittest.TestCase):
                 (source/(name+'.sww')).write_bytes(name.encode())
             def read(path, stage, output, **options):
                 full = not options.get('metadata_only')
-                return dict(content=path.stem, variant='shared', map='map.png' if full else None,
+                if full:
+                    (stage / 'map-images').mkdir(exist_ok=True)
+                    (stage / 'map-images/map.png').write_bytes(b'image')
+                return dict(content=path.stem, variant='shared', map='map-images/map.png' if full else None,
                             island_inventory={'version': INVENTORY_VERSIONS['anno1404']} if full else None)
             with patch.object(legacy, 'cached_report_file', return_value=output/legacy.CACHE), \
                     patch.object(legacy, 'read_save', side_effect=read) as reader:
@@ -125,7 +128,7 @@ class MetadataTests(unittest.TestCase):
                 self.assertEqual(sum(c.kwargs.get('metadata_only', False) for c in reader.call_args_list), 3)
                 self.assertEqual(sum(not c.kwargs.get('metadata_only', False) for c in reader.call_args_list), 1)
                 (output/legacy.CACHE).write_bytes((stage/legacy.CACHE).read_bytes())
-                (output/'map.png').write_bytes(b'image')
+                shutil.copytree(stage / 'map-images', output / 'map-images')
                 reader.reset_mock()
                 self.assertEqual(legacy.collect([source], stage, output, False), (saves, count))
                 reader.assert_not_called()
