@@ -9,9 +9,25 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 - Align the outer margins of map and stamp galleries. Add a local gallery home for all three games, with game logos, light and dark appearances, links in both directions, a global output folder and an optional Windows desktop shortcut.
 
+- Update all bundled demo galleries in one run and open their own gallery home. The global visibility option hides demo galleries and Excel reports for personal work. Selecting the bundled demo temporarily shows both again.
+
+- Include an optional Anno 117 save archive in map galleries and Excel reports. Anno 117 and 1800 count files within overlapping account and archive folders only once. Anno 1800 honours a blank archive setting in both full scans and report rebuilds.
+
+- Check report caches and other gallery write paths for conflicts before a combined update starts. Rebuild unreadable or malformed Anno 117 scan and map caches automatically.
+
+- Avoid an extra PNG read per reused Excel map link in Anno 117 and 1800. Verify reused images referenced by either HTML or Excel before publishing the reports together.
+
 ### Deutsch
 
 - Die Aussenränder der Karten- und Stempelgalerien vereinheitlichen. Eine lokale Galerie-Startseite mit Spielelogos, hellem und dunklem Design, Links in beide Richtungen, globalem Ausgabeordner und optionaler Windows-Desktop-Verknüpfung ergänzen.
+
+- Alle mitgelieferten Demo-Galerien in einem Lauf aktualisieren und ihre eigene Galerie-Startseite öffnen. Die globale Einstellung blendet Demo-Galerien und Excel-Berichte bei der persönlichen Arbeit aus. Bei ausgewählter mitgelieferter Demo werden beide vorübergehend wieder angezeigt.
+
+- Ein optionales Anno-117-Save-Archiv in Kartengalerien und Excel-Berichte einbeziehen. Anno 117 und 1800 zählen Dateien aus überlappenden Konto- und Archivordnern nur einmal. Anno 1800 berücksichtigt ein leeres Archivfeld sowohl beim vollständigen Scan als auch beim Neuaufbau der Berichte.
+
+- Berichtscaches und weitere Schreibziele vor einem Sammellauf auf Pfadkonflikte prüfen. Unlesbare oder fehlerhafte Anno-117-Scan- und Kartencaches automatisch neu aufbauen.
+
+- Beim Excel-Export für Anno 117 und 1800 einen zusätzlichen PNG-Lesevorgang je wiederverwendetem Kartenlink einsparen. Wiederverwendete Bilder aus HTML und Excel vor dem gemeinsamen Veröffentlichen der Berichte prüfen.
 
 ## [v0.1.35] - 2026-12-08
 
