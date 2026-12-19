@@ -20,8 +20,6 @@ Die Demo erstellt eine Karten- und eine Stempelgalerie aus den mitgelieferten Be
 
 ## 3. Die Galerie ansehen
 
-**Startseite öffnen** neben **Galerien öffnen** zeigt die vorhandenen persönlichen Galerien aller drei Spiele. Über **Galerie-Startseite** in der linken Navigation legst du den gemeinsamen Ausgabeordner und das Design fest und kannst eine Desktop-Verknüpfung erstellen.
-
 Nach Abschluss auf **Galerien öffnen** klicken. Die Ergebnisse öffnen sich im Browser. Mit dem kleinen **Pfeil daneben** lässt sich eine einzelne Galerie auswählen. Wenn du **Galerien nach dem Erstellen öffnen** anhakst, geschieht das künftig automatisch nach einem erfolgreichen Durchlauf.
 
 [<img src="../site/guide/images/user-guide-117-result-de.jpg" alt="Der Durchlauf ist abgeschlossen. Rechts ist Galerien öffnen aktiv; links befindet sich die Option zum automatischen Öffnen." width="800">](../site/guide/images/user-guide-117-result-de.jpg)
@@ -42,7 +40,7 @@ Im Programm beim Tab **Eingaben** die erkannten Ordner prüfen. Über **Durchsuc
 - **Spielstand-/Account-Ordner:** Den Ordner mit deinen gespeicherten Partien wählen.
 - **Stempelordner:** Den Ordner mit deinen Stempeln wählen.
 
-[<img src="../site/guide/images/user-guide-117-inputs-de.jpg" alt="Die drei Anno-117-Eingaben: Spielinstallation, Spielstand-/Account-Ordner und Stempelordner, jeweils mit Durchsuchen-Schaltfläche." width="800">](../site/guide/images/user-guide-117-inputs-de.jpg)
+[<img src="../site/guide/images/user-guide-117-inputs-de.jpg" alt="Die Anno-117-Eingaben zeigen Spielinstallation, Spielstand-/Account-Ordner, Stempelordner und das optionale Save-Archiv." width="800">](../site/guide/images/user-guide-117-inputs-de.jpg)
 
 Geänderte Ordner mit **Speichern** behalten. Dann unten **Karten und Excel** oder **Stempelgalerie** auswählen und **Erstellen** drücken. Nach Abschluss wieder **Galerien öffnen** wählen.
 
@@ -68,6 +66,14 @@ Für den Einstieg genügt der **Root-Ausgabeordner**; die drei optionalen Felder
 Mit **Ausgabeordner** öffnest du den jeweiligen Ergebnisordner im Explorer. **Galerien öffnen** und **Excel-Bericht öffnen** finden die Ergebnisse auch dann, wenn du separate Ausgabeziele eingerichtet hast.
 
 Die **Mitgelieferte Demo** verwendet immer einen eigenen Bereich im lokalen AppData und ignoriert deine persönlichen Berichts-, Stempel- und Protokollziele. Den genauen Demo-Pfad zeigt der Hinweis vor dem Start. Deine normalen Galerien bleiben unverändert.
+
+## 6. Eine lokale Galerie-Startseite erstellen
+
+Wähle links **Galerie-Startseite**. Lege den Ausgabeordner fest und wähle ein helles oder dunkles Design. Klicke auf **Speichern und Startseite erstellen**. Die Datei **annoorganizer-start.html** verlinkt die bereits vorhandenen persönlichen Karten- und Stempelgalerien aller drei Spiele. Du kannst sie lokal im Browser öffnen und von den Galerien zur Startseite zurückkehren.
+
+Mit **Startseite öffnen** im Hauptfenster rufst du die Übersicht auf. Über **Desktop-Verknüpfung erstellen** kannst du sie auch direkt vom Windows-Desktop öffnen. Wenn du **Startseite miterstellen** anhakst, wird die Übersicht bei erfolgreichen Galerieläufen automatisch erstellt oder aktualisiert. Mit **Startseite nach dem Erstellen öffnen** kannst du sie dabei automatisch im Browser anzeigen lassen.
+
+Für die mitgelieferten Beispiele gibt es eine eigene Demo-Startseite.
 
 ## Danach im Alltag
 

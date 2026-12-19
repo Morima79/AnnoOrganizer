@@ -20,8 +20,6 @@ The demo creates a map gallery and a stamp gallery from the included examples. E
 
 ## 3. View the gallery
 
-Choose **Open home page** next to **Open galleries** for an overview of the available personal galleries across all three games. Use **Gallery home** in the left navigation to choose its shared output folder and appearance or create a desktop shortcut.
-
 When processing finishes, click **Open galleries**. Your results open in the browser. The small **arrow beside it** lets you choose an individual gallery. Enable **Open galleries after generation** to open results automatically after future successful runs.
 
 [<img src="../site/guide/images/user-guide-117-result-en.jpg" alt="Processing is complete. Open galleries is enabled on the right; the automatic-opening option is on the left." width="800">](../site/guide/images/user-guide-117-result-en.jpg)
@@ -42,7 +40,7 @@ In the application, check the detected folders on the **Inputs** tab. Use **Brow
 - **Save/account folder:** Choose the folder containing your saved games.
 - **Stamp folder:** Choose the folder containing your stamps.
 
-[<img src="../site/guide/images/user-guide-117-inputs-en.jpg" alt="The three Anno 117 inputs: game installation, save/account folder and stamp folder, each with a Browse button." width="800">](../site/guide/images/user-guide-117-inputs-en.jpg)
+[<img src="../site/guide/images/user-guide-117-inputs-en.jpg" alt="The Anno 117 inputs show the game installation, save/account folder, stamp folder and optional save archive." width="800">](../site/guide/images/user-guide-117-inputs-en.jpg)
 
 Press **Save** to keep changed folders. Then choose **Maps and Excel** or **Stamp gallery** at the bottom and press **Generate**. When it finishes, select **Open galleries** again.
 
@@ -68,6 +66,14 @@ Use **Browse…** to choose a writable output folder, with a separate folder for
 Use **Output folder** to open the corresponding results folder in File Explorer. **Open galleries** and **Open Excel report** also find results when you use separate output destinations.
 
 **Bundled demo** always uses its own area in local AppData and ignores your personal report, stamp and log destinations. The notice before generation shows the exact demo path. Your normal galleries are preserved.
+
+## 6. Create a local gallery home page
+
+Select **Gallery home** on the left. Choose the output folder and a light or dark appearance, then click **Save and create gallery home**. The **annoorganizer-start.html** file links to the personal map and stamp galleries already available for all three games. You can open it locally in your browser and return to it from the galleries.
+
+Use **Open home page** in the main window to open the overview. **Create desktop shortcut** gives you direct access from the Windows desktop. Enable **Also generate gallery home** to create or update the overview after successful gallery generation. Enable **Open gallery home after generation** to have it open in your browser as well.
+
+The bundled examples have their own demo home page.
 
 ## Everyday use
 
