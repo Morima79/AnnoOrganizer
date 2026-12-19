@@ -17,7 +17,7 @@ from shared.anno_ui import apply_theme
 from shared.anno_language import choose_language
 from desktop.language import resources
 from desktop.batch import BatchError, prepare_all
-from desktop.gallery_home import PAGE_NAME, gallery_pages, homepage_directory, write_homepage, write_shortcut
+from desktop.gallery_home import DEMO_PAGE_NAME, PAGE_NAME, gallery_pages, homepage_directory, write_homepage, write_shortcut
 from desktop.settings_store import ConfigDocument, GAMES, ROOT, SettingsConflict, SettingsStore, gui_session, local_app_data
 from desktop.worker_client import WorkerClient
 from shared.anno_window_state import WindowState
@@ -510,14 +510,15 @@ class DesktopApp:
         except (OSError, ValueError) as exc:
             self.gallery_home_error(exc)
 
-    def gallery_home_path(self):
-        return homepage_directory(self.store, self.store.preferences.get('gallery_home_output', '')) / PAGE_NAME
+    def gallery_home_path(self, *, demo=False):
+        folder = homepage_directory(self.store, self.store.preferences.get('gallery_home_output', ''))
+        return folder / (DEMO_PAGE_NAME if demo else PAGE_NAME)
 
-    def refresh_gallery_home(self, *, create=False):
+    def refresh_gallery_home(self, *, create=False, demo=False):
         try:
-            path = self.gallery_home_path()
+            path = self.gallery_home_path(demo=demo)
             if create or path.is_file():
-                return write_homepage(self.store, self.documents, path.parent)
+                return write_homepage(self.store, self.documents, path.parent, demo=demo)
         except (OSError, ValueError) as exc:
             self.gallery_home_error(exc)
 
@@ -1011,24 +1012,30 @@ class DesktopApp:
                         self.update_progress_bar()
                 elif event['type'] == 'completed':
                     self.job_progress = None
+                    demo = self.batch is None and self.action.get() == 'demo'
                     if not self.complete_job(event['payload']):
                         continue
                     self.details = '\n'.join(str(self.last_result.get(key, '')) for key in ('message', 'diagnostics'))
                     self.status = self.last_result['status']
                     self.cleanup_snapshot()
                     self.apply_busy()
-                    if (self.auto_home.get() and self.last_result.get('galleries')
-                            and self.status == 'success' and not self.closing):
-                        self.refresh_gallery_home(create=True)
+                    galleries = self.last_result.get('galleries', [])
+                    home_page = None
+                    if galleries and self.status == 'success' and not self.closing:
+                        if self.auto_home.get() or (demo and self.auto_open_home.get()):
+                            home_page = self.refresh_gallery_home(create=True, demo=demo)
                     if self.last_result.get('skipped') and not self.closing:
                         self.status_label.configure(text=self.status_text())
                         self.notify_missing_games(self.last_result)
                     if self.status == 'success' and not self.closing:
-                        galleries = self.last_result.get('galleries', [])
                         if self.auto_open.get():
                             self.open_gallery_paths(galleries)
                         if self.auto_open_home.get() and galleries:
-                            self.open_gallery_home(create=False)
+                            if demo:
+                                if home_page is not None:
+                                    self.open_gallery_paths([home_page])
+                            else:
+                                self.open_gallery_home(create=False)
                     if self.closing:
                         self.closing = False
                         self.close()

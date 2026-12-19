@@ -32,7 +32,7 @@ Der Starter richtet wie bisher die Python-Umgebung und benötigten Pakete ein. M
 
 Beim ersten Öffnen eines Spiels erstellt die GUI automatisch dessen `settings.json`. Windows liefert den tatsächlichen, gegebenenfalls umgeleiteten Dokumente-Ordner; Steam-/Ubisoft-Registrierungen liefern nach Möglichkeit die 117-/1800-Spielinstallation. Die üblichen Spielstand- und Stempelordner unter Dokumente werden eingetragen. Für 1404 werden vorhandene `Savegames`-Ordner von Grundspiel und Venedig berücksichtigt. Neue Ausgaben liegen unter `Dokumente/AnnoOrganizer/Anno 117/`, `Anno 1800/` bzw. `Anno 1404/`, mit `reports/`, `stamps/` und `logs/` als Unterordnern. Eingabeordner werden nicht angelegt oder geändert.
 
-Links das gewünschte Spiel wählen, die erkannten Pfade prüfen und **Erzeugen** drücken. Ohne gespeicherte Auswahl ist **Karten und Excel** aktiv. Fehlende Installationen oder Eingabeordner müssen in den Feldern ergänzt werden; die Meldung nennt den betroffenen Pfad. Bestehende Einstellungen und ausgewählte externe Dateien bleiben unverändert.
+Links das gewünschte Spiel wählen, die erkannten Pfade prüfen und **Erstellen** drücken. Ohne gespeicherte Auswahl ist **Karten und Excel** aktiv. Fehlende Installationen oder Eingabeordner müssen in den Feldern ergänzt werden; die Meldung nennt den betroffenen Pfad. Bestehende Einstellungen und ausgewählte externe Dateien bleiben unverändert.
 
 **Mitgelieferte Demo** ist als separate Aktion verfügbar und liest ausschliesslich die Beispiele. Beim Start erscheint nur für diese Aktion ein Hinweis mit dem Demo-Ausgabeordner und der Information, dass persönliche Galerien dabei nicht aktualisiert werden. Während des Laufs steht im Status ausdrücklich **Demo wird erstellt**. Normale Exporte und **Alle Galerien aktualisieren** zeigen diesen Hinweis nicht. Anno 117 und 1800 benötigen auch für Demos ihre Spielressourcen. Die Anno-1404-Demo benötigt keine Spielinstallation. Demo-Ausgaben liegen im lokalen AppData, getrennt nach Spiel und Root-Ausgabeordner.
 
@@ -44,15 +44,17 @@ Galeriebutton und Auswahlpfeil bilden ein gemeinsames Bedienelement mit einer de
 
 Die aufgeklappte Galerieauswahl verwendet dieselben dunklen Hintergrundfarben und hellen Texte wie die Oberfläche. Der hervorgehobene Eintrag ist goldgelb.
 
-Die Checkbox **Galerien nach dem Erzeugen öffnen** öffnet nach einem erfolgreichen Lauf die neu erzeugten Galerien im Standardbrowser, auch bei der Demo. Bei **Alle Galerien aktualisieren** werden die Galerien nach Abschluss des gesamten erfolgreichen Laufs geöffnet. Bei Fehlern, Abbruch oder beim Schliessen der GUI erfolgt kein automatisches Öffnen. Die Option ist zunächst ausgeschaltet und wird in `gui.json` für den nächsten Start gespeichert.
+Die Checkbox **Galerien nach dem Erstellen öffnen** öffnet nach einem erfolgreichen Lauf die neu erstellten Galerien im Standardbrowser, auch bei der Demo. Bei **Alle Galerien aktualisieren** werden die Galerien nach Abschluss des gesamten erfolgreichen Laufs geöffnet. Bei Fehlern, Abbruch oder beim Schliessen der GUI erfolgt kein automatisches Öffnen. Die Option ist zunächst ausgeschaltet und wird in `gui.json` für den nächsten Start gespeichert.
 
 ## Einstellungen bearbeiten und übernehmen
 
-**Startseite öffnen** neben **Galerien öffnen** zeigt die lokale Übersicht im Browser. Über **Galerie-Startseite** in der linken Navigation erreichst du ihre Einstellungen. Dort legt **Speichern und Startseite erstellen** die Datei `annoorganizer-start.html` im gewählten Ordner an. Bei leerem Feld gilt `%LOCALAPPDATA%/AnnoOrganizer/gallery-home/`. Der Ordner wird in `gui.json` gespeichert.
+**Startseite öffnen** neben **Galerien öffnen** zeigt die persönliche Galerieübersicht im Browser. Über **Galerie-Startseite** in der linken Navigation erreichst du ihre Einstellungen. Dort legt **Speichern und Startseite erstellen** die Datei `annoorganizer-start.html` im gewählten Ordner an. Bei leerem Feld gilt `%LOCALAPPDATA%/AnnoOrganizer/gallery-home/`. Der Ordner wird in `gui.json` gespeichert.
 
-**Startseite miterstellen** steht neben **Galerien nach dem Erzeugen öffnen**. Aktiviere die Option, damit der Organizer die Startseite nach einem erfolgreichen Galerieexport erstellt oder aktualisiert. Die Option wird gespeichert und ist standardmässig ausgeschaltet. Beim Export bleibt ein vorhandener Rücklink erhalten, wenn seine Startseite erreichbar ist.
+**Startseite miterstellen** steht neben **Galerien nach dem Erstellen öffnen**. Aktiviere die Option, damit der Organizer die Startseite nach einem erfolgreichen Galerieexport erstellt oder aktualisiert. Die Option wird gespeichert und ist standardmässig ausgeschaltet. Beim Export bleibt ein vorhandener Rücklink erhalten, wenn seine Startseite erreichbar ist.
 
-**Startseite nach dem Erzeugen öffnen** öffnet die vorhandene oder gerade erstellte Startseite nach einem erfolgreichen Galerieexport. Schalte **Galerien nach dem Erzeugen öffnen** aus, wenn der Browser nur die Startseite öffnen soll. Fehlt die Startseite noch, kannst du sie mit **Startseite miterstellen** im gleichen Lauf erstellen lassen. Die Öffnen-Option wird getrennt gespeichert und ist standardmässig ausgeschaltet.
+**Startseite nach dem Erstellen öffnen** öffnet die vorhandene oder gerade erstellte Startseite nach einem erfolgreichen Galerieexport. Schalte **Galerien nach dem Erstellen öffnen** aus, wenn der Browser nur die Startseite öffnen soll. Fehlt die Startseite noch, kannst du sie mit **Startseite miterstellen** im gleichen Lauf erstellen lassen. Die Öffnen-Option wird getrennt gespeichert und ist standardmässig ausgeschaltet.
+
+Beim Erstellen einer Demo nutzt der Organizer die separate Datei `annoorganizer-demo-start.html` im gewählten Startseitenordner. Sie verlinkt ausschliesslich vorhandene Demo-Galerien. Ist **Startseite nach dem Erstellen öffnen** aktiv, wird die Demo-Startseite auch ohne **Startseite miterstellen** erstellt und geöffnet.
 
 Unter **Design der Startseite** wählst du **Hell (Anno 117)** oder **Dunkel (Anno 1800)**. Die Übersicht zeigt die Spielelogos und öffnet Galerien in neuen Tabs. Oben in jeder verlinkten Galerie führt **Galerie-Startseite** zurück zur Übersicht.
 
@@ -78,7 +80,7 @@ Die Tabs **Eingaben** und **Ausgaben und Zeitzone** enthalten die spielspezifisc
 
 **Zeitzone** steuert die Zeitangaben in Auswertungen und muss normalerweise nicht geändert werden. Für die Schweiz passt `Europe/Zurich`, inklusive Sommer-/Winterzeit. Andere IANA-Zeitzonen bleiben für andere Regionen oder bestehende Konfigurationen einstellbar. Die Anno-1404-Kartengalerie verwendet für Dateizeitstempel die lokale Windows-Zeit; die Statistik-Auswertung berücksichtigt die konfigurierte Zeitzone.
 
-**Erzeugen verwendet die angezeigten Werte, ohne die persönliche Einstellungsdatei zu speichern.** Jeder Auftrag bekommt eine vorübergehende Konfigurationskopie mit denselben aufgelösten Pfadzielen. Diese Kopie wird nach Prozessende entfernt. Demoläufe bleiben unter dem getrennten Demo-Bereich im lokalen AppData und ignorieren getrennte persönliche Berichts-, Stempel- und Logziele.
+**Erstellen verwendet die angezeigten Werte, ohne die persönliche Einstellungsdatei zu speichern.** Jeder Auftrag bekommt eine vorübergehende Konfigurationskopie mit denselben aufgelösten Pfadzielen. Diese Kopie wird nach Prozessende entfernt. Demoläufe bleiben unter dem getrennten Demo-Bereich im lokalen AppData und ignorieren getrennte persönliche Berichts-, Stempel- und Logziele.
 
 Neue GUI-Dateien werden unter `%LOCALAPPDATA%/AnnoOrganizer/<spiel>/settings.json` angelegt, neue Ausgaben unter dem ermittelten Dokumente-Ordner in `AnnoOrganizer/Anno <Nummer>/`. GUI-Präferenzen stehen daneben in `gui.json`. Updates überschreiben keine vorhandenen Einstellungen oder persönlichen Pfade. Die Konsolenstarter behalten ihre bisherigen Standardorte. Für einen ausdrücklich gewählten anderen GUI-Datenordner:
 

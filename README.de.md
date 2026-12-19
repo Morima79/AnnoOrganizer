@@ -57,8 +57,8 @@ Die Vorschauen zeigen alle fünf mitgelieferten Demo-Galerien auf Deutsch; ein K
 
 1. Das [Windows-x64-Paket (ZIP)](https://github.com/Morima79/AnnoOrganizer/releases/download/v0.1.35/AnnoOrganizer-v0.1.35-windows-x64.zip) für **Windows 10/11 (64 Bit)** herunterladen.
 2. Das **gesamte ZIP entpacken** und **AnnoOrganizer.exe** öffnen. `_internal/` muss neben der EXE bleiben. Python und ein Installer werden nicht benötigt.
-3. Spiel wählen und die erkannte Installation sowie die Standardordner für Spielstände/Stempel prüfen. Beim ersten Start ist **Karten und Excel** ausgewählt; **Erzeugen** wertet die eigenen Spielstände aus. Für Stempel bei 117/1800 stattdessen **Stempelgalerie** wählen. Eine bereits geöffnete Auswertung vor dem Aktualisieren in Excel schliessen.
-4. Das Ergebnis über **Galerien öffnen** aufrufen oder **Galerien nach dem Erzeugen öffnen** aktivieren. Der Pfeil daneben öffnet gezielt eine Galerie. Die Checkbox-Auswahl bleibt gespeichert.
+3. Spiel wählen und die erkannte Installation sowie die Standardordner für Spielstände/Stempel prüfen. Beim ersten Start ist **Karten und Excel** ausgewählt; **Erstellen** wertet die eigenen Spielstände aus. Für Stempel bei 117/1800 stattdessen **Stempelgalerie** wählen. Eine bereits geöffnete Auswertung vor dem Aktualisieren in Excel schliessen.
+4. Das Ergebnis über **Galerien öffnen** aufrufen oder **Galerien nach dem Erstellen öffnen** aktivieren. Der Pfeil daneben öffnet gezielt eine Galerie. Die Checkbox-Auswahl bleibt gespeichert.
 
 Neue Einstellungen entstehen automatisch unter `%LOCALAPPDATA%/AnnoOrganizer/<spiel>/settings.json`. Die Ausgaben liegen im tatsächlichen Windows-Dokumentenordner unter `AnnoOrganizer/Anno <Nummer>/`, auch bei umgeleiteten Dokumenten. Bestehende Einstellungen und Ausgabeziele bleiben erhalten. Bei deutscher Windows-Anzeigesprache startet die Oberfläche auf Deutsch, sonst auf Englisch. Die manuelle **DE/EN**-Auswahl wird gespeichert.
 
@@ -66,7 +66,7 @@ Neue Einstellungen entstehen automatisch unter `%LOCALAPPDATA%/AnnoOrganizer/<sp
 
 ### Mitgelieferte Demo ausprobieren
 
-**Mitgelieferte Demo** ausdrücklich wählen und **Erzeugen** drücken. Beim Start nennt ein Hinweis die Demo und ihr getrenntes Ausgabeziel. Die Demo liest nur die mitgelieferten Beispiele und aktualisiert keine persönlichen Galerien. Anno 117 und 1800 benötigen auch für Demos die installierten Spielressourcen; die Anno-1404-Demo benötigt keine Spielinstallation.
+**Mitgelieferte Demo** ausdrücklich wählen und **Erstellen** drücken. Beim Start nennt ein Hinweis die Demo und ihr getrenntes Ausgabeziel. Die Demo liest nur die mitgelieferten Beispiele und aktualisiert keine persönlichen Galerien. Anno 117 und 1800 benötigen auch für Demos die installierten Spielressourcen; die Anno-1404-Demo benötigt keine Spielinstallation.
 
 | Mitgelieferte Beispiele | Spielstände | Stempel |
 |---|---:|---:|
@@ -78,7 +78,7 @@ Die Beispiele umfassen zusammen rund **38,5 MB** und wurden aus den Dateien des 
 
 ## Desktop-Oberfläche
 
-Die Windows-App bietet Spielauswahl, bearbeitbare Pfade, Auswahl/Import vorhandener Einstellungen, gespeicherte Aktionswahl, Fortschritt, Abbruch und Protokolle. **Erzeugen** verwendet die angezeigten Werte, ohne die persönliche Einstellungsdatei zu speichern; bearbeitete Pfade bleiben mit **Speichern** erhalten. Einstellungen liegen ausserhalb des entpackten Programmordners und bleiben beim Austausch des Programmordners bestehen. [Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/guide/?lang=de).
+Die Windows-App bietet Spielauswahl, bearbeitbare Pfade, Auswahl/Import vorhandener Einstellungen, gespeicherte Aktionswahl, Fortschritt, Abbruch und Protokolle. **Erstellen** verwendet die angezeigten Werte, ohne die persönliche Einstellungsdatei zu speichern; bearbeitete Pfade bleiben mit **Speichern** erhalten. Einstellungen liegen ausserhalb des entpackten Programmordners und bleiben beim Austausch des Programmordners bestehen. [Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/guide/?lang=de).
 
 ## ANNO - Save Manager
 

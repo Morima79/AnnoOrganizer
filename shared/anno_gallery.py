@@ -45,19 +45,20 @@ def set_home_navigation(page, navigation):
     return before + start + navigation + HOME_NAVIGATION.sub('', existing, count=1) + end + after
 
 
-def link_gallery_home(page, href):
+def link_gallery_home(page, href, *, demo=False):
     """Link an existing generated gallery and update its embedded translations."""
     resources = LANGUAGE_RESOURCES.search(page)
     if resources is None or NAVIGATION_START not in page:
         return page
     labels = _i18n.load_resources(HERE.parent / 'templates/locales')
-    fallback = escape(labels['de']['nav.localHome'])
-    navigation = ('<nav class="gallery-home-navigation" data-i18n-aria-label="nav.localHome" '
-                  f'aria-label="{fallback}"><a href="{escape(href)}" data-i18n="nav.localHome">'
+    key = 'nav.demoHome' if demo else 'nav.localHome'
+    fallback = escape(labels['de'][key])
+    navigation = (f'<nav class="gallery-home-navigation" data-i18n-aria-label="{key}" '
+                  f'aria-label="{fallback}"><a href="{escape(href)}" data-i18n="{key}">'
                   f'{fallback}</a></nav>')
     embedded = json.loads(resources[1])
     for language in ('de', 'en'):
-        embedded[language]['nav.localHome'] = labels[language]['nav.localHome']
+        embedded[language][key] = labels[language][key]
     page = page[:resources.start(1)] + _i18n.script_json(embedded) + page[resources.end(1):]
     return set_home_navigation(page, navigation)
 

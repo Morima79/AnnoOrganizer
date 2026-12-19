@@ -16,11 +16,11 @@ Select **Anno 117** on the left, choose **Bundled demo** at the bottom and press
 
 [<img src="images/user-guide-117-demo-en.jpg" alt="Anno 117 is selected. The Bundled demo option and Generate button are visible at the bottom." width="800">](images/user-guide-117-demo-en.jpg)
 
-The demo creates a map gallery and a stamp gallery from the included examples. Your personal galleries are preserved.
+The demo creates a map gallery and a stamp gallery from the included examples. Enable **Open gallery home after generation** to create and open a separate demo home page. Your personal galleries are preserved.
 
 ## 3. View the gallery
 
-Choose **Open home page** next to **Open galleries** for an overview of the available personal and demo galleries across all three games. Use **Gallery home** in the left navigation to choose its shared output folder and appearance or create a desktop shortcut.
+Choose **Open home page** next to **Open galleries** for an overview of the available personal galleries across all three games. Use **Gallery home** in the left navigation to choose its shared output folder and appearance or create a desktop shortcut.
 
 When processing finishes, click **Open galleries**. Your results open in the browser. The small **arrow beside it** lets you choose an individual gallery. Enable **Open galleries after generation** to open results automatically after future successful runs.
 

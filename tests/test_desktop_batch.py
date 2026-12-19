@@ -160,7 +160,9 @@ class BatchUITests(unittest.TestCase):
         self.error.assert_not_called()
 
     def test_auto_open_waits_for_entire_batch_and_opens_all_generated_pages(self):
+        self.app.action.set('demo')
         self.app.auto_open.set(True)
+        self.app.auto_open_home.set(True)
         self.app.generate_all()
         self.assertTrue(self.app.auto_open_checkbox.instate(['disabled']))
         pages = []
@@ -172,6 +174,7 @@ class BatchUITests(unittest.TestCase):
                 self.finish(galleries=[str(page)])
                 self.assertEqual(browser.call_count, 0 if number < 4 else 5)
             self.assertEqual([call.args[0] for call in browser.call_args_list], [page.resolve().as_uri() for page in pages])
+        self.assertFalse(self.app.gallery_home_path(demo=True).exists())
 
     def test_combined_update_keeps_each_games_map_and_stamp_logs(self):
         self.app.generate_all()

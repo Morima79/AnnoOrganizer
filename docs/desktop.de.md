@@ -12,23 +12,23 @@ Den vollständigen Programmordner zusammenlassen. Python oder eine weitere Insta
 
 ## 2. Zuerst die Demo ausprobieren
 
-Links **Anno 117** wählen, unten **Mitgelieferte Demo** anklicken und **Erzeugen** drücken. Den Demo-Hinweis mit **OK** bestätigen und warten, bis **Auswertung abgeschlossen** erscheint.
+Links **Anno 117** wählen, unten **Mitgelieferte Demo** anklicken und **Erstellen** drücken. Den Demo-Hinweis mit **OK** bestätigen und warten, bis **Auswertung abgeschlossen** erscheint.
 
-[<img src="images/user-guide-117-demo-de.jpg" alt="Anno 117 ist ausgewählt. Unten sind die Aktion Mitgelieferte Demo und die Schaltfläche Erzeugen zu sehen." width="800">](images/user-guide-117-demo-de.jpg)
+[<img src="images/user-guide-117-demo-de.jpg" alt="Anno 117 ist ausgewählt. Unten ist die Aktion Mitgelieferte Demo ausgewählt." width="800">](images/user-guide-117-demo-de.jpg)
 
-Die Demo erstellt eine Karten- und eine Stempelgalerie aus den mitgelieferten Beispielen. Deine persönlichen Galerien bleiben dabei erhalten.
+Die Demo erstellt eine Karten- und eine Stempelgalerie aus den mitgelieferten Beispielen. Deine persönlichen Galerien bleiben dabei erhalten. Mit **Startseite nach dem Erstellen öffnen** wird eine eigene Demo-Startseite erstellt und geöffnet.
 
 ## 3. Die Galerie ansehen
 
-**Startseite öffnen** neben **Galerien öffnen** zeigt die vorhandenen persönlichen und Demo-Galerien aller drei Spiele. Über **Galerie-Startseite** in der linken Navigation legst du den gemeinsamen Ausgabeordner und das Design fest und kannst eine Desktop-Verknüpfung erstellen.
+**Startseite öffnen** neben **Galerien öffnen** zeigt die vorhandenen persönlichen Galerien aller drei Spiele. Über **Galerie-Startseite** in der linken Navigation legst du den gemeinsamen Ausgabeordner und das Design fest und kannst eine Desktop-Verknüpfung erstellen.
 
-Nach Abschluss auf **Galerien öffnen** klicken. Die Ergebnisse öffnen sich im Browser. Mit dem kleinen **Pfeil daneben** lässt sich eine einzelne Galerie auswählen. Wenn du **Galerien nach dem Erzeugen öffnen** anhakst, geschieht das künftig automatisch nach einem erfolgreichen Durchlauf.
+Nach Abschluss auf **Galerien öffnen** klicken. Die Ergebnisse öffnen sich im Browser. Mit dem kleinen **Pfeil daneben** lässt sich eine einzelne Galerie auswählen. Wenn du **Galerien nach dem Erstellen öffnen** anhakst, geschieht das künftig automatisch nach einem erfolgreichen Durchlauf.
 
 [<img src="images/user-guide-117-result-de.jpg" alt="Der Durchlauf ist abgeschlossen. Rechts ist Galerien öffnen aktiv; links befindet sich die Option zum automatischen Öffnen." width="800">](images/user-guide-117-result-de.jpg)
 
 In der Galerie kannst du suchen und filtern. Ein Klick auf eine Karte oder einen Bauplan öffnet die Grossansicht. **DE / EN** wechselt die Sprache.
 
-Beim erneuten Erzeugen bleiben unveränderte Bilder unangetastet. Geänderte Karten und Stempel aktualisieren dieselben Bilddateien; nur nicht mehr verwendete Bilder werden entfernt. So entstehen auch in synchronisierten Ausgabeordnern weniger Löschungen.
+Beim erneuten Erstellen bleiben unveränderte Bilder unangetastet. Geänderte Karten und Stempel aktualisieren dieselben Bilddateien; nur nicht mehr verwendete Bilder werden entfernt. So entstehen auch in synchronisierten Ausgabeordnern weniger Löschungen.
 
 **Excel-Bericht öffnen** bietet vorhandene Berichte des gewählten Spiels einschliesslich Demo-Berichten an und öffnet die gewählte Datei in der Windows-Standardanwendung. Das funktioniert auch nach einem Neustart und berücksichtigt separate Berichtsordner. Ein einzelner vorhandener Bericht öffnet sich direkt; wenn regulärer und Demo-Bericht vorhanden sind, erscheint eine Auswahl.
 
@@ -44,7 +44,7 @@ Im Programm beim Tab **Eingaben** die erkannten Ordner prüfen. Über **Durchsuc
 
 [<img src="images/user-guide-117-inputs-de.jpg" alt="Die drei Anno-117-Eingaben: Spielinstallation, Spielstand-/Account-Ordner und Stempelordner, jeweils mit Durchsuchen-Schaltfläche." width="800">](images/user-guide-117-inputs-de.jpg)
 
-Geänderte Ordner mit **Speichern** behalten. Dann unten **Karten und Excel** oder **Stempelgalerie** auswählen und **Erzeugen** drücken. Nach Abschluss wieder **Galerien öffnen** wählen.
+Geänderte Ordner mit **Speichern** behalten. Dann unten **Karten und Excel** oder **Stempelgalerie** auswählen und **Erstellen** drücken. Nach Abschluss wieder **Galerien öffnen** wählen.
 
 **Mitgelieferte Demo** ist nur zum Ausprobieren. Für deine eigenen Daten eine der beiden anderen Aktionen wählen. Spielstände und Stempel werden ausschliesslich gelesen.
 
@@ -63,7 +63,7 @@ Wähle links das gewünschte Spiel und öffne den Tab **Ausgaben und Zeitzone**.
 
 Für den Einstieg genügt der **Root-Ausgabeordner**; die drei optionalen Felder kannst du leer lassen. Beispiel: Lege in deinem Dokumente-Ordner **Anno-Ausgaben/Anno 117** an und wähle ihn als Root aus. Darin findest du deine Kartengalerie unter **reports/map-gallery.html** und die Stempelgalerie unter **stamps/stamp-gallery.html**. Wenn du unter **Berichte** einen anderen Ordner einträgst, wird dieser direkt verwendet, ohne einen zusätzlichen Unterordner **reports** anzuhängen.
 
-Über **Durchsuchen…** einen beschreibbaren Ausgabeordner wählen und für jedes Spiel einen eigenen Ordner verwenden. Keine Spielinstallation, Spielstand- oder Stempelquelle und keinen Programmordner als Ausgabeziel wählen. Mit **Speichern** die Pfade behalten und anschliessend **Karten und Excel** oder **Stempelgalerie** erzeugen. Ein geänderter Ausgabepfad verschiebt oder löscht keine bisherigen Ergebnisse; beim nächsten Durchlauf entstehen die Ergebnisse am neuen Ziel.
+Über **Durchsuchen…** einen beschreibbaren Ausgabeordner wählen und für jedes Spiel einen eigenen Ordner verwenden. Keine Spielinstallation, Spielstand- oder Stempelquelle und keinen Programmordner als Ausgabeziel wählen. Mit **Speichern** die Pfade behalten und anschliessend **Karten und Excel** oder **Stempelgalerie** erstellen. Ein geänderter Ausgabepfad verschiebt oder löscht keine bisherigen Ergebnisse; beim nächsten Durchlauf entstehen die Ergebnisse am neuen Ziel.
 
 Mit **Ausgabeordner** öffnest du den jeweiligen Ergebnisordner im Explorer. **Galerien öffnen** und **Excel-Bericht öffnen** finden die Ergebnisse auch dann, wenn du separate Ausgabeziele eingerichtet hast.
 
@@ -80,7 +80,7 @@ Anno 1404 überspringt unlesbare Saves und nennt sie mit Fehlergrund im Protokol
 | Wenn etwas nicht klappt | Das hilft |
 |---|---|
 | Ein Ordner wird nicht gefunden | Bei **Eingaben** über **Durchsuchen…** den richtigen Ordner wählen und **Speichern** drücken. |
-| Eine Excel-Auswertung lässt sich nicht aktualisieren | Die bisherige Datei in Excel schliessen und erneut **Erzeugen** drücken. |
+| Eine Excel-Auswertung lässt sich nicht aktualisieren | Die bisherige Datei in Excel schliessen und erneut **Erstellen** drücken. |
 | Es erscheint eine Fehlermeldung | **Protokolle** öffnen und die Meldung prüfen. Für eine Rückfrage den Meldungstext bereithalten. |
 
 Anno 1800 wird auf dieselbe Weise bedient. Anno 1404 bietet eine Kartengalerie; eine Stempelgalerie gibt es dort nicht.

@@ -800,7 +800,20 @@ class DesktopUITests(unittest.TestCase):
         self.assertEqual(self.errors, [])
 
     def test_demo_runs_without_writing_personal_config_and_restores_controls(self):
+        from desktop.gallery_home import write_homepage
+        from shared.anno_gallery import marker
+
+        self.app.store.preferences['gallery_home_output'] = str(self.folder / 'Overview')
+        personal_gallery = self.app.document.view().report_output / 'map-gallery.html'
+        personal_gallery.parent.mkdir(parents=True)
+        personal_gallery.write_text('<html>personal gallery</html>', encoding='utf-8')
+        personal_home = write_homepage(self.app.store, self.app.documents, self.app.gallery_home_path().parent)
+        original_personal_home = personal_home.read_bytes()
+        original_personal_gallery = personal_gallery.read_bytes()
         self.app.action.set('demo')
+        self.app.auto_open_home.set(True)
+        self.assertFalse(self.app.auto_home.get())
+        self.assertFalse(self.app.auto_open.get())
         self.app.generate()
         self.notice.assert_called_once()
         self.assertIn(str(self.app.document.view().demo_output), self.notice.call_args.args[1])
@@ -809,9 +822,11 @@ class DesktopUITests(unittest.TestCase):
         self.assertEqual(self.app.document.path.read_bytes(), self.original_configs['anno1404'])
         # This includes a real export; match the single-game GUI smoke-test budget.
         deadline = time.monotonic() + 60
-        while self.app.snapshot is not None and time.monotonic() < deadline:
-            self.root.update()
-            time.sleep(0.01)
+        with patch('desktop.app.webbrowser.open', return_value=True) as browser:
+            while self.app.snapshot is not None and time.monotonic() < deadline:
+                self.root.update()
+                time.sleep(0.01)
+        demo_home = self.app.gallery_home_path(demo=True)
         self.assertIsNone(self.app.snapshot,
                           f'Demo did not finish within 60 seconds: status={self.app.status}, '
                           f'worker_running={self.app.client.running}, details={self.app.details!r}')
@@ -820,6 +835,18 @@ class DesktopUITests(unittest.TestCase):
         self.assertTrue(self.app.generate_button.instate(['!disabled']))
         self.assertEqual(self.app.document.path.read_bytes(), self.original_configs['anno1404'])
         self.assertTrue(all(Path(p).is_file() for p in self.app.last_result['galleries']))
+        browser.assert_called_once_with(demo_home.as_uri())
+        demo_html = demo_home.read_text(encoding='utf-8')
+        self.assertIn('<title data-i18n="demo_gallery_home">Demo-Startseite</title>', demo_html)
+        self.assertNotIn(personal_gallery.resolve().as_uri(), demo_html)
+        for path in map(Path, self.app.last_result['galleries']):
+            self.assertIn(path.resolve().as_uri(), demo_html)
+            navigation = marker(path.read_text(encoding='utf-8'), 'navigation')
+            self.assertIn(f'href="{demo_home.as_uri()}" data-i18n="nav.demoHome"', navigation)
+        self.app.refresh_gallery_home(create=True)
+        self.assertEqual(personal_home.read_bytes(), original_personal_home)
+        self.assertEqual(demo_home.read_text(encoding='utf-8'), demo_html)
+        self.assertEqual(personal_gallery.read_bytes(), original_personal_gallery)
         self.assertFalse(list((self.app.store.directory / 'runs').glob('job-*')))
         self.assertEqual(self.errors, [])
 

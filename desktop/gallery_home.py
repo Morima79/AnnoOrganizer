@@ -15,12 +15,13 @@ from shared.anno_output_transaction import publish_files, temporary_directory
 from shared.anno_settings import protect_output
 
 PAGE_NAME = 'annoorganizer-start.html'
+DEMO_PAGE_NAME = 'annoorganizer-demo-start.html'
 PAGE_MARKER = '<!-- AnnoOrganizer local gallery home -->'
 SHORTCUT_NAME = 'ANNO - Galerien.url'
 SHORTCUT_MARKER = '[AnnoOrganizerGalleryHome]'
 
 
-def gallery_pages(view):
+def gallery_pages(view, *, demo=None):
     """Yield existing gallery entries in display order for one game."""
     candidates = [('map_gallery', view.report_output / 'map-gallery.html'),
                   ('demo_map_gallery', view.demo_output / 'reports/map-gallery.html')]
@@ -29,6 +30,8 @@ def gallery_pages(view):
                        ('demo_stamp_gallery', view.demo_output / 'stamps/stamp-gallery.html')]
     seen = set()
     for key, path in candidates:
+        if demo is not None and key.startswith('demo_') != demo:
+            continue
         if path not in seen and path.is_file():
             seen.add(path)
             yield key, path
@@ -39,7 +42,7 @@ def homepage_directory(store, value):
     return (store.directory / folder).resolve()
 
 
-def write_homepage(store, documents, folder, *, theme=None):
+def write_homepage(store, documents, folder, *, theme=None, demo=False):
     if theme is None:
         theme = store.preferences.get('gallery_home_theme', 'dark')
     if theme not in ('light', 'dark'):
@@ -60,7 +63,8 @@ def write_homepage(store, documents, folder, *, theme=None):
     if any(folder.is_relative_to(ROOT / name) for name in ('site', '.git', '.github')):
         raise ValueError(str(folder))
 
-    keys = ('language', 'gallery_home', 'gallery_home_empty', 'map_gallery', 'stamp_gallery',
+    title_key = 'demo_gallery_home' if demo else 'gallery_home'
+    keys = ('language', title_key, 'gallery_home_empty', 'map_gallery', 'stamp_gallery',
             'demo_map_gallery', 'demo_stamp_gallery')
     messages = {lang: {key: labels[key] for key in keys}
                 for lang, labels in (('de', resources('de')), ('en', resources('en')))}
@@ -68,7 +72,7 @@ def write_homepage(store, documents, folder, *, theme=None):
     sections, targets = [], set()
     for view in views:
         links = []
-        for key, path in gallery_pages(view):
+        for key, path in gallery_pages(view, demo=demo):
             target = path.resolve()
             links.append(f'<li><a href="{escape(target.as_uri())}" target="_blank" rel="noopener" '
                          f'data-i18n="{key}">{escape(german[key])}</a></li>')
@@ -86,20 +90,21 @@ def write_homepage(store, documents, folder, *, theme=None):
                f'<p data-i18n="gallery_home_empty">{escape(german["gallery_home_empty"])}</p>')
     templates = ROOT / 'templates'
     page = template('local_gallery_home.html', {
-        'MARKER': PAGE_MARKER, 'CONTENT': content, 'TITLE': escape(german['gallery_home']), 'THEME': theme,
+        'MARKER': PAGE_MARKER, 'CONTENT': content, 'TITLE': escape(german[title_key]), 'TITLE_KEY': title_key,
+        'THEME': theme,
         'THEME_CSS': '\n'.join(gallery_theme_css(game, f':root[data-theme="{appearance}"]')
                                for appearance, game in (('light', 'anno117'), ('dark', 'anno1800'))),
         'LANGUAGE_CSS': (templates / 'gallery_i18n.css').read_text(encoding='utf-8'),
         'LANGUAGE_RESOURCES': script_json(messages),
         'LANGUAGE_RUNTIME': (templates / 'gallery_i18n.js').read_text(encoding='utf-8'),
     })
-    destination = folder / PAGE_NAME
+    destination = folder / (DEMO_PAGE_NAME if demo else PAGE_NAME)
     with reserve_paths([destination, *targets]):
         payload = page.encode('utf-8')
         changes = [] if existing_generated(destination, PAGE_MARKER) == payload else [(destination, payload)]
         for target in sorted(targets):
             original = target.read_bytes().decode('utf-8')
-            linked = link_gallery_home(original, destination.as_uri())
+            linked = link_gallery_home(original, destination.as_uri(), demo=demo)
             if linked != original:
                 protect_output(target.parent, sources)
                 changes.append((target, linked.encode('utf-8')))
