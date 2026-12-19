@@ -606,6 +606,9 @@ def valid_region(region):
             and any(e.get('file') and 'pos' in e for e in region['islands']))
 
 
+NO_GENERATED_MAP = 'Keine generierte Karte gespeichert'
+
+
 def collect_maps(groups, previous):
     """Use exactly one newest readable save per folder variant, including empty maps."""
     cached = {}
@@ -613,7 +616,8 @@ def collect_maps(groups, previous):
         sources = record.get('sources', []) if record.get('format') == 4 else [record] if record.get('format') in (3, 5) else []
         sources = [*sources, *record.get('campaign_sources', [])]
         for source in sources:
-            if 'maps' in source and 'signature' in source:
+            readable = source.get('readable', source.get('error') in (None, '', NO_GENERATED_MAP))
+            if readable and 'maps' in source and 'signature' in source:
                 cached[source['source'], source['path'], tuple(source['signature'])] = source['maps']
     result = []
     report_progress('assets')
@@ -621,6 +625,7 @@ def collect_maps(groups, previous):
     report_progress('geometry', 0, len(groups))
     for i, (_, rows) in enumerate(groups, 1):
         errors, regions = [], []
+        readable = False
         for row in sorted(rows, key=save_order, reverse=True):
             checkpoint()
             source = dict(source=row['source'], path=row['path'], signature=row['signature'])
@@ -630,14 +635,15 @@ def collect_maps(groups, previous):
                 from shared.anno_island_inventory import INVENTORY_VERSIONS
                 if available is None or any(region.get('island_inventory', {}).get('version') != INVENTORY_VERSIONS['anno1800'] for region in available):
                     available = list(maps_for(save_path(row), crafting_buildings))
-                cached[identity] = available
                 regions = [dict(region, save_source=source) for region in available if valid_region(region)]
+                cached[identity] = available
+                readable = True
                 # A readable save without a region must never borrow it from an older save.
                 break
             except Exception as exc:
                 errors.append(f"{row['path']}: {exc}")
-        result.append(dict(id=i, **source, maps=regions, format=5,
-                           error=('; '.join(errors) or 'Keine generierte Karte gespeichert') if not regions else ''))
+        result.append(dict(id=i, **source, maps=regions, format=5, readable=readable,
+                           error=('; '.join(errors) or NO_GENERATED_MAP) if not regions else ''))
         if i % 20 == 0 or i == len(groups):
             print(f'Karten geprüft: {i}/{len(groups)}', flush=True)
         report_progress('geometry', i, len(groups))

@@ -51,6 +51,21 @@ class IslandImageBoundsTests(unittest.TestCase):
             m.collect_maps([(None, rows)], result)
             reader.assert_not_called()
 
+    def test_map_read_failure_is_retried_with_the_same_save_signature(self):
+        m = self.exporter
+        row = dict(source='Spielkonto', path='P/save.a7s', stamp=1, time=1, signature=[1])
+        region = dict(guid=180023, size=[100, 100], islands=[dict(file='i', pos=[0, 0])])
+        with patch.object(m, 'map_marker_data', return_value={}), \
+                patch.object(m, 'save_path', return_value=Path(row['path'])), \
+                patch.object(m, 'maps_for', side_effect=[OSError('temporary read failure'), [region]]) as reader:
+            failed = m.collect_maps([(None, [row])], [])
+            self.assertFalse(failed[0]['readable'])
+            self.assertIn('temporary read failure', failed[0]['error'])
+            recovered = m.collect_maps([(None, [row])], failed)
+            self.assertTrue(recovered[0]['readable'])
+            self.assertEqual([item['guid'] for item in recovered[0]['maps']], [180023])
+            self.assertEqual(reader.call_count, 2)
+
     def test_unreadable_newest_save_falls_back_and_changed_fingerprint_is_reread(self):
         m = self.exporter
         rows = [dict(source='Spielkonto', path=f'P/{n}.a7s', stamp=n, time=n, signature=[n]) for n in (2, 1)]
