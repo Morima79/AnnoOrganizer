@@ -29,9 +29,7 @@ Alternative: VB.NET/WPF mit .NET 10 LTS und separat paketierter Python-CLI-Engin
 
 Die folgende Grafik zeigt die VB.NET/WPF-Alternative; die zunächst empfohlene Python-/Tkinter-Architektur ist im Text oben beschrieben.
 
-[![Architekturskizze der VB.NET/WPF-Alternative mit paketierter Python-Engine und HTML-, Excel- und Blueprint-Ausgaben](images/desktop-gui-architecture.png)](images/desktop-gui-architecture.png)
-
-[Architekturgrafik als SVG](images/desktop-gui-architecture.svg)
+[![Architekturskizze der VB.NET/WPF-Alternative mit paketierter Python-Engine und HTML-, Excel- und Blueprint-Ausgaben](images/desktop-gui-architecture.svg)](images/desktop-gui-architecture.svg)
 
 ## Konfiguration und Daten
 
@@ -71,9 +69,7 @@ Ein Fenster mit Spielnavigation links und spielspezifischen Pfaden/Aktionen rech
 
 Der visuelle Entwurf zeigt die geplante Spielnavigation, Pfadauswahl und Ausgabeaktionen mit englischen Beispieltexten. Die dargestellten Pfade und einzelnen Export-Checkboxen sind illustrative Beispiele; für Standardpfade und verfügbare Aktionskombinationen gelten die Festlegungen dieses Vorschlags.
 
-[![GUI-Entwurf für Anno 117 mit Spielnavigation, Ordnerauswahl und Aktionen zur Galerieerzeugung](images/desktop-gui-concept.png)](images/desktop-gui-concept.png)
-
-[GUI-Entwurf als SVG](images/desktop-gui-concept.svg)
+[![GUI-Entwurf für Anno 117 mit Spielnavigation, Ordnerauswahl und Aktionen zur Galerieerzeugung](images/desktop-gui-concept.svg)](images/desktop-gui-concept.svg)
 
 ## Bereitstellung
 

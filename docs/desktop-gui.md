@@ -29,9 +29,7 @@ Alternative: VB.NET/WPF on .NET 10 LTS with a packaged Python CLI engine. A stru
 
 The following diagram shows the VB.NET/WPF alternative; the initially recommended Python/Tkinter architecture is described above.
 
-[![Architecture sketch of the VB.NET/WPF alternative with a packaged Python engine and HTML, Excel and blueprint outputs](images/desktop-gui-architecture.png)](images/desktop-gui-architecture.png)
-
-[Architecture diagram as SVG](images/desktop-gui-architecture.svg)
+[![Architecture sketch of the VB.NET/WPF alternative with a packaged Python engine and HTML, Excel and blueprint outputs](images/desktop-gui-architecture.svg)](images/desktop-gui-architecture.svg)
 
 ## Configuration and data
 
@@ -71,9 +69,7 @@ A single window with game navigation on the left and game-specific paths/actions
 
 The visual concept shows the proposed game navigation, path selection and output actions with English example text. The displayed paths and individual export checkboxes are illustrative examples; the decisions in this proposal define default paths and available action combinations.
 
-[![Anno 117 GUI concept with game navigation, folder selection and gallery generation actions](images/desktop-gui-concept.png)](images/desktop-gui-concept.png)
-
-[GUI concept as SVG](images/desktop-gui-concept.svg)
+[![Anno 117 GUI concept with game navigation, folder selection and gallery generation actions](images/desktop-gui-concept.svg)](images/desktop-gui-concept.svg)
 
 ## Distribution
 
