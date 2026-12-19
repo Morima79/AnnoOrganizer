@@ -71,6 +71,8 @@ Die **Mitgelieferte Demo** verwendet immer einen eigenen Bereich im lokalen AppD
 
 Wähle links **Galerie-Startseite**. Lege den Ausgabeordner fest und wähle ein helles oder dunkles Design. Klicke auf **Speichern und Startseite erstellen**. Die Datei **annoorganizer-start.html** verlinkt die bereits vorhandenen persönlichen Karten- und Stempelgalerien aller drei Spiele. Du kannst sie lokal im Browser öffnen und von den Galerien zur Startseite zurückkehren.
 
+[<img src="../site/guide/images/user-guide-local-gallery-home-de.jpg" alt="Dunkle lokale Galerie-Startseite mit Karten- und Stempelgalerien für Anno 117 und Anno 1800 sowie der Kartengalerie für Anno 1404." width="900">](../site/guide/images/user-guide-local-gallery-home-de.jpg)
+
 Mit **Startseite öffnen** im Hauptfenster rufst du die Übersicht auf. Über **Desktop-Verknüpfung erstellen** kannst du sie auch direkt vom Windows-Desktop öffnen. Wenn du **Startseite miterstellen** anhakst, wird die Übersicht bei erfolgreichen Galerieläufen automatisch erstellt oder aktualisiert. Mit **Startseite nach dem Erstellen öffnen** kannst du sie dabei automatisch im Browser anzeigen lassen.
 
 Für die mitgelieferten Beispiele gibt es eine eigene Demo-Startseite.
