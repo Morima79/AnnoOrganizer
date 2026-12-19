@@ -128,6 +128,7 @@ class DesktopSettingsTests(unittest.TestCase):
             document = SettingsStore(self.folder / 'gui').open_game('anno117')
         self.assertEqual(document.view().path('game_data'), installation)
         self.assertEqual(document.data['account'], str(home / 'accounts'))
+        self.assertEqual(document.data['archive'], '')
         self.assertFalse((home / 'accounts').exists())
 
     def test_missing_standard_input_folders_are_not_created(self):

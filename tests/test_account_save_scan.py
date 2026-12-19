@@ -1,5 +1,7 @@
-"""Account metadata must not be interpreted as Anno 1800 save archives."""
+"""Account and archive save discovery for the modern Anno games."""
+from datetime import timezone
 import importlib.util
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -10,6 +12,42 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AccountSaveScanTests(unittest.TestCase):
+    def test_117_archive_uses_independent_cache_keys_and_map_sources(self):
+        from anno117.tools import analyze_saves as module
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            accounts, archive = root / 'accounts', root / 'Save Copies'
+            relative = Path('profile/Save.a8s')
+            for path in (accounts / relative, archive / relative, archive / 'ACCOUNTDATA.a8s'):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b'fixture')
+
+            def read_save(path):
+                return dict(setup={}, seed=123, stamp=101 if path.is_relative_to(archive) else 100,
+                            play=2000, campaign_id=11, active=True)
+
+            cache = root / 'scan.json'
+            with patch.object(module, 'read_save', side_effect=read_save) as reader:
+                live = module.scan(accounts, cache, False)
+                cache.write_text(json.dumps(live), encoding='utf-8')
+                reader.reset_mock()
+                combined = module.scan(accounts, cache, False, archive=archive)
+                reader.assert_called_once_with(archive / relative)
+            self.assertEqual(len(combined), 2)
+            cache.write_text(json.dumps(combined), encoding='utf-8')
+            with patch.object(module, 'read_save', side_effect=AssertionError('Expected cached save')):
+                self.assertEqual(module.scan(accounts, cache, False), live)
+                self.assertEqual(module.scan(accounts, cache, False, archive=accounts / 'profile'), live)
+                self.assertEqual(module.scan(accounts, cache, False, archive=archive), combined)
+
+            with patch.object(module, 'maps_for', return_value=[]) as maps:
+                rows, _ = module.prepare(combined, accounts, None, timezone.utc, {}, archive=archive)
+            self.assertEqual([call.args[0] for call in maps.call_args_list],
+                             [archive / relative, accounts / relative])
+            self.assertEqual(rows[0]['source'], str(Path('Archiv') / relative))
+            self.assertEqual(rows[0]['profile_names'], ['profile', 'profile (Archiv)'])
+
     def test_nested_account_metadata_is_excluded_from_accounts_and_archive_roots(self):
         spec = importlib.util.spec_from_file_location('account_scan_fixture', ROOT / 'anno1800/tools/analyze_saves.py')
         module = importlib.util.module_from_spec(spec)

@@ -32,6 +32,8 @@ from shared.anno_file_formats import fields, members, rda_index, read_asset, val
 
 HERE = Path(__file__).resolve().parent
 ACCOUNT = None
+ARCHIVE = None
+ARCHIVE_SAVE_PREFIX = '/archive/'
 GAME = None
 REGIONS = {3245: 'Latium', 6627: 'Albion', 149679: 'Aegyptus'}
 # German labels from config.rda (assets.xml and texts_german.xml).
@@ -86,20 +88,40 @@ def read_save(file):
                 active='SavedActivePlaytime' in header)
 
 
-def scan(accounts, cache, refresh):
-    old = json.loads(cache.read_text(encoding='utf8')) if cache.is_file() and not refresh else {}
-    files = sorted(file for file in accounts.rglob('*.a8s')
-                   if file.is_file() and not file.name.lower().startswith('accountdata'))
-    if not files:
-        raise ValueError(f'Keine .a8s-Spielstände unter {accounts} gefunden.')
+def save_origin(key):
+    if key.startswith(ARCHIVE_SAVE_PREFIX):
+        return 'Archiv', key.removeprefix(ARCHIVE_SAVE_PREFIX)
+    return 'Spielkonto', key
 
-    def read(file):
+
+def save_label(key):
+    origin, relative = save_origin(key)
+    return str(Path(origin, relative)) if origin == 'Archiv' else relative
+
+
+def scan(accounts, cache, refresh, *, archive=None):
+    old = json.loads(cache.read_text(encoding='utf8')) if cache.is_file() and not refresh else {}
+    files = {}
+    for root, prefix in ((accounts, ''), (archive, ARCHIVE_SAVE_PREFIX)):
+        if root is None:
+            continue
+        for file in sorted(root.rglob('*.a8s')):
+            if not file.is_file() or file.name.lower().startswith('accountdata'):
+                continue
+            if prefix and file.is_relative_to(accounts):
+                continue
+            files[prefix + str(file.relative_to(root))] = file
+    if not files:
+        roots = f'{accounts} und {archive}' if archive is not None else str(accounts)
+        raise ValueError(f'Keine .a8s-Spielstände unter {roots} gefunden.')
+
+    def read(item):
+        key, file = item
         stat = file.stat()
         signature = [stat.st_size,stat.st_mtime_ns,stat.st_ino,stat.st_ctime_ns]
-        relative = str(file.relative_to(accounts))
-        cached = old.get(relative)
+        cached = old.get(key)
         if cached and 'campaign_id' in cached and cached['signature']==signature:
-            return relative, cached
+            return key, cached
         try:
             row = read_save(file)
         except (KeyError,ValueError,OSError,IndexError,struct.error) as exc:
@@ -107,12 +129,12 @@ def scan(accounts, cache, refresh):
         after = file.stat()
         if [after.st_size,after.st_mtime_ns,after.st_ino,after.st_ctime_ns]!=signature:
             raise ValueError(f'Der Save {file.name} wurde während der Auswertung geändert.')
-        return relative, {**row,'signature':signature}
+        return key, {**row,'signature':signature}
 
     with ThreadPoolExecutor(max_workers=6) as workers:
         result = {}
         report_progress('scan', 0, len(files))
-        for index, (key, row) in enumerate(workers.map(read, files), 1):
+        for index, (key, row) in enumerate(workers.map(read, files.items()), 1):
             checkpoint()
             result[key] = row
             report_progress('scan', index, len(files))
@@ -717,7 +739,7 @@ def generated_size(geometry, key):
                      if (size := region.get('generation', {}).get(key)) is not None) or '—'
 
 
-def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
+def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None, *, archive=None):
     entries = [dict(seed=row['seed'], campaign=row['campaign_id'], order=(row['stamp'], name),
                     setup=row['setup'], item=(name, row)) for name, row in saves.items()]
     groups = campaign_variants('anno117', entries)
@@ -752,18 +774,21 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
                             for region in old['maps'])):
                 geometry = old['maps']
             else:
-                geometry = list(maps_for(accounts/name))
+                origin, relative = save_origin(name)
+                root = archive if origin == 'Archiv' else accounts
+                geometry = list(maps_for(root / relative))
             new_maps[name] = {'signature':row['signature'],'maps':geometry,'format':MAP_GEOMETRY_VERSION}
             if geometry:
                 source = name
                 break
         known_setup = latest_known_values(row['setup'] for _, row in reversed(rows))
         variant_identity = map_variant_identity('anno117', seed, known_setup, latest['campaign_id'])
+        source = save_label(source)
         links = []
         if geometry:
             render = getattr(map_writer, 'render_cached', None) or map_writer.render
             links = [render(region, seed, Path(source).name, variant_identity) for region in geometry]
-        profiles = Counter(str(Path(name).parent) for name,_ in rows)
+        profiles = Counter(str(Path(save_label(name)).parent) for name, _ in rows)
         profiles = '\n'.join(f'{name} ({n})' for name,n in sorted(profiles.items()))
         settings = [setting_value(key, known_setup.get(key, [])) for key in GEO_SETTINGS]
         settings[1] = generated_size(geometry, 'mapSize')
@@ -772,7 +797,7 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
                                if statistics and key in statistics]
         totals = variant_totals(campaign_statistics, len(rows))
         start = [totals['campaigns'], totals['play_ms']/86400000 if totals['play_ms'] is not None else None]
-        details = [*display[:4],clock(newest_seconds),clock(record_seconds),display[4],record_name]
+        details = [*display[:4],clock(newest_seconds),clock(record_seconds),display[4],save_label(record_name)]
         results.append(dict(identity=[seed,index,mode_for(known_setup)],links=links,
                             settings=[len(rows),profiles,*settings,source,*start],delta=delta,
                             fields=[*settings,*details],raw=latest['setup'],display_setup=known_setup,generated=geometry,sizes=[
@@ -780,7 +805,7 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None):
                             sort={'first':stamps[2],'latest':stamps[3],
                                   'totalTime':totals['play_ms']//1000 if totals['play_ms'] is not None else 0},
                             profiles=profiles,source=source,
-                            profile_names=sorted({profile_name('Spielkonto', name) for name,_ in rows}),
+                            profile_names=sorted({profile_name(*save_origin(name)) for name, _ in rows}),
                             statistics=campaign_statistics, totals=totals))
         report_progress('maps', index, len(groups))
     return results,new_maps
@@ -851,13 +876,14 @@ def publish(stage, output):
 
 def configure(settings):
     """Bind one explicit configuration within this game worker process."""
-    global CONFIG, ACCOUNT, GAME
+    global CONFIG, ACCOUNT, ARCHIVE, GAME
     if settings.game != 'anno117':
         raise ValueError('Die Einstellungsdatei gehört nicht zu anno117.')
     checkpoint()
     settings.validate('analyze')
     CONFIG = settings
     ACCOUNT = settings.path('account')
+    ARCHIVE = settings.path('archive')
     GAME = settings.path('game_data')
     from shared.anno_island_details import game_names
     game_names.cache_clear()
@@ -875,6 +901,7 @@ def main(argv=None, *, settings=None):
     import msvcrt
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--account',type=Path,default=ACCOUNT,help='Ordner accounts oder einzelnes Spielkonto')
+    parser.add_argument('--archive',type=Path,default=ARCHIVE,help='Optionaler Ordner der Save-Kopien')
     parser.add_argument('--game-data',type=Path,default=GAME,help='maindata der Spielinstallation')
     parser.add_argument('--output',type=Path,default=CONFIG.report_output)
     parser.add_argument('--rescan',action='store_true')
@@ -886,17 +913,19 @@ def main(argv=None, *, settings=None):
     report_cache = output_cache_directory('anno117', 'reports', args.output)
     with reserve_paths([CONFIG.output, args.output, CONFIG.log_output, terrain_cache, report_cache]):
         CONFIG.validate('analyze')
-        protect_output(args.output, CONFIG.all_sources()+[args.account,args.game_data])
-        protect_output(report_cache, CONFIG.all_sources()+[args.account,args.game_data])
-        protect_output(terrain_cache, CONFIG.all_sources()+[args.account,args.game_data])
+        sources = CONFIG.all_sources() + [args.account, args.archive, args.game_data]
+        for destination in (args.output, report_cache, terrain_cache):
+            protect_output(destination, sources)
         output=args.output.resolve()
         output.mkdir(parents=True,exist_ok=True)
         account=args.account.resolve()
+        archive = args.archive.resolve() if args.archive is not None else None
         report_cache.mkdir(parents=True, exist_ok=True)
         with (report_cache/'analysis.lock').open('a+b') as lock:
             lock.seek(0)
             msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-            saves=scan(account,cached_report_file('anno117', output, 'anno117-scan.json'),args.rescan)
+            saves=scan(account,cached_report_file('anno117', output, 'anno117-scan.json'),args.rescan,
+                       archive=archive)
             cache=cached_report_file('anno117', output, 'anno117-maps.json')
             maps=json.loads(cache.read_text(encoding='utf8')) if cache.is_file() and not args.rescan else {}
             with temporary_directory(prefix='.anno117-') as temp:
@@ -904,23 +933,28 @@ def main(argv=None, *, settings=None):
                 cards=stage/'map-images'
                 cards.mkdir()
                 zone = ZoneInfo(CONFIG.zone)
+                statistics_inputs = []
+                playtime_inputs = []
+                for name, row in saves.items():
+                    origin, relative = save_origin(name)
+                    root = archive if origin == 'Archiv' else account
+                    statistics_inputs.append(dict(campaign=f"{row['seed']}:{row['campaign_id']}",
+                                                  path=root / relative, source=save_label(name),
+                                                  profile=profile_name(origin, relative), seed=row['seed'],
+                                                  stamp=row['stamp'], play_ms=row['play']))
+                    playtime_inputs.append((row['seed'], row, origin, relative, row['play'], row['active']))
                 statistics, statistics_cache = collect_statistics(
-                    [dict(campaign=f"{row['seed']}:{row['campaign_id']}", path=account/name,
-                          source=name, profile=profile_name('Spielkonto', name), seed=row['seed'], stamp=row['stamp'], play_ms=row['play'])
-                     for name, row in saves.items()], FileDBStatistics('anno117', args.game_data),
+                    statistics_inputs, FileDBStatistics('anno117', args.game_data),
                     cached_report_file('anno117', output, 'anno117-statistics.json'), zone, args.rescan)
                 report_progress('assets')
                 map_writer = Maps(args.game_data,cards,terrain_cache,output=output)
                 map_writer.image_names = MapImageNames('anno117', output)
-                rows,new_maps=prepare(saves,account,map_writer,zone,maps,statistics)
+                rows,new_maps=prepare(saves,account,map_writer,zone,maps,statistics,archive=archive)
                 map_writer.render_cache.write()
                 map_writer.image_names.write(stage)
                 (stage/'anno117-statistics.json').write_text(json.dumps(statistics_cache,ensure_ascii=False),encoding='utf-8')
                 updated_at = datetime.now(zone)
-                profiles = profile_playtime(
-                    (row['seed'], row, 'Spielkonto', path, row['play'], row['active'])
-                    for path, row in saves.items()
-                )
+                profiles = profile_playtime(playtime_inputs)
                 total_playtime = clock(sum(ms for _, _, ms in profiles) // 1000)
                 report_progress('reports')
                 write_html(rows,len(saves),stage,updated_at,total_playtime,profiles)

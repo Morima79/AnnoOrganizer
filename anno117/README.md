@@ -66,6 +66,8 @@ Build the stamp gallery:
 
 Use `--check` to validate paths without generating output, `--no-open` to suppress the browser, `--config PATH` for an alternative settings file, or `--rescan` to ignore save-metadata caches during analysis. Close the report in Excel before updating it.
 
+To include archived `.a8s` saves in the map gallery and Excel report, set **Save archive (optional)** on the **Inputs** tab or set `archive` in `settings.json`. Leave the field blank to read saves from the account folder only.
+
 New output defaults to `local-data/` next to this launcher. Gallery files are `reports/map-gallery.html` and, where supported, `stamps/stamp-gallery.html`. With no explicit log path, logs are stored in local AppData. Stamp names, custom layouts and source files are not renamed or edited.
 
 Detailed documentation is currently in German: [Settings](../docs/settings.de.md), [Formats and limitations](../docs/formats-and-limitations.de.md). This is an unofficial project with no affiliation to Ubisoft. Game logos are included for identification and are not covered by the tool code's MIT license; game resource archives are not bundled. Tool code: [MIT license](../LICENSE).

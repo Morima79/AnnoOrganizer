@@ -232,8 +232,7 @@ class DesktopApp:
                 button.grid(row=4, column=0, sticky='w')
                 self.controls.append(button)
             else:
-                keys = ['game_data', 'account', 'stamps'] + (['archive'] if self.game == 'anno1800' else [])
-                for row, key in enumerate(keys):
+                for row, key in enumerate(('game_data', 'account', 'stamps', 'archive')):
                     self.field(inputs, row, key)
             for row, key in enumerate(['output', 'report_output', 'stamp_output', 'log_output', 'timezone']):
                 if key != 'stamp_output' or self.game != 'anno1404':

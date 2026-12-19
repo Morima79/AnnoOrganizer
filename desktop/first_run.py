@@ -20,7 +20,5 @@ def system_settings(game):
                     documents / names[game][0])
         installation = api.find_game_data(game)
         data.update(game_data=str(installation) if installation else '',
-                    account=str(home / 'accounts'), stamps=str(home / 'stamps'))
-        if game == 'anno1800':
-            data['archive'] = ''
+                    account=str(home / 'accounts'), stamps=str(home / 'stamps'), archive='')
     return data

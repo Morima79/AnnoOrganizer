@@ -16,7 +16,7 @@ JSON erlaubt keine Kommentare. Windows-Pfade lassen sich mit `/` schreiben; Back
 | `map_style` | Nur 1404: `auto` verwendet verfügbare Spielgrafiken; `heightmap` erzwingt das Höhenraster. Die Demo verwendet immer das Höhenraster. |
 | `account` | Spielkonto oder übergeordneter `accounts`-Ordner bei 117 und 1800 |
 | `stamps` | Lokale Stempelbibliothek bei 117 und 1800 |
-| `archive` | Optionaler Ordner mit Save-Kopien bei 1800; `""` deaktiviert ihn |
+| `archive` | Optionaler Ordner mit Save-Kopien bei 117 und 1800. Die Kartenauswertung durchsucht ihn zusätzlich zum Spielkonto. `""` deaktiviert ihn. |
 | `save_folders` | Liste mit Anno-1404-Spielstandordnern; mindestens einer muss existieren |
 
 Beispiel für Anno 1800:

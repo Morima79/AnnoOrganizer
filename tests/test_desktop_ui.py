@@ -186,6 +186,18 @@ class DesktopUITests(unittest.TestCase):
         self.assertEqual(self.app.action.get(), 'analyze')
         self.assertEqual(self.app.fields['output'].get(), str(self.folder / 'Changed'))
 
+    def test_117_save_archive_is_optional_and_persists(self):
+        self.assertNotIn('archive', self.app.fields)
+        self.app.switch_game('anno117')
+        self.assertEqual(self.app.fields['archive'].get(), '')
+        archive = self.folder / 'Save Copies'
+        archive.mkdir()
+        self.app.fields['archive'].set(str(archive))
+        self.app.save()
+        saved = json.loads(self.app.document.path.read_text(encoding='utf-8'))
+        self.assertEqual(saved['archive'], str(archive))
+        self.assertEqual(self.errors, [])
+
     def test_1404_uses_single_line_fields_and_preserves_multiple_paths(self):
         from tkinter import ttk
         installation = self.app.entries['game_data']

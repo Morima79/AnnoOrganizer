@@ -66,6 +66,8 @@ Stempelgalerie:
 
 `--check` prüft Pfade ohne neue Ausgaben. `--no-open` unterdrückt den Browserstart. `--config PFAD` wählt eine andere Einstellungsdatei. `--rescan` ignoriert den Metadaten-Zwischenspeicher der Spielstandauswertung. Die bestehende Excel-Arbeitsmappe vor dem Aktualisieren schliessen.
 
+Für archivierte `.a8s`-Spielstände in der Kartengalerie und in Excel den Ordner unter **Eingaben → Save-Archiv (optional)** eintragen oder `archive` in `settings.json` setzen. Bei leerem Feld werden Spielstände ausschliesslich aus dem Spielkonto gelesen.
+
 Neue Ausgaben liegen standardmässig in `local-data/` neben dem Starter; übernommene Ausgabeordner bleiben erhalten. Die Galeriepfade sind `reports/map-gallery.html` und bei unterstützten Spielen `stamps/stamp-gallery.html`. Ohne expliziten Logpfad liegen Protokolle im lokalen AppData. Stempelnamen, eigene Layouts und Quelldateien werden nicht umbenannt oder verändert.
 
 - [Einstellungen](../docs/settings.de.md)
