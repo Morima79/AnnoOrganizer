@@ -42,6 +42,13 @@ def log_tail(path):
     return text.replace('\r\n', '\n').replace('\r', '\n')[-characters:]
 
 
+class WorkerProgressbar(ttk.Progressbar):
+    def destroy(self):
+        # Tk's autoincrement callback can outlive the widget unless stopped first.
+        self.stop()
+        super().destroy()
+
+
 class DesktopApp:
     def __init__(self, root, *, directory=None, game='anno117', config=None):
         self.root = root
@@ -316,7 +323,7 @@ class DesktopApp:
         self.controls.append(self.open_home_button)
         self.controls.append(self.generate_button)
         self.game_footer = footer = ttk.Frame(workspace)
-        self.progress = ttk.Progressbar(footer, mode='indeterminate')
+        self.progress = WorkerProgressbar(footer, mode='indeterminate')
         self.progress.pack(fill='x', pady=5)
         self.status_label = ttk.Label(footer, text=self.status_text(), wraplength=700)
         self.status_label.pack(anchor='w', pady=4)

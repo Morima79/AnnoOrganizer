@@ -105,6 +105,17 @@ class WorkerClientTests(unittest.TestCase):
 
 @unittest.skipUnless(os.name == 'nt', 'Windows Tk desktop')
 class DesktopUITests(unittest.TestCase):
+    def test_destroying_progress_bar_cancels_its_autoincrement(self):
+        def timers():
+            return set(self.root.tk.splitlist(self.root.tk.call('after', 'info')))
+
+        before = timers()
+        bar = self.app.progress
+        bar.start(15)
+        self.assertEqual(len(timers() - before), 1)
+        bar.destroy()
+        self.assertEqual(timers(), before)
+
     def test_worker_progress_counts_translate_and_reset_at_stage_boundaries(self):
         self.app.status = 'running'
         self.app.client.running = True
