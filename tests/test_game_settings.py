@@ -1,4 +1,5 @@
 """Protect game-specific enum IDs, localisation contexts and unknown raw values."""
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -742,7 +743,7 @@ class GameSettingTests(unittest.TestCase):
         source = ROOT/'anno1404/demo/saves/Demo-03/demo-03.sww'
         fresh = maps.read_save(source, ROOT, ROOT, render=False)
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             output, stage = root/'output', root/'stage'
             output.mkdir()
             stage.mkdir()
@@ -750,16 +751,22 @@ class GameSettingTests(unittest.TestCase):
             cached_source.parent.mkdir()
             cached_source.write_bytes(b'fixture')
             stat = cached_source.stat()
-            fresh = dict(fresh, map='map.png', map_variants={})
-            (output/'map.png').write_bytes(b'existing image')
-            for version in (5, 8, 9, 10, maps.CACHE_VERSION):
+            fresh = dict(fresh, map='map-images/map.png', map_variants={})
+            image = b'existing image'
+            for folder in (output, stage):
+                (folder / 'map-images').mkdir()
+                (folder / fresh['map']).write_bytes(image)
+            cases = [(version, False) for version in (5, 8, 9, 10, maps.CACHE_VERSION)]
+            for version, verified in [*cases, (maps.CACHE_VERSION, True)]:
                 obsolete = dict(fresh, display_settings={'RandomMap': '0', 'StartCredit': '3'})
+                entry = dict(fingerprint=[stat.st_mtime_ns, stat.st_size], data=obsolete)
+                if verified:
+                    entry['image_digests'] = {'map.png': hashlib.sha256(image).hexdigest()}
                 (output/maps.CACHE).write_text(json.dumps(dict(version=version,
                     renderer=maps.MAP_RENDER_VERSION, stable_images=1,
                     preview_signature=maps.island_previews()[1],
-                    files={str(cached_source.resolve()): dict(
-                        fingerprint=[stat.st_mtime_ns, stat.st_size], data=obsolete)})), encoding='utf-8')
-                with self.subTest(version=version), \
+                    files={str(cached_source.resolve()): entry})), encoding='utf-8')
+                with self.subTest(version=version, verified=verified), \
                         patch.object(maps, 'cached_report_file', return_value=output/maps.CACHE), \
                         patch.object(maps, 'MapImageNames') as images, \
                         patch.object(maps, 'read_save', return_value=fresh) as read:
@@ -769,8 +776,11 @@ class GameSettingTests(unittest.TestCase):
                     if version != maps.CACHE_VERSION:
                         self.assertEqual(saves[0]['display_settings'], fresh['display_settings'])
                         self.assertTrue(any(call.kwargs.get('render') is False for call in read.call_args_list))
-                    else:
+                    elif verified:
                         read.assert_not_called()
+                    else:
+                        read.assert_called_once()
+                        self.assertNotIn('metadata_only', read.call_args.kwargs)
 
     def test_scoped_normal_translations_do_not_change_generic_message_binding(self):
         i18n_spec = importlib.util.spec_from_file_location('settings_i18n', ROOT/'shared/anno_i18n.py')
