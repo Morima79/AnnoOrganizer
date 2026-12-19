@@ -76,6 +76,20 @@ class UnreadableSaveTests(unittest.TestCase):
         self.assertEqual({p.name: p.read_bytes() for p in self.reports.iterdir()}, originals)
         self.assertFalse((self.cache / maps.CACHE).exists())
 
+    def test_warm_export_reuses_verified_images_and_repairs_corrupted_pngs(self):
+        shutil.copy2(SAMPLE, self.source / 'valid.sww')
+        self.run_export()
+        images = {path: path.read_bytes() for path in (self.reports / 'map-images').glob('*.png')}
+        self.assertTrue(images)
+        with patch.object(maps, 'read_save', side_effect=AssertionError('Save read during warm export')):
+            self.run_export()
+        damaged = next(iter(images))
+        damaged.write_bytes(b'x' * len(images[damaged]))
+        with patch.object(maps, 'read_save', wraps=maps.read_save) as reader:
+            self.run_export()
+            reader.assert_called_once()
+        self.assertEqual({path: path.read_bytes() for path in images}, images)
+
     def test_report_output_failures_still_abort_instead_of_becoming_skipped_inputs(self):
         shutil.copy2(SAMPLE, self.source / 'valid.sww')
         with patch.object(maps, 'write_html', side_effect=PermissionError('locked report')), \

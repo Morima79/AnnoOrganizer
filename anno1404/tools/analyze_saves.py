@@ -15,6 +15,8 @@ from shared.anno_settings import settings_for, protect_output, output_cache_dire
 from shared.anno_execution import checkpoint, report_progress
 from shared.anno_output_lock import reserve_paths
 from shared.anno_output_transaction import temporary_directory, cached_report_file, publish_map_report, MapImageNames
+from shared.anno_output_transaction import fingerprint as image_digest
+from shared.anno_map_render_cache import map_images_match, write_reused_map_images
 import shared.anno_game_settings as game_labels
 from shared.anno_victory1404 import VICTORY_KEYS, read_victory_conditions
 from shared.anno_island_inventory import INVENTORY_VERSIONS
@@ -694,6 +696,21 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
     }
 
 
+def preview_image_names(save):
+    variants = save.get('map_variants', {})
+    if not isinstance(variants, dict):
+        return set()
+    names = set()
+    for link in (save.get('map'), *variants.values()):
+        if not isinstance(link, str):
+            return set()
+        path = Path(link)
+        if path.parent != Path('map-images') or path.suffix != '.png':
+            return set()
+        names.add(path.name)
+    return names
+
+
 def collect(sources, stage, output, refresh):
     image_names = MapImageNames('anno1404', output)
     cache_path = cached_report_file('anno1404', output, CACHE)
@@ -749,24 +766,30 @@ def collect(sources, stage, output, refresh):
         if previous is None or (save['timestamp'], save['path']) > (previous['timestamp'], previous['path']):
             latest[save['variant']] = save
     report_progress('maps', 0, len(latest))
+    reused = {}
     for index, save in enumerate(latest.values(), 1):
         checkpoint()
-        names = [save['map'], *save.get('map_variants', {}).values()]
+        entry = current[save['path']]
+        names = preview_image_names(save)
+        digests = entry.get('image_digests')
         inventory = save.get('island_inventory') or {}
         # Legacy full entries carry their inventory version (or the original
         # version 6 for unavailable inventories); metadata-only entries do not.
-        details_version = current[save['path']].get('details_version', inventory.get('version', 6))
+        details_version = entry.get('details_version', inventory.get('version', 6))
         if (redraw_images or details_version != INVENTORY_VERSIONS['anno1404']
                 or inventory and inventory.get('version') != INVENTORY_VERSIONS['anno1404']
-                or any(not name or not (output/name).is_file() for name in names)):
+                or not isinstance(digests, dict) or names != digests.keys() or not map_images_match(output, digests)):
             data = read_save(Path(save['path']), stage, output, redraw=redraw_images, image_names=image_names)
             if data['content'] != save['content'] or data['variant'] != save['variant']:
                 raise ValueError('Spielstand wurde während der Kartenerstellung geändert')
             save.update(data)
-            current[save['path']]['data'] = data
-            current[save['path']]['details_version'] = INVENTORY_VERSIONS['anno1404']
+            digests = {name: image_digest(stage / 'map-images' / name) for name in sorted(preview_image_names(data))}
+            entry.update(data=data, details_version=INVENTORY_VERSIONS['anno1404'], image_digests=digests)
+        else:
+            reused.update(digests)
         report_progress('maps', index, len(latest))
     image_names.write(stage)
+    write_reused_map_images(stage, reused)
     (stage/CACHE).write_text(json.dumps({'version': CACHE_VERSION, 'renderer': MAP_RENDER_VERSION, 'stable_images': 1,
                                         'preview_signature': island_previews()[1],
                                         'files': current}, ensure_ascii=False), encoding='utf-8')

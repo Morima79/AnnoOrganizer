@@ -6,6 +6,35 @@ from pathlib import Path
 from shared.anno_output_transaction import cached_report_file, fingerprint, REUSED_MAP_IMAGES
 
 
+def map_images_match(output, entries):
+    """Check the bytes of a complete set of regular files in the map image directory."""
+    if not isinstance(entries, dict) or not entries:
+        return False
+    directory = Path(output) / 'map-images'
+    try:
+        if directory.is_symlink() or getattr(directory.lstat(), 'st_file_attributes', 0) & 0x400:
+            return False
+        for name, digest in entries.items():
+            if Path(name).name != name or '\\' in name or not name.endswith('.png'):
+                return False
+            path = directory / name
+            if path.is_symlink() or getattr(path.lstat(), 'st_file_attributes', 0) & 0x400:
+                return False
+            if fingerprint(path) != digest:
+                return False
+    except OSError:
+        return False
+    return True
+
+
+def write_reused_map_images(stage, entries):
+    manifest = Path(stage) / REUSED_MAP_IMAGES
+    if entries:
+        manifest.write_text(json.dumps(dict(version=1, files=entries)), encoding='utf-8')
+    else:
+        manifest.unlink(missing_ok=True)
+
+
 class MapRenderCache:
     filename = 'map-render-cache.json'
 
@@ -43,16 +72,7 @@ class MapRenderCache:
             return None
         if self.signature(entry.get('metadata')) != entry.get('metadata_digest'):
             return None
-        try:
-            for name, digest in entry['files'].items():
-                if Path(name).name != name or '\\' in name or not name.endswith('.png'):
-                    return None
-                path = self.output / 'map-images' / name
-                if path.is_symlink() or getattr(path.lstat(), 'st_file_attributes', 0) & 0x400:
-                    return None
-                if fingerprint(path) != digest:
-                    return None
-        except OSError:
+        if not map_images_match(self.output, entry['files']):
             return None
         self.reused.update(entry['files'])
         self.current[signature] = entry
@@ -68,8 +88,4 @@ class MapRenderCache:
     def write(self):
         (self.stage/self.filename).write_text(json.dumps(
             dict(version=1, entries=self.current), ensure_ascii=False), encoding='utf-8')
-        if self.reused:
-            (self.stage / REUSED_MAP_IMAGES).write_text(json.dumps(
-                dict(version=1, files=self.reused)), encoding='utf-8')
-        else:
-            (self.stage / REUSED_MAP_IMAGES).unlink(missing_ok=True)
+        write_reused_map_images(self.stage, self.reused)
