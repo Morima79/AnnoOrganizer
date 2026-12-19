@@ -287,6 +287,7 @@ class SelectionAndPresentationTests(unittest.TestCase):
                     self.calls += 1
                     return stats.empty_statistics()
             reader = Reader()
+            cache_path.write_text('[]', encoding='utf-8')
             _, cache = summary.collect_statistics(candidates, reader, cache_path, ZoneInfo('Europe/Zurich'))
             cache_path.write_text(json.dumps(cache), encoding='utf-8')
             summary.collect_statistics(candidates, reader, cache_path, ZoneInfo('Europe/Zurich'))

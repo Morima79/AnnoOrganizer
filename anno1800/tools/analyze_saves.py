@@ -22,6 +22,7 @@ from shared.anno_map_variants import campaign_variants, latest_known_values, map
 from shared.anno_save_summary import collect_statistics, variant_totals
 from shared.anno_save_statistics import FileDBStatistics
 from shared.anno_save_sources import account_and_archive_saves
+from shared.anno_report_cache import read_report_cache
 from functools import lru_cache
 CONFIG = None
 
@@ -64,11 +65,16 @@ def saved_builds(header):
 
 
 def scan(cache_path, refresh=False):
-    previous = {} if refresh else {
-        (row['source'], row['path']): row
-        for row in load_cache(cache_path, [])
-        if 'stamp' in row and 'play_ms' in row and 'signature' in row and 'campaign_id' in row
-    }
+    previous = {}
+    entries = read_report_cache(cache_path, list, refresh=refresh)
+    for row in entries:
+        if (isinstance(row, dict) and row.get('source') in ('Spielkonto', 'Archiv')
+                and isinstance(row.get('path'), str) and isinstance(row.get('setup'), list)
+                and isinstance(row.get('signature'), list)
+                and all(isinstance(row.get(key), (int, float)) for key in ('stamp', 'play_ms', 'campaign_id', 'time'))):
+            previous[row['source'], row['path']] = row
+    if len(previous) != len(entries):
+        print(f'Ungültige Scan-Zwischendaten in {cache_path.name} werden neu gelesen.', file=sys.stderr)
     candidates = sorted(account_and_archive_saves(ACCOUNT, ARCHIVE, '.a7s'))
 
     def one(item):

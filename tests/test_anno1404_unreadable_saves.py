@@ -46,6 +46,8 @@ class UnreadableSaveTests(unittest.TestCase):
         bad = self.source / 'broken.sww'
         shutil.copy2(SAMPLE, good)
         bad.write_bytes(b'incomplete save')
+        self.cache.mkdir(parents=True)
+        (self.cache / maps.CACHE).write_text('[]', encoding='utf-8')
         messages = self.run_export()
         self.assertIn('1 nicht lesbare Spielstände übersprungen', messages)
         self.assertIn(str(bad), self.diagnostics.read_text(encoding='utf-8'))

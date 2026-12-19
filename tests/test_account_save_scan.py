@@ -42,7 +42,7 @@ class AccountSaveScanTests(unittest.TestCase):
                     with self.subTest(content=content), patch.object(module, 'maps_for', return_value=[]) as maps:
                         diagnostics.reset_mock()
                         cache.write_text(content, encoding='utf-8')
-                        previous = module.load_report_cache(cache, False)
+                        previous = module.read_report_cache(cache, dict)
                         _, rebuilt = module.prepare(expected, account, None, timezone.utc, previous)
                         maps.assert_called_once_with(save)
                         self.assertEqual(rebuilt['game.a8s']['maps'], [])
@@ -151,7 +151,9 @@ class AccountSaveScanTests(unittest.TestCase):
                     'gamesetup.a7s': 'setup', 'meta.a7s': 'meta', 'header.a7s': 'header'}) as members, \
                     patch.object(module, 'fields', side_effect=fields), \
                     patch.object(module, 'val', side_effect=lambda value: value):
-                rows = module.scan(root / 'no-cache.json')
+                cache = root / 'scan.json'
+                cache.write_text('[null]', encoding='utf-8')
+                rows = module.scan(cache)
             self.assertEqual(len(rows), 1)
             self.assertEqual(Path(rows[0]['path']), Path('profile/AutoSave01.a7s'))
             members.assert_called_once()

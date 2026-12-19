@@ -22,6 +22,7 @@ from shared.anno_map_catalog import render_grid_page
 from shared.anno_map_markers import draw_markers, draw_owned_flag, landscape_sheet, draw_map_title
 from shared.anno_save_summary import collect_statistics, variant_totals
 from shared.anno_save_statistics import Statistics1404
+from shared.anno_report_cache import read_report_cache, report_cache_entries
 from zoneinfo import ZoneInfo
 CONFIG = None
 PREVIEWS = None
@@ -695,15 +696,13 @@ def read_save(path, stage, output, *, redraw=False, render=True, image_names=Non
 
 def collect(sources, stage, output, refresh):
     image_names = MapImageNames('anno1404', output)
-    try:
-        cache = json.loads(cached_report_file('anno1404', output, CACHE).read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        cache = {}
+    cache_path = cached_report_file('anno1404', output, CACHE)
+    cache = read_report_cache(cache_path, dict, refresh=refresh)
     # Re-read mode-dependent display metadata; raw variant inputs stay unchanged.
     redraw = refresh or cache.get('version') != CACHE_VERSION
     redraw_images = (refresh or cache.get('renderer') != MAP_RENDER_VERSION or cache.get('stable_images') != 1
                      or cache.get('preview_signature') != island_previews()[1])
-    old = {} if redraw else cache.get('files', {})
+    old = {} if redraw else report_cache_entries(cache, cache_path)
     current = {}
     by_content = {}
     failures = []
@@ -716,7 +715,11 @@ def collect(sources, stage, output, refresh):
             stat = path.stat()
             fingerprint = [stat.st_mtime_ns, stat.st_size]
             item = old.get(str(path))
-            if not item or item['fingerprint'] != fingerprint:
+            cached_data = item.get('data') if isinstance(item, dict) else None
+            valid_data = isinstance(cached_data, dict) and {'content', 'variant', 'map'} <= cached_data.keys()
+            if not valid_data or item.get('fingerprint') != fingerprint:
+                if str(path) in old and not valid_data:
+                    print(f'Ungültige Scan-Zwischendaten werden neu gelesen: {path.name}', file=sys.stderr)
                 item = {'fingerprint': fingerprint, 'details_version': None,
                         'data': read_save(path, stage, output, render=False, metadata_only=True)}
             current[str(path)] = item

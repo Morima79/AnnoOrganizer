@@ -23,6 +23,7 @@ from shared.anno_map_variants import campaign_variants, latest_known_values, map
 from shared.anno_save_summary import collect_statistics, variant_totals
 from shared.anno_save_statistics import FileDBStatistics, single_header_value
 from shared.anno_save_sources import account_and_archive_saves
+from shared.anno_report_cache import read_report_cache
 CONFIG = None
 
 from shared.anno_profile_playtime import profile_name, profile_playtime, ranking_html
@@ -99,24 +100,8 @@ def save_label(key):
     return str(Path(origin, relative)) if origin == 'Archiv' else relative
 
 
-def load_report_cache(path, refresh):
-    """Let a fresh scan replace unreadable or malformed report metadata."""
-    if refresh:
-        return {}
-    try:
-        saved = json.loads(path.read_text(encoding='utf-8'))
-        if not isinstance(saved, dict):
-            raise ValueError('Erwartet wurde ein JSON-Objekt.')
-        return saved
-    except FileNotFoundError:
-        return {}
-    except (OSError, ValueError) as exc:
-        print(f'Zwischendaten {path.name} werden neu erstellt: {exc}', file=sys.stderr)
-        return {}
-
-
 def scan(accounts, cache, refresh, *, archive=None):
-    old = load_report_cache(cache, refresh)
+    old = read_report_cache(cache, dict, refresh=refresh)
     files = {(ARCHIVE_SAVE_PREFIX if source == 'Archiv' else '') + str(file.relative_to(root)): file
              for root, source, file in account_and_archive_saves(accounts, archive, '.a8s')}
     if not files:
@@ -945,7 +930,7 @@ def main(argv=None, *, settings=None):
             saves=scan(account,cached_report_file('anno117', output, 'anno117-scan.json'),args.rescan,
                        archive=archive)
             cache=cached_report_file('anno117', output, 'anno117-maps.json')
-            maps = load_report_cache(cache, args.rescan)
+            maps = read_report_cache(cache, dict, refresh=args.rescan)
             with temporary_directory(prefix='.anno117-') as temp:
                 stage=Path(temp)
                 cards=stage/'map-images'

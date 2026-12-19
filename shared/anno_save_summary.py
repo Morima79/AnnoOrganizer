@@ -166,12 +166,12 @@ def collect_statistics(candidates, reader, cache_path, zone, refresh=False, cach
     """Read only latest saves; a failed latest save never falls back to an older one."""
     from shared.anno_save_statistics import empty_statistics, STATISTICS_VERSION
     from shared.anno_execution import report_progress
-    try:
-        old = json.loads(Path(cache_path).read_text(encoding='utf-8')) if not refresh else {}
-    except (OSError, ValueError):
-        old = {}
+    from shared.anno_report_cache import read_report_cache, report_cache_entries
+    cache_path = Path(cache_path)
+    old = read_report_cache(cache_path, dict, refresh=refresh)
     signature = reader.signature
-    previous = old.get('files', {}) if old.get('version') == STATISTICS_VERSION and old.get('assets') == signature else {}
+    previous = (report_cache_entries(old, cache_path)
+                if old.get('version') == STATISTICS_VERSION and old.get('assets') == signature else {})
     histories = {}
     for candidate in candidates:
         histories.setdefault(candidate['campaign'], []).append(candidate)
@@ -185,7 +185,8 @@ def collect_statistics(candidates, reader, cache_path, zone, refresh=False, cach
             stat = path.stat()
             fingerprint = [stat.st_size, stat.st_mtime_ns, stat.st_ino, stat.st_ctime_ns]
             cached = previous.get(key)
-            cached_valid = cached and cached['signature'] == fingerprint
+            cached_valid = (isinstance(cached, dict) and cached.get('signature') == fingerprint
+                            and isinstance(cached.get('values'), dict))
             if cached_valid:
                 values = cached['values']
             elif cache_only:
