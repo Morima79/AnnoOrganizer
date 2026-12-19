@@ -123,7 +123,8 @@ class BatchUITests(unittest.TestCase):
         self.root = tk.Tk()
         self.root.withdraw()
         self.addCleanup(self.root.destroy)
-        self.app = DesktopApp(self.root, directory=self.store.directory, game='anno1404')
+        with patch('desktop.app.choose_language', return_value='de'):
+            self.app = DesktopApp(self.root, directory=self.store.directory, game='anno1404')
         self.started = []
         self.start_patch = patch.object(self.app.client, 'start', side_effect=self.start)
         self.start_patch.start()
