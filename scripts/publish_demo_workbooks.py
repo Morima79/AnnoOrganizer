@@ -65,7 +65,9 @@ def validate_download(workbook, archive, published_maps=None):
             if published_maps is not None:
                 for image in images:
                     published = published_maps / image
-                    if published.is_file() and package.read(image) != published.read_bytes():
+                    if not published.is_file():
+                        raise ValueError(f'Offline ZIP image is missing from the public gallery: {archive.name} / {image}')
+                    if package.read(image) != published.read_bytes():
                         raise ValueError(f'Offline ZIP image differs from the public gallery: {archive.name} / {image}')
     except BadZipFile as error:
         raise ValueError('Invalid demo download ZIP: ' + str(archive)) from error

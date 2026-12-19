@@ -65,7 +65,8 @@ class SiteValidationTests(unittest.TestCase):
                 validate_site(root)
             with ZipFile(archive, 'a') as package:
                 package.writestr('map-images/test.png', b'fixture')
-            validate_site(root)
+            with self.assertRaisesRegex(ValueError, 'ZIP image is missing from the public gallery: .*test.png'):
+                validate_site(root)
             gallery = root / 'anno117/maps'
             (gallery / 'index.html').write_text('<img src="map-images/test.png">', encoding='utf-8')
             image = gallery / 'map-images/test.png'
