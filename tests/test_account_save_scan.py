@@ -6,12 +6,38 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class AccountSaveScanTests(unittest.TestCase):
+    def test_117_falls_back_after_a_map_read_error_and_retries_the_failed_save(self):
+        from anno117.tools import analyze_saves as module
+        from shared.anno_island_inventory import INVENTORY_VERSIONS
+
+        account = ROOT / 'anno117/demo/saves'
+        older, newer = 'Demo-01/demo-01.a8s', 'Demo-02/demo-02.a8s'
+        metadata = dict(setup={}, seed=123, stamp=100, play=2000, campaign_id=11, signature=[1])
+        saves = {older: metadata, newer: dict(metadata, stamp=101, signature=[2])}
+        region = dict(size=[10, 10], island_inventory={'version': INVENTORY_VERSIONS['anno117']})
+        writer = Mock()
+        writer.render_cached.return_value = {'label': 'Demo'}
+        with patch.object(module, 'maps_for', side_effect=[ValueError('broken map'), [region]]) as maps, \
+                patch.object(sys, 'stderr') as diagnostics:
+            rows, cache = module.prepare(saves, account, writer, timezone.utc, {})
+            self.assertEqual([call.args[0] for call in maps.call_args_list], [account / newer, account / older])
+            self.assertEqual(rows[0]['source'], older)
+            self.assertEqual(rows[0]['generated'], [region])
+            self.assertNotIn(newer, cache)
+            self.assertIn('broken map', ''.join(call.args[0] for call in diagnostics.write.call_args_list))
+            maps.reset_mock()
+            maps.side_effect = [[region]]
+            rows, cache = module.prepare(saves, account, writer, timezone.utc, cache)
+            maps.assert_called_once_with(account / newer)
+            self.assertEqual(rows[0]['source'], newer)
+            self.assertIn(newer, cache)
+
     def test_117_recovers_from_invalid_scan_and_geometry_caches(self):
         from anno117.tools import analyze_saves as module
 

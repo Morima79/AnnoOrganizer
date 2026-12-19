@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import zlib
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from shared.anno_settings import settings_for, protect_output, user_cache_directory, output_cache_directory
 from shared.anno_execution import checkpoint, report_progress
@@ -765,6 +766,7 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None, *, 
         geometry = []
         source = latest_name
         for name, row in reversed(rows):
+            checkpoint()
             old = cached_maps.get(name)
             from shared.anno_island_inventory import INVENTORY_VERSIONS
             if (isinstance(old, dict) and old.get('format') == MAP_GEOMETRY_VERSION
@@ -778,7 +780,11 @@ def prepare(saves, accounts, map_writer, zone, cached_maps, statistics=None, *, 
                     print(f'Ungültige Karten-Zwischendaten werden neu gelesen: {save_label(name)}', file=sys.stderr)
                 origin, relative = save_origin(name)
                 root = archive if origin == 'Archiv' else accounts
-                geometry = list(maps_for(root / relative))
+                try:
+                    geometry = list(maps_for(root / relative))
+                except (OSError, ValueError, KeyError, IndexError, struct.error, zlib.error) as exc:
+                    print(f'Karte aus {save_label(name)} konnte nicht gelesen werden: {exc}', file=sys.stderr)
+                    continue
             new_maps[name] = {'signature':row['signature'],'maps':geometry,'format':MAP_GEOMETRY_VERSION}
             if geometry:
                 source = name
