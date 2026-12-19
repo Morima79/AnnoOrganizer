@@ -2,6 +2,7 @@
 import copy
 import json
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 from shared.anno_island_inventory import INVENTORY_VERSIONS
@@ -18,6 +19,8 @@ class PartitionCacheTests(unittest.TestCase):
     def setUp(self):
         self.rows = [save('early', {}, stamp=1)[0], save('latest', {}, stamp=2)[0],
                      save('other', {}, folder='Other', stamp=3)[0]]
+        for row in self.rows:
+            row['signature'] = [1, row['stamp'], row['stamp'], row['stamp']]
         self.region = dict(guid=180023, size=[100, 100], islands=[dict(file='old', pos=[0, 0])],
                            island_inventory=dict(version=INVENTORY_VERSIONS['anno1800'], counts={}, islands=[]))
         self.geometry = maps.geometry_signature([self.region])
@@ -115,6 +118,22 @@ class PartitionCacheTests(unittest.TestCase):
         groups, _ = maps.geometry_variants(copy.deepcopy(self.rows[:2]), self.records)
         self.reader.assert_not_called()
         self.assertEqual(membership(groups), {frozenset((r['source'], r['path']) for r in self.rows[:2])})
+
+    def test_malformed_jsonl_rows_rebuild_only_the_affected_partition(self):
+        valid = next(record for record in self.records if record['path'].startswith('Other/'))
+        broken = dict(next(record for record in self.records if record['path'].startswith('P/')),
+                      geometry_files=[None])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory).resolve() / 'anno-maps.jsonl'
+            path.write_text('\n'.join((json.dumps(valid), 'null', json.dumps(broken), '{')),
+                            encoding='utf-8')
+            previous = maps.read_map_cache(path)
+            self.assertEqual(previous, [valid])
+            self.assertEqual(maps.read_map_cache(path, refresh=True), [])
+        groups, records = maps.geometry_variants(copy.deepcopy(self.rows), previous)
+        self.assertEqual(membership(groups), membership(self.initial))
+        self.assertEqual({row['path'] for row in self.reader.call_args.args[0]}, {'P/early.a7s', 'P/latest.a7s'})
+        self.assertEqual(next(record for record in records if record['path'] == valid['path'])['maps'], valid['maps'])
 
     def test_failed_geometry_is_not_certified_and_is_retried(self):
         def failed(rows, previous):

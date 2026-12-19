@@ -84,12 +84,19 @@ class AccountSaveScanTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Keine Spielstände gefunden'):
                     module.scan(root / 'scan.json')
                 reader.assert_not_called()
-                live = dict(source='Spielkonto', stamp=1, play_ms=2, campaign_id=3)
+                live = dict(source='Spielkonto', stamp=1, play_ms=2, campaign_id=3, path='save.a7s',
+                            time=1.0, setup=[[['GameSeed'], 123]], signature=[1, 2, 3, 4])
                 archived = dict(live, source='Archiv')
                 cache = root / 'scan.json'
                 cache.write_text(json.dumps([live, archived]), encoding='utf-8')
                 self.assertEqual(module.cached_scan_for_render(cache, module.ARCHIVE), [live])
                 self.assertEqual(module.cached_scan_for_render(cache, output), [live, archived])
+                for missing in ('path', 'signature', 'setup', 'time'):
+                    with self.subTest(missing=missing):
+                        incomplete = {key: value for key, value in live.items() if key != missing}
+                        cache.write_text(json.dumps([incomplete, archived]), encoding='utf-8')
+                        with self.assertRaisesRegex(ValueError, 'Ohne --render-only starten'):
+                            module.cached_scan_for_render(cache, None)
 
     def test_117_archive_uses_independent_cache_keys_and_map_sources(self):
         from anno117.tools import analyze_saves as module

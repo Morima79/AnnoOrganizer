@@ -40,22 +40,89 @@ def save_path(row):
     return root / row['path']
 
 
-def load_cache(path, default):
-    try:
-        return json.loads(path.read_text(encoding='utf-8'))
-    except (FileNotFoundError, ValueError):
-        return default
+def cached_save_identity(row):
+    if (not isinstance(row, dict) or row.get('source') not in ('Spielkonto', 'Archiv')
+            or not isinstance(row.get('path'), str) or not isinstance(row.get('signature'), list)
+            or len(row['signature']) != 4 or not all(type(value) is int for value in row['signature'])):
+        return False
+    path = PureWindowsPath(row['path'])
+    return bool(path.parts) and not path.anchor and '..' not in path.parts
+
+
+def valid_scan_row(row):
+    if (not cached_save_identity(row) or not isinstance(row.get('setup'), list)
+            or not all(type(row.get(key)) is int for key in ('stamp', 'play_ms', 'campaign_id'))
+            or not isinstance(row.get('time'), (int, float))):
+        return False
+    builds = row.get('history_builds', [])
+    if not isinstance(builds, list) or not all(type(build) is int for build in builds):
+        return False
+    setup = row['setup']
+    if not all(isinstance(pair, list) and len(pair) == 2 and isinstance(pair[0], list)
+               and all(isinstance(part, str) for part in pair[0]) for pair in setup):
+        return False
+    return any(key == ['GameSeed'] and type(value) is int for key, value in setup)
 
 
 def cached_scan_for_render(path, archive):
-    rows = load_cache(path, [])
-    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
-        rows = []
+    rows = read_report_cache(path, list)
     if archive is None:
-        rows = [row for row in rows if row.get('source') == 'Spielkonto']
-    if not rows or not all('stamp' in row and 'play_ms' in row and 'campaign_id' in row for row in rows):
+        rows = [row for row in rows if not isinstance(row, dict) or row.get('source') != 'Archiv']
+    if not rows or not all(valid_scan_row(row) for row in rows):
         raise ValueError('Zwischendaten fehlen oder sind veraltet. Ohne --render-only starten.')
     return rows
+
+
+def valid_cached_preview(record):
+    return (cached_save_identity(record) and isinstance(record.get('maps'), list)
+            and all(isinstance(region, dict) and isinstance(region.get('size'), list)
+                    and all(type(size) is int for size in region['size'])
+                    and isinstance(region.get('islands'), list)
+                    and all(isinstance(island, dict) for island in region['islands'])
+                    and isinstance(region.get('island_inventory', {}), dict)
+                    for region in record['maps']))
+
+
+def valid_map_cache_record(record):
+    if (not isinstance(record, dict) or record.get('format') not in (3, 4, 5)
+            or not isinstance(record.get('variant_geometry', {}), dict)):
+        return False
+    geometry = record.get('geometry_files', [])
+    if not isinstance(geometry, list) or not all(
+            cached_save_identity(item) and isinstance(item.get('geometry'), dict) for item in geometry):
+        return False
+    for key in ('sources', 'campaign_sources'):
+        previews = record.get(key, [])
+        if not isinstance(previews, list) or not all(valid_cached_preview(item) for item in previews):
+            return False
+    return record['format'] == 4 or valid_cached_preview(record)
+
+
+def read_map_cache(path, *, refresh=False):
+    if refresh:
+        return []
+    records = []
+    invalid = 0
+    try:
+        with path.open(encoding='utf-8') as stream:
+            for line in stream:
+                try:
+                    record = json.loads(line)
+                except ValueError:
+                    invalid += 1
+                    continue
+                if valid_map_cache_record(record):
+                    records.append(record)
+                else:
+                    invalid += 1
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as error:
+        print(f'Zwischendaten {path.name} werden neu erstellt: {error}', file=sys.stderr)
+        return []
+    if invalid:
+        print(f'{invalid} ungültige Karten-Zwischendaten in {path.name} werden neu erstellt.', file=sys.stderr)
+    return records
 
 
 def saved_builds(header):
@@ -68,10 +135,7 @@ def scan(cache_path, refresh=False):
     previous = {}
     entries = read_report_cache(cache_path, list, refresh=refresh)
     for row in entries:
-        if (isinstance(row, dict) and row.get('source') in ('Spielkonto', 'Archiv')
-                and isinstance(row.get('path'), str) and isinstance(row.get('setup'), list)
-                and isinstance(row.get('signature'), list)
-                and all(isinstance(row.get(key), (int, float)) for key in ('stamp', 'play_ms', 'campaign_id', 'time'))):
+        if valid_scan_row(row):
             previous[row['source'], row['path']] = row
     if len(previous) != len(entries):
         print(f'Ungültige Scan-Zwischendaten in {cache_path.name} werden neu gelesen.', file=sys.stderr)
@@ -1179,12 +1243,7 @@ def main(argv=None, *, settings=None):
                 msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError as exc:
                 raise ValueError('Eine Auswertung für diesen Ausgabeordner läuft bereits.') from exc
-            old_maps = []
-            if not opts.rescan and maps_path.exists():
-                try:
-                    old_maps = [json.loads(line) for line in maps_path.read_text(encoding='utf-8').splitlines()]
-                except ValueError:
-                    pass
+            old_maps = read_map_cache(maps_path, refresh=opts.rescan)
             if opts.render_only:
                 rows = cached_scan_for_render(scan_path, ARCHIVE)
             else:
