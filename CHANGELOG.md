@@ -5,6 +5,14 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+### English
+
+- Align the outer margins of map and stamp galleries. Add a local gallery home for all three games, with game logos, light and dark appearances, links in both directions, a global output folder and an optional Windows desktop shortcut.
+
+### Deutsch
+
+- Die Aussenränder der Karten- und Stempelgalerien vereinheitlichen. Eine lokale Galerie-Startseite mit Spielelogos, hellem und dunklem Design, Links in beide Richtungen, globalem Ausgabeordner und optionaler Windows-Desktop-Verknüpfung ergänzen.
+
 ## [v0.1.35] - 2026-12-08
 
 ### English

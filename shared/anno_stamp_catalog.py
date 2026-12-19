@@ -6,7 +6,7 @@ import os
 import re
 from urllib.parse import quote
 
-from shared.anno_gallery import render_gallery, StampInventory
+from shared.anno_gallery import preserve_gallery_home, render_gallery, StampInventory
 from shared.anno_gallery_widgets import TEMPLATES, select, template, text
 from shared.anno_save_summary import message
 
@@ -118,7 +118,7 @@ def write_gallery(entries, output, game):
     page = render_stamp_page(game, ''.join(cards), datetime.datetime.now().strftime('%d.%m.%Y %H:%M'), options)
     target = output / 'stamp-gallery.html'
     temporary = target.with_suffix('.tmp')
-    temporary.write_text(page, encoding='utf-8')
+    temporary.write_text(preserve_gallery_home(target, page), encoding='utf-8')
     os.replace(temporary, target)
 
 

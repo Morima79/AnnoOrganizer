@@ -17,6 +17,7 @@ from shared.anno_ui import apply_theme
 from shared.anno_language import choose_language
 from desktop.language import resources
 from desktop.batch import BatchError, prepare_all
+from desktop.gallery_home import PAGE_NAME, gallery_pages, homepage_directory, write_homepage, write_shortcut
 from desktop.settings_store import ConfigDocument, GAMES, ROOT, SettingsConflict, SettingsStore, gui_session, local_app_data
 from desktop.worker_client import WorkerClient
 from shared.anno_window_state import WindowState
@@ -38,6 +39,7 @@ class DesktopApp:
         self.texts = resources(self.language)
         self.client = WorkerClient()
         self.game = game
+        self.showing_gallery_home = False
         self.documents, self.baselines = {}, {}
         self.document = None
         self.fields = {}
@@ -58,6 +60,9 @@ class DesktopApp:
         self._poll_id = None
         self._gallery_refresh = 0
         self.auto_open = tk.BooleanVar(root, self.store.preferences.get('auto_open_galleries') is True)
+        self.home_folder = tk.StringVar(root, self.store.preferences.get('gallery_home_output', ''))
+        theme = self.store.preferences.get('gallery_home_theme', 'dark')
+        self.home_theme = tk.StringVar(root, theme if theme in ('light', 'dark') else 'dark')
         self.action = tk.StringVar(root, self.saved_action(game))
         self.action.trace_add('write', lambda *_: self.refresh_destination())
         self.root.title(self.t('app_title'))
@@ -162,23 +167,34 @@ class DesktopApp:
         body.pack(fill='both', expand=True)
         navigation = ttk.Frame(body, width=160)
         navigation.pack(side='left', fill='y', padx=(0, 20))
+        self.game_buttons = {}
         for game in GAMES:
             button = ttk.Button(navigation, text=game.replace('anno', 'Anno '), width=15,
-                                style='Accent.TButton' if game == self.game else 'TButton',
                                 command=lambda value=game: self.switch_game(value))
             button.pack(fill='x', pady=(0, 10))
             self.controls.append(button)
+            self.game_buttons[game] = button
+        self.home_settings_button = ttk.Button(navigation, text=self.t('gallery_home'),
+                                               command=self.show_gallery_home_settings)
+        self.home_settings_button.pack(fill='x', pady=(24, 8))
+        self.controls.append(self.home_settings_button)
         self.guide_button = ttk.Button(navigation, text=self.t('user_guide'), command=self.open_guide)
-        self.guide_button.pack(fill='x', pady=(24, 8))
+        self.guide_button.pack(fill='x', pady=(0, 8))
         about = ttk.Button(navigation, text=self.t('about'), command=self.about)
         about.pack(fill='x', pady=(0, 8))
         self.controls.append(about)
         ttk.Label(navigation, text=self.t('portable_hint' if getattr(sys, 'frozen', False) else 'preview_hint'),
                   style='Muted.TLabel', wraplength=145).pack(fill='x')
-        panel = ttk.Frame(body)
-        panel.pack(side='left', fill='both', expand=True)
-        panel.bind('<Configure>', lambda event: [label.configure(wraplength=max(200, event.width - 4))
+        workspace = ttk.Frame(body)
+        workspace.pack(side='left', fill='both', expand=True)
+        workspace.bind('<Configure>', lambda event: [label.configure(wraplength=max(200, event.width - 4))
                                                 for label in self.wrap_labels])
+        self.game_panel = panel = ttk.Frame(workspace)
+        self.home_panel = ttk.Frame(workspace)
+        ttk.Label(self.home_panel, text=self.t('gallery_home'), font=('Segoe UI', 17, 'bold')).pack(anchor='w')
+        home_fields = ttk.Frame(self.home_panel, padding=(0, 18))
+        home_fields.pack(fill='x')
+        self.render_gallery_home_settings(home_fields)
         ttk.Label(panel, text=self.game.replace('anno', 'Anno '), font=('Segoe UI', 17, 'bold')).pack(anchor='w')
         ttk.Label(panel, text=self.t('config'), style='Muted.TLabel').pack(anchor='w', pady=(12, 2))
         configuration_label = ttk.Label(panel, text=str(self.document.path) if self.document else '—', wraplength=720)
@@ -196,7 +212,7 @@ class DesktopApp:
         self.canvases = []
         inputs = self.page('paths')
         outputs = self.page('outputs')
-        self.notebook.select(min(selected, 1))
+        self.notebook.select(selected)
         if self.document is not None:
             if self.game == 'anno1404':
                 self.field(inputs, 0, 'game_data')
@@ -238,16 +254,21 @@ class DesktopApp:
                                                  variable=self.auto_open, command=self.choose_auto_open)
         self.auto_open_checkbox.pack(anchor='w', pady=(8, 0))
         self.controls.append(self.auto_open_checkbox)
-        commands = ttk.Frame(panel)
-        commands.pack(fill='x', pady=(14, 10))
-        self.generate_button = ttk.Button(commands, text=self.t('generate'), style='Accent.TButton', command=self.generate)
+        self.commands = ttk.Frame(workspace)
+        self.commands.columnconfigure(1, weight=1)
+        self.game_commands = ttk.Frame(self.commands)
+        self.game_commands.grid(row=0, column=0, sticky='w')
+        self.generate_button = ttk.Button(self.game_commands, text=self.t('generate'), style='Accent.TButton', command=self.generate)
         self.generate_button.pack(side='left', padx=(0, 8))
-        self.cancel_button = ttk.Button(commands, text=self.t('cancel'), command=self.cancel)
+        self.cancel_button = ttk.Button(self.game_commands, text=self.t('cancel'), command=self.cancel)
         self.cancel_button.pack(side='left')
-        self.update_all_button = ttk.Button(commands, text=self.t('update_all'), command=self.generate_all)
+        self.update_all_button = ttk.Button(self.game_commands, text=self.t('update_all'), command=self.generate_all)
         self.update_all_button.pack(side='left', padx=(12, 0))
         self.controls.append(self.update_all_button)
-        gallery_group = tk.Frame(commands, background='#89919d', padx=1, pady=1)
+        self.gallery_commands = ttk.Frame(self.commands)
+        self.gallery_commands.grid(row=0, column=1, sticky='e')
+        self.commands.bind('<Configure>', lambda _: self.layout_commands())
+        gallery_group = tk.Frame(self.gallery_commands, background='#89919d', padx=1, pady=1)
         gallery_group.pack(side='right')
         self.gallery_menu_button = ttk.Menubutton(gallery_group, width=0, style='Gallery.TMenubutton')
         self.gallery_menu_button.grid(row=0, column=2, sticky='nsew')
@@ -263,9 +284,12 @@ class DesktopApp:
                                          style='Gallery.TButton', command=self.open_galleries)
         self.gallery_button.grid(row=0, column=0, sticky='nsew')
         tk.Frame(gallery_group, background='#89919d', width=1).grid(row=0, column=1, sticky='ns', pady=6)
+        self.open_home_button = ttk.Button(self.gallery_commands, text=self.t('open_gallery_home'),
+                                           command=self.open_gallery_home)
+        self.open_home_button.pack(side='right', padx=(0, 8))
+        self.controls.append(self.open_home_button)
         self.controls.append(self.generate_button)
-        footer = ttk.Frame(panel)
-        footer.pack(fill='x')
+        self.game_footer = footer = ttk.Frame(workspace)
         self.progress = ttk.Progressbar(footer, mode='indeterminate')
         self.progress.pack(fill='x', pady=5)
         self.status_label = ttk.Label(footer, text=self.status_text(), wraplength=700)
@@ -287,9 +311,40 @@ class DesktopApp:
         self.controls.extend([logs, output])
         for variable in self.fields.values():
             variable.trace_add('write', lambda *_: self.refresh_destination())
+        self.show_current_panel()
         self.refresh_destination()
         self.apply_busy()
         self.refresh_child_language()
+
+    def show_gallery_home_settings(self):
+        self.showing_gallery_home = True
+        self.show_current_panel()
+
+    def show_current_panel(self):
+        self.game_panel.pack_forget()
+        self.home_panel.pack_forget()
+        self.game_footer.pack_forget()
+        self.commands.pack_forget()
+        if self.showing_gallery_home:
+            self.home_panel.pack(fill='both', expand=True)
+            self.game_commands.grid_remove()
+        else:
+            self.game_panel.pack(fill='both', expand=True)
+            self.game_commands.grid()
+        self.commands.pack(fill='x', pady=(14, 10))
+        if not self.showing_gallery_home:
+            self.game_footer.pack(fill='x')
+        self.home_settings_button.configure(style='Accent.TButton' if self.showing_gallery_home else 'TButton')
+        for game, button in self.game_buttons.items():
+            button.configure(style='Accent.TButton' if game == self.game and not self.showing_gallery_home else 'TButton')
+        self.layout_commands()
+
+    def layout_commands(self):
+        combined_width = self.game_commands.winfo_reqwidth() + self.gallery_commands.winfo_reqwidth() + 8
+        if not self.showing_gallery_home and self.commands.winfo_width() < combined_width:
+            self.gallery_commands.grid(row=1, column=0, columnspan=2, pady=(8, 0))
+        else:
+            self.gallery_commands.grid(row=0, column=1, columnspan=1, pady=0)
 
     def size_gallery_arrow(self):
         """Keep a compact, centred arrow area half as wide as the button is tall."""
@@ -370,6 +425,82 @@ class DesktopApp:
         self.destination_label.configure(text=self.t('destination', path=path))
         if hasattr(self, 'gallery_button') and self.gallery_button.winfo_exists():
             self.refresh_galleries()
+
+    def render_gallery_home_settings(self, panel):
+        panel.columnconfigure(0, weight=1)
+        ttk.Label(panel, text=self.t('gallery_home_folder')).grid(row=0, column=0, sticky='w')
+        entry = ttk.Entry(panel, textvariable=self.home_folder)
+        entry.grid(row=1, column=0, sticky='ew', pady=(3, 8))
+        browse = ttk.Button(panel, text=self.t('browse'), command=lambda: self.browse_gallery_home(entry))
+        browse.grid(row=1, column=1, padx=(8, 0), sticky='ew')
+        hint = ttk.Label(panel, text=self.t('gallery_home_default', path=homepage_directory(self.store, '')),
+                         style='Muted.TLabel')
+        hint.grid(row=2, column=0, columnspan=2, sticky='w')
+        panel.bind('<Configure>', lambda event: hint.configure(wraplength=event.width - 28))
+        ttk.Label(panel, text=self.t('gallery_home_theme')).grid(row=3, column=0, sticky='w', pady=(14, 3))
+        themes = ttk.Frame(panel)
+        themes.grid(row=4, column=0, columnspan=2, sticky='w')
+        for theme in ('light', 'dark'):
+            button = ttk.Radiobutton(themes, text=self.t('gallery_home_' + theme),
+                                     variable=self.home_theme, value=theme)
+            button.pack(side='left', padx=(0, 16))
+            self.controls.append(button)
+        save = ttk.Button(panel, text=self.t('gallery_home_save'), command=self.save_gallery_home)
+        save.grid(row=5, column=0, columnspan=2, sticky='w', pady=(14, 6))
+        shortcut = ttk.Button(panel, text=self.t('gallery_home_shortcut'),
+                              command=lambda: self.save_gallery_home(shortcut=True))
+        shortcut.grid(row=6, column=0, columnspan=2, sticky='w')
+        self.controls.extend([entry, browse, save, shortcut])
+
+    def browse_gallery_home(self, entry):
+        initial = homepage_directory(self.store, self.home_folder.get().strip())
+        while not initial.is_dir() and initial.parent != initial:
+            initial = initial.parent
+        path = filedialog.askdirectory(parent=self.root, title=self.t('gallery_home_folder'), initialdir=str(initial))
+        if path:
+            self.home_folder.set(path)
+            self.focus_path_end(entry)
+
+    def gallery_home_error(self, exc):
+        self.details = str(exc)
+        messagebox.showerror(self.t('error'), self.t('gallery_home_error', details=exc), parent=self.root)
+
+    def save_gallery_home(self, *, shortcut=False):
+        self.collect()
+        value = self.home_folder.get().strip()
+        theme = self.home_theme.get()
+        old_preferences = self.store.preferences.copy()
+        try:
+            path = write_homepage(self.store, self.documents, homepage_directory(self.store, value), theme=theme)
+            if (value != self.store.preferences.get('gallery_home_output', '')
+                    or theme != self.store.preferences.get('gallery_home_theme', 'dark')):
+                self.store.preferences.update(gallery_home_output=value, gallery_home_theme=theme)
+                try:
+                    self.store.save_preferences()
+                except (OSError, ValueError):
+                    self.store.preferences = old_preferences
+                    raise
+            message = 'gallery_home_created'
+            if shortcut:
+                path = write_shortcut(path)
+                message = 'gallery_home_shortcut_created'
+            messagebox.showinfo(self.t('gallery_home'), self.t(message, path=path), parent=self.root)
+        except (OSError, ValueError) as exc:
+            self.gallery_home_error(exc)
+
+    def refresh_gallery_home(self, *, create=False):
+        try:
+            folder = homepage_directory(self.store, self.store.preferences.get('gallery_home_output', ''))
+            if create or (folder / PAGE_NAME).is_file():
+                return write_homepage(self.store, self.documents, folder)
+        except (OSError, ValueError) as exc:
+            self.gallery_home_error(exc)
+
+    def open_gallery_home(self):
+        self.collect()
+        path = self.refresh_gallery_home(create=True)
+        if path is not None:
+            self.open_gallery_paths([path])
 
     def draft_view(self):
         from desktop.settings_store import game_api
@@ -530,7 +661,12 @@ class DesktopApp:
     def switch_game(self, game):
         if self.client.running or self.snapshot is not None:
             return
+        if self.showing_gallery_home and game == self.game:
+            self.showing_gallery_home = False
+            self.show_current_panel()
+            return
         self.collect()
+        self.showing_gallery_home = False
         self.remember_action()
         self.status, self.last_result, self.stage_action = 'ready', None, None
         self.details = ''
@@ -592,6 +728,7 @@ class DesktopApp:
             self.baselines[self.game] = copy.deepcopy(self.document.data)
             self.status = 'saved'
             self.status_label.configure(text=self.status_text())
+            self.refresh_gallery_home()
             return True
         except Exception as exc:
             self.error(exc)
@@ -615,6 +752,7 @@ class DesktopApp:
             self.document = self.documents[self.game] = document
             self.baselines[self.game] = copy.deepcopy(document.data)
             self.status = 'ready'
+            self.refresh_gallery_home()
             self.render()
         except Exception as exc:
             self.error(exc)
@@ -642,6 +780,7 @@ class DesktopApp:
             self.document = self.documents[self.game] = document
             self.baselines[self.game] = copy.deepcopy(document.data)
             self.status = 'saved'
+            self.refresh_gallery_home()
             self.render()
         except Exception as exc:
             self.error(exc)
@@ -844,6 +983,8 @@ class DesktopApp:
                     self.status = self.last_result['status']
                     self.cleanup_snapshot()
                     self.apply_busy()
+                    if self.last_result.get('galleries') and not self.closing:
+                        self.refresh_gallery_home()
                     if self.last_result.get('skipped') and not self.closing:
                         self.status_label.configure(text=self.status_text())
                         self.notify_missing_games(self.last_result)
@@ -868,18 +1009,7 @@ class DesktopApp:
         if self.document is None:
             return []
         try:
-            view = self.draft_view()
-            candidates = [(self.t('map_gallery'), view.report_output / 'map-gallery.html'),
-                          (self.t('demo_map_gallery'), view.demo_output / 'reports/map-gallery.html')]
-            if self.game != 'anno1404':
-                candidates += [(self.t('stamp_gallery'), view.stamp_output / 'stamp-gallery.html'),
-                               (self.t('demo_stamp_gallery'), view.demo_output / 'stamps/stamp-gallery.html')]
-            result, seen = [], set()
-            for label, path in candidates:
-                if path.is_file() and path not in seen:
-                    result.append((label, path))
-                    seen.add(path)
-            return result
+            return [(self.t(key), path) for key, path in gallery_pages(self.draft_view())]
         except (ValueError, OSError, KeyError):
             return []
 

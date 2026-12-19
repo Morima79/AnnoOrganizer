@@ -10,7 +10,7 @@
 .gallery-map .island-list p { margin: 5px 0 0; }
 .gallery-map .island-open .island-status { font-weight: 700; color: var(--gallery-link); }
 body.gallery-map { margin: 0; padding: 0; max-width: none; min-height: 100vh; background: var(--gallery-background); color: var(--gallery-ink); font: 16px/1.55 system-ui, sans-serif; }
-.gallery-map .gallery-shell { box-sizing: border-box; max-width: 1320px; margin: 0 auto; padding: 32px 24px 60px; }
+.gallery-map .gallery-shell { box-sizing: border-box; width: calc(100% - 2 * var(--gallery-gutter)); max-width: var(--gallery-content-width); margin: 0 auto; padding: var(--gallery-top-padding) 0 60px; }
 .gallery-map .gallery-header { padding: 0 0 22px; margin: 0 0 24px; border-bottom: 1px solid var(--gallery-border); background: transparent; color: var(--gallery-ink); }
 .gallery-map .game-logo { display: block; width: min(100%, 270px); height: auto; max-height: 150px; object-fit: contain; object-position: left center; margin: 0 0 18px; padding: 0; border: 0; border-radius: 0; background: transparent; }
 .gallery-map .gallery-edition-logos { display: flex; align-items: flex-start; gap: clamp(8px, 2vw, 20px); flex: 0 1 700px; min-width: 0; }
@@ -33,8 +33,6 @@ body.gallery-map { margin: 0; padding: 0; max-width: none; min-height: 100vh; ba
 .gallery-map article img { background: var(--gallery-inset); }
 .gallery-map[data-game="anno1404"] article img { aspect-ratio: 1.3; }
 .gallery-map .gallery-footer { margin-top: 36px; font-size: 12px; color: var(--gallery-muted); }
-.gallery-map > nav { padding: 12px max(24px, calc((100vw - 1272px) / 2)) !important; background: var(--gallery-background) !important; color: var(--gallery-ink) !important; border-bottom: 1px solid var(--gallery-border); }
-.gallery-map > nav a { color: var(--gallery-link) !important; }
 .gallery-map :focus-visible { outline: 2px solid var(--gallery-heading); outline-offset: 3px; }
 .gallery-map .campaign-statistics { margin: 14px 0; min-width: 0; }
 .gallery-map .stat-profile { font-weight: 600; margin: 8px 0 3px; overflow-wrap: anywhere; }
@@ -109,6 +107,6 @@ body.gallery-map { margin: 0; padding: 0; max-width: none; min-height: 100vh; ba
 .gallery-map .map-viewer .canvas { flex: 1; min-height: 0; overflow: auto; padding: 16px; }
 .gallery-map .map-viewer .canvas img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; margin: auto; object-fit: contain; cursor: zoom-in; }
 .gallery-map .map-viewer .canvas img.zoomed { max-width: none; max-height: none; margin: 0; cursor: zoom-out; }
-@media (max-width: 700px) { .gallery-map .gallery-shell { padding: 24px 18px 40px; } .gallery-map .game-logo { width: min(100%, 230px); } }
+@media (max-width: 700px) { .gallery-map .gallery-shell { padding-bottom: 40px; } .gallery-map .game-logo { width: min(100%, 230px); } }
 
 .gallery-map[data-game="anno1404"] .setup-group dl { grid-template-columns: minmax(0, 1fr); }

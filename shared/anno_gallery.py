@@ -3,6 +3,7 @@ import base64
 from io import BytesIO
 from html import escape
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 
@@ -20,6 +21,56 @@ THEMES = {
                  'ink': '#4a3927', 'muted': '#75644c', 'heading': '#72501e', 'surface': '#fffaf0',
                  'inset': '#e8dbc0', 'border': '#c5ae7b', 'link': '#805b22'},
 }
+
+NAVIGATION_START = '<!-- gallery-navigation:start -->'
+NAVIGATION_END = '<!-- gallery-navigation:end -->'
+HOME_NAVIGATION = re.compile(r'<nav class="gallery-home-navigation"[^>]*>.*?</nav>', re.DOTALL)
+LANGUAGE_RESOURCES = re.compile(r'<script id="gallery-language-resources" type="application/json">(.*?)</script>',
+                                re.DOTALL)
+
+
+def gallery_theme_css(game, selector=':root'):
+    variables = ('--gallery-' + name + ':' + value for name, value in THEMES[game].items() if name != 'label')
+    return selector + '{' + ';'.join(variables) + '}'
+
+
+def set_home_navigation(page, navigation):
+    """Replace only the generated home navigation slot, preserving other navigation."""
+    before, start, remainder = page.partition(NAVIGATION_START)
+    existing, end, after = remainder.partition(NAVIGATION_END)
+    if not start or not end:
+        return page
+    return before + start + navigation + HOME_NAVIGATION.sub('', existing, count=1) + end + after
+
+
+def link_gallery_home(page, href):
+    """Link an existing generated gallery and update its embedded translations."""
+    resources = LANGUAGE_RESOURCES.search(page)
+    if resources is None or NAVIGATION_START not in page:
+        return page
+    labels = _i18n.load_resources(HERE.parent / 'templates/locales')
+    fallback = escape(labels['de']['nav.localHome'])
+    navigation = ('<nav class="gallery-home-navigation" data-i18n-aria-label="nav.localHome" '
+                  f'aria-label="{fallback}"><a href="{escape(href)}" data-i18n="nav.localHome">'
+                  f'{fallback}</a></nav>')
+    embedded = json.loads(resources[1])
+    for language in ('de', 'en'):
+        embedded[language]['nav.localHome'] = labels[language]['nav.localHome']
+    page = page[:resources.start(1)] + _i18n.script_json(embedded) + page[resources.end(1):]
+    return set_home_navigation(page, navigation)
+
+
+def preserve_gallery_home(target, page):
+    """Retain an existing local home link when a CLI or worker replaces a gallery."""
+    if target.is_file() and not target.is_symlink():
+        try:
+            previous = target.read_text(encoding='utf-8-sig')
+        except UnicodeError:
+            return page
+        navigation = HOME_NAVIGATION.search(previous.partition(NAVIGATION_START)[2].partition(NAVIGATION_END)[0])
+        if navigation:
+            return set_home_navigation(page, navigation[0])
+    return page
 
 
 def marker(page, name):
@@ -169,7 +220,7 @@ def render_gallery(page, game, kind):
             for edition, label in editions) + '</div>'
     else:
         logo = logo_markup(images / 'game-logo.png', theme['label'])
-    theme_css = ':root{' + ';'.join('--gallery-' + name + ':' + value for name, value in theme.items() if name != 'label') + '}'
+    theme_css = gallery_theme_css(game)
     scripts += '\n<script id="gallery-catalog">' + (folder / 'gallery_catalog.js').read_text(encoding='utf-8') + '</script>'
     if catalogue:
         runtime = 'stamp_catalog.js' if kind == 'stamp' else 'map_catalog.js'
@@ -211,7 +262,9 @@ def render_gallery(page, game, kind):
               'Originalgrösse</button>') if kind == 'map' else ''))
     template = (folder / (kind + '_gallery.html')).read_text(encoding='utf-8')
     replacements = {'TITLE': title, 'COMPONENT_CSS': '\n'.join(styles),
-                    'THEME_CSS': theme_css, 'SHARED_CSS': (folder / (kind + '_gallery.css')).read_text(encoding='utf-8') + '\n' + (folder / 'gallery_i18n.css').read_text(encoding='utf-8') + '\n' + (folder / 'gallery_scroll_top.css').read_text(encoding='utf-8'),
+                    'THEME_CSS': theme_css, 'SHARED_CSS': '\n'.join(
+                        (folder / name).read_text(encoding='utf-8') for name in
+                        ('gallery_layout.css', kind + '_gallery.css', 'gallery_i18n.css', 'gallery_scroll_top.css')),
                     'GAME': game, 'LOGO': logo, 'HEADER': header, 'CONTENT': content,
                     'NAVIGATION': navigation, 'FOOTER': '<footer class="gallery-footer">' + footer + '</footer>' if footer else '',
                     'LANGUAGE_SWITCH': language_switch,

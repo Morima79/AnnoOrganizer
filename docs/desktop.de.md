@@ -20,6 +20,8 @@ Die Demo erstellt eine Karten- und eine Stempelgalerie aus den mitgelieferten Be
 
 ## 3. Die Galerie ansehen
 
+**Startseite öffnen** neben **Galerien öffnen** zeigt die vorhandenen persönlichen und Demo-Galerien aller drei Spiele. Über **Galerie-Startseite** in der linken Navigation legst du den gemeinsamen Ausgabeordner und das Design fest und kannst eine Desktop-Verknüpfung erstellen.
+
 Nach Abschluss auf **Galerien öffnen** klicken. Die Ergebnisse öffnen sich im Browser. Mit dem kleinen **Pfeil daneben** lässt sich eine einzelne Galerie auswählen. Wenn du **Galerien nach dem Erzeugen öffnen** anhakst, geschieht das künftig automatisch nach einem erfolgreichen Durchlauf.
 
 [<img src="images/user-guide-117-result-de.jpg" alt="Der Durchlauf ist abgeschlossen. Rechts ist Galerien öffnen aktiv; links befindet sich die Option zum automatischen Öffnen." width="800">](images/user-guide-117-result-de.jpg)

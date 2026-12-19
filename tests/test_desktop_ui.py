@@ -533,6 +533,102 @@ class DesktopUITests(unittest.TestCase):
         pages[0].unlink()
         self.assertEqual(len(self.app.available_galleries()), 3)
 
+    def test_gallery_home_navigation_has_its_own_panel_and_keeps_the_game_draft(self):
+        output = str(self.folder / 'Unsaved output')
+        self.app.fields['output'].set(output)
+        self.app.notebook.select(1)
+        nav_buttons = self.app.home_settings_button.master.pack_slaves()
+        self.assertLess(nav_buttons.index(self.app.home_settings_button), nav_buttons.index(self.app.guide_button))
+        self.assertEqual(len(self.app.notebook.tabs()), 2)
+
+        with patch('desktop.app.webbrowser.open') as browser:
+            self.app.home_settings_button.invoke()
+        browser.assert_not_called()
+        self.assertEqual(self.app.home_panel.winfo_manager(), 'pack')
+        self.assertEqual(self.app.game_panel.winfo_manager(), '')
+        self.assertEqual(self.app.home_settings_button.cget('style'), 'Accent.TButton')
+        self.assertEqual(self.app.open_home_button.master, self.app.gallery_button.master.master)
+
+        self.app.change_language('en')
+        self.assertEqual(self.app.home_panel.winfo_manager(), 'pack')
+        self.app.game_buttons['anno1404'].invoke()
+        self.assertEqual(self.app.game_panel.winfo_manager(), 'pack')
+        self.assertEqual(self.app.home_panel.winfo_manager(), '')
+        self.assertEqual(self.app.fields['output'].get(), output)
+        self.assertEqual(self.app.notebook.index('current'), 1)
+
+    def test_gallery_home_uses_all_configurations_and_can_create_a_desktop_shortcut(self):
+        from desktop.gallery_home import PAGE_NAME, SHORTCUT_NAME
+        from desktop.settings_store import SettingsStore
+        from shared.anno_gallery import marker, preserve_gallery_home, render_gallery
+
+        folder = self.folder.resolve()
+        other = self.app.store.open_game('anno1800').copy_to(folder / 'external' / 'settings.json')
+        other.data['stamp_output'] = str(folder / 'Stempel & Häfen')
+        other.save()
+        self.app.store.select(other)
+        stamps = other.view().stamp_output / 'stamp-gallery.html'
+        stamps.parent.mkdir(parents=True)
+        stamps.touch()
+        maps = self.app.document.view().report_output / 'map-gallery.html'
+
+        desktop = folder / 'Redirected desktop'
+        desktop.mkdir()
+        home = folder / 'Galerie Übersicht' / PAGE_NAME
+        self.app.home_folder.set(str(home.parent))
+        self.app.home_theme.set('light')
+        with patch('desktop.gallery_home.windows_desktop', return_value=desktop):
+            self.app.save_gallery_home(shortcut=True)
+
+        preferences = SettingsStore(self.app.store.directory).preferences
+        self.assertEqual(preferences['gallery_home_output'], str(home.parent))
+        self.assertEqual(preferences['gallery_home_theme'], 'light')
+        self.assertIn('URL=' + home.as_uri(), (desktop / SHORTCUT_NAME).read_text(encoding='utf-8'))
+        self.assertIn(stamps.as_uri(), home.read_text(encoding='utf-8'))
+        self.assertNotIn(maps.as_uri(), home.read_text(encoding='utf-8'))
+
+        maps.parent.mkdir(parents=True)
+        original = render_gallery('<header><h1>Map</h1></header><article>Map data</article>', 'anno1404', 'map')
+        maps.write_text(original, encoding='utf-8')
+        with patch('desktop.app.webbrowser.open', return_value=True) as browser:
+            self.app.open_gallery_home()
+        browser.assert_called_once_with(home.as_uri())
+        page = home.read_text(encoding='utf-8')
+        self.assertIn(maps.as_uri(), page)
+        self.assertIn('Anno 1404 History Edition', page)
+        self.assertIn('"en"', page)
+        self.assertIn('data-theme="light"', page)
+        self.assertIn('[data-theme="light"]{--gallery-scheme:light;--gallery-background:#f1e5cc', page)
+        self.assertIn('[data-theme="dark"]{--gallery-scheme:dark;--gallery-background:#173345', page)
+        self.assertEqual(page.count('<img class="game-logo" src="data:image/png;base64,'), 2)
+        self.assertEqual(page.count('target="_blank" rel="noopener"'), 2)
+        linked = maps.read_text(encoding='utf-8')
+        self.assertIn(f'href="{home.as_uri()}" data-i18n="nav.localHome"', marker(linked, 'navigation'))
+        self.assertEqual(marker(linked, 'content'), marker(original, 'content'))
+        self.assertEqual(preserve_gallery_home(maps, original), linked)
+
+        new_home = folder / 'Anderer Galerieordner' / PAGE_NAME
+        self.app.home_folder.set(str(new_home.parent))
+        self.app.home_theme.set('dark')
+        self.app.save_gallery_home()
+        self.assertIn('data-theme="dark"', new_home.read_text(encoding='utf-8'))
+        navigation = marker(maps.read_text(encoding='utf-8'), 'navigation')
+        self.assertIn(new_home.as_uri(), navigation)
+        self.assertNotIn(home.as_uri(), navigation)
+        self.assertEqual(navigation.count('class="gallery-home-navigation"'), 1)
+
+    def test_gallery_home_protects_an_existing_unrelated_file(self):
+        from desktop.gallery_home import PAGE_NAME
+
+        home = self.folder.resolve() / PAGE_NAME
+        home.write_text('custom page', encoding='utf-8')
+        self.app.home_folder.set(str(home.parent))
+        with patch('desktop.app.messagebox.showerror') as error:
+            self.app.save_gallery_home()
+        error.assert_called_once()
+        self.assertEqual(home.read_text(encoding='utf-8'), 'custom page')
+        self.assertNotIn('gallery_home_output', self.app.store.preferences)
+
     def test_busy_locks_interface_but_keeps_existing_galleries_readable(self):
         view = self.app.document.view()
         page = view.report_output / 'map-gallery.html'

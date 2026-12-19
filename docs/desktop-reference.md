@@ -48,6 +48,12 @@ The **Open galleries after generation** checkbox opens newly generated galleries
 
 ## Edit and reuse settings
 
+**Open home page** next to **Open galleries** opens the local overview in the browser. Choose **Gallery home** in the left navigation for its settings. **Save and create gallery home** creates `annoorganizer-start.html` in the selected folder. Leave the folder blank to use `%LOCALAPPDATA%/AnnoOrganizer/gallery-home/`. The folder is saved in `gui.json`. The Organizer refreshes an existing home page after gallery exports and when opened from the application.
+
+Under **Gallery home appearance**, choose **Light (Anno 117)** or **Dark (Anno 1800)**. The overview displays the game logos and opens galleries in new tabs. **Gallery home** at the top of each linked gallery takes you back to the overview.
+
+**Create desktop shortcut** saves the output folder and appearance, creates the home page and adds `ANNO - Galerien` to the Windows desktop. Use the button again after changing the output folder to point the shortcut at the new location.
+
 **Update all galleries** checks Anno 117, 1800 and 1404 with one click and updates their usable galleries: up to three map galleries and two stamp galleries. It uses the normal configured inputs and output destinations, independently of the selected individual action. Loaded unsaved drafts are included; saved configurations are read for games that have not been opened yet. Personal configuration files are not saved by this operation.
 
 Before the first job, the GUI checks every required input, game resource and output destination. Missing installations, missing 1404 save folders or games without input folders are skipped. If only the save or stamp folder is missing for 117/1800, the other gallery can still be updated. A completion notice lists successfully updated galleries and games or individual galleries that are absent or not configured, with reasons. If no game is usable, setup information appears without starting a worker. This supports users who only use one game.

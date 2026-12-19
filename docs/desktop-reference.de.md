@@ -48,6 +48,12 @@ Die Checkbox **Galerien nach dem Erzeugen öffnen** öffnet nach einem erfolgrei
 
 ## Einstellungen bearbeiten und übernehmen
 
+**Startseite öffnen** neben **Galerien öffnen** zeigt die lokale Übersicht im Browser. Über **Galerie-Startseite** in der linken Navigation erreichst du ihre Einstellungen. Dort legt **Speichern und Startseite erstellen** die Datei `annoorganizer-start.html` im gewählten Ordner an. Bei leerem Feld gilt `%LOCALAPPDATA%/AnnoOrganizer/gallery-home/`. Der Ordner wird in `gui.json` gespeichert. Der Organizer erneuert eine bereits erstellte Startseite nach Galerieexporten und beim Öffnen über die Anwendung.
+
+Unter **Design der Startseite** wählst du **Hell (Anno 117)** oder **Dunkel (Anno 1800)**. Die Übersicht zeigt die Spielelogos und öffnet Galerien in neuen Tabs. Oben in jeder verlinkten Galerie führt **Galerie-Startseite** zurück zur Übersicht.
+
+**Desktop-Verknüpfung erstellen** speichert den Ausgabeordner und das Design, erstellt die Startseite und legt `ANNO - Galerien` auf dem von Windows verwendeten Desktop an. Verwende diese Schaltfläche erneut, wenn du den Ausgabeordner änderst und die Verknüpfung auf das neue Ziel zeigen soll.
+
 **Alle Galerien aktualisieren** prüft mit einem Klick Anno 117, 1800 und 1404 und aktualisiert deren nutzbare Galerien: bis zu drei Kartengalerien und zwei Stempelgalerien. Die Aktion verwendet die normalen konfigurierten Eingaben und Ausgabeziele, unabhängig von der gerade ausgewählten Einzelaktion. Bereits geladene, ungespeicherte Eingaben werden übernommen; für noch nicht geöffnete Spiele werden deren gespeicherte Konfigurationen gelesen. Persönliche Einstellungsdateien werden dabei nicht gespeichert.
 
 Vor dem ersten Auftrag prüft die GUI sämtliche benötigten Eingaben, Spielressourcen und Ausgabeziele. Nicht gefundene Installationen, fehlende 1404-Spielstandordner oder Spiele ohne Eingabeordner werden übersprungen. Fehlt bei 117/1800 nur der Spielstand- oder Stempelordner, kann die andere Galerie trotzdem aktualisiert werden. Am Ende nennt eine Meldung die erfolgreich aktualisierten Galerien und die nicht vorhandenen bzw. nicht eingerichteten Spiele oder einzelnen Galerien mit Grund. Bei keinem nutzbaren Spiel erscheint ein Einrichtungshinweis, ohne einen Worker zu starten. So lässt sich die Funktion auch mit nur einem Spiel verwenden.

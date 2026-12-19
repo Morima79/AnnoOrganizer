@@ -10,6 +10,7 @@ import shutil
 import stat
 import tempfile
 from urllib.parse import unquote, urlsplit
+from shared.anno_gallery import preserve_gallery_home
 from shared.anno_settings import output_cache_directory
 
 
@@ -257,7 +258,11 @@ def publish_report_files(game, stage, output, pairs):
     """Publish deliverables and internal state together, then remove legacy state."""
     cache = output_cache_directory(game, 'reports', output)
     cache.mkdir(parents=True, exist_ok=True)
-    html = (stage / 'map-gallery.html').read_text(encoding='utf-8')
+    page = stage / 'map-gallery.html'
+    html = page.read_text(encoding='utf-8')
+    linked = preserve_gallery_home(output / page.name, html)
+    if linked != html:
+        page.write_text(linked, encoding='utf-8', newline='\n')
     references = referenced_map_images(html)
     verify_reused_map_images(stage, output, references)
     unused = set(obsolete_map_images(html, stage, references=references))

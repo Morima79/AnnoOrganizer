@@ -1,0 +1,21 @@
+.gallery-map, .gallery-stamp {
+  --gallery-gutter: 24px;
+  --gallery-top-padding: 32px;
+  --gallery-content-width: 1272px;
+}
+.gallery-map > nav, .gallery-stamp > nav {
+  padding: 12px max(var(--gallery-gutter), calc((100% - var(--gallery-content-width)) / 2)) !important;
+  background: var(--gallery-background) !important;
+  color: var(--gallery-ink) !important;
+  border-bottom: 1px solid var(--gallery-border);
+}
+.gallery-map > nav a, .gallery-stamp > nav a {
+  color: var(--gallery-link) !important;
+  font: inherit;
+  text-decoration: underline;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+@media (max-width: 700px) {
+  .gallery-map, .gallery-stamp { --gallery-gutter: 18px; --gallery-top-padding: 24px; }
+}

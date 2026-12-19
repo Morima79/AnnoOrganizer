@@ -205,6 +205,8 @@ class SettingsStore:
                 game not in GAMES or not isinstance(path, str) or not path.strip()
                 for game, path in selections.items()):
             raise ValueError('Ungültige Konfigurationsauswahl in gui.json.')
+        if not isinstance(self.preferences.get('gallery_home_output', ''), str):
+            raise ValueError('gallery_home_output muss eine Zeichenfolge sein.')
 
     def default_path(self, game):
         if game not in GAMES:
