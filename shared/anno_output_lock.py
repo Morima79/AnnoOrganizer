@@ -27,8 +27,9 @@ def overlaps(first, second):
     return first.is_relative_to(second) or second.is_relative_to(first)
 
 
-def output_paths(settings, tasks):
-    paths = [settings.output, settings.work_output, settings.log_output]
+def output_paths(settings, tasks, *, include_container=True):
+    paths = [settings.output] if include_container else []
+    paths.extend((settings.work_output, settings.log_output))
     if 'analyze' in tasks:
         paths.append(settings.report_output)
         paths.append(output_cache_directory(settings.game, 'reports', settings.report_output))

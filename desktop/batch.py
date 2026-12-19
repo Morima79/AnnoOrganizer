@@ -60,24 +60,29 @@ def prepare_all(store, documents, *, demo=False):
                 jobs.append(GalleryJob(game, action, document))
         except Exception as exc:
             errors.append(game + ': ' + str(exc))
-    active = {job.game for job in jobs}
+    outputs = {}
+    sources = {}
     for game, view in views.items():
-        if game not in active:
-            continue
-        targets = [view.report_output, view.log_output, view.work_output]
-        if game != 'anno1404':
-            targets.append(view.stamp_output)
-        for other, other_view in views.items():
+        actions = {job.action for job in jobs if job.game == game}
+        try:
+            sources[game] = {canonical(path) for path in view.all_sources()}
+            if actions:
+                paths = output_paths(view, actions, include_container=False)
+                outputs[game] = (canonical(view.output), {canonical(path) for path in paths})
+        except (OSError, ValueError, KeyError) as exc:
+            errors.append(game + ': ' + str(exc))
+    for game, (container, targets) in outputs.items():
+        for other, other_sources in sources.items():
             if game == other:
                 continue
-            other_targets = [other_view.report_output, other_view.log_output, other_view.work_output]
-            if other != 'anno1404':
-                other_targets.append(other_view.stamp_output)
-            if other not in active:
-                other_targets = []
-            for target in targets:
-                if any(target.is_relative_to(path) or path.is_relative_to(target)
-                       for path in [*other_targets, *other_view.all_sources()]):
+            other_container, other_targets = outputs.get(other, (None, set()))
+            if other_container is not None:
+                other_targets = other_targets | {other_container}
+            for target in sorted(targets | {container}):
+                # A root container may contain separate inputs outside its actual write paths.
+                source_conflict = any(target.is_relative_to(path) or
+                                      (target in targets and path.is_relative_to(target)) for path in other_sources)
+                if source_conflict or any(overlaps(target, path) for path in other_targets):
                     errors.append(f'{game} / {other}: overlapping paths: {target}')
     if errors:
         raise BatchError('\n'.join(dict.fromkeys(errors)))

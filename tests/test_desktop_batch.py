@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from desktop.batch import prepare_all
 from desktop.settings_store import ConfigDocument, GAMES, SettingsStore
+from shared.anno_settings import output_cache_directory
 
 
 def configured_games(folder):
@@ -94,6 +95,13 @@ class BatchPreflightTests(unittest.TestCase):
             self.documents['anno1800'].data['report_output'] = str(target)
             with self.subTest(target=target), self.assertRaisesRegex(ValueError, 'overlapping paths'):
                 prepare_all(self.store, self.documents)
+
+    def test_personal_report_cache_cannot_overlap_another_games_archive(self):
+        report = self.documents['anno117'].view().report_output
+        cache = output_cache_directory('anno117', 'reports', report)
+        self.documents['anno1800'].data['archive'] = str(cache)
+        with self.assertRaisesRegex(ValueError, 'anno117 / anno1800: overlapping paths'):
+            prepare_all(self.store, self.documents)
 
     def test_demo_batch_only_requires_demo_inputs_and_an_installed_modern_game(self):
         for document in self.documents.values():
