@@ -2,7 +2,7 @@ name: Demo galleries
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'scripts/validate_site.py', '.github/workflows/pages.yml', '.github/actions/pages-runtime/**', 'tests/pages_runtime.cjs']
+    paths: ['site/**', 'scripts/validate_site.py', 'scripts/publish_demo_workbooks.py', '.github/workflows/pages.yml', '.github/actions/pages-runtime/**', 'tests/pages_runtime.cjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - name: Validate all five galleries and image links
+      - name: Validate pages, images and downloads
         run: python scripts/validate_site.py
       - uses: actions/setup-node@v6
         with:
