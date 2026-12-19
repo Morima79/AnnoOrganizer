@@ -31,7 +31,11 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 - Verify the three Excel and offline ZIP pairs before replacing the demo downloads. Restore the previous downloads after a failed or interrupted update.
 
-- Omit duplicate Python sources from the portable Windows package when the executable already contains those modules.
+- If an Anno 117 map cannot be read, try the next save for that variant and retry the failed save on the next export.
+
+- Require matching public gallery images for every offline ZIP map. Generate the same ZIP for unchanged workbook and image bytes.
+
+- Omit duplicate project and dependency sources from the portable Windows package when the executable already contains those modules. Keep the project licence at the package root.
 
 ### Deutsch
 
@@ -59,7 +63,11 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 - Die drei Paare aus Excel-Datei und Offline-ZIP vor dem Austausch der Demo-Downloads prüfen. Nach einem fehlgeschlagenen oder unterbrochenen Austausch die bisherigen Downloads wiederherstellen.
 
-- Doppelte Python-Quelldateien aus dem portablen Windows-Paket weglassen, wenn dieselben Module bereits in der EXE enthalten sind.
+- Wenn Anno 117 eine Karte nicht lesen kann, den nächsten Spielstand derselben Variante versuchen und den fehlgeschlagenen Spielstand beim nächsten Export erneut lesen.
+
+- Für jede Karte im Offline-ZIP ein bytegleiches Bild in der öffentlichen Galerie verlangen. Aus unveränderten Arbeitsmappen und Bildern dasselbe ZIP erzeugen.
+
+- Doppelte Python-Quelldateien des Projekts und seiner Abhängigkeiten aus dem portablen Windows-Paket weglassen, wenn dieselben Module bereits in der EXE enthalten sind. Die Projektlizenz liegt im Hauptordner des Pakets.
 
 ## [v0.1.35] - 2026-12-08
 

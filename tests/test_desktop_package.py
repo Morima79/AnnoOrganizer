@@ -24,22 +24,28 @@ from desktop.settings_store import SettingsStore, atomic_save
 
 class DesktopPackageTests(unittest.TestCase):
     def test_packaged_sources_are_removed_only_when_embedded_in_the_executable(self):
-        redundant = {'desktop/app.py', 'shared/__init__.py'}
+        redundant = {'desktop/app.py', 'shared/__init__.py', 'PIL/Image.py',
+                     'xlsxwriter/workbook.py', 'tzdata/zoneinfo/Europe/__init__.py'}
         required = {'shared/anno_excel_export.py', 'anno1404/tools/analyze_saves.py', 'desktop/locales/de.json'}
+        dependencies = {'PIL/optional.py', 'PIL/Image.pyi', 'tzdata/zoneinfo/Europe/Zurich'}
         with tempfile.TemporaryDirectory() as directory:
             resources = Path(directory).resolve()
             manifest = {}
-            for name in redundant | required:
+            for name in redundant | required | dependencies:
                 path = resources / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(name.encode('utf-8'))
-                manifest[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+                if name.startswith(('desktop/', 'shared/', 'anno1404/')):
+                    manifest[name] = hashlib.sha256(path.read_bytes()).hexdigest()
 
-            remove_embedded_sources(resources, manifest, {'desktop.app', 'shared', 'anno1404.tools.analyze_saves'})
+            remove_embedded_sources(resources, manifest, {
+                'desktop.app', 'shared', 'anno1404.tools.analyze_saves',
+                'PIL.Image', 'xlsxwriter.workbook', 'tzdata.zoneinfo.Europe',
+            })
 
             self.assertEqual(set(manifest), required)
             self.assertEqual({path.relative_to(resources).as_posix() for path in resources.rglob('*') if path.is_file()},
-                             required)
+                             required | dependencies)
             for name, digest in manifest.items():
                 self.assertEqual(hashlib.sha256((resources / name).read_bytes()).hexdigest(), digest)
 
@@ -77,6 +83,7 @@ class DesktopPackageTests(unittest.TestCase):
         tracked = sorted({name for name in tracked if (ROOT / name).is_file()}
                          | {p.relative_to(ROOT).as_posix() for p in (ROOT / 'shared').glob('*.py')})
         names = payload_files(ROOT, tracked)
+        self.assertNotIn('LICENSE', names)
         self.assertIn('desktop/assets/annoorganizer.ico', names)
         self.assertIn('anno1404/demo/manifest.json', names)
         self.assertIn('shared/anno_output_transaction.py', names)

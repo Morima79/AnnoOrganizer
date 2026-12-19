@@ -26,7 +26,7 @@ def payload_files(root, tracked):
     for name in tracked:
         path = Path(name)
         parts = path.parts
-        allowed = name in ('LICENSE', 'CHANGELOG.md')
+        allowed = name == 'CHANGELOG.md'
         allowed |= len(parts) >= 2 and parts[0] == 'desktop' and path.suffix in ('.py', '.json', '.ico')
         allowed |= len(parts) == 2 and parts[0] == 'shared' and path.suffix == '.py'
         allowed |= (len(parts) >= 2 and parts[0] == 'templates' and path.suffix in ('.json', '.html', '.js', '.css')
@@ -59,7 +59,7 @@ def payload_files(root, tracked):
         if any(name.startswith(game + '/demo/') and name not in approved for name in selected):
             raise ValueError('Unapproved demo input in desktop payload')
     required = ['desktop/app.py', 'desktop/locales/de.json', 'desktop/locales/en.json',
-                'desktop/assets/annoorganizer.ico', 'LICENSE']
+                'desktop/assets/annoorganizer.ico']
     required += ['shared/__init__.py', 'shared/anno_worker.py', 'shared/anno_settings.py',
                  'shared/anno_gallery.py', 'templates/map_gallery.html',
                  'templates/locales/de.json', 'templates/locales/en.json', *PREPARED_EDITION_LOGOS]
@@ -101,16 +101,14 @@ def stage_payload(source_root, payload, names):
 
 
 def remove_embedded_sources(resources, manifest, embedded_modules):
-    """Keep loose project modules only when the executable cannot import them itself."""
-    for name in tuple(manifest):
-        path = Path(name)
-        if len(path.parts) != 2 or path.parts[0] not in ('desktop', 'shared') or path.suffix != '.py':
-            continue
-        package = path.parts[0]
-        module = package if path.stem == '__init__' else f'{package}.{path.stem}'
-        if module in embedded_modules:
-            (resources / path).unlink()
-            del manifest[name]
+    """Keep loose sources that have no counterpart in the executable."""
+    for package in ('desktop', 'shared', 'PIL', 'xlsxwriter', 'tzdata'):
+        for source in (resources / package).rglob('*.py'):
+            path = source.relative_to(resources)
+            parts = path.parent.parts if path.stem == '__init__' else path.with_suffix('').parts
+            if '.'.join(parts) in embedded_modules:
+                source.unlink()
+                manifest.pop(path.as_posix(), None)
 
 
 def pyinstaller_command(source_root, work, payload):
@@ -177,7 +175,8 @@ def build(version, output, development=False):
         tracked = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'],
                                           cwd=ROOT).decode('utf-8').rstrip('\0').split('\0')
         tracked = [name for name in tracked if (ROOT / name).is_file()]
-    required_build = ('desktop_entry.py', 'requirements-build.txt', 'packaging/README.md', 'packaging/README.de.md')
+    required_build = ('desktop_entry.py', 'requirements-build.txt', 'packaging/README.md', 'packaging/README.de.md',
+                      'LICENSE')
     if any(name not in tracked for name in required_build) and not development:
         raise ValueError('The desktop entry point and build resources must be committed')
     with tempfile.TemporaryDirectory(prefix='anno-desktop-', dir=output) as directory:

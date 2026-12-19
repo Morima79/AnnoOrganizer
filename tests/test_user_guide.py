@@ -56,10 +56,10 @@ class UserGuideTests(unittest.TestCase):
         guide_files += ['README.md', 'README.de.md', 'templates/user_guide.html', 'templates/user_guide.js', 'templates/demo_index.html',
                         'docs/user-guide.html', 'docs/save-manager-guide.html']
         required = ['desktop/app.py', 'desktop/locales/de.json', 'desktop/locales/en.json',
-                    'desktop/assets/annoorganizer.ico', 'LICENSE', 'shared/__init__.py',
+                    'desktop/assets/annoorganizer.ico', 'shared/__init__.py',
                     'shared/anno_worker.py', 'shared/anno_settings.py', 'shared/anno_gallery.py',
                     'templates/map_gallery.html', 'templates/locales/de.json', 'templates/locales/en.json', *PREPARED_EDITION_LOGOS]
-        selected = payload_files(ROOT, required + guide_files)
+        selected = payload_files(ROOT, required + guide_files + ['LICENSE'])
         self.assertTrue(set(guide_files).isdisjoint(selected))
         self.assertEqual(set(required), set(selected))
         for stem, path in [('README', 'guide'), ('save-manager-README', 'save-manager-guide')]:
