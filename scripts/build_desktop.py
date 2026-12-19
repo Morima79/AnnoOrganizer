@@ -16,7 +16,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 GAMES = ('anno117', 'anno1800', 'anno1404')
-BASE_EDITION_LOGO = 'anno1404/docs/images/game-logo-base.png'
+PREPARED_EDITION_LOGOS = {f'anno1404/docs/images/game-logo-{edition}.png': edition for edition in ('base', 'venice')}
 sys.path.insert(0, str(ROOT))
 
 
@@ -62,7 +62,7 @@ def payload_files(root, tracked):
                 'desktop/assets/annoorganizer.ico', 'LICENSE']
     required += ['shared/__init__.py', 'shared/anno_worker.py', 'shared/anno_settings.py',
                  'shared/anno_gallery.py', 'templates/map_gallery.html',
-                 'templates/locales/de.json', 'templates/locales/en.json', BASE_EDITION_LOGO]
+                 'templates/locales/de.json', 'templates/locales/en.json', *PREPARED_EDITION_LOGOS]
     if any(name not in selected for name in required):
         raise ValueError('Desktop resources are incomplete')
     return sorted(selected)
@@ -90,9 +90,10 @@ def stage_payload(source_root, payload, names):
         source = source_root / name
         target = payload / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        if name == BASE_EDITION_LOGO:
+        if name in PREPARED_EDITION_LOGOS:
             target = target.with_suffix('.html')
-            target.write_text(edition_logo_markup(source.parent, 'base', 'Anno 1404'), encoding='utf-8', newline='\n')
+            markup = edition_logo_markup(source.parent, PREPARED_EDITION_LOGOS[name])
+            target.write_text(markup, encoding='utf-8', newline='\n')
         else:
             shutil.copy2(source, target)
         manifest[target.relative_to(payload).as_posix()] = hashlib.sha256(target.read_bytes()).hexdigest()

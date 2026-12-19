@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from sync_gallery_templates import render_page, render_user_guide
-from build_desktop import BASE_EDITION_LOGO, payload_files
+from build_desktop import PREPARED_EDITION_LOGOS, payload_files
 
 
 class GuideImages(HTMLParser):
@@ -58,7 +58,7 @@ class UserGuideTests(unittest.TestCase):
         required = ['desktop/app.py', 'desktop/locales/de.json', 'desktop/locales/en.json',
                     'desktop/assets/annoorganizer.ico', 'LICENSE', 'shared/__init__.py',
                     'shared/anno_worker.py', 'shared/anno_settings.py', 'shared/anno_gallery.py',
-                    'templates/map_gallery.html', 'templates/locales/de.json', 'templates/locales/en.json', BASE_EDITION_LOGO]
+                    'templates/map_gallery.html', 'templates/locales/de.json', 'templates/locales/en.json', *PREPARED_EDITION_LOGOS]
         selected = payload_files(ROOT, required + guide_files)
         self.assertTrue(set(guide_files).isdisjoint(selected))
         self.assertEqual(set(required), set(selected))

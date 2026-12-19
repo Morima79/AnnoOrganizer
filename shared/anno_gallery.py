@@ -133,11 +133,16 @@ def logo_markup(image, label, *, display_height=None):
             f'<img class="game-logo" src="data:image/png;base64,{data}" alt="{escape(label)}"></div>')
 
 
-def edition_logo_markup(images, edition, label):
+ANNO1404_EDITION_LABELS = {'base': 'Anno 1404', 'venice': 'Anno 1404: Venedig',
+                           'history': 'Anno 1404 History Edition'}
+
+
+def edition_logo_markup(images, edition):
     image = images / f'game-logo-{edition}.png'
-    if edition == 'base' and not image.is_file():
-        return image.with_suffix('.html').read_text(encoding='utf-8')
-    return logo_markup(image, label, display_height=120)
+    prepared = image.with_suffix('.html')
+    if not image.is_file() and prepared.is_file():
+        return prepared.read_text(encoding='utf-8')
+    return logo_markup(image, ANNO1404_EDITION_LABELS[edition], display_height=120)
 
 
 class StampInventory(HTMLParser):
@@ -230,11 +235,8 @@ def render_gallery(page, game, kind):
         header += '\n<p class="gallery-updated">' + footer + '</p>'
     images = HERE.parent / game / 'docs/images'
     if game == 'anno1404':
-        editions = [('base', 'Anno 1404'), ('venice', 'Anno 1404: Venedig'),
-                    ('history', 'Anno 1404 History Edition')]
         logo = '<div class="gallery-edition-logos">' + ''.join(
-            edition_logo_markup(images, edition, label)
-            for edition, label in editions) + '</div>'
+            edition_logo_markup(images, edition) for edition in ANNO1404_EDITION_LABELS) + '</div>'
     else:
         logo = logo_markup(images / 'game-logo.png', theme['label'])
     theme_css = gallery_theme_css(game)

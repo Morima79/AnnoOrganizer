@@ -94,7 +94,7 @@ multi-area joins are marked unresolved rather than copying resources to every ar
 
 The five galleries use two centrally maintained page templates:
 
-Desktop packages include the three active Anno 1404 edition logos. The builder embeds a prepared version of the base-game logo using the same layout, pixels and colour profile as the source renderer. The high-resolution source and the former single `anno1404/docs/images/game-logo.png` are retained in the repository.
+Desktop packages include the three active Anno 1404 edition logos. The builder embeds prepared versions of the base-game and Venice logos using the same layout, pixels and colour profiles as the source renderer. The high-resolution sources and the former single `anno1404/docs/images/game-logo.png` are retained in the repository.
 
 Anno 1800 variants are separated by the current source root and full relative save folder, before campaign histories and map options are grouped. Identical seeds or campaign IDs in different folders remain separate. Moving a save can create or remove variants and change their displayed running numbers. Statistics and save histories use the same folder boundary.
 
