@@ -11,7 +11,7 @@ Anleitung für die Pflege des Repositories: Releases erstellen, GitHub Pages ver
 
 `site/` enthält HTML, benötigte Vorschau-/Bauplanbilder und die sechs freigegebenen Demo-Downloads als Arbeitsmappen/ZIPs, keine Spieldatenarchive, Caches oder privaten Konfigurationen. Der Release-Workflow lädt nur die beiden EXE-Pakete und ihre Prüfsummen hoch. GitHub bietet pro Release automatisch Quellcode-Downloads als ZIP und tar.gz an; ein zusätzliches eigenes Quellcode-ZIP wird nicht mehr hochgeladen. `scripts/build_release.py` bleibt für lokale Git-Snapshot-Archive verfügbar. Lokale Einstellungen und Ausgabeordner bleiben ausgeschlossen.
 
-Die Screenshots der bebilderten Anleitungen liegen unter `site/guide/images/` und `site/save-manager-guide/images/`. Die Markdown-Anleitungen und die erzeugten Website-Anleitungen verweisen auf dieselben Dateien. Die Website-Prüfung kontrolliert, dass jedes öffentliche Bild verlinkt ist und jedes Offline-ZIP die separat angebotene Arbeitsmappe sowie deren verknüpfte Bilder enthält.
+Die Screenshots der bebilderten Anleitungen liegen unter `site/guide/images/` und `site/save-manager-guide/images/`. Die Markdown-Anleitungen und die erzeugten Website-Anleitungen verweisen auf dieselben Dateien. Die Website-Prüfung kontrolliert, dass jedes öffentliche Bild verlinkt ist und jedes Offline-ZIP die separat angebotene Arbeitsmappe sowie deren verknüpfte Bilder enthält. Ist ein ZIP-Bild auch in der öffentlichen Kartengalerie vorhanden, vergleicht die Prüfung beide Dateien bytegenau.
 
 ## Projektumbenennung
 

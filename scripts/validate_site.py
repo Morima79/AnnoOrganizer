@@ -39,16 +39,21 @@ class References(HTMLParser):
             self.in_style = False
 
 
-def validate_download(workbook, archive):
+def validate_download(workbook, archive, published_maps):
     try:
         with ZipFile(archive) as package:
             if package.testzip() is not None:
                 raise ValueError('Invalid offline ZIP: ' + str(archive))
             if workbook.name not in package.namelist() or package.read(workbook.name) != workbook.read_bytes():
                 raise ValueError('Offline ZIP workbook differs from the separate download: ' + str(archive))
-            expected = sorted([workbook.name, *workbook_images(workbook)])
+            images = workbook_images(workbook)
+            expected = sorted([workbook.name, *images])
             if sorted(package.namelist()) != expected:
                 raise ValueError('Offline ZIP does not match the workbook image links: ' + str(archive))
+            for image in images:
+                published = published_maps / image
+                if published.is_file() and package.read(image) != published.read_bytes():
+                    raise ValueError(f'Offline ZIP image differs from the public gallery: {archive.name} / {image}')
     except BadZipFile as error:
         raise ValueError('Invalid demo download ZIP: ' + str(archive)) from error
 
@@ -98,7 +103,7 @@ def validate_site(folder):
         if workbook.exists() or archive.exists():
             if not workbook.is_file() or not archive.is_file():
                 raise ValueError('Incomplete demo download pair: ' + game)
-            validate_download(workbook, archive)
+            validate_download(workbook, archive, folder / game / 'maps')
     print(f'Validated {len(pages)} pages, image/navigation references and demo downloads.')
 
 

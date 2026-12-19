@@ -66,6 +66,15 @@ class SiteValidationTests(unittest.TestCase):
             with ZipFile(archive, 'a') as package:
                 package.writestr('map-images/test.png', b'fixture')
             validate_site(root)
+            gallery = root / 'anno117/maps'
+            (gallery / 'index.html').write_text('<img src="map-images/test.png">', encoding='utf-8')
+            image = gallery / 'map-images/test.png'
+            image.parent.mkdir()
+            image.write_bytes(b'different gallery image')
+            with self.assertRaisesRegex(ValueError, 'ZIP image differs from the public gallery: .*test.png'):
+                validate_site(root)
+            image.write_bytes(b'fixture')
+            validate_site(root)
 
     def test_link_outside_public_site_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
