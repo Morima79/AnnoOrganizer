@@ -40,7 +40,7 @@ The absolute output destination is displayed before starting. The window stays r
 
 **Open galleries** opens all existing map and stamp galleries for this game in the displayed output destinations, including separate demo outputs by default. The small arrow beside it offers individual selection. Existing pages are available immediately after restarting and after failed or cancelled jobs. Availability is checked periodically; it does not indicate that the current job succeeded.
 
-Under **Gallery home**, turn off **Show demo galleries and demo reports** to hide demo results from **Open galleries** and **Open Excel report** across all games. The preference is saved immediately. The demo files remain available. **Open galleries after generation** can still open demo galleries automatically after a demo run.
+Under **Gallery home**, turn off **Show demo galleries and demo reports** to hide demo results from **Open galleries** and **Open Excel report** across all games. The preference is saved immediately. Both controls show demo results while **Bundled demo** is selected and follow the saved preference again when you switch actions. The demo files remain available. **Open galleries after generation** can still open demo galleries automatically after a demo run.
 
 The gallery button and selection arrow share one outline with a subtle inner divider. The left side opens all visible galleries; the right side selects an individual gallery. The arrow area is compact with a centred arrow. If Windows cannot open a gallery in the default browser, the GUI shows its path for opening the file directly.
 

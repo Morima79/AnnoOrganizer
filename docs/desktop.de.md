@@ -30,7 +30,7 @@ In der Galerie kannst du suchen und filtern. Ein Klick auf eine Karte oder einen
 
 Beim erneuten Erstellen bleiben unveränderte Bilder unangetastet. Geänderte Karten und Stempel aktualisieren dieselben Bilddateien; nur nicht mehr verwendete Bilder werden entfernt. So entstehen auch in synchronisierten Ausgabeordnern weniger Löschungen.
 
-**Excel-Bericht öffnen** öffnet Berichte des gewählten Spiels in der Windows-Standardanwendung. Die Anwendung findet die Berichte auch nach einem Neustart und berücksichtigt separate Berichtsordner. Ein einzelner verfügbarer Bericht öffnet sich direkt. Sind zwei Berichte verfügbar, erscheint eine Auswahl. Unter **Galerie-Startseite** kannst du mit **Demo-Galerien und Demo-Berichte anzeigen** die Demo-Ergebnisse in den Öffnen-Buttons aus- und einblenden.
+**Excel-Bericht öffnen** öffnet Berichte des gewählten Spiels in der Windows-Standardanwendung. Die Anwendung findet die Berichte auch nach einem Neustart und berücksichtigt separate Berichtsordner. Ein einzelner verfügbarer Bericht öffnet sich direkt. Sind zwei Berichte verfügbar, erscheint eine Auswahl. Unter **Galerie-Startseite** kannst du mit **Demo-Galerien und Demo-Berichte anzeigen** die Demo-Ergebnisse in den Öffnen-Buttons aus- und einblenden. Solange **Mitgelieferte Demo** ausgewählt ist, sind die Demo-Ergebnisse dort sichtbar.
 
 [<img src="images/user-guide-117-gallery-de.jpg" alt="Die Anno-117-Stempelgalerie mit Suchfeld, Filtern und drei Bauplan-Vorschauen." width="640">](images/user-guide-117-gallery-de.jpg)
 

@@ -30,7 +30,7 @@ Use search and filters in the gallery. Click a map or blueprint to open the enla
 
 Generating again leaves unchanged images untouched. Updated maps and stamps use the same image files; only images no longer used are removed. This reduces deletions in synchronised output folders too.
 
-**Open Excel report** opens reports for the selected game in the Windows default application. It finds reports after restarting the app and respects separate report folders. A single available report opens directly. When two reports are available, a menu offers the choice. Under **Gallery home**, use **Show demo galleries and demo reports** to show or hide demo results in the open controls.
+**Open Excel report** opens reports for the selected game in the Windows default application. It finds reports after restarting the app and respects separate report folders. A single available report opens directly. When two reports are available, a menu offers the choice. Under **Gallery home**, use **Show demo galleries and demo reports** to show or hide demo results in the open controls. Demo results are visible there while **Bundled demo** is selected.
 
 [<img src="images/user-guide-117-gallery-en.jpg" alt="The Anno 117 stamp gallery with search, filters and three blueprint previews." width="640">](images/user-guide-117-gallery-en.jpg)
 

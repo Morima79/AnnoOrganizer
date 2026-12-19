@@ -1067,12 +1067,15 @@ class DesktopApp:
             self._gallery_refresh = time.monotonic() + 1
         self._poll_id = self.root.after(80, self.poll)
 
+    def demo_results_visible(self):
+        return self.action.get() == 'demo' or self.show_demo_galleries.get()
+
     def available_galleries(self):
         """Discover existing pages for the selected game and visibility setting."""
         if self.document is None:
             return []
         try:
-            demo = None if self.show_demo_galleries.get() else False
+            demo = None if self.demo_results_visible() else False
             return [(self.t(key), path) for key, path in gallery_pages(self.draft_view(), demo=demo)]
         except (ValueError, OSError, KeyError):
             return []
@@ -1105,7 +1108,7 @@ class DesktopApp:
             view = self.draft_view()
             filename = self.game + '-map-seeds.xlsx'
             candidates = [(self.t('report'), view.report_output / filename)]
-            if self.show_demo_galleries.get():
+            if self.demo_results_visible():
                 candidates.append((self.t('demo_report'), view.demo_output / 'reports' / filename))
             reports, seen = [], set()
             for label, path in candidates:
