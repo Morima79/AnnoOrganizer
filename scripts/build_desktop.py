@@ -100,6 +100,19 @@ def stage_payload(source_root, payload, names):
     return manifest
 
 
+def remove_embedded_sources(resources, manifest, embedded_modules):
+    """Keep loose project modules only when the executable cannot import them itself."""
+    for name in tuple(manifest):
+        path = Path(name)
+        if len(path.parts) != 2 or path.parts[0] not in ('desktop', 'shared') or path.suffix != '.py':
+            continue
+        package = path.parts[0]
+        module = package if path.stem == '__init__' else f'{package}.{path.stem}'
+        if module in embedded_modules:
+            (resources / path).unlink()
+            del manifest[name]
+
+
 def pyinstaller_command(source_root, work, payload):
     """Use the runtime window icon for the executable's Windows resources too."""
     return [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--onedir', '--windowed',
@@ -149,6 +162,8 @@ def build(version, output, development=False):
             name, expected = line.split('==', 1)
             if metadata.version(name) != expected:
                 raise ValueError('Install the pinned build dependencies: ' + name)
+    from PyInstaller.archive.readers import CArchiveReader
+
     if not re.fullmatch(r'v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?', version):
         raise ValueError('Use a semantic version starting with v')
     output = Path(output).resolve()
@@ -184,6 +199,9 @@ def build(version, output, development=False):
         epoch = subprocess.check_output(['git', 'show', '-s', '--format=%ct', 'HEAD'], cwd=ROOT, text=True).strip()
         subprocess.run(command, cwd=source_root, env=dict(os.environ, SOURCE_DATE_EPOCH=epoch), check=True)
         application = work / 'dist/AnnoOrganizer'
+        executable = CArchiveReader(str(application / 'AnnoOrganizer.exe'))
+        embedded = executable.open_embedded_archive('PYZ.pyz').toc
+        remove_embedded_sources(application / '_internal', manifest, embedded)
         shutil.copy2(source_root / 'LICENSE', application / 'LICENSE')
         for language in ('', '.de'):
             shutil.copy2(source_root / ('packaging/README' + language + '.md'), application / ('README' + language + '.md'))

@@ -13,7 +13,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT))
-from build_desktop import PREPARED_EDITION_LOGOS, payload_files, hidden_imports, pyinstaller_command, stage_payload
+from build_desktop import (
+    PREPARED_EDITION_LOGOS, hidden_imports, payload_files, pyinstaller_command, remove_embedded_sources, stage_payload,
+)
 from smoke_desktop import extract
 from desktop.worker_client import WorkerClient
 from desktop.settings_store import game_api
@@ -21,6 +23,26 @@ from desktop.settings_store import SettingsStore, atomic_save
 
 
 class DesktopPackageTests(unittest.TestCase):
+    def test_packaged_sources_are_removed_only_when_embedded_in_the_executable(self):
+        redundant = {'desktop/app.py', 'shared/__init__.py'}
+        required = {'shared/anno_excel_export.py', 'anno1404/tools/analyze_saves.py', 'desktop/locales/de.json'}
+        with tempfile.TemporaryDirectory() as directory:
+            resources = Path(directory).resolve()
+            manifest = {}
+            for name in redundant | required:
+                path = resources / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(name.encode('utf-8'))
+                manifest[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+
+            remove_embedded_sources(resources, manifest, {'desktop.app', 'shared', 'anno1404.tools.analyze_saves'})
+
+            self.assertEqual(set(manifest), required)
+            self.assertEqual({path.relative_to(resources).as_posix() for path in resources.rglob('*') if path.is_file()},
+                             required)
+            for name, digest in manifest.items():
+                self.assertEqual(hashlib.sha256((resources / name).read_bytes()).hexdigest(), digest)
+
     def test_packaged_1404_logos_render_identically_without_the_large_pngs(self):
         from shared.anno_gallery import edition_logo_markup
 
