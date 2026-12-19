@@ -2,7 +2,7 @@
 'Build local map reports for Anno 1404, Venice and the History Edition.'
 import argparse
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime
 import hashlib
 from html import escape
 import json
@@ -28,11 +28,8 @@ PREVIEWS = None
 PREVIEW_SIGNATURE = None
 
 import re
-import shutil
 import struct
 import subprocess
-import sys
-from urllib.parse import quote
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 import zlib

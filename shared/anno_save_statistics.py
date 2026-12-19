@@ -1,5 +1,5 @@
 """Read conservative, read-only campaign statistics from the supported save formats."""
-from collections import Counter, defaultdict
+from collections import Counter
 import io
 import math
 from pathlib import Path

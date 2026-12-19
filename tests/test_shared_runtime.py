@@ -29,7 +29,7 @@ class SharedRuntimeTests(unittest.TestCase):
         from shared.anno_execution import load_generator
         from shared import anno_file_formats
         analyzer = load_generator(ROOT / 'anno1800', 'analyze')
-        for name in ('members', 'inflate', 'legacy_fields', 'fields', 'val', 'rda_index', 'read_asset'):
+        for name in ('members', 'fields', 'val', 'rda_index', 'read_asset'):
             with self.subTest(parser=name):
                 self.assertIs(getattr(analyzer, name), getattr(anno_file_formats, name))
 

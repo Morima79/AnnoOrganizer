@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -11,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path, PureWindowsPath
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from shared.anno_file_formats import members, inflate, legacy_fields, fields, val, rda_index, read_asset
+from shared.anno_file_formats import members, fields, val, rda_index, read_asset
 from shared.anno_settings import settings_for, protect_output, output_cache_directory
 from shared.anno_execution import checkpoint, report_progress
 from shared.anno_output_lock import reserve_paths
@@ -1092,64 +1091,6 @@ def render_catalog(rows, groups, maps, stage, updated_at, total_playtime, profil
 
 def excel_target(output, explicit):
     return explicit.resolve() if explicit else output/'anno1800-map-seeds.xlsx'
-
-
-def add_excel_links(stage, workbook, output):
-    from urllib.parse import quote, unquote
-    from xml.dom import minidom
-    from zipfile import ZipFile
-
-    main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
-    rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
-    package = 'http://schemas.openxmlformats.org/package/2006/relationships'
-    sheet_part = 'xl/worksheets/sheet1.xml'
-    rel_part = 'xl/worksheets/_rels/sheet1.xml.rels'
-    links = load_cache(stage/'links.json', [])
-    with ZipFile(stage/'base.xlsx') as base:
-        sheet = minidom.parseString(base.read(sheet_part))
-        relations = minidom.parseString(base.read(rel_part))
-        hyperlinks = sheet.createElementNS(main, 'hyperlinks')
-        hyperlinks.setAttribute('xmlns', main)
-        root = sheet.documentElement
-        anchor = next(node for node in root.childNodes
-                      if node.localName in ('pageMargins','pageSetup','drawing','tableParts','extLst'))
-        if links:
-            root.insertBefore(hyperlinks, anchor)
-            hyperlinks.setAttribute('xmlns:r', rel)
-        existing = {node.getAttribute('Id') for node in
-                    relations.getElementsByTagNameNS(package, 'Relationship')}
-        for index, link in enumerate(links, 1):
-            rid = f'rIdMap{index}'
-            path = Path(link['path'])
-            if rid in existing or not (stage/path).is_file():
-                raise ValueError(f'Ungültiger Kartenlink: {link["path"]}')
-            target = quote(os.path.relpath(output/path, workbook.parent).replace('\\','/'), safe='/')
-            external = relations.createElementNS(package, 'Relationship')
-            external.setAttribute('xmlns', package)
-            for key, value in {'Id':rid, 'Type':rel+'/hyperlink',
-                               'Target':target, 'TargetMode':'External'}.items():
-                external.setAttribute(key, value)
-            relations.documentElement.appendChild(external)
-            cell = sheet.createElementNS(main, 'hyperlink')
-            cell.setAttribute('ref', link['address'])
-            cell.setAttributeNS(rel, 'r:id', rid)
-            hyperlinks.appendChild(cell)
-        parts = {sheet_part:sheet.toxml(encoding='utf-8'),
-                 rel_part:relations.toxml(encoding='utf-8')}
-        with ZipFile(stage/'report.xlsx', 'w') as report:
-            for member in base.infolist():
-                report.writestr(member, parts.get(member.filename) or base.read(member))
-    with ZipFile(stage/'report.xlsx') as report:
-        if report.testzip() is not None:
-            raise ValueError('Excel-Datei ist unvollständig.')
-        written = minidom.parseString(report.read(rel_part))
-        paths = [node.getAttribute('Target') for node in written.getElementsByTagNameNS(package, 'Relationship')
-                 if node.getAttribute('Type') == rel+'/hyperlink']
-        if len(paths) != len(links) or any(
-            not (stage / (workbook.parent / unquote(target)).resolve().relative_to(output)).is_file()
-            for target in paths
-        ):
-            raise ValueError('Excel-Kartenlinks sind unvollständig.')
 
 
 def write_excel(rows, stage, workbook, output, updated_at, total_playtime, profiles):

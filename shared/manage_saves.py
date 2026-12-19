@@ -13,7 +13,7 @@ from tkinter import filedialog, messagebox, ttk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from shared.anno_save_editor import (GAME_FORMATS, ensure_game_closed, game_format, profile_saves, read_summary, account_directory, inspect_save, player_name, transfer,
+from shared.anno_save_editor import (GAME_FORMATS, ensure_game_closed, game_format, profile_saves, read_summary, account_directory, player_name, transfer,
                               temporary_root, validate_destination, validate_profile_name, validate_player_name)
 from shared.anno_settings import documents_folder
 from shared.anno_window_state import WindowState

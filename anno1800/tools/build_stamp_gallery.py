@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from shared.anno_settings import settings_for, protect_output
+from shared.anno_settings import settings_for
 from shared.anno_execution import checkpoint, report_progress
 from shared.anno_output_lock import output_paths, reserve_paths
 from shared.anno_output_transaction import stamp_transaction, stamp_metadata, stamp_thumbnail

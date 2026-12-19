@@ -27,7 +27,6 @@ CONFIG = None
 
 from shared.anno_profile_playtime import profile_name, profile_playtime, ranking_html
 import struct
-import sys
 
 from shared.anno_file_formats import fields, members, rda_index, read_asset, val
 

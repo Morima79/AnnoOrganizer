@@ -1,6 +1,5 @@
 'Read graphics and IFO files embedded in Anno 1800 file.db using mmap.'
 import mmap,struct as st,json,zlib
-from pathlib import Path
 
 def index_resident(game,cache):
     path=game/'file.db';signature=[path.stat().st_size,path.stat().st_mtime_ns]
