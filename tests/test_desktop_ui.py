@@ -188,6 +188,11 @@ class DesktopUITests(unittest.TestCase):
 
     def test_1404_uses_single_line_fields_and_preserves_multiple_paths(self):
         from tkinter import ttk
+        installation = self.app.entries['game_data']
+        folders_label = next(widget for widget in installation.master.winfo_children()
+                             if isinstance(widget, ttk.Label) and widget.cget('text') == self.app.t('save_folders'))
+        self.assertLess(int(installation.grid_info()['row']), int(folders_label.grid_info()['row']))
+        self.assertLess(int(folders_label.grid_info()['row']), int(self.app.folder_rows.grid_info()['row']))
         self.assertIsInstance(self.app.folder_entries[0], ttk.Entry)
         long_path = str(self.folder / ('long path ' * 15).strip())
         self.app.folder_fields[0].set(long_path)
