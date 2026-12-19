@@ -67,7 +67,16 @@ class WindowState:
         if not isinstance(store.preferences.get('windows', {}), dict):
             store.preferences['windows'] = {}
 
-    def watch(self, window, key, *, owner=None):
+    def center_on_owner(self, window, owner, *, size=None):
+        width, height = size or (max(window.winfo_width(), window.winfo_reqwidth()),
+                                 max(window.winfo_height(), window.winfo_reqheight()))
+        x = owner.winfo_x() + (owner.winfo_width() - width) // 2
+        y = owner.winfo_y() + (owner.winfo_height() - height) // 2
+        bounds = visible_bounds(dict(x=x, y=y, width=width, height=height),
+                                work_areas(self.root), window.minsize())
+        place(window, bounds['x'], bounds['y'])
+
+    def watch(self, window, key, *, owner=None, center_on_owner=False):
         self.windows[key] = window
         saved = self.store.preferences.get('windows', {}).get(key)
         bounds = visible_bounds(saved, work_areas(self.root), window.minsize())
@@ -75,15 +84,14 @@ class WindowState:
         if bounds is not None:
             window.geometry(f"{bounds['width']}x{bounds['height']}")
             window.update_idletasks()
-            place(window, bounds['x'], bounds['y'])
-            if bounds['state'] == 'zoomed':
-                window.state('zoomed')
+            if center_on_owner:
+                self.center_on_owner(window, owner, size=(bounds['width'], bounds['height']))
+            else:
+                place(window, bounds['x'], bounds['y'])
+                if bounds['state'] == 'zoomed':
+                    window.state('zoomed')
         elif owner is not None:
-            x = owner.winfo_x() + (owner.winfo_width() - window.winfo_reqwidth()) // 2
-            y = owner.winfo_y() + (owner.winfo_height() - window.winfo_reqheight()) // 2
-            bounds = visible_bounds(dict(x=x, y=y, width=window.winfo_reqwidth(),
-                                         height=window.winfo_reqheight()), work_areas(self.root), window.minsize())
-            place(window, bounds['x'], bounds['y'])
+            self.center_on_owner(window, owner)
         window.bind('<Configure>', lambda event: self.remember(key) if event.widget is window else None, add='+')
         self.remember(key)
 

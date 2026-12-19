@@ -1,11 +1,13 @@
 """Render shared gallery frames with game-specific colours and embedded logos."""
 import base64
 from io import BytesIO
-from html import escape
+from html import escape, unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 HERE = Path(__file__).resolve().parent
 from shared import anno_i18n as _i18n
@@ -69,7 +71,15 @@ def preserve_gallery_home(target, page):
             return page
         navigation = HOME_NAVIGATION.search(previous.partition(NAVIGATION_START)[2].partition(NAVIGATION_END)[0])
         if navigation:
-            return set_home_navigation(page, navigation[0])
+            link = re.search(r'<a href="([^"]+)"', navigation[0])
+            if link:
+                try:
+                    url = urlsplit(unescape(link[1]))
+                    path = ('//' + url.netloc if url.netloc else '') + url.path
+                    if url.scheme == 'file' and Path(url2pathname(path)).is_file():
+                        return set_home_navigation(page, navigation[0])
+                except (OSError, ValueError):
+                    pass
     return page
 
 

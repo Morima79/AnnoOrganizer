@@ -225,16 +225,29 @@ class DesktopUITests(unittest.TestCase):
     def test_auto_open_choice_is_optional_and_restored_after_restart(self):
         from desktop.app import DesktopApp
         self.assertFalse(self.app.auto_open.get())
+        self.assertFalse(self.app.auto_home.get())
+        self.assertFalse(self.app.auto_open_home.get())
         self.app.auto_open_checkbox.invoke()
+        self.app.auto_home_checkbox.invoke()
+        self.app.auto_open_home_checkbox.invoke()
         self.app.change_language('en')
         self.assertTrue(self.app.auto_open.get())
+        self.assertTrue(self.app.auto_home.get())
+        self.assertTrue(self.app.auto_open_home.get())
         second = tk.Tk()
         second.withdraw()
         self.addCleanup(second.destroy)
         restarted = DesktopApp(second, directory=self.app.store.directory, game='anno1404')
         self.assertTrue(restarted.auto_open.get())
+        self.assertTrue(restarted.auto_home.get())
+        self.assertTrue(restarted.auto_open_home.get())
         restarted.auto_open_checkbox.invoke()
+        restarted.auto_home_checkbox.invoke()
+        self.assertTrue(restarted.auto_open_home.get())
+        restarted.auto_open_home_checkbox.invoke()
         self.assertIs(restarted.store.preferences['auto_open_galleries'], False)
+        self.assertIs(restarted.store.preferences['auto_create_gallery_home'], False)
+        self.assertIs(restarted.store.preferences['auto_open_gallery_home'], False)
         self.assertEqual(restarted.document.path.read_bytes(), self.original_configs['anno1404'])
 
     def test_auto_open_only_opens_current_successful_results_once(self):
@@ -258,6 +271,65 @@ class DesktopUITests(unittest.TestCase):
             self.app.store.preferences['actions'] = actions
             self.assertEqual(self.app.saved_action('anno1404'), 'analyze')
 
+    def test_gallery_home_is_created_only_after_a_successful_export_with_the_option_enabled(self):
+        from desktop.gallery_home import PAGE_NAME, homepage_directory
+        from shared.anno_gallery import marker, render_gallery
+
+        gallery = self.app.document.view().report_output / 'map-gallery.html'
+        gallery.parent.mkdir(parents=True)
+        gallery.write_text(render_gallery('<header><h1>Map</h1></header><article>Map data</article>',
+                                          'anno1404', 'map'), encoding='utf-8')
+        home = homepage_directory(self.app.store, '') / PAGE_NAME
+        for enabled, status in ((False, 'success'), (True, 'failed'), (True, 'cancelled'), (True, 'success')):
+            with self.subTest(enabled=enabled, status=status):
+                self.app.auto_home.set(enabled)
+                self.app.client.events.put(dict(type='completed', payload=dict(
+                    status=status, galleries=[str(gallery)], logs=[], partial_output=False)))
+                self.app.poll()
+                should_create = enabled and status == 'success'
+                self.assertEqual(home.is_file(), should_create)
+                navigation = marker(gallery.read_text(encoding='utf-8'), 'navigation')
+                self.assertEqual(home.as_uri() in navigation, should_create)
+
+    def test_auto_open_gallery_home_is_independent_of_creation_and_opening_individual_galleries(self):
+        from unittest.mock import call
+
+        gallery = self.app.document.view().report_output / 'map-gallery.html'
+        gallery.parent.mkdir(parents=True)
+        gallery.write_text('<html>gallery</html>', encoding='utf-8')
+        home = self.app.gallery_home_path()
+
+        def complete(status='success'):
+            self.app.client.events.put(dict(type='completed', payload=dict(
+                status=status, galleries=[str(gallery)], logs=[], partial_output=False)))
+            self.app.poll()
+
+        self.app.auto_open_home.set(True)
+        with patch('desktop.app.webbrowser.open', return_value=True) as browser:
+            complete()
+            browser.assert_not_called()
+            self.assertFalse(home.exists())
+
+            self.app.auto_home.set(True)
+            complete()
+            browser.assert_called_once_with(home.as_uri())
+            self.assertTrue(home.is_file())
+
+            self.app.auto_home.set(False)
+            with patch('desktop.app.write_homepage') as write:
+                browser.reset_mock()
+                complete('failed')
+                complete('cancelled')
+                browser.assert_not_called()
+                complete()
+                browser.assert_called_once_with(home.as_uri())
+                write.assert_not_called()
+
+            browser.reset_mock()
+            self.app.auto_open.set(True)
+            complete()
+            self.assertEqual(browser.call_args_list, [call(gallery.resolve().as_uri()), call(home.as_uri())])
+
     def test_selected_language_and_tabs_use_gold_without_padding_changes(self):
         from tkinter import ttk
         style = ttk.Style(self.root)
@@ -269,10 +341,21 @@ class DesktopUITests(unittest.TestCase):
         self.assertEqual(str(style.lookup('TNotebook.Tab', 'padding', ('selected',))),
                          str(style.lookup('TNotebook.Tab', 'padding', ('!selected',))))
 
+    def test_gallery_split_button_uses_the_normal_button_border_and_height(self):
+        from tkinter import ttk
+        self.root.deiconify()
+        self.root.update()
+        group = self.app.gallery_button.master
+        style = ttk.Style(self.root)
+        self.assertEqual(style.layout(group.cget('style'))[0][0], style.layout('TButton')[0][0])
+        self.assertGreater(self.app.gallery_button.winfo_x(), 0)
+        self.assertEqual(group.winfo_height(), self.app.open_home_button.winfo_height())
+
     def test_about_is_owned_by_main_and_survives_language_changes(self):
         self.app.about()
         window = self.app.child_windows['about']
         self.assertEqual(str(window.transient()), str(self.root))
+        self.assertEqual(window.cget('background'), self.root.cget('background'))
         self.app.about()
         self.assertIs(self.app.child_windows['about'], window)
         self.app.change_language('en')
@@ -311,8 +394,9 @@ class DesktopUITests(unittest.TestCase):
         saved = self.app.store.preferences['windows']['main']
         self.assertEqual(saved, dict(normal, state='zoomed'))
 
-    def test_child_window_bounds_are_saved_and_restored_on_reopen(self):
+    def test_about_restores_its_size_and_centres_over_the_current_main_window(self):
         self.root.deiconify()
+        self.root.geometry('900x740+20+30')
         self.root.update()
         self.app.about()
         window = self.app.child_windows['about']
@@ -320,10 +404,16 @@ class DesktopUITests(unittest.TestCase):
         self.root.update()
         self.app.close_child('about')
         saved = self.app.store.preferences['windows']['about']
-        expected = visible_bounds(saved, work_areas(self.root), (1, 1))
+        self.root.geometry('900x740+240+170')
+        self.root.update()
         self.app.about()
         window = self.app.child_windows['about']
         self.root.update()
+        size = visible_bounds(saved, work_areas(self.root), window.minsize())
+        expected = visible_bounds(dict(size,
+                                       x=self.root.winfo_x() + (self.root.winfo_width() - size['width']) // 2,
+                                       y=self.root.winfo_y() + (self.root.winfo_height() - size['height']) // 2),
+                                  work_areas(self.root), window.minsize())
         self.assertEqual(window.winfo_width(), expected['width'])
         self.assertEqual(window.winfo_height(), expected['height'])
         self.assertAlmostEqual(window.winfo_x(), expected['x'], delta=2)
@@ -616,6 +706,8 @@ class DesktopUITests(unittest.TestCase):
         self.assertIn(new_home.as_uri(), navigation)
         self.assertNotIn(home.as_uri(), navigation)
         self.assertEqual(navigation.count('class="gallery-home-navigation"'), 1)
+        new_home.unlink()
+        self.assertEqual(preserve_gallery_home(maps, original), original)
 
     def test_gallery_home_protects_an_existing_unrelated_file(self):
         from desktop.gallery_home import PAGE_NAME

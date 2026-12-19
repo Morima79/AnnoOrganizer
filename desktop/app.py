@@ -60,6 +60,8 @@ class DesktopApp:
         self._poll_id = None
         self._gallery_refresh = 0
         self.auto_open = tk.BooleanVar(root, self.store.preferences.get('auto_open_galleries') is True)
+        self.auto_home = tk.BooleanVar(root, self.store.preferences.get('auto_create_gallery_home') is True)
+        self.auto_open_home = tk.BooleanVar(root, self.store.preferences.get('auto_open_gallery_home') is True)
         self.home_folder = tk.StringVar(root, self.store.preferences.get('gallery_home_output', ''))
         theme = self.store.preferences.get('gallery_home_theme', 'dark')
         self.home_theme = tk.StringVar(root, theme if theme in ('light', 'dark') else 'dark')
@@ -94,6 +96,9 @@ class DesktopApp:
         style.configure('TMenubutton', padding=(5, 6), background='#3c424c', foreground='#e5e7eb', arrowcolor='#e5e7eb')
         style.map('TMenubutton', background=[('active', '#505966')], foreground=[('disabled', '#89919d')],
                   arrowcolor=[('disabled', '#89919d')])
+        style.layout('GalleryGroup.TFrame', [('Button.border', dict(sticky='nswe', border=1))])
+        style.configure('GalleryGroup.TFrame', background=style.lookup('TButton', 'background'),
+                        relief=style.lookup('TButton', 'relief'))
         for name in ('Gallery.TButton', 'Gallery.TMenubutton'):
             style.configure(name, borderwidth=0, relief='flat', background='#3c424c',
                             lightcolor='#3c424c', darkcolor='#3c424c', bordercolor='#3c424c')
@@ -250,10 +255,19 @@ class DesktopApp:
                 radio.state(['disabled'])
             else:
                 self.controls.append(radio)
-        self.auto_open_checkbox = ttk.Checkbutton(panel, text=self.t('auto_open_galleries'),
-                                                 variable=self.auto_open, command=self.choose_auto_open)
-        self.auto_open_checkbox.pack(anchor='w', pady=(8, 0))
-        self.controls.append(self.auto_open_checkbox)
+        gallery_options = ttk.Frame(panel)
+        gallery_options.pack(fill='x', pady=(8, 0))
+        self.auto_open_checkbox = ttk.Checkbutton(gallery_options, text=self.t('auto_open_galleries'),
+                                                 variable=self.auto_open, command=self.choose_gallery_options)
+        self.auto_open_checkbox.grid(row=0, column=0, sticky='w', padx=(0, 16))
+        self.auto_home_checkbox = ttk.Checkbutton(gallery_options, text=self.t('auto_create_gallery_home'),
+                                                 variable=self.auto_home, command=self.choose_gallery_options)
+        self.auto_home_checkbox.grid(row=0, column=1, sticky='w', padx=(0, 16))
+        self.auto_open_home_checkbox = ttk.Checkbutton(gallery_options, text=self.t('auto_open_gallery_home'),
+                                                      variable=self.auto_open_home, command=self.choose_gallery_options)
+        self.auto_open_home_checkbox.grid(row=0, column=2, sticky='w')
+        gallery_options.bind('<Configure>', lambda event: self.layout_gallery_options(event.width))
+        self.controls.extend([self.auto_open_checkbox, self.auto_home_checkbox, self.auto_open_home_checkbox])
         self.commands = ttk.Frame(workspace)
         self.commands.columnconfigure(1, weight=1)
         self.game_commands = ttk.Frame(self.commands)
@@ -268,10 +282,10 @@ class DesktopApp:
         self.gallery_commands = ttk.Frame(self.commands)
         self.gallery_commands.grid(row=0, column=1, sticky='e')
         self.commands.bind('<Configure>', lambda _: self.layout_commands())
-        gallery_group = tk.Frame(self.gallery_commands, background='#89919d', padx=1, pady=1)
+        gallery_group = ttk.Frame(self.gallery_commands, style='GalleryGroup.TFrame')
         gallery_group.pack(side='right')
         self.gallery_menu_button = ttk.Menubutton(gallery_group, width=0, style='Gallery.TMenubutton')
-        self.gallery_menu_button.grid(row=0, column=2, sticky='nsew')
+        self.gallery_menu_button.grid(row=0, column=2, sticky='nsew', padx=(0, 2), pady=2)
         self.gallery_menu_button.bind('<Map>', lambda _: self.size_gallery_arrow())
         self.gallery_menu_button.bind('<Configure>', lambda _: self.size_gallery_arrow())
         self.gallery_menu = tk.Menu(self.gallery_menu_button, tearoff=False, postcommand=self.fill_gallery_menu,
@@ -282,8 +296,9 @@ class DesktopApp:
         self.gallery_menu_button.configure(menu=self.gallery_menu)
         self.gallery_button = ttk.Button(gallery_group, text=self.t('open_galleries'),
                                          style='Gallery.TButton', command=self.open_galleries)
-        self.gallery_button.grid(row=0, column=0, sticky='nsew')
-        tk.Frame(gallery_group, background='#89919d', width=1).grid(row=0, column=1, sticky='ns', pady=6)
+        self.gallery_button.grid(row=0, column=0, sticky='nsew', padx=(2, 0), pady=2)
+        tk.Frame(gallery_group, background=ttk.Style(self.root).lookup('TButton', 'bordercolor'),
+                 width=1).grid(row=0, column=1, sticky='ns', pady=6)
         self.open_home_button = ttk.Button(self.gallery_commands, text=self.t('open_gallery_home'),
                                            command=self.open_gallery_home)
         self.open_home_button.pack(side='right', padx=(0, 8))
@@ -345,6 +360,13 @@ class DesktopApp:
             self.gallery_commands.grid(row=1, column=0, columnspan=2, pady=(8, 0))
         else:
             self.gallery_commands.grid(row=0, column=1, columnspan=1, pady=0)
+
+    def layout_gallery_options(self, width):
+        checkboxes = (self.auto_open_checkbox, self.auto_home_checkbox, self.auto_open_home_checkbox)
+        if width < sum(button.winfo_reqwidth() for button in checkboxes) + 32:
+            self.auto_open_home_checkbox.grid(row=1, column=0, columnspan=2, pady=(4, 0))
+        else:
+            self.auto_open_home_checkbox.grid(row=0, column=2, columnspan=1, pady=0)
 
     def size_gallery_arrow(self):
         """Keep a compact, centred arrow area half as wide as the button is tall."""
@@ -488,17 +510,27 @@ class DesktopApp:
         except (OSError, ValueError) as exc:
             self.gallery_home_error(exc)
 
+    def gallery_home_path(self):
+        return homepage_directory(self.store, self.store.preferences.get('gallery_home_output', '')) / PAGE_NAME
+
     def refresh_gallery_home(self, *, create=False):
         try:
-            folder = homepage_directory(self.store, self.store.preferences.get('gallery_home_output', ''))
-            if create or (folder / PAGE_NAME).is_file():
-                return write_homepage(self.store, self.documents, folder)
+            path = self.gallery_home_path()
+            if create or path.is_file():
+                return write_homepage(self.store, self.documents, path.parent)
         except (OSError, ValueError) as exc:
             self.gallery_home_error(exc)
 
-    def open_gallery_home(self):
-        self.collect()
-        path = self.refresh_gallery_home(create=True)
+    def open_gallery_home(self, *, create=True):
+        if create:
+            self.collect()
+            path = self.refresh_gallery_home(create=True)
+        else:
+            try:
+                path = self.gallery_home_path()
+            except (OSError, ValueError) as exc:
+                self.gallery_home_error(exc)
+                return
         if path is not None:
             self.open_gallery_paths([path])
 
@@ -631,8 +663,10 @@ class DesktopApp:
             self.error(exc)
         self.render()
 
-    def choose_auto_open(self):
-        self.store.preferences['auto_open_galleries'] = self.auto_open.get()
+    def choose_gallery_options(self):
+        self.store.preferences.update(auto_open_galleries=self.auto_open.get(),
+                                      auto_create_gallery_home=self.auto_home.get(),
+                                      auto_open_gallery_home=self.auto_open_home.get())
         try:
             self.store.save_preferences()
         except Exception as exc:
@@ -983,13 +1017,18 @@ class DesktopApp:
                     self.status = self.last_result['status']
                     self.cleanup_snapshot()
                     self.apply_busy()
-                    if self.last_result.get('galleries') and not self.closing:
-                        self.refresh_gallery_home()
+                    if (self.auto_home.get() and self.last_result.get('galleries')
+                            and self.status == 'success' and not self.closing):
+                        self.refresh_gallery_home(create=True)
                     if self.last_result.get('skipped') and not self.closing:
                         self.status_label.configure(text=self.status_text())
                         self.notify_missing_games(self.last_result)
-                    if self.auto_open.get() and self.status == 'success' and not self.closing:
-                        self.open_gallery_paths(self.last_result.get('galleries', []))
+                    if self.status == 'success' and not self.closing:
+                        galleries = self.last_result.get('galleries', [])
+                        if self.auto_open.get():
+                            self.open_gallery_paths(galleries)
+                        if self.auto_open_home.get() and galleries:
+                            self.open_gallery_home(create=False)
                     if self.closing:
                         self.closing = False
                         self.close()
@@ -1168,21 +1207,25 @@ class DesktopApp:
         if window is None:
             return
         key = 'about_portable_text' if getattr(sys, 'frozen', False) else 'about_text'
-        self.about_label = ttk.Label(window, text=self.t(key, version=source_version()), padding=22)
-        self.about_label.pack()
+        self.about_label = ttk.Label(window, text=self.t(key, version=source_version()), padding=22, wraplength=400)
+        self.about_label.pack(fill='x')
         self.release_button = ttk.Button(window, text=self.t('check_releases'), command=lambda: webbrowser.open(
             'https://github.com/Morima79/AnnoOrganizer/releases'))
         self.release_button.pack(pady=(0, 18))
+        window.update_idletasks()
+        window.minsize(window.winfo_reqwidth(), window.winfo_reqheight())
         self.show_child(window, 'about')
 
     def new_child(self, key):
         existing = self.child_windows.get(key)
         if existing is not None and existing.winfo_exists():
+            if key == 'about':
+                self.window_state.center_on_owner(existing, self.root)
             existing.deiconify()
             existing.lift(self.root)
             existing.focus_set()
             return None
-        window = tk.Toplevel(self.root)
+        window = tk.Toplevel(self.root, background=self.root.cget('background'))
         window.withdraw()
         window.transient(self.root)
         window.title(self.t(key))
@@ -1191,7 +1234,7 @@ class DesktopApp:
         return window
 
     def show_child(self, window, key):
-        self.window_state.watch(window, key, owner=self.root)
+        self.window_state.watch(window, key, owner=self.root, center_on_owner=key == 'about')
         window.deiconify()
         window.lift(self.root)
         window.focus_set()
@@ -1211,6 +1254,8 @@ class DesktopApp:
                     text = 'about_portable_text' if getattr(sys, 'frozen', False) else 'about_text'
                     self.about_label.configure(text=self.t(text, version=source_version()))
                     self.release_button.configure(text=self.t('check_releases'))
+                    window.update_idletasks()
+                    window.minsize(window.winfo_reqwidth(), window.winfo_reqheight())
 
     def finish_close(self):
         try:

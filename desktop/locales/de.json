@@ -50,6 +50,8 @@
   "batch_invalid": "Die gemeinsame Aktualisierung konnte nicht gestartet werden. Prüfe die Einstellungen aller drei Spiele:\n\n{details}",
   "cancel": "Abbrechen",
   "auto_open_galleries": "Galerien nach dem Erzeugen öffnen",
+  "auto_create_gallery_home": "Startseite miterstellen",
+  "auto_open_gallery_home": "Startseite nach dem Erzeugen öffnen",
   "open_galleries": "Galerien öffnen",
   "open_output": "Ausgabeordner",
   "logs": "Protokolle",

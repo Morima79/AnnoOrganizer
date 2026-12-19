@@ -48,7 +48,11 @@ The **Open galleries after generation** checkbox opens newly generated galleries
 
 ## Edit and reuse settings
 
-**Open home page** next to **Open galleries** opens the local overview in the browser. Choose **Gallery home** in the left navigation for its settings. **Save and create gallery home** creates `annoorganizer-start.html` in the selected folder. Leave the folder blank to use `%LOCALAPPDATA%/AnnoOrganizer/gallery-home/`. The folder is saved in `gui.json`. The Organizer refreshes an existing home page after gallery exports and when opened from the application.
+**Open home page** next to **Open galleries** opens the local overview in the browser. Choose **Gallery home** in the left navigation for its settings. **Save and create gallery home** creates `annoorganizer-start.html` in the selected folder. Leave the folder blank to use `%LOCALAPPDATA%/AnnoOrganizer/gallery-home/`. The folder is saved in `gui.json`.
+
+**Also generate gallery home** sits next to **Open galleries after generation**. Enable it to create or refresh the home page after a successful gallery export. The option is saved and is off by default. An export preserves an existing back link when its home page is available.
+
+**Open gallery home after generation** opens the existing or newly generated home page after a successful gallery export. Turn off **Open galleries after generation** to open only the home page. If the home page is missing, enable **Also generate gallery home** to create it in the same run. The opening option is saved independently and is off by default.
 
 Under **Gallery home appearance**, choose **Light (Anno 117)** or **Dark (Anno 1800)**. The overview displays the game logos and opens galleries in new tabs. **Gallery home** at the top of each linked gallery takes you back to the overview.
 

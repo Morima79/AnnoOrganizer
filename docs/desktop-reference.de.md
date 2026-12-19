@@ -48,7 +48,11 @@ Die Checkbox **Galerien nach dem Erzeugen öffnen** öffnet nach einem erfolgrei
 
 ## Einstellungen bearbeiten und übernehmen
 
-**Startseite öffnen** neben **Galerien öffnen** zeigt die lokale Übersicht im Browser. Über **Galerie-Startseite** in der linken Navigation erreichst du ihre Einstellungen. Dort legt **Speichern und Startseite erstellen** die Datei `annoorganizer-start.html` im gewählten Ordner an. Bei leerem Feld gilt `%LOCALAPPDATA%/AnnoOrganizer/gallery-home/`. Der Ordner wird in `gui.json` gespeichert. Der Organizer erneuert eine bereits erstellte Startseite nach Galerieexporten und beim Öffnen über die Anwendung.
+**Startseite öffnen** neben **Galerien öffnen** zeigt die lokale Übersicht im Browser. Über **Galerie-Startseite** in der linken Navigation erreichst du ihre Einstellungen. Dort legt **Speichern und Startseite erstellen** die Datei `annoorganizer-start.html` im gewählten Ordner an. Bei leerem Feld gilt `%LOCALAPPDATA%/AnnoOrganizer/gallery-home/`. Der Ordner wird in `gui.json` gespeichert.
+
+**Startseite miterstellen** steht neben **Galerien nach dem Erzeugen öffnen**. Aktiviere die Option, damit der Organizer die Startseite nach einem erfolgreichen Galerieexport erstellt oder aktualisiert. Die Option wird gespeichert und ist standardmässig ausgeschaltet. Beim Export bleibt ein vorhandener Rücklink erhalten, wenn seine Startseite erreichbar ist.
+
+**Startseite nach dem Erzeugen öffnen** öffnet die vorhandene oder gerade erstellte Startseite nach einem erfolgreichen Galerieexport. Schalte **Galerien nach dem Erzeugen öffnen** aus, wenn der Browser nur die Startseite öffnen soll. Fehlt die Startseite noch, kannst du sie mit **Startseite miterstellen** im gleichen Lauf erstellen lassen. Die Öffnen-Option wird getrennt gespeichert und ist standardmässig ausgeschaltet.
 
 Unter **Design der Startseite** wählst du **Hell (Anno 117)** oder **Dunkel (Anno 1800)**. Die Übersicht zeigt die Spielelogos und öffnet Galerien in neuen Tabs. Oben in jeder verlinkten Galerie führt **Galerie-Startseite** zurück zur Übersicht.
 
