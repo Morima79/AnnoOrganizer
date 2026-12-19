@@ -22,6 +22,7 @@ from shared.anno_map_markers import special_island_data, draw_markers, draw_owne
 from shared.anno_map_variants import campaign_variants, latest_known_values, map_variant_identity, setup_values
 from shared.anno_save_summary import collect_statistics, variant_totals
 from shared.anno_save_statistics import FileDBStatistics
+from shared.anno_save_sources import account_and_archive_saves
 from functools import lru_cache
 CONFIG = None
 
@@ -46,6 +47,17 @@ def load_cache(path, default):
         return default
 
 
+def cached_scan_for_render(path, archive):
+    rows = load_cache(path, [])
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        rows = []
+    if archive is None:
+        rows = [row for row in rows if row.get('source') == 'Spielkonto']
+    if not rows or not all('stamp' in row and 'play_ms' in row and 'campaign_id' in row for row in rows):
+        raise ValueError('Zwischendaten fehlen oder sind veraltet. Ohne --render-only starten.')
+    return rows
+
+
 def saved_builds(header):
     """Keep historical build evidence without claiming it is the original build."""
     return sorted({value for key, raw in fields(header, prefix=('CorporationProfile', 'SavegameHistory'))
@@ -58,12 +70,10 @@ def scan(cache_path, refresh=False):
         for row in load_cache(cache_path, [])
         if 'stamp' in row and 'play_ms' in row and 'signature' in row and 'campaign_id' in row
     }
-    candidates = [(root,p) for root in (ACCOUNT,ARCHIVE) for p in root.rglob('*.a7s')
-                  if not p.name.lower().startswith('accountdata')]
+    candidates = sorted(account_and_archive_saves(ACCOUNT, ARCHIVE, '.a7s'))
 
     def one(item):
-        root, path = item
-        source = 'Spielkonto' if root == ACCOUNT else 'Archiv'
+        root, source, path = item
         relative = str(path.relative_to(root))
         try:
             stat = path.stat()
@@ -105,7 +115,7 @@ def scan(cache_path, refresh=False):
     report_progress('scan', 0, len(candidates))
     with ThreadPoolExecutor(max_workers=6) as pool:
         rows = []
-        for index, row in enumerate(pool.map(one, sorted(candidates)), 1):
+        for index, row in enumerate(pool.map(one, candidates), 1):
             checkpoint()
             rows.append(row)
             report_progress('scan', index, len(candidates))
@@ -1162,7 +1172,7 @@ def configure(settings):
     settings.validate('analyze')
     CONFIG = settings
     ACCOUNT = settings.path('account')
-    ARCHIVE = settings.path('archive') or settings.output / 'unused-archive'
+    ARCHIVE = settings.path('archive')
     GAME = settings.path('game_data')
     ZONE_NAME = settings.zone
     index_game.cache_clear()
@@ -1190,7 +1200,8 @@ def main(argv=None, *, settings=None):
     opts = parser.parse_args(argv)
     if opts.render_only and opts.rescan:
         parser.error('--render-only und --rescan sind Alternativen.')
-    ACCOUNT, ARCHIVE, GAME = (path.resolve() for path in (opts.account, opts.archive, opts.game_data))
+    ACCOUNT, GAME = opts.account.resolve(), opts.game_data.resolve()
+    ARCHIVE = opts.archive.resolve() if opts.archive is not None else None
     report_cache = output_cache_directory('anno1800', 'reports', opts.output)
     with reserve_paths([CONFIG.output, opts.output, CONFIG.log_output, report_cache]):
         CONFIG.validate('analyze')
@@ -1227,9 +1238,7 @@ def main(argv=None, *, settings=None):
                 except ValueError:
                     pass
             if opts.render_only:
-                rows = load_cache(scan_path, [])
-                if not rows or not all('stamp' in row and 'play_ms' in row and 'campaign_id' in row for row in rows):
-                    raise ValueError('Zwischendaten fehlen oder sind veraltet. Ohne --render-only starten.')
+                rows = cached_scan_for_render(scan_path, ARCHIVE)
             else:
                 rows = scan(scan_path, opts.rescan)
             groups, maps = geometry_variants(rows, old_maps)

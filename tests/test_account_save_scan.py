@@ -12,6 +12,49 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AccountSaveScanTests(unittest.TestCase):
+    def test_discovery_skips_overlapping_account_files_and_keeps_archive_siblings(self):
+        from shared.anno_save_sources import account_and_archive_saves
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            account = root / 'account'
+            account.mkdir()
+            live = account / 'live.a7s'
+            archived = root / 'copy.a7s'
+            for file in (live, archived, root / 'ACCOUNTDATA.a7s'):
+                file.touch()
+            (root / 'folder.a7s').mkdir()
+            self.assertEqual(list(account_and_archive_saves(account, root, '.a7s')),
+                             [(account, 'Spielkonto', live), (root, 'Archiv', archived)])
+
+    def test_1800_disabled_archive_ignores_placeholder_folder_and_previous_archive_rows(self):
+        from anno1800.tools import analyze_saves as module
+        from shared.anno_settings import Settings
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            account, game, output = (root / name for name in ('account', 'game', 'output'))
+            for folder in (account, game, output / 'unused-archive'):
+                folder.mkdir(parents=True)
+            (game / 'data0.rda').touch()
+            (output / 'unused-archive' / 'copy.a7s').touch()
+            settings = Settings.from_data('anno1800', root / 'settings.json', {
+                'game': 'anno1800', 'account': str(account), 'game_data': str(game),
+                'output': str(output), 'archive': '', 'timezone': 'Europe/Zurich', 'version': 1,
+            })
+            with patch.multiple(module, CONFIG=None, ACCOUNT=None, ARCHIVE=None, GAME=None, ZONE_NAME=None, create=True), \
+                    patch.object(module, 'members') as reader:
+                module.configure(settings)
+                with self.assertRaisesRegex(ValueError, 'Keine Spielstände gefunden'):
+                    module.scan(root / 'scan.json')
+                reader.assert_not_called()
+                live = dict(source='Spielkonto', stamp=1, play_ms=2, campaign_id=3)
+                archived = dict(live, source='Archiv')
+                cache = root / 'scan.json'
+                cache.write_text(json.dumps([live, archived]), encoding='utf-8')
+                self.assertEqual(module.cached_scan_for_render(cache, module.ARCHIVE), [live])
+                self.assertEqual(module.cached_scan_for_render(cache, output), [live, archived])
+
     def test_117_archive_uses_independent_cache_keys_and_map_sources(self):
         from anno117.tools import analyze_saves as module
 

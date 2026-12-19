@@ -22,6 +22,7 @@ from shared.anno_map_markers import island_role_117, special_island_data, draw_m
 from shared.anno_map_variants import campaign_variants, latest_known_values, map_variant_identity
 from shared.anno_save_summary import collect_statistics, variant_totals
 from shared.anno_save_statistics import FileDBStatistics, single_header_value
+from shared.anno_save_sources import account_and_archive_saves
 CONFIG = None
 
 from shared.anno_profile_playtime import profile_name, profile_playtime, ranking_html
@@ -101,16 +102,8 @@ def save_label(key):
 
 def scan(accounts, cache, refresh, *, archive=None):
     old = json.loads(cache.read_text(encoding='utf8')) if cache.is_file() and not refresh else {}
-    files = {}
-    for root, prefix in ((accounts, ''), (archive, ARCHIVE_SAVE_PREFIX)):
-        if root is None:
-            continue
-        for file in sorted(root.rglob('*.a8s')):
-            if not file.is_file() or file.name.lower().startswith('accountdata'):
-                continue
-            if prefix and file.is_relative_to(accounts):
-                continue
-            files[prefix + str(file.relative_to(root))] = file
+    files = {(ARCHIVE_SAVE_PREFIX if source == 'Archiv' else '') + str(file.relative_to(root)): file
+             for root, source, file in account_and_archive_saves(accounts, archive, '.a8s')}
     if not files:
         roots = f'{accounts} und {archive}' if archive is not None else str(accounts)
         raise ValueError(f'Keine .a8s-Spielstände unter {roots} gefunden.')
