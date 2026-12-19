@@ -10,7 +10,7 @@ import shutil
 import sys
 from urllib.parse import unquote
 import xml.etree.ElementTree as ET
-from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
+from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -94,12 +94,16 @@ def stage_downloads(reports_root, stage):
         archive = workbook.with_suffix('.zip')
         shutil.copyfile(report, workbook)
         images = workbook_images(workbook)
-        with ZipFile(archive, 'w', ZIP_DEFLATED) as package:
-            package.write(workbook, workbook.name)
-            for image in images:
-                if not (report.parent / image).is_file():
-                    raise ValueError('Missing map image: ' + image)
-                package.write(report.parent / image, image)
+        with ZipFile(archive, 'w') as package:
+            members = [(workbook.name, workbook), *((image, report.parent / image) for image in images)]
+            for name, source in members:
+                if not source.is_file():
+                    raise ValueError('Missing map image: ' + name)
+                # Use the ZIP epoch and fixed Unix file metadata on all hosts.
+                entry = ZipInfo(name)
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                package.writestr(entry, source.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=6)
         validate_download(workbook, archive)
 
 

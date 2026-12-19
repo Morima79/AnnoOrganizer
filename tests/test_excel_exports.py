@@ -1,5 +1,6 @@
 """Check published demo cell formats and self-contained offline workbook packages."""
 import importlib.util
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -26,6 +27,39 @@ def cell_format(package, sheet, address):
 
 
 class ExcelExportTests(unittest.TestCase):
+    def test_download_archives_are_reproducible_when_source_timestamps_change(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            reports, first, second = (root / name for name in ('reports', 'first', 'second'))
+            first.mkdir()
+            second.mkdir()
+            sources = []
+            for game in publisher.GAMES:
+                report = reports / game / 'reports'
+                image = report / 'map-images/demo.png'
+                image.parent.mkdir(parents=True)
+                image.write_bytes(b'demo image')
+                workbook = report / f'{game}-map-seeds.xlsx'
+                with ZipFile(workbook, 'w') as book:
+                    book.writestr('xl/worksheets/_rels/sheet1.xml.rels',
+                                  '<Relationships><Relationship TargetMode="External" '
+                                  'Target="map-images/demo.png"/></Relationships>')
+                sources.extend((image, workbook))
+
+            publisher.stage_downloads(reports, first)
+            for source in sources:
+                os.utime(source, (946684800, 946684800))
+            publisher.stage_downloads(reports, second)
+
+            for game in publisher.GAMES:
+                archive = f'{game}-map-demo.zip'
+                self.assertEqual((first / archive).read_bytes(), (second / archive).read_bytes())
+                with ZipFile(second / archive) as package:
+                    self.assertEqual(package.namelist(), [f'{game}-map-demo.xlsx', 'map-images/demo.png'])
+                    for entry in package.infolist():
+                        self.assertEqual(entry.date_time, (1980, 1, 1, 0, 0, 0))
+                        self.assertEqual(entry.external_attr >> 16, 0o100644)
+
     def test_download_publisher_rolls_back_and_recovers_interrupted_updates(self):
         from shared import anno_output_transaction as transaction
 

@@ -33,6 +33,8 @@ After exporting only the bundled demo inputs for all three games, run `python sc
 
 The script prepares and verifies all six files before replacing the current downloads. A write failure rolls back the update. After an interrupted process, the next run for the same destination restores the previous downloads from the local application cache before it starts a new export.
 
+The offline ZIPs use fixed entry metadata and order, so unchanged workbook and image bytes produce the same ZIP on the same compression runtime. Site validation requires every ZIP map image to exist in the public map gallery with identical bytes.
+
 ## Portable Windows x64 package
 
 The existing release workflow builds `AnnoOrganizer-<version>-windows-x64.zip` and its SHA-256 file on Windows using Python 3.11 and pinned versions from `requirements-build.txt`. Before publication, the extracted executable must generate the 1404 demo with unusable Python search paths. The existing publishing job then takes both executable ZIPs and their checksums; manual workflow runs remain test artifacts without a release.

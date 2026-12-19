@@ -33,6 +33,8 @@ Nach dem Export ausschliesslich der mitgelieferten Demo-Eingaben aller drei Spie
 
 Das Skript stellt alle sechs Dateien bereit und prüft sie, bevor es die vorhandenen Downloads austauscht. Bei einem Schreibfehler stellt es den bisherigen Stand wieder her. Nach einem unterbrochenen Prozess stellt der nächste Lauf für dasselbe Ziel die bisherigen Downloads aus dem lokalen Anwendungscache wieder her, bevor er mit einem neuen Export beginnt.
 
+Die Offline-ZIPs verwenden feste Dateimetadaten und eine feste Reihenfolge. Mit derselben Kompressionsbibliothek ergeben bytegleiche Arbeitsmappen und Bilder dasselbe ZIP. Die Website-Prüfung verlangt, dass jedes ZIP-Kartenbild bytegleich in der öffentlichen Kartengalerie vorhanden ist.
+
 ## Portables Windows-x64-Paket
 
 Der vorhandene Release-Workflow baut `AnnoOrganizer-<Version>-windows-x64.zip` samt SHA-256-Datei unter Windows mit Python 3.11 und den fixierten Versionen aus `requirements-build.txt`. Vor der Veröffentlichung muss die entpackte EXE die 1404-Demo mit unbrauchbaren Python-Suchpfaden erfolgreich erzeugen. Danach übernimmt der bestehende Veröffentlichungsjob beide EXE-ZIPs samt Prüfsummen gemeinsam; ein manueller Workflow-Lauf bleibt ein Test-Artefakt ohne Release.
