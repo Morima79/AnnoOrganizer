@@ -100,7 +100,7 @@ bleibt erhalten. Ressourcen-GUIDs stammen aus den gespeicherten Ergebnissen, nic
 aus Generatorpools. Unvollständige Mehrgebietszuordnungen bleiben offen, statt
 Ressourcen ungeprüft auf alle Gebiete zu kopieren.
 
-Desktop-Pakete enthalten nur die drei aktiven Anno-1404-Editionslogos. Das frühere einzelne `anno1404/docs/images/game-logo.png` bleibt als Originalasset im Quellrepository erhalten.
+Desktop-Pakete enthalten die drei aktiven Anno-1404-Editionslogos. Der Builder bereitet das Logo des Grundspiels mit demselben Layout, denselben Pixeln und demselben Farbprofil wie der Galerierenderer auf. Die hochauflösende Quelle und das frühere einzelne `anno1404/docs/images/game-logo.png` bleiben im Repository erhalten.
 
 Anno-1800-Varianten werden zuerst nach aktuellem Quellstamm und vollständigem relativem Save-Ordner getrennt; erst innerhalb dieses Ordners werden Partieverläufe und Kartenoptionen gruppiert. Gleiche Seeds oder Partie-IDs in unterschiedlichen Ordnern bleiben getrennt. Das Verschieben eines Saves kann Varianten erzeugen oder entfernen und ihre laufenden Galerienummern verändern. Kennzahlen und Save-Verläufe verwenden dieselbe Ordnergrenze.
 

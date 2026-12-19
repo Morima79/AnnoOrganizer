@@ -133,6 +133,13 @@ def logo_markup(image, label, *, display_height=None):
             f'<img class="game-logo" src="data:image/png;base64,{data}" alt="{escape(label)}"></div>')
 
 
+def edition_logo_markup(images, edition, label):
+    image = images / f'game-logo-{edition}.png'
+    if edition == 'base' and not image.is_file():
+        return image.with_suffix('.html').read_text(encoding='utf-8')
+    return logo_markup(image, label, display_height=120)
+
+
 class StampInventory(HTMLParser):
     """Count exported cards independently of filters and translated text."""
     def __init__(self, content):
@@ -226,8 +233,7 @@ def render_gallery(page, game, kind):
         editions = [('base', 'Anno 1404'), ('venice', 'Anno 1404: Venedig'),
                     ('history', 'Anno 1404 History Edition')]
         logo = '<div class="gallery-edition-logos">' + ''.join(
-            logo_markup(images / ('game-logo-' + edition + '.png'), label,
-                        display_height=120)
+            edition_logo_markup(images, edition, label)
             for edition, label in editions) + '</div>'
     else:
         logo = logo_markup(images / 'game-logo.png', theme['label'])

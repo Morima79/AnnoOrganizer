@@ -13,7 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT))
-from build_desktop import payload_files, hidden_imports, pyinstaller_command
+from build_desktop import BASE_EDITION_LOGO, payload_files, hidden_imports, pyinstaller_command, stage_payload
 from smoke_desktop import extract
 from desktop.worker_client import WorkerClient
 from desktop.settings_store import game_api
@@ -21,6 +21,24 @@ from desktop.settings_store import SettingsStore, atomic_save
 
 
 class DesktopPackageTests(unittest.TestCase):
+    def test_packaged_1404_base_logo_renders_identically_without_the_large_png(self):
+        from shared.anno_gallery import edition_logo_markup
+
+        source = ROOT / BASE_EDITION_LOGO
+        original = source.read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            payload = Path(directory).resolve()
+            manifest = stage_payload(ROOT, payload, [BASE_EDITION_LOGO])
+            packed_images = (payload / BASE_EDITION_LOGO).parent
+            prepared = packed_images / 'game-logo-base.html'
+            self.assertEqual(set(manifest), {prepared.relative_to(payload).as_posix()})
+            self.assertEqual(next(iter(manifest.values())), hashlib.sha256(prepared.read_bytes()).hexdigest())
+            self.assertFalse((payload / BASE_EDITION_LOGO).exists())
+            self.assertLess(prepared.stat().st_size, len(original) // 30)
+            self.assertEqual(edition_logo_markup(packed_images, 'base', 'Anno 1404'),
+                             edition_logo_markup(source.parent, 'base', 'Anno 1404'))
+        self.assertEqual(source.read_bytes(), original)
+
     def test_frozen_demo_fixture_outputs_are_rebased_before_validation(self):
         from desktop.self_test import seed_demo_settings
         with tempfile.TemporaryDirectory() as directory:
