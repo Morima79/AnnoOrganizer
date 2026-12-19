@@ -71,6 +71,8 @@ Use **Output folder** to open the corresponding results folder in File Explorer.
 
 Select **Gallery home** on the left. Choose the output folder and a light or dark appearance, then click **Save and create gallery home**. The **annoorganizer-start.html** file links to the personal map and stamp galleries already available for all three games. You can open it locally in your browser and return to it from the galleries.
 
+[<img src="../site/guide/images/user-guide-local-gallery-settings-en.jpg" alt="Gallery home settings showing an example output folder, the Light and Dark options, and the Save and create gallery home button." width="900">](../site/guide/images/user-guide-local-gallery-settings-en.jpg)
+
 [<img src="../site/guide/images/user-guide-local-gallery-home-en.jpg" alt="Dark local gallery home page with map and stamp galleries for Anno 117 and Anno 1800, and the map gallery for Anno 1404." width="900">](../site/guide/images/user-guide-local-gallery-home-en.jpg)
 
 Use **Open home page** in the main window to open the overview. **Create desktop shortcut** gives you direct access from the Windows desktop. Enable **Also generate gallery home** to create or update the overview after successful gallery generation. Enable **Open gallery home after generation** to have it open in your browser as well.
