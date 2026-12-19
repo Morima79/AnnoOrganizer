@@ -23,6 +23,10 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 - Reduce the Windows package size with a prepared Anno 1404 base-game logo. Limit the desktop log window to reading the displayed tail of large logs.
 
+- Rebuild malformed Anno 1800 geometry cache records while reusing valid ones. Validate the scan cache before a report-only run and compare offline ZIP images with matching public gallery files.
+
+- Use one vector copy of each desktop proposal diagram, package a prepared Anno 1404 Venice logo and stop the desktop progress animation before destroying its widget.
+
 ### Deutsch
 
 - Die Aussenränder der Karten- und Stempelgalerien vereinheitlichen. Eine lokale Galerie-Startseite mit Spielelogos, hellem und dunklem Design, Links in beide Richtungen, globalem Ausgabeordner und optionaler Windows-Desktop-Verknüpfung ergänzen.
@@ -40,6 +44,10 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 - Öffentliche Bildverweise und den Inhalt der Demo-ZIPs prüfen. Dieselben Anleitungsbilder für Markdown und Website verwenden und auf der Demo-Startseite sowie in den Anleitungen nur die benötigten Übersetzungen einbetten.
 
 - Das Windows-Paket mit einem vorbereiteten Anno-1404-Grundspiel-Logo verkleinern. Das Desktop-Protokollfenster liest bei grossen Dateien nur noch den angezeigten Schlussabschnitt.
+
+- Fehlerhafte Anno-1800-Geometrie-Zwischendaten neu aufbauen und gültige Einträge weiterverwenden. Den Scancache vor einem reinen Berichtslauf prüfen und ZIP-Kartenbilder mit den entsprechenden öffentlichen Galeriedateien vergleichen.
+
+- Je Desktop-Entwurfsgrafik eine SVG-Fassung verwenden, ein vorbereitetes Anno-1404-Venedig-Logo paketieren und die Fortschrittsanimation vor dem Abbau des Desktop-Elements stoppen.
 
 ## [v0.1.35] - 2026-12-08
 
