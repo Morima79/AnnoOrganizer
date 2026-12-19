@@ -18,12 +18,6 @@ def render_island_inventory(inventory, game='anno1404'):
     return render_inventory(inventory, game)
 
 
-def describe_options(options):
-    """Keep labels and known menu values separately localisable by the binder."""
-    return ' · '.join('<span>' + escape(name) + '</span>: <span>' + escape(value) + '</span>'
-                      for name, value in options)
-
-
 def save_title(source):
     """Show the preview's source filename without translating personal names."""
     name = PureWindowsPath(source).name if source else ''

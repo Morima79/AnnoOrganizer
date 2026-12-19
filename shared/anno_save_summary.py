@@ -145,13 +145,6 @@ def render_statistics(entries):
     return ''.join(result)
 
 
-def statistics_sources(entries):
-    return ('<p>' + label('stats.source') + '</p><dl class="stat-breakdown">'
-            + ''.join('<div><dt data-i18n-ignore>' + escape(entry['profile'])
-                      + '</dt><dd data-i18n-ignore>' + escape(entry['source']) + '</dd></div>'
-                      for entry in entries) + '</dl>')
-
-
 def latest_campaigns(candidates):
     chosen = {}
     for item in candidates:
