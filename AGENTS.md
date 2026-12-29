@@ -11,7 +11,7 @@
   Der feste Zusatz am Ende der Betreffzeile lautet **` - Mithilfe von Codex`**. Beispiel:
   `fix: verify the toolkit release archive - Mithilfe von Codex`.
   Ein einzelner abweichender Commit begründet keinen Wechsel der Konvention.
-- Vorhandene Sprachfassungen und Verweise gemeinsam pflegen. Markdown auf Deutsch in Schweizer Schreibweise verfassen, sofern die vorhandene Sprachfassung nichts anderes vorgibt.
+- Öffentliche Dokumentation, vorhandene Sprachfassungen und Verweise gemeinsam pflegen. Bei zweisprachigen Projekten Englisch und Deutsch inhaltlich abgleichen. Markdown auf Deutsch in Schweizer Schreibweise verfassen, sofern die vorhandene Sprachfassung nichts anderes vorgibt.
 - Commit, Push, Tag und Veröffentlichung nur im beauftragten Umfang ausführen.
   «Committen und pushen» umfasst beides; reine Implementierungsaufträge nicht.
   Eine beauftragte Veröffentlichung umfasst die dafür nötigen Release-Schritte.
@@ -23,10 +23,10 @@
   beabsichtigten Stand zeigen. Bestehende veröffentlichte Historie nicht wegen
   einer abweichenden Commit-Sprache umschreiben.
 - Arbeitsbereiche verwenden Git-Repositories, typischerweise mit GitHub als Remote-Plattform.
-- Vor Änderungen den Repository-Status mit `git status --short` prüfen.
+- Vor Änderungen je Repository `git status --short`, vorhandene Regeln, betroffene READMEs, Anleitungen und vergleichbare Implementierungen prüfen. Fremde Änderungen erhalten.
 - Für Umbenennungen oder Verschiebungen getrackter Dateien `git mv` verwenden.
 - Getrackte Dateien nicht unnötig löschen und neu anlegen, wenn eine direkte Änderung oder ein Rename möglich ist.
-- Keine zusätzlichen Sicherungskopien wie `.bak`, `.old` oder `.copy` erstellen.
+- Keine zusätzlichen Arbeitskopien wie `.bak`, `.old` oder `.copy` im Repository erstellen. Vorgeschriebene Sicherungen für Wiederherstellung, atomaren Austausch und Rollback ausserhalb des Repositorys anlegen und bis zur erfolgreichen Prüfung erhalten.
 - Nach Änderungen erneut `git status --short` prüfen und nur erwartete Änderungen akzeptieren.
 - Pull Requests und Branch-Löschungen nur mit ausdrücklicher Freigabe ausführen.
 - Secrets, Tokens, persönliche Pfade, lokale Einstellungen, Logs, Cache-Dateien und generierte temporäre Artefakte nicht committen.
@@ -34,14 +34,14 @@
 
 ## Arbeitsweise und Markdown
 
-- Sicherheits-, Versionskontroll- und Repository-Schutzregeln beachten. Bei fachlich unklaren oder nicht belegbaren Änderungen nicht spekulieren. Offene Punkte klar benennen oder in Markdown mit `<!-- TODO: ... -->` markieren.
+- Aktuelle konkrete Benutzeranweisungen haben im Rahmen übergeordneter Vorgaben Vorrang vor Projektkonventionen. Frühere Freigaben gelten nur für den damaligen Auftrag. Sicherheits-, Versionskontroll- und Repository-Schutzregeln sowie Datenintegrität wahren. Bei Konflikten oder unklaren folgenreichen Entscheidungen den betroffenen Schritt anhalten und zuerst klären. Unabhängige Arbeiten fortsetzen.
+- Bei fachlich unklaren oder nicht belegbaren Änderungen nicht spekulieren. Offene Punkte klar benennen oder in Markdown mit `<!-- TODO: ... -->` markieren.
 - Bei Dokumentationsarbeiten die Markdown-Regeln unter `docs/Markdown-Regeln.md` im Repository lesen und anwenden. Bestehende projektspezifische Vorgaben für Dateinamen, Screenshots, generierte Dateien und Veröffentlichung beachten. Für SKILL.md gilt das Codex-Frontmatter.
 
 ## Skills
 
 - Passende Skills anhand ihrer Beschreibung auswählen. Bei fehlender automatischer Erkennung die jeweilige SKILL.md direkt lesen. Skripte und relative Befehle im angegebenen Quell-Repository prüfen. Skills erteilen keine Freigabe für Installation, Commit oder Veröffentlichung.
 - Wiederverwendbare Erkenntnisse anhand des aktuellen Stands verifizieren. Im beauftragten Umfang bestehende Skills und Dokumentation pflegen. Neue Skills bei wiederkehrenden oder fehleranfälligen Abläufen vorschlagen. Vermutungen und einmalige Messergebnisse nicht verallgemeinern.
-- Öffentliche Dokumentation und bestehende Übersetzungen gemeinsam aktualisieren. Für zweisprachige Projekte Englisch und Deutsch inhaltlich abgleichen.
 
 ## Abschlussbericht
 
@@ -93,7 +93,7 @@ Falls nötig, die manuellen Prüfschritte mit dem jeweils erwarteten Ergebnis nu
 - Temporäre Daten und Testausgaben in einem eigenen geprüften lokalen Ordner ausserhalb von Repository und OneDrive halten. Persönliche Profile, Spielstände und Vorlagen schützen. Nur eigene Testdaten aufräumen.
 - Lizenz und Urheberhinweise erhalten. Herkunft und Nutzungsrechte fremder Inhalte prüfen. Lizenzänderungen nur auf ausdrücklichen Auftrag. Keine privaten Testdaten oder fremden Assets in öffentliche Skills oder Pakete übernehmen.
 - Öffentliche Texte, Dateinamen, Commit-Texte, Screenshots, Logs und Release-Artefakte vor Weitergabe auf Benutzernamen, lokale Pfade, Zugangsdaten und fremde Inhalte prüfen. Nur freigegebene Daten weitergeben. Anonymisierte oder synthetische Beispiele bevorzugen.
-- Vor Änderungen an Bestandsdaten die tatsächlichen Ziele, Umleitungen und einen Wiederherstellungsweg prüfen. Nur ausdrücklich beauftragte Installationen durchführen. Vorherigen funktionierenden Stand bis zur erfolgreichen Verifikation wiederherstellbar halten.
+- Vor Änderungen an Bestandsdaten die tatsächlichen Ziele, Umleitungen und einen Wiederherstellungsweg prüfen. Nur ausdrücklich beauftragte Installationen durchführen. Bei einem Release-Auftrag zählen die im Projekt ausdrücklich vorgeschriebenen lokalen Aktualisierungen zum Auftrag, sofern der Benutzer sie nicht ausnimmt. Andere Installationen benötigen einen eigenen Auftrag. Vorherigen funktionierenden Stand bis zur erfolgreichen Verifikation wiederherstellbar halten.
 - Für Tests frische, abgegrenzte Eingaben verwenden. TEMP und TMP nur für den Prozess setzen. Persönliche Sitzungen und produktive Einstellungen unangetastet lassen.
 
 <!-- END MANAGED: privacy -->
@@ -111,16 +111,17 @@ Nach Änderungen die jeweils verfügbaren Prüfungen verwenden:
 
 Keine erfolgreiche Prüfung behaupten, wenn sie nicht ausgeführt wurde. Fehlende Werkzeuge oder nicht ausführbare Tests klar nennen.
 
-- Auch neue Dateien und den vollständigen Diff prüfen. Windows-Pfade auf beiden Seiten auflösen und unabhängig von Gross-/Kleinschreibung vergleichen.
+- Auch neue Dateien und den vollständigen Diff prüfen. Für die physische Dateiidentität Windows-Pfade auf beiden Seiten auflösen und unabhängig von Gross-/Kleinschreibung vergleichen. Für Ressourcenverweise, Archivnamen und Formate mit vorgeschriebener Schreibweise zusätzlich jedes Pfadsegment exakt einschliesslich Gross-/Kleinschreibung prüfen.
 - Statische Befunde, tatsächlich bediente Tests und offene Realtests getrennt ausweisen. Widersprechende Nutzerbefunde offen halten.
 - Erst den betroffenen Stand und die Eingaben ermitteln. Bei Fehlern eine reproduzierbare Ausgangslage, die Korrektur und eine Gegenprobe dokumentieren.
 - Statische Prüfungen ersetzen keine erforderlichen Laufzeit-, Bedienungs- oder Integrationstests. Frühere Testergebnisse gelten nur für den damaligen Stand.
-- Bei fehlenden Pflichtprüfungen, unsicherer Datenlage oder ungeklärten Risiken den betroffenen Schritt stoppen und den Befund dokumentieren. Keine Freigabe ohne die erforderlichen Nachweise.
+- Keine Freigabe ohne die erforderlichen Nachweise.
 
 ## Stop-Bedingungen
 
 Den betroffenen Schritt stoppen und den aktuellen Stand dokumentieren, wenn eine der folgenden Bedingungen zutrifft. Unabhängige Arbeiten im beauftragten Umfang fortsetzen.
 
+- Die Datenlage ist unsicher oder Risiken sind ungeklärt.
 - Die fachliche Entscheidungsgrundlage fehlt und das Verhalten müsste erraten werden.
 - Benötigte Dateien, Werkzeuge oder verlässliche Pflichtprüfungen sind nicht verfügbar.
 - Es droht unbeabsichtigter Datenverlust.
@@ -135,14 +136,13 @@ Den betroffenen Schritt stoppen und den aktuellen Stand dokumentieren, wenn eine
 ## Changelog und Release-Beschreibung
 
 - Wenn bereits eine Changelog-Datei vorhanden ist, fachlich relevante Änderungen fortlaufend ergänzen.
-- Kein neues Changelog erstellen, wenn keines vorhanden ist.
+- Ein fehlendes Repository-Changelog darf als `CHANGELOG.md` angelegt werden. Zuerst vorhandene Projekt- und Komponenten-Changelogs prüfen. Keine parallele Datei für dieselben Änderungen anlegen. Vor dem ersten öffentlichen oder zweisprachigen Release das erforderliche Changelog anlegen, falls es fehlt.
 - Neue Änderungen zunächst im obersten Abschnitt `## [Unreleased]` sammeln.
 - Vor dem Tag für öffentliche Releases und zweisprachige Projekte im `CHANGELOG.md` des jeweiligen Projekts einen eindeutigen, nicht
   leeren Versionsabschnitt `## [vX.Y.Z] - YYYY-MM-DD` mit `### English` und
   `### Deutsch` erstellen und committen. Beide Fassungen decken dieselben
   Änderungen ab.
-- Die GitHub-Release-Beschreibung aus dem vollständigen zweisprachigen
-  Versionsabschnitt des getaggten Commits erzeugen. Den Abschnitt vor der
+- Die GitHub-Release-Beschreibung aus dem vollständigen Versionsabschnitt des getaggten Commits erzeugen. Beide Sprachfassungen vollständig übernehmen, wenn der Abschnitt zweisprachig ist. Den Abschnitt vor der
   Veröffentlichung im Release-Entwurf prüfen. Bei automatischer Freigabe den erzeugten Text vorab und den Entwurf vor der Freigabe kontrollieren.
 - Innerhalb eines Abschnitts die neuesten Einträge zuerst einfügen.
 - Im Changelog und in der GitHub-Release-Beschreibung aufeinanderfolgende
@@ -167,7 +167,7 @@ Den betroffenen Schritt stoppen und den aktuellen Stand dokumentieren, wenn eine
 
 - Für jedes öffentliche Release sind beide Sprachfassungen verbindlich. Versionsabschnitte nach absteigender Versionsnummer ordnen und reale Kalenderdaten verwenden.
 - Neue Einträge aus Anwendersicht schreiben und zusammengehörende Änderungen bündeln. Interne Auftragsnummern und private Informationen weglassen.
-- Bereits veröffentlichte Abschnitte unverändert lassen. Für öffentliche Releases neue Einträge bereits unter `[Unreleased]` mit English und Deutsch führen. Bei rein internen Changelogs genügt Deutsch mit englischen Kategorien.
+- Bereits veröffentlichte Abschnitte unverändert lassen. Für öffentliche Releases neue Einträge bereits unter `[Unreleased]` mit English und Deutsch führen. Nur bei rein internen, einsprachigen Changelogs und zugehörigen internen Release-Texten genügt Deutsch mit englischen Kategorien.
 - Vor einem Release Inhalt und Übersetzung fachlich abgleichen. Strukturprüfungen belegen keine inhaltliche Gleichwertigkeit.
 
 <!-- END MANAGED: changelog -->
@@ -178,7 +178,7 @@ Den betroffenen Schritt stoppen und den aktuellen Stand dokumentieren, wenn eine
 
 Nur bei einem Release-Auftrag und soweit der jeweilige Projekttyp diese Schritte vorsieht. Ein Test- oder Commit-Auftrag allein umfasst weder Tag noch Veröffentlichung.
 
-1. Bei Releases vom letzten veröffentlichten Stand ausgehen, Tags separat prüfen und Versionen lückenlos vergeben. Fehlgeschlagene Kandidaten unter derselben Nummer korrigieren. Gepushte Kandidaten-Tags nur mit ausdrücklicher Freigabe ändern. Veröffentlichte Versionen nie überschreiben.
+1. Bei Releases vom letzten veröffentlichten Stand ausgehen, Tags separat prüfen und Versionen lückenlos vergeben. Fehlgeschlagene oder unveröffentlichte Kandidaten unter derselben Nummer korrigieren. Fehlgeschlagene CI und reine Testkorrekturen verbrauchen keine Versionsnummer. Gepushte Kandidaten-Tags nur mit ausdrücklicher Freigabe ändern. Veröffentlichte Tags und Releases nie überschreiben.
 2. Vollständigen Diff zum letzten veröffentlichten Stand, Dokumentation, Screenshots, Lizenzhinweise und Changelog mit den tatsächlichen Änderungen abgleichen. Versionsangaben und Datum prüfen.
 3. Kandidaten committen. Vorgeschriebene Tests und CI vor dem Tag abschliessen. Bei Fehlern denselben Kandidaten korrigieren und erneut prüfen.
 4. Nur bei sauberem Arbeitsbaum und identischem geprüftem Commit, HEAD und Remote-Ziel taggen. Tag und Remote-Ziel separat kontrollieren.
@@ -191,13 +191,9 @@ Nur bei einem Release-Auftrag und soweit der jeweilige Projekttyp diese Schritte
 
 Gilt für das gesamte Repository. Diese Datei hält die dauerhaft wichtigen
 Entscheidungen aus den lokalen Aufgaben vom 21. und 22. November 2026 fest.
-Konkrete neue Benutzeranweisungen haben Vorrang. Frühere Freigaben für einen
-bestimmten Commit oder Release sind keine pauschale Freigabe für spätere Aufgaben.
 
 ## Vor Arbeitsbeginn
 
-- `git status --short` prüfen und vorhandene Benutzeränderungen erhalten.
-- Die betroffenen Anleitungen und vergleichbaren Implementierungen lesen.
 - Bei Veröffentlichungen zuerst [docs/publishing.md](docs/publishing.md),
   [docs/publishing.de.md](docs/publishing.de.md) und die vorhandenen Workflows
   unter `.github/workflows/` prüfen. Release- und Pages-Automatisierung existieren
@@ -208,8 +204,7 @@ bestimmten Commit oder Release sind keine pauschale Freigabe für spätere Aufga
   Chat-Aussagen sind kein Beleg für den heutigen Arbeitsstand.
 
 - `README.md` ist Englisch, `README.de.md` Deutsch, jeweils auch in den drei
-  Spielordnern. Betroffene Sprachfassungen und Verweise gemeinsam aktualisieren.
-  Bereits zweisprachige Fachanleitungen ebenfalls in beiden Fassungen pflegen.
+  Spielordnern. Die gemeinsamen Sprachregeln gelten auch für zweisprachige Fachanleitungen.
 
 <!-- END MANAGED: anno -->
 
@@ -464,9 +459,9 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
   Für Sprach-/Pages-JavaScript zusätzlich die einschlägigen Node-Tests:
   `node --test tests/gallery_i18n_runtime.cjs` und
   `node --test tests/pages_runtime.cjs`. CI testet Windows mit Python 3.11 und 3.14.
-- Windows-Pfadvergleiche nach Auflösung normalisieren; kurze Benutzernamen wie
-  `RUNNER~1` können denselben Pfad wie `runneradmin` bezeichnen.
-  Das gilt ausdrücklich auch für Testfixtures und erwartete Assertion-Werte.
+- Bei der Prüfung der physischen Dateiidentität unter Windows können Kurzpfade wie
+  `RUNNER~1` denselben Pfad wie `runneradmin` bezeichnen.
+  Die gemeinsame Pfadregel gilt ausdrücklich auch für Testfixtures und erwartete Assertion-Werte.
   Temporäre Fixture-Wurzeln mit `Path(directory).resolve()` kanonisieren und
   beide Vergleichsseiten auflösen und mit `os.path.normcase()` normalisieren;
   für bestehende Dateien/Ordner ist `samefile()` ebenfalls geeignet. Niemals
@@ -500,20 +495,10 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
   Prüfstand und nötige Aktualisierungen vor der Veröffentlichung kurz berichten;
   erfolgreiche Synchronisationsprüfungen allein ersetzen keine Inhalts- und
   Sichtprüfung.
-- Vor dem Tag einen eindeutigen, nicht leeren Abschnitt
-  `## [vX.Y.Z] - YYYY-MM-DD` in `CHANGELOG.md` mit `### English` und `### Deutsch`
-  erstellen und committen. Änderungen zunächst unter `[Unreleased]` sammeln.
-  Release-Nummern künftig lückenlos vergeben: vom zuletzt tatsächlich
-  veröffentlichten Release ausgehen und vorhandene Tags zusätzlich prüfen.
-  Fehlgeschlagene oder unveröffentlichte Kandidaten verbrauchen keine neue
-  Versionsnummer. Bereits veröffentlichte Tags und Releases nicht überschreiben;
-  nötige Korrekturen bereits gepushter Kandidaten-Tags ausdrücklich freigeben lassen.
-  Eine fehlgeschlagene CI oder reine Testkorrektur begründet keine zusätzliche
-  Release-Version. Die geplante Versionsnummer des noch nicht veröffentlichten
-  Release-Kandidaten beibehalten. Den vorbereiteten Commit zuerst unter beiden
-  Windows-Python-Versionen auf `main` in CI prüfen und erst nach erfolgreicher
-  Prüfung taggen. Bei Fehlern zuerst denselben Kandidaten korrigieren und erneut
-  prüfen, statt automatisch eine weitere Versionsnummer zu vergeben.
+- Für `CHANGELOG.md` im Stamm gelten die gemeinsamen zweisprachigen Release- und Versionsregeln.
+  Den vorbereiteten Commit zuerst unter beiden Windows-Python-Versionen auf `main`
+  in CI prüfen und erst nach erfolgreicher Prüfung taggen. Auch nach einer reinen
+  Testkorrektur beide Prüfungen für den korrigierten Kandidaten wiederholen.
 - Den freigegebenen Commit und Versionstag pushen. Ein Tag `v*` startet
   `.github/workflows/release.yml`: Windows-Tests, ZIP aus dem exakten Git-Snapshot,
   SHA-256-Datei und GitHub-Release mit Beschreibung aus dem Versionsabschnitt.

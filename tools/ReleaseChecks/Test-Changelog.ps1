@@ -1,4 +1,4 @@
-﻿# Generated release check: D492CDB7C771DC2004DF6EE16BE8DAC5C25B73773B10E0369050B317E04910E1
+﻿# Generated release check: A8F7DD6B46484C1BA72A1E8A8FE5C71C38582A1C940F59C73420D3486726D792
 #requires -Version 5.1
 [CmdletBinding()]
 param(
@@ -55,6 +55,7 @@ if($RequireTag){
 $boundary = $source.Length
 $history = Join-Path $PSScriptRoot 'History.sha256'
 if(Test-Path -LiteralPath $history){
+    if($Internal){throw 'Internal mode is unavailable for published bilingual history.'}
     $record = [IO.File]::ReadAllText($history,$utf8).Trim()
     if($record -cnotmatch '^([A-F0-9]{64}) (v\d+\.\d+\.\d+)(?: ([A-F0-9]{64}))?$'){throw 'Invalid history record'}
     $expected,$first = $Matches[1],$Matches[2]

@@ -1,4 +1,4 @@
-﻿# Generated release check: 2E1258C0811BCB09A2DACB07905D25BDF8812E51B76E59CD7009A6D9CC0AAF49
+﻿# Generated release check: F04CD97B3DC90474D1E80DFCC4EDBA5C77BE4ABB5063568382B800E9D6BDECC1
 #requires -Version 5.1
 [CmdletBinding()]
 param()
@@ -41,6 +41,15 @@ try{
         @('First','TODO'),@('First','X:\Example\Folder'),@('First',('token'+'=example')),
         @($body,''),@('Unreleased','unreleased')
     )){Assert-Invalid ($good.Replace($pair[0],$pair[1]))}
+    $internalBody='- **Fixed:** Korrektur'
+    $internalLog=$good.Replace($body,$internalBody)
+    Assert-Invalid $internalLog
+    [IO.File]::WriteAllText($notes,$internalBody,$utf8)
+    & "$work/Test-ReleaseNotes.ps1" -Path $log -Version v1.0.1 -Notes $notes -Internal
+    [IO.File]::AppendAllText($notes,'extra')
+    $failed=$false
+    try{& "$work/Test-ReleaseNotes.ps1" -Path $log -Version v1.0.1 -Notes $notes -Internal}catch{$failed=$true}
+    if(!$failed){throw 'Different internal notes accepted'}
     'Release validation tests passed.'
 }finally{
     if((Test-Path -LiteralPath $work) -and (Resolve-Path -LiteralPath $work).Path -eq $work -and
