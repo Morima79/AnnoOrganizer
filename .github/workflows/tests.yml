@@ -8,6 +8,11 @@ jobs:
         python-version: ['3.11', '3.14']
     steps:
       - uses: actions/checkout@v6
+      - name: Check changelog and release validation
+        shell: pwsh
+        run: |
+          ./tools/ReleaseChecks/Test-Changelog.ps1 -Path CHANGELOG.md -Verbose
+          ./tools/ReleaseChecks/Test-ReleaseChecks.ps1
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}

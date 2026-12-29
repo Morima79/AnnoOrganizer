@@ -5,6 +5,14 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ## [Unreleased]
 
+### English
+
+- **Changed:** Release notes are checked against the changelog before publication. Both languages use the same categories in the same order.
+
+### Deutsch
+
+- **Changed:** Die Release-Beschreibung wird vor der Veröffentlichung mit dem Changelog abgeglichen. Beide Sprachen verwenden dieselben Kategorien in derselben Reihenfolge.
+
 ## [v0.1.36] - 2026-12-19
 
 ### English

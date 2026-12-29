@@ -109,6 +109,12 @@ jobs:
         env:
           RELEASE_VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
         run: python scripts/release_notes.py --version "$RELEASE_VERSION" --output "$RUNNER_TEMP/release-notes.md"
+      - name: Compare notes with the changelog and tagged checkout
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
+        run: |
+          ./tools/ReleaseChecks/Test-ReleaseNotes.ps1 -Path CHANGELOG.md -Version $env:RELEASE_VERSION -Notes "$env:RUNNER_TEMP/release-notes.md" -RequireTag:($env:GITHUB_EVENT_NAME -eq 'push')
       - uses: actions/upload-artifact@v7
         with:
           name: release-zip
@@ -122,4 +128,12 @@ jobs:
         shell: bash
         run: |
           gh release create "$RELEASE_VERSION" dist/*-windows-x64.zip dist/*-windows-x64.sha256 --verify-tag --draft --title "ANNO - Organizer $RELEASE_VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
+          gh release view "$RELEASE_VERSION" --json body --jq .body > "$RUNNER_TEMP/draft-body.md"
+          python3 - "$RUNNER_TEMP/draft-body.md" "$RUNNER_TEMP/release-notes.md" <<'PY'
+          from pathlib import Path
+          import sys
+          actual, expected = (Path(p).read_text(encoding="utf-8").rstrip("\n") for p in sys.argv[1:])
+          if actual != expected:
+              raise SystemExit("Draft description differs from the verified changelog")
+          PY
           gh release edit "$RELEASE_VERSION" --draft=false
