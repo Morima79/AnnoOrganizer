@@ -32,6 +32,47 @@
 - Secrets, Tokens, persönliche Pfade, lokale Einstellungen, Logs, Cache-Dateien und generierte temporäre Artefakte nicht committen.
 - Vor einem vorgeschlagenen Commit prüfen, ob `.gitignore` und Repository-Status plausibel sind.
 
+## Abschlussbericht
+
+Nach abgeschlossenen Arbeitsaufträgen die folgende Struktur mit allen sieben Abschnitten in dieser Reihenfolge verwenden. Auch bei mehreren Repositorys einen gemeinsamen Bericht erstellen und die Ergebnisse je Repository zuordnen. Nicht zutreffende Punkte kurz als solche kennzeichnen. Bei reinen Fragen genügt die direkte Antwort.
+
+```markdown
+## Abschluss
+
+### Ergebnis
+
+Kurz zusammenfassen, was erreicht wurde und was noch aussteht.
+
+### Geänderte Dateien
+
+- `<Pfad>` – kurze Beschreibung der Änderung
+
+### Verifikation
+
+- Prüfungen – erfolgreich, fehlgeschlagen oder nicht ausgeführt, jeweils mit Ergebnis oder Grund
+- Repository-Status – Arbeitsbaum und gegebenenfalls Abweichungen vom Remote-Stand
+
+### Changelog
+
+- Status – aktualisiert, nicht vorhanden oder nicht nötig
+- Datei – `<Pfad>` oder keine
+
+### Versionskontrolle
+
+- System – Git
+- Commit – Commit-ID oder Grund für den ausstehenden Commit
+- Push – Zielbranch und überprüfter Remote-Stand oder Grund für den ausstehenden Push
+- Tag und Release – falls beauftragt, Stand und Nachweis angeben
+
+### Manuelle Tests
+
+Falls nötig, die manuellen Prüfschritte mit dem jeweils erwarteten Ergebnis nummeriert aufführen. Bereits ausgeführte Tests und noch ausstehende Schritte unterscheiden.
+
+### Offene Punkte
+
+- Offener Punkt oder keine
+```
+
 <!-- END MANAGED: common -->
 
 <!-- BEGIN MANAGED: anno -->
