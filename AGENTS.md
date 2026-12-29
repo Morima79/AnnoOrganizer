@@ -1,5 +1,41 @@
 # Arbeitsregeln für AnnoOrganizer
 
+<!-- BEGIN MANAGED: common -->
+
+## Sprache und Git
+
+- Mit dem Benutzer Deutsch in Schweizer Schreibweise kommunizieren (`ss`).
+- Code, technische Datei-, Funktions- und Variablennamen, Kommentare, Docstrings,
+  Konfigurationsschlüssel und CLI-Parameter auf Englisch verfassen.
+- **Commit-Texte sind Englisch**, auch wenn die Aufgabe auf Deutsch gestellt wird.
+  Der feste Zusatz am Ende der Betreffzeile lautet **` - Mithilfe von Codex`**. Beispiel:
+  `fix: verify the toolkit release archive - Mithilfe von Codex`.
+  Ein einzelner abweichender Commit begründet keinen Wechsel der Konvention.
+- Vorhandene Sprachfassungen und Verweise gemeinsam pflegen. Markdown auf Deutsch in Schweizer Schreibweise verfassen, sofern die vorhandene Sprachfassung nichts anderes vorgibt.
+- Commit, Push, Tag und Veröffentlichung nur im beauftragten Umfang ausführen.
+  «Committen und pushen» umfasst beides; reine Implementierungsaufträge nicht.
+  Eine beauftragte Veröffentlichung umfasst die dafür nötigen Release-Schritte.
+- Vor einem Commit den vollständigen betroffenen Diff prüfen, nur passende Dateien
+  stagen und `git diff --cached --check` ausführen. Kodierung und Zeilenenden der
+  geänderten Textdateien prüfen und CRLF bevorzugen, sofern keine andere
+  Repository-Regel gilt.
+- Push und Tag-Push getrennt nachprüfen. Remote-Commit bzw. Remote-Tag muss auf den
+  beabsichtigten Stand zeigen. Bestehende veröffentlichte Historie nicht wegen
+  einer abweichenden Commit-Sprache umschreiben.
+- Arbeitsbereiche verwenden Git-Repositories, typischerweise mit GitHub als Remote-Plattform.
+- Vor Änderungen den Repository-Status mit `git status --short` prüfen.
+- Für Umbenennungen oder Verschiebungen getrackter Dateien `git mv` verwenden.
+- Getrackte Dateien nicht unnötig löschen und neu anlegen, wenn eine direkte Änderung oder ein Rename möglich ist.
+- Keine zusätzlichen Sicherungskopien wie `.bak`, `.old` oder `.copy` erstellen.
+- Nach Änderungen erneut `git status --short` prüfen und nur erwartete Änderungen akzeptieren.
+- Pull Requests und Branch-Löschungen nur mit ausdrücklicher Freigabe ausführen.
+- Secrets, Tokens, persönliche Pfade, lokale Einstellungen, Logs, Cache-Dateien und generierte temporäre Artefakte nicht committen.
+- Vor einem vorgeschlagenen Commit prüfen, ob `.gitignore` und Repository-Status plausibel sind.
+
+<!-- END MANAGED: common -->
+
+<!-- BEGIN MANAGED: anno -->
+
 Gilt für das gesamte Repository. Diese Datei hält die dauerhaft wichtigen
 Entscheidungen aus den lokalen Aufgaben vom 21. und 22. November 2026 fest.
 Konkrete neue Benutzeranweisungen haben Vorrang. Frühere Freigaben für einen
@@ -18,26 +54,11 @@ bestimmten Commit oder Release sind keine pauschale Freigabe für spätere Aufga
 - Versionen, Testzahlen und Workflow-Status jeweils aktuell ermitteln; historische
   Chat-Aussagen sind kein Beleg für den heutigen Arbeitsstand.
 
-## Sprache und Git
-
-- Mit dem Benutzer Deutsch in Schweizer Schreibweise kommunizieren (`ss`).
-- Code, technische Datei-, Funktions- und Variablennamen, Kommentare, Docstrings,
-  Konfigurationsschlüssel und CLI-Parameter auf Englisch verfassen.
-- **Commit-Texte sind Englisch**, auch wenn die Aufgabe auf Deutsch gestellt wird.
-  Der feste Zusatz lautet **` - Mithilfe von Codex`**. Beispiel:
-  `fix: preserve cosmetic asset-group provenance - Mithilfe von Codex`.
-  Ein einzelner abweichender Commit begründet keinen Wechsel der Konvention.
 - `README.md` ist Englisch, `README.de.md` Deutsch, jeweils auch in den drei
   Spielordnern. Betroffene Sprachfassungen und Verweise gemeinsam aktualisieren.
   Bereits zweisprachige Fachanleitungen ebenfalls in beiden Fassungen pflegen.
-- Commit, Push, Tag und Veröffentlichung nur im beauftragten Umfang ausführen.
-  «Committen und pushen» umfasst beides; reine Implementierungsaufträge nicht.
-  Eine beauftragte Veröffentlichung umfasst die dafür nötigen Release-Schritte.
-- Vor einem Commit den vollständigen betroffenen Diff prüfen, nur passende Dateien
-  stagen und `git diff --cached --check` ausführen. Keine privaten Dateien mitstagen.
-- Push und Tag-Push getrennt nachprüfen: Remote-Commit bzw. Remote-Tag muss auf den
-  beabsichtigten Stand zeigen. Bestehende veröffentlichte Historie nicht wegen einer
-  abweichenden Commit-Sprache umschreiben.
+
+<!-- END MANAGED: anno -->
 
 ## Architektur und einfacher Einstieg
 
