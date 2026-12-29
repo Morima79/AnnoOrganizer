@@ -16,8 +16,8 @@
   «Committen und pushen» umfasst beides; reine Implementierungsaufträge nicht.
   Eine beauftragte Veröffentlichung umfasst die dafür nötigen Release-Schritte.
 - Vor einem Commit den vollständigen betroffenen Diff prüfen, nur passende Dateien
-  stagen und `git diff --cached --check` ausführen. Kodierung und Zeilenenden der
-  geänderten Textdateien prüfen und CRLF bevorzugen, sofern keine andere
+  stagen und `git diff --cached --check` ausführen. Keine privaten Dateien mitstagen.
+  Kodierung und Zeilenenden der geänderten Textdateien prüfen und CRLF bevorzugen, sofern keine andere
   Repository-Regel gilt.
 - Push und Tag-Push getrennt nachprüfen. Remote-Commit bzw. Remote-Tag muss auf den
   beabsichtigten Stand zeigen. Bestehende veröffentlichte Historie nicht wegen
@@ -31,6 +31,11 @@
 - Pull Requests und Branch-Löschungen nur mit ausdrücklicher Freigabe ausführen.
 - Secrets, Tokens, persönliche Pfade, lokale Einstellungen, Logs, Cache-Dateien und generierte temporäre Artefakte nicht committen.
 - Vor einem vorgeschlagenen Commit prüfen, ob `.gitignore` und Repository-Status plausibel sind.
+
+## Arbeitsweise und Markdown
+
+- Sicherheits-, Versionskontroll- und Repository-Schutzregeln beachten. Bei fachlich unklaren oder nicht belegbaren Änderungen nicht spekulieren. Offene Punkte klar benennen oder in Markdown mit `<!-- TODO: ... -->` markieren.
+- Bei Dokumentationsarbeiten die Markdown-Regeln unter `docs/Markdown-Regeln.md` im Repository lesen und anwenden. Bestehende projektspezifische Vorgaben für Dateinamen, Screenshots, generierte Dateien und Veröffentlichung beachten. Für SKILL.md gilt das Codex-Frontmatter.
 
 ## Abschlussbericht
 
