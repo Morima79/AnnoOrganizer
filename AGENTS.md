@@ -12,8 +12,9 @@
   `fix: verify the toolkit release archive - Mithilfe von Codex`.
   Ein einzelner abweichender Commit begründet keinen Wechsel der Konvention.
 - Öffentliche Dokumentation, vorhandene Sprachfassungen und Verweise gemeinsam pflegen. Bei zweisprachigen Projekten Englisch und Deutsch inhaltlich abgleichen. Markdown auf Deutsch in Schweizer Schreibweise verfassen, sofern die vorhandene Sprachfassung nichts anderes vorgibt.
-- Commit, Push, Tag und Veröffentlichung nur im beauftragten Umfang ausführen.
-  «Committen und pushen» umfasst beides; reine Implementierungsaufträge nicht.
+- Commit und Push nur auf ausdrücklichen Auftrag ausführen. «Committen und pushen» umfasst beides.
+  Reine Implementierungsaufträge und die lokale Regelsynchronisierung erteilen dafür keine Freigabe.
+  Tag und Veröffentlichung nur im beauftragten Umfang ausführen.
   Eine beauftragte Veröffentlichung umfasst die dafür nötigen Release-Schritte.
 - Vor einem Commit den vollständigen betroffenen Diff prüfen, nur passende Dateien
   stagen und `git diff --cached --check` ausführen. Keine privaten Dateien mitstagen.
@@ -53,7 +54,6 @@
 - Gemeinsame Regeln ausschliesslich in der zuständigen zentralen Vorlage pflegen. Anschliessend ohne gesonderten Auftrag alle betroffenen Repositorys lokal synchronisieren und die Änderungen je Repository prüfen.
 - Projektspezifische Regeln ausschliesslich im individuellen Bereich der jeweiligen `AGENTS.md` ausserhalb der verwalteten Blöcke bearbeiten.
 - Skills an ihrer jeweiligen zentralen Quelle pflegen. Erforderliche Verknüpfungen prüfen und aktualisieren. Für Neuinstallationen die bestehende Freigaberegel beachten.
-- Commit und Push weiterhin nur auf ausdrücklichen Auftrag ausführen.
 
 ## Abschlussbericht
 
@@ -105,6 +105,7 @@ Falls nötig, die manuellen Prüfschritte mit dem jeweils erwarteten Ergebnis nu
 - Temporäre Daten und Testausgaben in einem eigenen geprüften lokalen Ordner ausserhalb von Repository und OneDrive halten. Persönliche Profile, Spielstände und Vorlagen schützen. Nur eigene Testdaten aufräumen.
 - Lizenz und Urheberhinweise erhalten. Herkunft und Nutzungsrechte fremder Inhalte prüfen. Lizenzänderungen nur auf ausdrücklichen Auftrag. Keine privaten Testdaten oder fremden Assets in öffentliche Skills oder Pakete übernehmen.
 - Öffentliche Texte, Dateinamen, Commit-Texte, Screenshots, Logs und Release-Artefakte vor Weitergabe auf Benutzernamen, lokale Pfade, Zugangsdaten und fremde Inhalte prüfen. Nur freigegebene Daten weitergeben. Anonymisierte oder synthetische Beispiele bevorzugen.
+- Freigegebene Projekt- und Skill-Namen dürfen zur Information genannt werden. Öffentliche Anleitungen und Werkzeuge dürfen keine privaten Ressourcen für ihre Nutzung voraussetzen. Die lokale Pflege der gemeinsamen Regeln bleibt davon unberührt. Persönliche Pfade, Zugangsdaten und vertrauliche Inhalte schützen.
 - Vor Änderungen an Bestandsdaten die tatsächlichen Ziele, Umleitungen und einen Wiederherstellungsweg prüfen. Nur ausdrücklich beauftragte Installationen durchführen. Bei einem Release-Auftrag zählen die im Projekt ausdrücklich vorgeschriebenen lokalen Aktualisierungen zum Auftrag, sofern der Benutzer sie nicht ausnimmt. Andere Installationen benötigen einen eigenen Auftrag. Vorherigen funktionierenden Stand bis zur erfolgreichen Verifikation wiederherstellbar halten.
 - Für Tests frische, abgegrenzte Eingaben verwenden. TEMP und TMP nur für den Prozess setzen. Persönliche Sitzungen und produktive Einstellungen unangetastet lassen.
 
@@ -511,6 +512,10 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
   Den vorbereiteten Commit zuerst unter beiden Windows-Python-Versionen auf `main`
   in CI prüfen und erst nach erfolgreicher Prüfung taggen. Auch nach einer reinen
   Testkorrektur beide Prüfungen für den korrigierten Kandidaten wiederholen.
+  Falls die Pfadfilter den vollständigen Lauf auslassen, etwa bei einer reinen
+  Changelog-Änderung, vor dem Tag unter **Actions → Python tests → Run workflow**
+  den Branch `main` wählen. Prüfen, dass der Lauf zum Kandidaten-Commit gehört
+  und beide Windows-Jobs erfolgreich sind. «Documentation and changelog» allein genügt nicht.
 - Den freigegebenen Commit und Versionstag pushen. Ein Tag `v*` startet
   `.github/workflows/release.yml`: Windows-Tests, ZIP aus dem exakten Git-Snapshot,
   SHA-256-Datei und GitHub-Release mit Beschreibung aus dem Versionsabschnitt.
