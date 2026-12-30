@@ -29,6 +29,11 @@
 - Keine zusätzlichen Arbeitskopien wie `.bak`, `.old` oder `.copy` im Repository erstellen. Vorgeschriebene Sicherungen für Wiederherstellung, atomaren Austausch und Rollback ausserhalb des Repositorys anlegen und bis zur erfolgreichen Prüfung erhalten.
 - Nach Änderungen erneut `git status --short` prüfen und nur erwartete Änderungen akzeptieren.
 - Pull Requests und Branch-Löschungen nur mit ausdrücklicher Freigabe ausführen.
+- Vor jedem Commit die für die Änderung relevanten lokalen Prüfungen ausführen. Bei Fehlern den Commit bis zur erfolgreichen Wiederholungsprüfung zurückstellen.
+- Vor dem Push die Sichtbarkeit des Ziel-Repos und den geltenden Branch-Schutz prüfen. Bei unklarem Status keine direkten Pushes auf `main`. Strengere Schutzregeln immer einhalten.
+- Öffentliche Repos nur über Arbeitsbranch und Pull Request nach `main` integrieren. Direkte Pushes auf `main` sind ausgeschlossen. Vor dem Merge alle vorgesehenen Prüfungen für den aktuellen Stand erfolgreich abschliessen und die ausdrückliche Merge-Freigabe prüfen.
+- Private Repos dürfen einen beauftragten Push direkt auf `main` erhalten, sofern der Branch-Schutz dies zulässt. Bei vorgeschriebenem Pull Request denselben Ablauf wie für öffentliche Repos verwenden.
+- Nach jedem Push und Merge die zugehörigen GitHub-Actions-Läufe für den genauen Commit bis zum Abschluss überwachen. Fehler umgehend im beauftragten Umfang beheben und die Prüfungen erneut ausführen. Fehlende, übersprungene oder abgebrochene Pflichtprüfungen als offen melden.
 - Secrets, Tokens, persönliche Pfade, lokale Einstellungen, Logs, Cache-Dateien und generierte temporäre Artefakte nicht committen.
 - Vor einem vorgeschlagenen Commit prüfen, ob `.gitignore` und Repository-Status plausibel sind.
 

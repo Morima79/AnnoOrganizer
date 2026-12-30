@@ -16,7 +16,7 @@
     ".github/workflows/agent-rules.yml": "8db1360e20064981d47fe85c77aad1c31ecf37c91054621a61e48d821bef5a26"
   },
   "blocks": {
-    "common": "4f9d76fb9c5f0f2b1dbc989be5197c805d9a2acafe4b542dfe414cbc4b69f502",
+    "common": "6029958a6124b3d2cc3462135b72856746fff4d03a847f046a333357354fc50b",
     "privacy": "a206972e84ff63a09d2526e7799cf9805c155c6d14101db0e2ee5db768d02bad",
     "verification": "45c629209cc3a8cc130525d7a5354765e92a3a01daa63f008f3a4ecc6209d092",
     "changelog": "24ddb974cd0a11fef778653bb8edbfd8197177a30d6c3d02cca275da5370ac41",
@@ -54,6 +54,22 @@
       "forbidden": [
         "private Dateien mitstagen erlaubt"
       ]
+    },
+    "COMMON-GIT-002": {
+      "source": "common",
+      "scope": "all",
+      "section": "Sprache und Git",
+      "level": "required",
+      "since": "1.1.0",
+      "required": [
+        "Pull Requests und Branch-Löschungen nur mit ausdrücklicher Freigabe ausführen.",
+        "Vor jedem Commit die für die Änderung relevanten lokalen Prüfungen ausführen. Bei Fehlern den Commit bis zur erfolgreichen Wiederholungsprüfung zurückstellen.",
+        "Vor dem Push die Sichtbarkeit des Ziel-Repos und den geltenden Branch-Schutz prüfen. Bei unklarem Status keine direkten Pushes auf `main`. Strengere Schutzregeln immer einhalten.",
+        "Öffentliche Repos nur über Arbeitsbranch und Pull Request nach `main` integrieren. Direkte Pushes auf `main` sind ausgeschlossen. Vor dem Merge alle vorgesehenen Prüfungen für den aktuellen Stand erfolgreich abschliessen und die ausdrückliche Merge-Freigabe prüfen.",
+        "Private Repos dürfen einen beauftragten Push direkt auf `main` erhalten, sofern der Branch-Schutz dies zulässt. Bei vorgeschriebenem Pull Request denselben Ablauf wie für öffentliche Repos verwenden.",
+        "Nach jedem Push und Merge die zugehörigen GitHub-Actions-Läufe für den genauen Commit bis zum Abschluss überwachen. Fehler umgehend im beauftragten Umfang beheben und die Prüfungen erneut ausführen. Fehlende, übersprungene oder abgebrochene Pflichtprüfungen als offen melden."
+      ],
+      "forbidden": []
     },
     "COMMON-SCOPE-001": {
       "source": "common",
