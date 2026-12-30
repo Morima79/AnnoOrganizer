@@ -1,0 +1,28 @@
+name: Agent rules
+on:
+  push:
+  workflow_call:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Check instructions and skills
+        shell: pwsh
+        run: ./tools/AgentChecks/Test-AgentConfiguration.ps1
+      - name: Run negative controls
+        if: always()
+        shell: pwsh
+        run: ./tools/AgentChecks/Test-AgentConfiguration.ps1 -SelfTest
