@@ -7,11 +7,13 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- **Changed:** Release builds now require a successful check of repository instructions and skill references.
 - **Added:** GitHub Actions checks the repository instructions, Markdown links and skill references on pushes and pull requests.
 - **Changed:** Release notes are checked against the changelog before publication. Both languages use the same categories in the same order.
 
 ### Deutsch
 
+- **Changed:** Release-Builds setzen eine erfolgreiche Prüfung der Projektregeln und Skill-Verweise voraus.
 - **Added:** GitHub Actions prüft die Projektregeln, Markdown-Links und Skill-Verweise bei Pushes und Pull Requests.
 - **Changed:** Die Release-Beschreibung wird vor der Veröffentlichung mit dem Changelog abgeglichen. Beide Sprachen verwenden dieselben Kategorien in derselben Reihenfolge.
 

@@ -14,10 +14,12 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  agent-rules:
+    uses: ./.github/workflows/agent-rules.yml
   tests:
     uses: ./.github/workflows/tests.yml
   desktop:
-    needs: tests
+    needs: [tests, agent-rules]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
@@ -45,7 +47,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
   save-manager:
-    needs: tests
+    needs: [tests, agent-rules]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
@@ -68,7 +70,7 @@ jobs:
             dist/AnnoSaveManager-*-windows-x64.sha256
           if-no-files-found: error
   package:
-    needs: [tests, desktop, save-manager]
+    needs: [tests, desktop, save-manager, agent-rules]
     runs-on: ubuntu-latest
     permissions:
       contents: write

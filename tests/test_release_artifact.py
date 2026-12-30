@@ -139,7 +139,9 @@ class ReleaseArtifactTests(unittest.TestCase):
 
     def test_save_manager_workflow_builds_and_publishes_a_verified_pair(self):
         workflow = (ROOT / '.github/workflows/release.yml').read_text(encoding='utf-8')
-        self.assertIn('needs: [tests, desktop, save-manager]', workflow)
+        self.assertIn('agent-rules:\n    uses: ./.github/workflows/agent-rules.yml', workflow)
+        self.assertEqual(workflow.count('needs: [tests, agent-rules]'), 2)
+        self.assertIn('needs: [tests, desktop, save-manager, agent-rules]', workflow)
         self.assertIn('python scripts/build_save_manager.py --version', workflow)
         self.assertIn('dist/AnnoSaveManager-*-windows-x64.zip', workflow)
         self.assertIn('dist/AnnoSaveManager-*-windows-x64.sha256', workflow)
