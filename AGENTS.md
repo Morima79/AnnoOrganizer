@@ -45,6 +45,14 @@
 - Passende Skills anhand ihrer Beschreibung auswählen. Bei fehlender automatischer Erkennung die jeweilige SKILL.md direkt lesen. Skripte und relative Befehle im angegebenen Quell-Repository prüfen. Skills erteilen keine Freigabe für Installation, Commit oder Veröffentlichung.
 - Wiederverwendbare Erkenntnisse anhand des aktuellen Stands verifizieren. Im beauftragten Umfang bestehende Skills und Dokumentation pflegen. Neue Skills bei wiederkehrenden oder fehleranfälligen Abläufen vorschlagen. Vermutungen und einmalige Messergebnisse nicht verallgemeinern.
 
+## Pflege von AGENTS.md und Skills
+
+- Bei jeder Regeländerung selbstständig bestimmen, für welche Projekte sie gilt. Bestehende Regeln vollständig und ohne Abschwächung erhalten.
+- Gemeinsame Regeln ausschliesslich in der zuständigen zentralen Vorlage pflegen. Anschliessend ohne gesonderten Auftrag alle betroffenen Repositorys lokal synchronisieren und die Änderungen je Repository prüfen.
+- Projektspezifische Regeln ausschliesslich im individuellen Bereich der jeweiligen `AGENTS.md` ausserhalb der verwalteten Blöcke bearbeiten.
+- Skills an ihrer jeweiligen zentralen Quelle pflegen. Erforderliche Verknüpfungen prüfen und aktualisieren. Für Neuinstallationen die bestehende Freigaberegel beachten.
+- Commit und Push weiterhin nur auf ausdrücklichen Auftrag ausführen.
+
 ## Abschlussbericht
 
 Nach abgeschlossenen Arbeitsaufträgen die folgende Struktur mit allen sieben Abschnitten in dieser Reihenfolge verwenden. Auch bei mehreren Repositorys einen gemeinsamen Bericht erstellen und die Ergebnisse je Repository zuordnen. Nicht zutreffende Punkte kurz als solche kennzeichnen. Bei reinen Fragen genügt die direkte Antwort.
