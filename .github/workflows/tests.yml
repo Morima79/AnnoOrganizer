@@ -1,9 +1,9 @@
 name: Python tests
 on:
   push:
-    paths-ignore: ['AGENTS.md', '.agents/skills/**', 'docs/Markdown-Regeln.md']
+    paths-ignore: ['AGENTS.md', '.agents/skills/**', 'docs/Markdown-Regeln.md', '**/README*.md', 'CHANGELOG.md', 'tools/ReleaseChecks/**', '.github/workflows/documentation.yml']
   pull_request:
-    paths-ignore: ['AGENTS.md', '.agents/skills/**', 'docs/Markdown-Regeln.md']
+    paths-ignore: ['AGENTS.md', '.agents/skills/**', 'docs/Markdown-Regeln.md', '**/README*.md', 'CHANGELOG.md', 'tools/ReleaseChecks/**', '.github/workflows/documentation.yml']
   workflow_dispatch:
   workflow_call:
 jobs:

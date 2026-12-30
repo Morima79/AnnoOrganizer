@@ -1,0 +1,35 @@
+name: Documentation and changelog
+on:
+  push:
+    branches: ['**']
+    paths: ['**/README*.md', 'CHANGELOG.md', 'tools/ReleaseChecks/**', '.github/workflows/documentation.yml']
+  pull_request:
+    paths: ['**/README*.md', 'CHANGELOG.md', 'tools/ReleaseChecks/**', '.github/workflows/documentation.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate changelog and release checks
+        shell: pwsh
+        run: |
+          ./tools/ReleaseChecks/Test-Changelog.ps1 -Path CHANGELOG.md -Verbose
+          ./tools/ReleaseChecks/Test-ReleaseChecks.ps1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - name: Check documentation links, downloads and release notes
+        working-directory: tests
+        run: >-
+          python -m unittest -v
+          test_documentation.DocumentationTests.test_readmes_and_central_manuals_have_valid_local_links
+          test_gallery_i18n.GalleryLanguageTests.test_landing_download_targets_the_current_desktop_release
+          test_gallery_i18n.GalleryLanguageTests.test_readmes_link_to_the_current_supported_save_manager_package
+          test_release_notes
