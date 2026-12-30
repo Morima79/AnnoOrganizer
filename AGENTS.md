@@ -47,7 +47,8 @@
 
 ## Pflege von AGENTS.md und Skills
 
-- Für die zentrale Pflege von `AGENTS.md` und Skills den lokalen Skill mit dem Beschreibungsteil «verwaltete AGENTS.md-Blöcke und lokale Skill-Junctions synchronisieren» verwenden. Über das Ziel seiner Verknüpfung den Repository-Stamm ermitteln. Dort liegen die Vorlagen unter `Codex/Templates/` und die Skripte `Codex/Update-CodexAgents.ps1` und `Codex/Test-CodexConfiguration.ps1`.
+- Für die zentrale Pflege und Synchronisierung von `AGENTS.md` und Skills den lokalen Skill `morima-codex-maintenance` aus `MorimaTools` verwenden.
+- Über das Ziel der Skill-Verknüpfung den Repository-Stamm ermitteln. Dort liegen die Vorlagen unter `Codex/Templates/` und die Skripte `Codex/Update-CodexAgents.ps1` und `Codex/Test-CodexConfiguration.ps1`.
 - Bei jeder Regeländerung selbstständig bestimmen, für welche Projekte sie gilt. Bestehende Regeln vollständig und ohne Abschwächung erhalten.
 - Gemeinsame Regeln ausschliesslich in der zuständigen zentralen Vorlage pflegen. Anschliessend ohne gesonderten Auftrag alle betroffenen Repositorys lokal synchronisieren und die Änderungen je Repository prüfen.
 - Projektspezifische Regeln ausschliesslich im individuellen Bereich der jeweiligen `AGENTS.md` ausserhalb der verwalteten Blöcke bearbeiten.
