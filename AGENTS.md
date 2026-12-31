@@ -540,8 +540,8 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
   Herkunft und Prüfsummen beachten; Wartungshinweise stehen in
   [.github/actions/pages-runtime/README.md](.github/actions/pages-runtime/README.md).
 - Öffentliche Dokumentation soll leicht zugänglich bleiben. Veröffentlichungsdetails
-  unter `docs/` pflegen und in den READMEs kurz verlinken. Hinweise auf eigene Gefahr,
-  MIT-Lizenz, Morima79 und das Original-Repository erhalten.
+  unter `docs/` pflegen und in den READMEs kurz verlinken. Hinweise auf eigene Gefahr, Morima79 und das Original-Repository erhalten.
+  Die geltende Projektlizenz samt AnnoOrganizer-Ergänzung in beiden Sprachen und separate Fremdlizenzen beilegen.
 
 ### Fester lokaler Release-Ordner
 

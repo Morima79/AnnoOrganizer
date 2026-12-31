@@ -49,7 +49,8 @@ def build(output, version=None):
                    str(ROOT / 'shared/manage_saves.py')]
         subprocess.run(command, cwd=work, env=env, check=True)
         built = work / 'dist/AnnoSaveManager'
-        shutil.copy2(ROOT / 'LICENSE', built / 'LICENSE')
+        for licence in ('LICENSE', 'LICENSE.de.md'):
+            shutil.copy2(ROOT / licence, built / licence)
         for suffix in ('', '.de'):
             shutil.copy2(ROOT / ('packaging/save-manager-README' + suffix + '.md'), built / ('README' + suffix + '.md'))
         notices(built / 'licenses')

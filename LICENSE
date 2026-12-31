@@ -1,21 +1,87 @@
-MIT License
+# Morima79 Software License 1.0 – AnnoOrganizer
 
 Copyright (c) 2026 Morima79 (https://github.com/Morima79/AnnoOrganizer)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This licence applies from its introduction to original code, programs, templates, language files and documentation by Morima79 in AnnoOrganizer and AnnoSaveManager. The AnnoOrganizer supplement below is part of this licence. Ubisoft game content and third-party material, including bundled libraries, are excluded. Their respective terms apply.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+For permission, contact Morima79 via [GitHub Issues](https://github.com/Morima79/AnnoOrganizer/issues).
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+## 1. Scope and priority
+
+This licence applies to the edition of a project expressly released under it by the rights holder operating as Morima79 (“Licensor”). “Software” covers the designated source code, executables, scripts, skills, templates, documentation and other expressly included files. Contributions by others are covered to the extent that the necessary rights have been granted on these terms. This also applies to the output permissions in the applicable project supplement. Mere inclusion in the same repository is insufficient.
+
+The project supplement incorporated in the edition also applies to the project it identifies. It prevails on its subject matter in case of conflict. Individual permission from the Licensor prevails to the extent agreed. Separate licences and independently acquired rights remain unaffected. If language versions differ, the English version controls to the extent permitted by law.
+
+## 2. Free use
+
+For the duration of the applicable intellectual property rights, the Licensor grants you a worldwide, royalty-free, non-exclusive right to use the lawfully obtained Software as follows, subject to these terms.
+
+- You may install, run, study, back up and modify the Software for your own use for personal, non-commercial purposes and for non-commercial learning and teaching. You may make the copies needed for these purposes.
+- You may apply what you learn in independent projects. Ideas, methods and facts that are not protected by law remain free to use.
+- You may link to the original project and its official downloads. You may demonstrate the Software in tutorials, presentations, streams and videos, including necessary screen recordings and brief illustrative excerpts. Advertising, sponsorship and other income from these works are allowed. The material must not substitute for a usable copy of the Software. You need not attach the licence to these demonstrations and excerpts. Existing third-party notices must still be respected.
+
+## 3. Your outputs
+
+You may also use the Software to create and edit your own outputs that you use, publish and share free of charge or for payment. Examples include maps, images and reports. Use of the Software gives the Licensor no rights in your own content. Crediting the tool is optional.
+
+Software files, modifications of them and protected components within them do not become your own outputs by copying, renaming or exporting them. Software components embedded in outputs are covered by the express permissions of the applicable project supplement. Third-party rights remain reserved.
+
+## 4. Distribution and commercial exploitation
+
+Unless permitted by this licence, the applicable project supplement or law, the following acts require the Licensor’s prior express consent in text form. An email is sufficient.
+
+- Distributing, publishing, mirroring, re-uploading or sublicensing the Software or any protected part of it, with or without modifications, on its own or as part of other programs, collections or packages.
+- Selling or renting the Software, placing it behind a paywall, requiring paid membership for access or otherwise commercially exploiting the Software itself.
+- Providing the Software’s functionality to others as a commercial, advertising-funded or paid service. This includes services restricted to paying members or financial supporters.
+
+### 4.1 Free services
+
+You may run the Software privately on your own or a rented server. You may also install, copy, adapt and run it to provide free, non-commercial services. Free registration is permitted. Voluntary donations are allowed if they confer no access, benefits or other consideration in return.
+
+For publicly accessible services, you must prominently credit Morima79, link to the original project and make clear that you operate the service independently. As the operator, you are responsible for operation, data security and privacy within your area of responsibility.
+
+This permission does not cover separate distribution of the Software. Publishing completed outputs under section 3 remains exempt from the service conditions in this section, including where those outputs are interactive.
+
+## 5. Collaboration and notices
+
+For public GitHub repositories, platform functions covered by the GitHub Terms of Service, including forks, remain unaffected. You may also copy and modify the Software and make the necessary changes available in a development fork or as a patch for review and inclusion in the original project. This permission does not cover separate publication of downloads, installation packages or competing releases. For private repositories, access to forks and contributions must be restricted to people who are already authorised.
+
+Submit only contributions for which you have the necessary rights. You retain your rights. Unless otherwise agreed, you license contributions intentionally submitted for inclusion under the terms of the target project, including the applicable supplement. You authorise the Licensor to modify, integrate and distribute them worldwide, royalty-free, as part of the project on these terms.
+
+Preserve existing copyright, licence and origin notices, including existing links to the original. Include this licence and the applicable supplement with every authorised distribution of the Software unless expressly exempted. Clearly identify modifications when distributing them. Do not claim someone else’s work as your own or imply official endorsement.
+
+## 6. Third-party rights and statutory freedoms
+
+This licence covers only rights the Licensor may grant. Libraries, games, mods, trademarks, media, data and other third-party materials remain subject to their own terms. Check that you have the necessary rights before sharing them. No trademark rights or rights in personal data are granted.
+
+Acts permitted by law remain unaffected. This includes statutory rights concerning backup copies, interoperability, quotation and resale, each subject to the applicable legal requirements.
+
+## 7. Warranty and liability
+
+To the extent permitted by law, the Software is supplied as is, without warranties of freedom from defects, fitness, compatibility or accuracy of outputs. There is no obligation to provide support, maintenance or further development. Back up important data before use.
+
+The Licensor excludes liability for damage arising from use or unavailability of the Software, including loss of data, only to the extent permitted by law. Liability for intentional misconduct, gross negligence, death or personal injury, all other mandatory liability and mandatory consumer rights remain unaffected.
+
+## AnnoOrganizer supplement
+
+### 1. Scope
+
+This supplement applies with the Base Licence 1.0 to the designated edition of AnnoOrganizer, including AnnoSaveManager and the included desktop and command-line programs, scripts, templates and documentation.
+
+### 2. Reports and galleries
+
+You may locally manage and analyse saved games and other data you are entitled to use. You may use and publish your own outputs such as map galleries, map images, statistics, tables, Excel workbooks and reports, including online, as downloads or in monetised works. Section 3 of the Base Licence applies.
+
+This permission also covers HTML, CSS, JavaScript, language resources, layouts and data components of the Software embedded in or exported with the output by the program as intended. You and all recipients may copy, adapt, execute, make available to the public and redistribute these components worldwide as part of the output without paying licence fees to the Licensor. This includes hosting, browser copies, interactive filters, search, map views and offline packages. Technical service providers may make and serve the copies needed for these purposes.
+
+For such outputs, you need not include this licence or add a visible credit. Preserve existing copyright and licence notices in the bundled software components and required third-party notices.
+
+### 3. Boundary with the program
+
+The output permission does not cover separate exploitation of templates as a software library or distribution of the programs, installation packages, generators or analysis modules. Refer users to the [original project](https://github.com/Morima79/AnnoOrganizer) for official downloads.
+
+A completed gallery may be interactive. Automatically analysing uploaded saves for others or generating new galleries from them constitutes a service. Free, non-commercial services are permitted under section 4.1 of the Base Licence. Commercial, advertising-funded or paid services require prior permission under section 4.
+
+### 4. Third-party content and personal data
+
+The project is independent of Ubisoft. The licence grants no rights in game resources, logos, icons, other people’s saves, stamps or other third-party content. This also applies to game icons and logos embedded in galleries. If you lack publication rights, remove or replace the affected content before sharing. Before publishing, also check embedded data, file paths, player names and metadata. Remove confidential information and publish personal data only on an appropriate legal basis.

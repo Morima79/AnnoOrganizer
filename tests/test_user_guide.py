@@ -67,6 +67,7 @@ class UserGuideTests(unittest.TestCase):
                 text = (ROOT / 'packaging' / (stem + suffix + '.md')).read_text(encoding='utf-8')
                 self.assertIn(f'https://morima79.github.io/AnnoOrganizer/{path}/?lang={language}', text)
                 self.assertIn('(LICENSE)', text)
+                self.assertIn('(LICENSE.de.md)', text)
                 self.assertIn('(THIRD-PARTY-NOTICES.txt)', text)
                 self.assertNotIn('.html', text)
         for path in ('guide', 'save-manager-guide'):

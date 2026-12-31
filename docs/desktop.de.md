@@ -113,4 +113,4 @@ Spielgrafiken sind feste Vorschauen. Sie können vorbereitete Kampagnengebäude 
 
 [Weitere Einstellungen und technische Details](desktop-reference.de.md) · [Einstellungen im Detail](settings.de.md)
 
-Inoffizielles Fan-Projekt von Morima79, ohne Verbindung zu Ubisoft. Nutzung auf eigene Gefahr gemäss [MIT-Lizenz](../LICENSE).
+Inoffizielles Fan-Projekt von Morima79, ohne Verbindung zu Ubisoft. Nutzung auf eigene Gefahr gemäss [Morima79 Softwarelizenz 1.0](../LICENSE.de.md).

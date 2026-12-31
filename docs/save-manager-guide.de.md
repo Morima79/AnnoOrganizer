@@ -69,4 +69,4 @@ Für eine Wiederherstellung Spiel schliessen und Cloud-Synchronisierung beachten
 | Der Spielername ist nicht eindeutig | Die Aktion wird zum Schutz der Daten abgelehnt. Den Namen im Spiel ändern. |
 | Alte Profile erscheinen wieder | Cloud-Synchronisierung und das zuletzt gespeicherte Profil im Spiel prüfen. |
 
-Weitere Details: [Technische Dokumentation und geprüfte Save-Felder](save-manager.de.md). ANNO - Save Manager gehört zu [AnnoOrganizer von Morima79](https://github.com/Morima79/AnnoOrganizer), MIT-Lizenz; Verwendung auf eigene Gefahr.
+Weitere Details: [Technische Dokumentation und geprüfte Save-Felder](save-manager.de.md). ANNO - Save Manager gehört zu [AnnoOrganizer von Morima79](https://github.com/Morima79/AnnoOrganizer), Morima79 Softwarelizenz 1.0; Verwendung auf eigene Gefahr.

@@ -7,10 +7,12 @@ Wichtige Änderungen an AnnoOrganizer. Jede Version enthält englische und deuts
 
 ### English
 
+- **Changed:** AnnoOrganizer and AnnoSaveManager use the Morima79 Software License 1.0 with the AnnoOrganizer supplement. Both Windows packages include the English and German texts. Sharing exported galleries is covered separately from distributing the software.
 - **Changed:** Release notes are checked against the changelog before publication. Both languages use the same categories in the same order.
 
 ### Deutsch
 
+- **Changed:** Für AnnoOrganizer und AnnoSaveManager gilt die Morima79 Softwarelizenz 1.0 mit AnnoOrganizer-Ergänzung. Beide Windows-Pakete enthalten die englische und deutsche Fassung. Für die Veröffentlichung exportierter Galerien gelten eigene Bedingungen.
 - **Changed:** Die Release-Beschreibung wird vor der Veröffentlichung mit dem Changelog abgeglichen. Beide Sprachen verwenden dieselben Kategorien in derselben Reihenfolge.
 
 ## [v0.1.36] - 2026-12-19

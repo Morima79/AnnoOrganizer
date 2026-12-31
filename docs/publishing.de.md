@@ -23,7 +23,7 @@ Die Laufzeitkennungen verwenden durchgehend den aktuellen Projektnamen: `ANNOORG
 
 ## Node.js-Warnung der Pages-Action
 
-Die aktuelle offizielle `actions/deploy-pages@v5` enthält noch eine Abhängigkeit, die Nodes veraltetes `punycode`-Modul lädt. Der Pages-Workflow verwendet deshalb ausschliesslich für diesen Deploy-Schritt einen [lokalen Kompatibilitätsadapter](../.github/actions/pages-runtime/README.md). Er lädt die unveränderte, mit MIT-Lizenz und Prüfsummen dokumentierte Userland-Implementierung, statt Warnungen zu unterdrücken. Andere Warnungen bleiben sichtbar; Berechtigungen und OIDC-Deployment bleiben unverändert.
+Die aktuelle offizielle `actions/deploy-pages@v5` enthält noch eine Abhängigkeit, die Nodes veraltetes `punycode`-Modul lädt. Der Pages-Workflow verwendet deshalb ausschliesslich für diesen Deploy-Schritt einen [lokalen Kompatibilitätsadapter](../.github/actions/pages-runtime/README.md). Er lädt die unveränderte, mit eigener Lizenz und Prüfsummen dokumentierte Userland-Implementierung, statt Warnungen zu unterdrücken. Andere Warnungen bleiben sichtbar; Berechtigungen und OIDC-Deployment bleiben unverändert.
 
 Vor dem Deployment prüft `node --test tests/pages_runtime.cjs` die Korrektur unter Node 24. Nach einer künftigen offiziellen Behebung kann der Adapter gemäss seiner Anleitung wieder entfernt werden. Die Korrektur wird erst mit einem Commit und Push des Workflows auf GitHub wirksam.
 
@@ -62,5 +62,7 @@ Mit `python -m unittest discover -s tests -p test_release_artifact.py -v` prüfe
 ## Eigenständiger Spielstand-Manager im Release
 
 Derselbe Release-Workflow baut unter Windows mit fixierten Abhängigkeiten zusätzlich `AnnoSaveManager-<Version>-windows-x64.zip` und `AnnoSaveManager-<Version>-windows-x64.sha256`. `scripts/build_save_manager.py --version vX.Y.Z --output dist` verlangt einen sauberen, committeten Stand und hält Version, Commit und Quell-Prüfsummen in `BUILD.json` fest. Ohne `--version` bleibt es ein Entwicklungsbuild. Vor dem Paketieren prüft die gebaute EXE Anno 117 und Anno 1800 mit isolierten Kopien der freigegebenen Demo-Saves. Vollständiger Programmordner, kurze DE/EN-READMEs mit Website-Anleitungslink und Lizenzhinweise sind enthalten; private Saves und Einstellungen bleiben ausgeschlossen.
+
+Vor der Veröffentlichung beide ZIPs prüfen. Im jeweiligen Programmordner müssen `LICENSE` und `LICENSE.de.md` die vollständige Morima79 Softwarelizenz 1.0 mit AnnoOrganizer-Ergänzung enthalten. Die separaten Hinweise und Lizenzdateien der mitgelieferten Bibliotheken bleiben erhalten.
 
 Die Veröffentlichung wartet auf beide Windows-Pakete. Das Save-Manager-Artefakt verwendet denselben unveränderten Download mit Digest-Prüfung und strikter Python-Extraktion wie das Desktop-Artefakt, mit `--package save-manager`. Ein manueller Workflow-Lauf erzeugt beide EXE-ZIPs samt Prüfsummen, ohne einen Release zu veröffentlichen.

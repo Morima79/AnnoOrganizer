@@ -23,7 +23,7 @@ Runtime identifiers consistently use the current project name: `ANNOORGANIZER_SE
 
 ## Pages action Node.js warning
 
-The current official `actions/deploy-pages@v5` still bundles a dependency that loads Node's deprecated built-in `punycode`. The workflow therefore uses a [local compatibility adapter](../.github/actions/pages-runtime/README.md) only for that deployment step. It loads the unchanged userland implementation, recorded with its MIT licence and checksums, instead of suppressing warnings. Other warnings, permissions and the OIDC deployment flow are unaffected.
+The current official `actions/deploy-pages@v5` still bundles a dependency that loads Node's deprecated built-in `punycode`. The workflow therefore uses a [local compatibility adapter](../.github/actions/pages-runtime/README.md) only for that deployment step. It loads the unchanged userland implementation, recorded with its own licence and checksums, instead of suppressing warnings. Other warnings, permissions and the OIDC deployment flow are unaffected.
 
 Before deployment, `node --test tests/pages_runtime.cjs` verifies the correction on Node 24. Remove the adapter as described in its guide once an official release fixes the dependency. The correction takes effect on GitHub after committing and pushing the workflow.
 
@@ -62,5 +62,7 @@ Run `python -m unittest discover -s tests -p test_release_artifact.py -v`. After
 ## Standalone Save Manager release
 
 The same release workflow also builds `AnnoSaveManager-<version>-windows-x64.zip` and `AnnoSaveManager-<version>-windows-x64.sha256` on Windows with pinned dependencies. `scripts/build_save_manager.py --version vX.Y.Z --output dist` requires a clean committed checkout and records the release version, commit and source hashes in `BUILD.json`. Without `--version`, it remains a development build. Before packaging, the frozen executable tests both Anno 117 and Anno 1800 against isolated approved demo copies. The complete application folder, short DE/EN READMEs linking to the website guide, and licence notices are included; private saves and settings are excluded.
+
+Check both ZIP files before publication. Each application folder must contain the complete Morima79 Software License 1.0 with the AnnoOrganizer supplement in `LICENSE` and `LICENSE.de.md`. Keep the separate notices and licence files for bundled libraries.
 
 Publication waits for both Windows packages. The Save Manager artifact uses the same raw download, digest validation and strict Python extraction as the desktop artifact, with `--package save-manager`. A manual workflow run produces both executable ZIPs and their checksums without publishing a release.

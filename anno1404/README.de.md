@@ -72,9 +72,9 @@ Neue Ausgaben liegen standardmässig in `local-data/` neben dem Starter; überno
 
 - [Einstellungen](../docs/settings.de.md)
 - [Formate und Grenzen](../docs/formats-and-limitations.de.md)
-- [MIT-Lizenz](../LICENSE)
+- [Morima79 Softwarelizenz 1.0](../LICENSE.de.md) ([English](../LICENSE))
 
-Inoffizielles Projekt ohne Verbindung zu Ubisoft. Spiel-Logos sind zur Kennzeichnung enthalten und nicht Teil der MIT-Lizenz des Werkzeugcodes; Spieldatenarchive werden nicht mitgeliefert; Python-Abhängigkeiten stehen in `../requirements.txt`.
+Inoffizielles Projekt ohne Verbindung zu Ubisoft. Spiel-Logos sind zur Kennzeichnung enthalten und nicht Teil der Softwarelizenz des Werkzeugcodes; Spieldatenarchive werden nicht mitgeliefert; Python-Abhängigkeiten stehen in `../requirements.txt`.
 
 Galerien lassen sich oben rechts mit **DE / EN** umschalten, auch in der Grossansicht. Suche, Filter und offene Ansichten bleiben erhalten. Die Sprachwahl wird nach Möglichkeit im Browser gespeichert. Beide Sprachen sind in der HTML-Datei enthalten und funktionieren offline. Eigene Namen, Dateipfade, Beschriftungen in PNGs und Excel-Auswertungen behalten ihre bisherige Sprache.
 
@@ -86,7 +86,7 @@ Die Kartengalerie zeigt pro Partie den neuesten Save mit Bevölkerung, Vermögen
 
 Die Verwendung dieser Skripte erfolgt auf eigene Gefahr. Sie werden ohne Gewähr bereitgestellt. Es gilt der Gewährleistungs- und Haftungsausschluss in der [Lizenz](../LICENSE).
 
-Bei einer Weiterveröffentlichung der Skripte, auch in geänderter Form, müssen der Urheberhinweis auf **Morima79** samt Verweis auf das [Original-Repository AnnoOrganizer](https://github.com/Morima79/AnnoOrganizer) und die MIT-Lizenzhinweise erhalten bleiben.
+Eigene Galerien und Berichte darfst du gemäss der AnnoOrganizer-Ergänzung veröffentlichen. Für die Weitergabe der Software selbst, auch in geänderter Form, brauchst du grundsätzlich eine vorherige Genehmigung. Erhalte die Urheberhinweise auf **Morima79**, den Link zum [Original-Repository](https://github.com/Morima79/AnnoOrganizer) und die geltenden Lizenzhinweise. Prüfe Rechte an eingebetteten Spielinhalten gesondert.
 
 ## Online-Demos
 

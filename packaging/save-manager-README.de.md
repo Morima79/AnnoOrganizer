@@ -8,6 +8,6 @@ Die vollständige ZIP-Datei entpacken und **AnnoSaveManager.exe** öffnen. `_int
 
 Unterstützt Anno 117 und 1800: Saves kopieren oder verschieben, Profilordner umbenennen und Prätor-/Spielernamen bearbeiten. Änderungen erstellen geprüfte Sicherungen. Persönliche Saves und Einstellungen sind nicht im Paket enthalten.
 
-[MIT-Lizenz](LICENSE) · [Drittanbieter-Hinweise](THIRD-PARTY-NOTICES.txt)
+[Morima79 Softwarelizenz 1.0](LICENSE.de.md) ([English](LICENSE)) · [Drittanbieter-Hinweise](THIRD-PARTY-NOTICES.txt)
 
-Inoffizielles Projekt von **Morima79** ohne Verbindung zu Ubisoft. Nutzung auf eigene Gefahr und ohne Gewähr gemäss MIT-Lizenz. Bei Weiterveröffentlichung Urheberhinweis und Verweis auf das [Original-Repository](https://github.com/Morima79/AnnoOrganizer) erhalten. Build-Identität und Quell-Prüfsummen stehen in `BUILD.json`.
+Inoffizielles Projekt von **Morima79** ohne Verbindung zu Ubisoft. Nutzung auf eigene Gefahr und ohne Gewähr gemäss Morima79 Softwarelizenz 1.0. Die Weitergabe des Programms erfordert grundsätzlich eine vorherige Genehmigung. Bei erlaubter Weitergabe Urheberhinweis und Verweis auf das [Original-Repository](https://github.com/Morima79/AnnoOrganizer) erhalten. Build-Identität und Quell-Prüfsummen stehen in `BUILD.json`.

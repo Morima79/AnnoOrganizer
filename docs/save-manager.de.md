@@ -2,7 +2,7 @@
 
 **[Bebilderte Website-Anleitung](https://morima79.github.io/AnnoOrganizer/save-manager-guide/?lang=de)**
 
-Eigenständige Windows-Anwendung für Anno 117 und Anno 1800 zum Kopieren und Verschieben einzelner Spielstände, Umbenennen vollständiger Profilordner und optionalen Ändern des Prätor- oder Spielernamens. Anno-117-Saves verwenden `.a8s`, Anno-1800-Saves `.a7s`. Python und eine Spielinstallation sind zum Starten der EXE nicht erforderlich. Den vollständigen Programmordner einschliesslich `_internal/` behalten. Dieses Werkzeug gehört zu [AnnoOrganizer von Morima79](https://github.com/Morima79/AnnoOrganizer), MIT-Lizenz; Verwendung auf eigene Gefahr.
+Eigenständige Windows-Anwendung für Anno 117 und Anno 1800 zum Kopieren und Verschieben einzelner Spielstände, Umbenennen vollständiger Profilordner und optionalen Ändern des Prätor- oder Spielernamens. Anno-117-Saves verwenden `.a8s`, Anno-1800-Saves `.a7s`. Python und eine Spielinstallation sind zum Starten der EXE nicht erforderlich. Den vollständigen Programmordner einschliesslich `_internal/` behalten. Dieses Werkzeug gehört zu [AnnoOrganizer von Morima79](https://github.com/Morima79/AnnoOrganizer), Morima79 Softwarelizenz 1.0; Verwendung auf eigene Gefahr.
 
 ## Sprache
 

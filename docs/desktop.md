@@ -113,4 +113,4 @@ Game graphics are static previews. They can contain preset campaign buildings an
 
 [More settings and technical details](desktop-reference.md) · [Detailed settings](settings.de.md)
 
-Unofficial fan project by Morima79, unaffiliated with Ubisoft. Use at your own risk under the [MIT licence](../LICENSE).
+Unofficial fan project by Morima79, unaffiliated with Ubisoft. Use at your own risk under the [Morima79 Software License 1.0](../LICENSE).

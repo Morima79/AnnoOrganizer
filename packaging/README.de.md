@@ -22,6 +22,6 @@ Bei deutscher Windows-Anzeigesprache startet die Oberfläche auf Deutsch, sonst 
 
 Dieses Paket ist nicht signiert. Windows kann eine SmartScreen-Reputationswarnung anzeigen. Herkunft und veröffentlichte SHA-256-Prüfsumme prüfen; Signierung wird separat bewertet. Es werden keine automatischen Updates installiert.
 
-[Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/guide/?lang=de) · [MIT-Lizenz](LICENSE) · [Drittanbieter-Hinweise](THIRD-PARTY-NOTICES.txt)
+[Bebilderte Einsteigeranleitung](https://morima79.github.io/AnnoOrganizer/guide/?lang=de) · [Morima79 Softwarelizenz 1.0](LICENSE.de.md) ([English](LICENSE)) · [Drittanbieter-Hinweise](THIRD-PARTY-NOTICES.txt)
 
-Inoffizielles Projekt von **Morima79**, ohne Verbindung zu Ubisoft. Nutzung auf eigene Gefahr ohne Gewähr gemäss MIT-Lizenz. Bei Weiterveröffentlichung Urheberhinweis und [Original-Repository](https://github.com/Morima79/AnnoOrganizer) erhalten. Build-Identität und Ressourcen-Prüfsummen stehen in `BUILD.json`.
+Inoffizielles Projekt von **Morima79**, ohne Verbindung zu Ubisoft. Nutzung auf eigene Gefahr ohne Gewähr gemäss Morima79 Softwarelizenz 1.0. Die Weitergabe des Programms erfordert grundsätzlich eine vorherige Genehmigung. Bei erlaubter Weitergabe Urheberhinweis und [Original-Repository](https://github.com/Morima79/AnnoOrganizer) erhalten. Build-Identität und Ressourcen-Prüfsummen stehen in `BUILD.json`.

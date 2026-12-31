@@ -69,4 +69,4 @@ To restore a backup, close the game and account for cloud synchronisation. Choos
 | The player name is ambiguous | Editing is rejected to protect the data. Change the name in the game. |
 | Old profiles reappear | Check cloud synchronisation and the game's most recently saved profile. |
 
-Further details: [Technical documentation and verified save fields](save-manager.md). ANNO - Save Manager is part of [AnnoOrganizer by Morima79](https://github.com/Morima79/AnnoOrganizer), MIT licence; use at your own risk.
+Further details: [Technical documentation and verified save fields](save-manager.md). ANNO - Save Manager is part of [AnnoOrganizer by Morima79](https://github.com/Morima79/AnnoOrganizer), Morima79 Software License 1.0; use at your own risk.

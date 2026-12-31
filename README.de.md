@@ -155,7 +155,7 @@ Vorgemerkte Erweiterungen stehen in der [Wunschliste](docs/wishlist.de.md).
 
 Der GitHub-Actions-Workflow testet unter Windows mit synthetischen Daten. Nur die ausdrücklich ausgewählten Demo-Saves und Demo-Stempel gehören ins Repository. Andere persönliche Einstellungen, Stempel, Spielstände, Galerien ausserhalb der freigegebenen `site/`-Momentaufnahmen, Spieldaten, Caches und Sicherungen bleiben ausgeschlossen. `.gitignore` berücksichtigt neue und bisherige lokale Dateinamen. Beim Quellcode-Start werden Python-Abhängigkeiten über pip installiert; das Windows-Paket enthält seine Laufzeitabhängigkeiten. Die Spiel-Logos sind zur Kennzeichnung enthalten. Spieldatenarchive werden nicht mitgeliefert.
 
-Inoffizielles Projekt ohne Verbindung zu Ubisoft. Die Ausgaben sind Rekonstruktionen und keine Zusage über Bauplatz, Versorgung, Reichweite oder Spielbetrieb. Der Werkzeugcode steht unter der [MIT-Lizenz](LICENSE).
+Inoffizielles Projekt ohne Verbindung zu Ubisoft. Die Ausgaben sind Rekonstruktionen und keine Zusage über Bauplatz, Versorgung, Reichweite oder Spielbetrieb. Der Werkzeugcode steht unter der [Morima79 Softwarelizenz 1.0](LICENSE.de.md) ([English](LICENSE)).
 
 ## Aktuelle Spielstand-Kennzahlen
 
@@ -165,7 +165,7 @@ Die Kartengalerie zeigt pro Partie den neuesten Save mit Bevölkerung, Vermögen
 
 Die Verwendung dieser Skripte erfolgt auf eigene Gefahr. Sie werden ohne Gewähr bereitgestellt. Es gilt der Gewährleistungs- und Haftungsausschluss in der [Lizenz](LICENSE).
 
-Bei einer Weiterveröffentlichung der Skripte, auch in geänderter Form, müssen der Urheberhinweis auf **Morima79** samt Verweis auf das [Original-Repository AnnoOrganizer](https://github.com/Morima79/AnnoOrganizer) und die MIT-Lizenzhinweise erhalten bleiben.
+Eigene Galerien und Berichte darfst du gemäss der AnnoOrganizer-Ergänzung veröffentlichen. Für die Weitergabe der Software selbst, auch in geänderter Form, brauchst du grundsätzlich eine vorherige Genehmigung. Erhalte die Urheberhinweise auf **Morima79**, den Link zum [Original-Repository](https://github.com/Morima79/AnnoOrganizer) und die geltenden Lizenzhinweise. Prüfe Rechte an eingebetteten Spielinhalten gesondert.
 
 ## Galerie-Vorlagen
 

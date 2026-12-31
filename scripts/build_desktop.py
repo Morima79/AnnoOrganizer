@@ -121,7 +121,7 @@ def pyinstaller_command(source_root, work, payload):
 
 
 def notices(destination):
-    lines = ['Third-party components', '', 'ANNO - Organizer: Morima79, MIT; see LICENSE.',
+    lines = ['Third-party components', '', 'Morima79 Software License 1.0 (AnnoOrganizer and AnnoSaveManager): see LICENSE and LICENSE.de.md.',
              'Python ' + platform.python_version() + ': https://www.python.org/',
              'Tcl/Tk: https://www.tcl.tk/ (notices included in the Python distribution license)', '']
     for package in ('Pillow', 'XlsxWriter', 'tzdata', 'PyInstaller'):
@@ -176,7 +176,7 @@ def build(version, output, development=False):
                                           cwd=ROOT).decode('utf-8').rstrip('\0').split('\0')
         tracked = [name for name in tracked if (ROOT / name).is_file()]
     required_build = ('desktop_entry.py', 'requirements-build.txt', 'packaging/README.md', 'packaging/README.de.md',
-                      'LICENSE')
+                      'LICENSE', 'LICENSE.de.md')
     if any(name not in tracked for name in required_build) and not development:
         raise ValueError('The desktop entry point and build resources must be committed')
     with tempfile.TemporaryDirectory(prefix='anno-desktop-', dir=output) as directory:
@@ -201,7 +201,8 @@ def build(version, output, development=False):
         executable = CArchiveReader(str(application / 'AnnoOrganizer.exe'))
         embedded = executable.open_embedded_archive('PYZ.pyz').toc
         remove_embedded_sources(application / '_internal', manifest, embedded)
-        shutil.copy2(source_root / 'LICENSE', application / 'LICENSE')
+        for licence in ('LICENSE', 'LICENSE.de.md'):
+            shutil.copy2(source_root / licence, application / licence)
         for language in ('', '.de'):
             shutil.copy2(source_root / ('packaging/README' + language + '.md'), application / ('README' + language + '.md'))
         notices(application / 'licenses')

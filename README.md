@@ -155,7 +155,7 @@ Ideas for future extensions are recorded in the [wishlist](docs/wishlist.md).
 
 The Windows GitHub Actions workflow runs synthetic tests without game data. Only the explicitly listed bundled demo saves and stamps belong in Git. Keep all other private settings, saves, stamps, generated galleries outside the approved `site/` snapshots, game resources, caches and backups excluded. `.gitignore` permits the designated demo paths and excludes private and generated data. Source setup installs Python packages through pip; the Windows package includes its runtime dependencies. Game logos are included for identification. Game resource archives are not bundled.
 
-This is an unofficial project with no affiliation to Ubisoft. Maps and blueprints are reconstructions, not guarantees of placement, supply, range or in-game operation. The tool code is provided under the [MIT license](LICENSE).
+This is an unofficial project with no affiliation to Ubisoft. Maps and blueprints are reconstructions, not guarantees of placement, supply, range or in-game operation. The tool code is provided under the [Morima79 Software License 1.0](LICENSE) ([Deutsch](LICENSE.de.md)).
 
 ## Current save statistics
 
@@ -165,7 +165,7 @@ The map gallery shows each campaign’s latest save with population, wealth, bal
 
 Use these scripts at your own risk. They are supplied without warranty. The warranty disclaimer and liability terms in [LICENSE](LICENSE) apply.
 
-When redistributing the scripts, including modified versions, retain the copyright notice naming **Morima79**, its reference to the original [AnnoOrganizer repository](https://github.com/Morima79/AnnoOrganizer), and the MIT license notices.
+You may share your exported galleries and reports under the AnnoOrganizer supplement. Redistributing the software itself, including modified versions, generally requires prior permission. Preserve the copyright notice naming **Morima79**, the link to the [original repository](https://github.com/Morima79/AnnoOrganizer) and the applicable licence notices. Check rights to embedded game content separately.
 
 ## Gallery templates
 

@@ -22,6 +22,6 @@ The interface uses German for a German Windows display language, English otherwi
 
 This package is unsigned. Windows may show a SmartScreen reputation warning. Check the source and published SHA-256 checksum; signing is evaluated separately. No automatic updates are installed.
 
-[Illustrated beginner guide](https://morima79.github.io/AnnoOrganizer/guide/?lang=en) · [MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.txt)
+[Illustrated beginner guide](https://morima79.github.io/AnnoOrganizer/guide/?lang=en) · [Morima79 Software License 1.0](LICENSE) ([Deutsch](LICENSE.de.md)) · [Third-party notices](THIRD-PARTY-NOTICES.txt)
 
-Unofficial project by **Morima79**, unaffiliated with Ubisoft. Use at your own risk without warranty under the MIT license. Preserve author attribution and the [original repository](https://github.com/Morima79/AnnoOrganizer) when redistributing. The build identity and resource hashes are recorded in `BUILD.json`.
+Unofficial project by **Morima79**, unaffiliated with Ubisoft. Use at your own risk without warranty under the Morima79 Software License 1.0. Redistribution of the software generally requires prior permission. Preserve author attribution and the [original repository](https://github.com/Morima79/AnnoOrganizer) when redistributing. The build identity and resource hashes are recorded in `BUILD.json`.
