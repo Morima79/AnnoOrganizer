@@ -483,8 +483,8 @@ Am 24. November 2026 mit Edge und dem Computer-Use-Skill geprüft:
 - Statische Checks, Laufzeittests, Browser-Sichtprüfung und Benutzertests im Spiel
   getrennt ausweisen. Bei Format-/Erkennungsänderungen echte lokale Daten ergänzend
   prüfen, sofern verfügbar und beauftragt. Synthetische Tests ersetzen keinen Spieltest.
-- UTF-8 explizit verwenden, `.gitattributes` beachten (`.cmd` CRLF, übrige erfasste
-  Textformate LF, Demo-Eingaben binär). Vor Abschluss Diff und Kodierung prüfen.
+- UTF-8 explizit verwenden und die Zeilenenden aus `.gitattributes` beachten.
+  Demo-Eingaben bleiben binär. Vor Abschluss Diff und Kodierung prüfen.
 
 ## Releases und GitHub Pages
 
