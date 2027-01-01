@@ -9,6 +9,10 @@
 *.dds binary
 *.zip binary
 
+# Match the LF output of the manual generator for byte comparisons.
+site/guide/index.html text eol=lf
+site/save-manager-guide/index.html text eol=lf
+
 # Preserve upstream hashes recorded in vendor/provenance.json.
 .github/actions/pages-runtime/vendor/punycode.cjs text eol=lf
 .github/actions/pages-runtime/vendor/LICENSE-MIT.txt text eol=lf
