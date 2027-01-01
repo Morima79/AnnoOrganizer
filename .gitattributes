@@ -1,32 +1,17 @@
-# Shared checkout rules. Git stores normalized text with LF.
+# Check out text as CRLF and store normalized text as LF in Git.
 * text=auto eol=crlf
-.gitattributes text eol=lf
-.gitignore text eol=lf
 *.sh text eol=lf
-*.py text eol=lf
-*.json text eol=lf
-*.html text eol=lf
-*.css text eol=lf
-*.js text eol=lf
-*.cjs text eol=lf
-*.mjs text eol=lf
-*.svg text eol=lf
-*.txt text eol=lf
-*.md text eol=crlf
-*.yml text eol=crlf
-*.yaml text eol=crlf
-*.cmd text eol=crlf
-*.bat text eol=crlf
-*.ps1 text eol=crlf
-*.psm1 text eol=crlf
-*.psd1 text eol=crlf
-*.lua text eol=crlf
-*.xml text eol=crlf
-*.i3d text eol=crlf
-*.gim text eol=crlf
-LICENSE text eol=crlf
 
-.github/actions/pages-runtime/** text eol=lf
+# Keep binary assets byte-for-byte intact.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.dds binary
+*.zip binary
+
+# Preserve upstream hashes recorded in vendor/provenance.json.
+.github/actions/pages-runtime/vendor/punycode.cjs text eol=lf
+.github/actions/pages-runtime/vendor/LICENSE-MIT.txt text eol=lf
 
 # Preserve exact demo bytes for the published SHA-256 manifests.
 **/demo/saves/** binary
